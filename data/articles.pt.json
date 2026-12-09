@@ -79648,5 +79648,513 @@
       "title": "A conta da memória",
       "text": "Cada `malloc` tem um dono e um momento de liberação, inclusive no caminho de erro. Cada vértice entra na fila da BFS uma vez, então a fila cabe no número de vértices. Cada índice do heap segue a mesma convenção do começo ao fim. Se as três frases valem, o valgrind fecha em zero e o projeto está pronto."
     }
+  ],
+  "kolmogorov-e-compressao": [
+    {
+      "type": "lede",
+      "text": "Pegue dois arquivos do mesmo tamanho, um com uma foto e outro com bits sorteados. Os dois parecem ruído para quem olha. O compactador encolhe o primeiro e engorda o segundo, e não é a aparência que ele mede. O que ele mede, mal e por baixo, é o tamanho do menor programa capaz de reproduzir o arquivo. Essa frase é a definição de complexidade de Kolmogorov, publicada em 1965, e ela responde a uma pergunta que a [teoria da informação](https://pt.wikipedia.org/wiki/Teoria_da_informa%C3%A7%C3%A3o) de Shannon tinha deixado sem resposta: quanta informação existe em uma cadeia específica."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: Shannon mede a fonte e deixa o objeto sem medida",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: o menor programa, a contagem e a incomputabilidade",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: dois codificadores e três cadeias",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: compressão, MDL, testes e distância",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: Shannon mede a fonte, Kolmogorov mede o objeto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1948, [Claude Shannon](https://pt.wikipedia.org/wiki/Claude_Shannon) publicou dois artigos que fundaram a área. A medida que ficou era uma média: a entropia H de uma fonte é menos a soma de p log p sobre os símbolos, em bits por símbolo. Para uma moeda honesta dá 1 bit; para um texto em português dá algo perto de 1,5 bit por letra. Repare no que a conta exige: uma distribuição de probabilidades sobre os símbolos, e a suposição de que a mensagem foi sorteada dela. A entropia é uma propriedade da fonte, não da mensagem."
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta que sobra é constrangedora de tão simples. Esta cadeia de bits aqui, a que está no meu disco, quanta informação carrega? Não há sorteio, não há distribuição, não há ensemble. Um arquivo é um objeto único. Dizer que ele tem 1,2 bit por byte não significa nada sem saber de que fonte ele veio, e a fonte é justamente o que ninguém conhece quando o arquivo chega."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1965, [Andrei Kolmogorov](https://pt.wikipedia.org/wiki/Andrei_Kolmogorov) publicou uma nota curta com três definições possíveis de informação para um objeto. A que venceu foi a mais crua: a complexidade de uma cadeia x é o comprimento do menor programa que, rodando numa [máquina universal](https://pt.wikipedia.org/wiki/M%C3%A1quina_de_Turing), imprime x e para. Nada de probabilidade, nada de média. O programa é a descrição, e o menor programa é a descrição mais curta possível."
+    },
+    {
+      "type": "paragraph",
+      "text": "A ideia apareceu em três lugares quase ao mesmo tempo, o que costuma indicar que ela estava madura. Ray Solomonoff chegou a ela em 1964 pelo lado da indução: para prever o próximo bit, some sobre todos os programas que explicam os bits vistos, dando mais peso aos curtos. [Gregory Chaitin](https://pt.wikipedia.org/wiki/Gregory_Chaitin) chegou em 1966 pelo lado da aleatoriedade e definiu a constante Omega, um número entre zero e um cujos bits são indecidíveis. Kolmogorov chegou pelo lado da teoria da computação e deu à definição o nome que ela tem hoje."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o menor programa, a contagem e o preço da naturalidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "Formalmente, para uma máquina universal U, K_U(x) é o mínimo de |p| sobre todos os programas p com U(p) = x, e infinito quando nenhum programa imprime x. O primeiro problema é que a resposta depende de U. O segundo problema resolve o primeiro: o teorema da invariância diz que, para duas máquinas universais quaisquer, as duas medidas diferem por uma constante que depende só das máquinas, nunca do objeto. O interpretador que roda os programas de uma na outra é o programa que paga essa constante, e ele é fixo. Por isso K(x) é uma noção bem definida a menos de uma constante aditiva, o que basta para assintótica e não basta para uma cadeia de quarenta bytes."
+    },
+    {
+      "type": "paragraph",
+      "text": "O argumento que dá conteúdo à definição é uma contagem, e é o pedaço mais bonito do assunto. Existem 2 elevado a n cadeias de n bits. Existem 2 elevado a l programas de exatamente l bits, e a soma de l igual a zero até n menos um dá 2 elevado a n menos 1 programas com menos de n bits. Como cada programa imprime no máximo uma cadeia, sobram cadeias sem programa curto: pelo menos uma cadeia de n bits tem K(x) maior ou igual a n. Ela é incompressível, e nenhuma delas precisa ser exibida para que a prova valha."
+    },
+    {
+      "type": "paragraph",
+      "text": "A consequência é uma inversão de expectativa que vale a pena sentir. As cadeias compressíveis são a minoria, e as incompressíveis são quase todas. Um gerador de números aleatórios não produz ruído porque é bom: produz porque a imensa maioria das cadeias é ruído. O que a compressão sem perda faz é reconhecer a minoria estruturada, e é por isso que ela nunca garante nada sobre uma cadeia isolada, só sobre as que ela conseguiu encolher."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/PRBS_15_generator.png/960px-PRBS_15_generator.png",
+      "alt": "Diagrama de um gerador de sequência binária pseudoaleatória com quinze estágios em cadeia e realimentação",
+      "caption": "Quinze componentes produzem uma sequência que passa em qualquer teste de aleatoriedade por um bom tempo, e a receita do gerador cabe em duas linhas. A saída é longa, a descrição é curta, e é essa diferença que a complexidade de Kolmogorov mede.",
+      "credit": "Wikimedia Commons, gerador de sequência binária pseudoaleatória de quinze estágios, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:PRBS_15_generator.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "Falta o preço, e ele é o motivo de o assunto não ser só uma curiosidade elegante. K não é computável. A redução é direta: se você tivesse uma função que devolve K(x), rodaria todos os programas de comprimento menor que n em paralelo, e quando nenhum imprimisse x você saberia que K(x) é maior ou igual a n. Isso decide o [problema da parada](https://pt.wikipedia.org/wiki/Problema_da_parada) para os programas que imprimem x, e a parada já não é decidível. Há também a versão paradoxal, que é o paradoxo de Berry com roupa de computação: o menor número que nenhum programa de menos de mil bits imprime teria, ele mesmo, um programa de menos de mil bits que o descreve."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1948",
+          "title": "Shannon e a entropia",
+          "text": "Dois artigos definem a informação como média sobre uma fonte e inauguram a codificação como problema de engenharia, com limite provado."
+        },
+        {
+          "year": "1964",
+          "title": "Solomonoff e a indução",
+          "text": "A distribuição universal, que soma sobre todos os programas com peso decrescente no comprimento, aparece como base para prever o próximo símbolo."
+        },
+        {
+          "year": "1965",
+          "title": "Kolmogorov e o objeto",
+          "text": "Uma nota de três páginas define a informação de uma cadeia individual pelo menor programa que a imprime numa máquina universal."
+        },
+        {
+          "year": "1966",
+          "title": "Chaitin e a aleatoriedade",
+          "text": "A constante Omega e a definição algorítmica de sequência aleatória fecham o triângulo e mostram que a aleatoriedade tem grau, não tem sim."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: dois codificadores, três cadeias e uma razão"
+    },
+    {
+      "type": "paragraph",
+      "text": "O experimento cabe numa tarde e dispensa biblioteca. Três cadeias de quarenta e oito caracteres: uma com corridas de doze letras iguais, uma periódica do tipo abcd repetido e uma pseudoaleatória de gerador congruente linear. Dois codificadores: o de repetição, que escreve contagem e caractere, e um LZ78 mínimo, que guarda prefixos num dicionário e emite pares de índice e caractere. A medida é sempre a mesma, o tamanho da saída em bits dividido pelo tamanho cru."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Three strings, two encoders, one ratio. No library, no timing.\nimport math\n\n\ndef rle(texto):\n    saida, i = \"\", 0\n    while i < len(texto):\n        n = 1\n        while i + n < len(texto) and texto[i + n] == texto[i]:\n            n += 1\n        saida += str(n) + texto[i]\n        i += n\n    return saida\n\n\ndef tokens_lz(texto):\n    dicionario, tokens, atual = {}, [], \"\"\n    for c in texto:\n        proximo = atual + c\n        if proximo in dicionario:\n            atual = proximo\n            continue\n        tokens.append((dicionario.get(atual, 0), c))\n        dicionario[proximo] = len(dicionario) + 1\n        atual = \"\"\n    if atual:\n        tokens.append((dicionario[atual], \"\"))\n    return tokens\n\n\ndef pseudoaleatoria(semente, n):\n    alfabeto, s, saida = \"abcdefghijklmnopqrstuvwxyz \", semente, \"\"\n    for _ in range(n):\n        s = (s * 1664525 + 1013904223) % (2 ** 32)\n        saida += alfabeto[(s >> 16) % len(alfabeto)]\n    return saida\n\n\nrepetitiva = \"a\" * 12 + \"b\" * 12 + \"c\" * 12 + \"d\" * 12\nperiodica = \"abcd\" * 12\naleatoria = pseudoaleatoria(7, 48)\n\nfor nome, texto in ((\"corridas\", repetitiva), (\"periodica\", periodica), (\"aleatoria\", aleatoria)):\n    bruto = len(texto) * 8\n    com_rle = len(rle(texto)) * 8\n    com_lz = len(tokens_lz(texto)) * 16\n    menor = min(bruto, com_rle, com_lz)\n    print(f\"{nome:10} bruto={bruto:4} rle={com_rle:4} lz={com_lz:4} razao={menor / bruto:.2f}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída tem três padrões e vale ler cada um. Nas corridas, o RLE ganha com folga, porque a estrutura é exatamente a que ele sabe nomear. Na periódica, o RLE perde feio, porque não há corrida nenhuma, e o dicionário do LZ78 ganha, porque o bloco de quatro letras se repete e vira uma referência. Na pseudoaleatória, os dois empatam com o texto cru: nenhum encurta, e é isso que se espera de uma cadeia incompressível. Note a lição desconfortável: o mesmo objeto pode ser compressível para um codificador e incompressível para outro, e a complexidade de Kolmogorov é o mínimo sobre todos os programas possíveis, não sobre os dois que você escreveu."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# The counting argument in numbers: 2^n strings, 2^n - 1 short programs.\nimport math\nfrom itertools import groupby\n\n\nfor n in (8, 16, 24, 32):\n    cadeias = 2 ** n\n    programas = cadeias - 1\n    print(f\"n={n:2} cadeias={cadeias:>10} programas_curtos={programas:>10} \"\n          f\"sobra={cadeias - programas}\")\n\n\ndef entropia(texto):\n    contagem = {}\n    for c in texto:\n        contagem[c] = contagem.get(c, 0) + 1\n    total = len(texto)\n    return -sum((n / total) * math.log2(n / total) for n in contagem.values())\n\n\ndef pseudoaleatoria(semente, n):\n    alfabeto, s, saida = \"abcdefghijklmnopqrstuvwxyz \", semente, \"\"\n    for _ in range(n):\n        s = (s * 1664525 + 1013904223) % (2 ** 32)\n        saida += alfabeto[(s >> 16) % len(alfabeto)]\n    return saida\n\n\ndef menor_descricao(texto):\n    corridas = \"\".join(f\"{len(list(g))}{c}\" for c, g in groupby(texto))\n    return min(len(texto), len(corridas))\n\n\nrepetitiva = \"a\" * 12 + \"b\" * 12 + \"c\" * 12 + \"d\" * 12\nperiodica = \"abcd\" * 12\naleatoria = pseudoaleatoria(7, 48)\n\nfor nome, texto in ((\"corridas\", repetitiva), (\"periodica\", periodica), (\"aleatoria\", aleatoria)):\n    prometido = math.ceil(entropia(texto) * len(texto) / 8)\n    print(f\"{nome:10} H={entropia(texto):4.2f} shannon={prometido:3}B \"\n          f\"cru={len(texto):3}B rle={menor_descricao(texto):3}B\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa faz a conta que a prosa costuma esconder. As colunas de cadeias e de programas curtos são potências de dois, e a diferença entre elas é sempre um: para cada n existe pelo menos uma cadeia que nenhuma descrição curta alcança. Isso não depende de tecnologia nem de sorte, depende de contagem. A segunda metade mede a distância entre a promessa de Shannon e o que um codificador de brinquedo entrega. Na cadeia em corridas, a promessa é de 12 bytes e o brinquedo entrega 12, porque a fonte tem mesmo dois bits por símbolo. Na pseudoaleatória, a promessa é de 25 bytes e o brinquedo entrega 48. A diferença não está na cadeia: está no modelo de fonte que a entropia supõe e no codificador que você tem."
+    },
+    {
+      "type": "paragraph",
+      "text": "Essa distância é a razão de existirem dois conceitos. Shannon responde qual é o limite de um código para uma fonte conhecida, e a resposta é um número que se calcula. Kolmogorov responde qual é o menor programa para um objeto, e a resposta é um número que não se calcula. A compressão real vive entre os dois: ela usa um modelo de fonte (ordem zero, contexto, dicionário) e cobra o preço quando o modelo não serve para aquela cadeia."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: compressão, MDL, testes e distância"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é a que você já usou hoje. O deflate do zip, o brotli do navegador e o zstd dos bancos de dados são aproximações grosseiras de K: cada um define um conjunto de programas possível (seus formatos) e procura o menor que reproduz o arquivo. O ganho de um compressor sobre outro mede o quanto o formato dele cobre a estrutura daquele dado, e não a complexidade do dado. É por isso que benchmark de compressor sem corpus é conversa vazia."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é a versão formal da navalha de Occam. O princípio do comprimento mínimo de descrição, conhecido como MDL, escolhe entre hipóteses a que descreve os dados em menos bits, somando o custo de descrever a hipótese e o custo de descrever os dados dada a hipótese. Toda vez que você prefere um modelo simples a um modelo complicado com a mesma acurácia, está fazendo essa conta sem escrever. A indução de Solomonoff é o limite dessa ideia: somar sobre todos os programas, com peso duas vezes menor a cada bit a mais."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o teste de aleatoriedade. As baterias da NIST e do Dieharder medem propriedades estatísticas de uma sequência, e nenhuma delas prova aleatoriedade, porque a definição de aleatoriedade é a incompressibilidade e ela não é computável. O que um teste faz é refutar: se a sequência tem um viés grosseiro, o teste acusa. Passar em todos os testes é condição necessária e não suficiente, e o contraexemplo clássico é a sequência gerada por um gerador ruim que ainda assim passa."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é a distância de compressão normalizada, usada em detecção de plágio, em filogenia de textos e em comparação de séries. A ideia é medir a distância entre dois objetos pelo quanto comprimir um junto com o outro melhora em relação a comprimir cada um sozinho. Funciona em prática e tem um problema teórico honesto: o resultado depende do compressor, e dois compressores bons podem discordar sobre qual par de textos é mais parecido. Ainda assim, para grandes volumes e sem modelo pronto, é a única medida que não exige treinar nada."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre aleatoriedade"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quase toda conversa sobre o assunto tropeça nas mesmas quatro frases, e cada uma esconde uma confusão diferente. A primeira é a mais comum e a que mais custa caro em discussão de arquitetura, porque leva a decisões erradas sobre compressão e sobre criptografia."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"A complexidade de Kolmogorov é a entropia de uma cadeia\". Não é. A entropia precisa de uma distribuição sobre símbolos e devolve uma média; K não precisa de distribuição e devolve um número para um objeto. As duas coincidem para fontes típicas, e é aí que a confusão nasce.",
+        "\"Se comprimiu, tem estrutura; se não comprimiu, é aleatório\". O não depende do compressor. Um codificador ruim não acha estrutura que existe, e um codificador que conhece o gerador acha estrutura em sequência que parece ruído. Só o mínimo sobre todos os programas decide, e ele não é computável.",
+        "\"Basta limitar o tempo e a busca, que K fica computável\". Limitar dá uma cota superior, nunca o valor. Você encontra um programa de tamanho l e prova que K(x) é menor ou igual a l; para provar que é maior, precisa descartar todos os menores, e é exatamente isso que a parada impede.",
+        "\"Todo dado tem um padrão escondido\". A contagem diz o contrário: para cada n, pelo menos uma cadeia de n bits não tem descrição mais curta que ela. Procurar padrão é razoável; prometer que existe não é."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é de vocabulário. Antes de dizer que um dado é aleatório, diga se você quer dizer que ele passou num teste, que um compressor não o encolheu, ou que nenhum programa curto o gera. As três frases parecem sinônimos e não são: a primeira é empírica, a segunda é relativa a uma ferramenta, e só a terceira é a definição. Quem confunde as três acaba tratando um zip como prova de qualidade criptográfica."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o brinquedo em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa catorze funções com a mesma disciplina. `rle` e `tokensLz` são os dois codificadores, e `estimativa` devolve os três tamanhos em bits junto com a razão do menor deles. `pseudoaleatoria`, `repetitiva` e `periodica` geram as três cadeias de teste de forma determinística: a semente entra no gerador congruente linear e a mesma semente devolve a mesma cadeia em qualquer máquina, o que é indispensável para os testes compararem números."
+    },
+    {
+      "type": "paragraph",
+      "text": "`entropia` calcula a média de Shannon com três casas, e `compararComShannon` coloca lado a lado o que a entropia promete e o que o codificador entrega. `ePontoFixo` responde a pergunta que dá nome ao fenômeno: nenhum dos dois codificadores encurta esta cadeia? Se a resposta é sim, a cadeia é o próprio programa, e o compressor não tem o que morder. `segundaPassada` mostra o efeito colateral de comprimir o comprimido, que é crescer, porque a estrutura já foi gasta na primeira volta."
+    },
+    {
+      "type": "paragraph",
+      "text": "`contagem` e `comDescricaoCurta` são o argumento de contagem em forma de número, e `kLimitado` é a parte honesta: ele procura o menor programa da linguagem de brinquedo que imprime o texto, respeitando um limite, e devolve nulo quando nem o literal cabe. É uma cota superior, e é exatamente o que um compressor de verdade entrega. Comece pelas três cadeias, mexa no comprimento e observe que a razão da pseudoaleatória fica em um enquanto a das corridas cai. Depois troque o alfabeto do gerador por dois símbolos e veja a entropia cair sem que a razão mude: é a diferença entre a fonte e o objeto aparecendo na tela."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "complexidade de Kolmogorov",
+          "text": "O comprimento do menor programa que imprime a cadeia numa máquina universal. Definida a menos de uma constante aditiva, e incomputável."
+        },
+        {
+          "term": "máquina universal",
+          "text": "Máquina que lê a descrição de outra máquina e a simula. É ela que permite comparar programas escritos em linguagens diferentes sob uma medida só."
+        },
+        {
+          "term": "incompressível",
+          "text": "Cadeia cuja menor descrição não é mais curta que ela mesma. A contagem garante que existem, e que são a maioria em cada comprimento."
+        },
+        {
+          "term": "teorema da invariância",
+          "text": "Duas máquinas universais produzem medidas de complexidade que diferem por uma constante que depende só delas, nunca do objeto medido."
+        },
+        {
+          "term": "compressão sem perda",
+          "text": "Codificador que reduz o tamanho e permite reconstruir o original byte a byte. Cada um define um conjunto de programas e devolve uma cota superior de K."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Andrei Kolmogorov",
+          "years": "1903-1987",
+          "role": "Definiu a complexidade de um objeto",
+          "text": "Publicou em 1965 a nota com três definições de informação para uma cadeia individual. A que ficou é a do menor programa, e ele mesmo notou que a medida não é computável."
+        },
+        {
+          "name": "Claude Shannon",
+          "years": "1916-2001",
+          "role": "Fundou a teoria da informação",
+          "text": "Deu à informação uma medida média, a entropia, e com ela o limite de compressão para uma fonte conhecida. O objeto individual ficou fora do alcance da conta dele."
+        },
+        {
+          "name": "Ray Solomonoff",
+          "years": "1926-2009",
+          "role": "Chegou pela indução",
+          "text": "Propôs em 1964 a distribuição universal sobre programas como base para prever o próximo símbolo. É a versão bayesiana da mesma ideia de descrição curta."
+        },
+        {
+          "name": "Gregory Chaitin",
+          "years": "n. 1947",
+          "role": "Chegou pela aleatoriedade",
+          "text": "Definiu em 1966 a aleatoriedade algorítmica e a constante Omega, cujos bits codificam o problema da parada. A prova de que aleatoriedade tem grau é dele."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Projeto e Análise de Algoritmos -  A codificação de Huffman",
+      "youtubeId": "aXgRrGew3pI"
+    },
+    {
+      "type": "callout",
+      "title": "A conta que fecha",
+      "text": "Existem 2 elevado a n cadeias de n bits e 2 elevado a n menos 1 programas com menos de n bits. Como cada programa imprime no máximo uma cadeia, pelo menos uma cadeia de n bits não tem descrição mais curta que ela mesma. Isso prova que o incompressível existe sem exibir nenhum exemplo, e é também a razão de nenhum compressor poder prometer que uma cadeia é aleatória: ele só pode dizer que não achou programa curto, e o próximo compressor pode achar."
+    }
+  ],
+  "circuitos-e-complexidade": [
+    {
+      "type": "lede",
+      "text": "Todo programa que roda vira, no fim, uma rede de portas lógicas. Se você medir essa rede por dois números, quantas portas ela tem e qual é o caminho mais longo da entrada até a saída, ganha duas unidades que o resto da teoria da computação não oferece: trabalho total e tempo em paralelo. Esse é o modelo de circuitos, e ele foi inventado para responder uma pergunta de engenharia que virou a pergunta mais difícil da área: quantas portas uma função realmente precisa."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: contar passos de uma máquina sequencial não mede paralelismo",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: famílias, profundidade, fan-in e a classe P/poly",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: duas paridades, tamanho e camadas",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: síntese, verificação e cotas inferiores",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do relé de Shannon à paridade fora de AC0"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1937, um estudante de 21 anos chamado [Claude Shannon](https://pt.wikipedia.org/wiki/Claude_Shannon) escreveu a dissertação de mestrado que ligou dois mundos: um circuito de relés em série e em paralelo calcula exatamente as operações de uma [álgebra de proposições](https://pt.wikipedia.org/wiki/Porta_l%C3%B3gica). A partir dali, desenhar hardware passou a ser manipular fórmulas, e a pergunta natural virou quantas chaves uma função exige."
+    },
+    {
+      "type": "paragraph",
+      "text": "Shannon voltou ao assunto em 1949 com um artigo sobre síntese de circuitos de dois terminais, provando que quase toda função de n bits precisa de um número de contatos que cresce exponencialmente. O resultado é uma contagem, não uma construção: existem 2 elevado a 2 elevado a n funções e só 2 elevado a s circuitos de tamanho s, então a maioria das funções não cabe em circuito pequeno. Em 1956, Oleg Lupanov fechou a conta com uma construção de tamanho próximo de 2 elevado a n dividido por n, mostrando que o limite da contagem era quase justo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Durante vinte anos, tamanho foi a única medida. A segunda veio do lado do paralelismo: se as portas de uma camada rodam ao mesmo tempo, o tempo total é a [profundidade](https://pt.wikipedia.org/wiki/Complexidade_de_circuitos) da rede, e não o número de portas. Em 1981, Furst, Saxe e Sipser provaram que a paridade não cabe em profundidade constante com tamanho polinomial, e Ajtai chegou ao mesmo resultado por outro caminho. Em 1986, Johan Håstad deu a cota justa, e David Barrington mostrou que largura de programa ramificado captura NC1. A primeira separação de uma classe de circuitos estava provada, e ela não precisou resolver P contra NP."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: famílias, profundidade e o que é P/poly"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um circuito é um grafo dirigido acíclico com n fios de entrada e um de saída, onde cada nó interno é uma porta E, OU ou NÃO. O tamanho é o número de portas; a profundidade é o comprimento do caminho mais longo de uma entrada até a saída. Uma função não é um circuito, é uma família de circuitos, um para cada n, porque o número de entradas muda com o tamanho da entrada. Essa distinção parece burocracia e é o coração do modelo: falar de uma função é falar de infinitos circuitos, um por comprimento."
+    },
+    {
+      "type": "paragraph",
+      "text": "A classe P/poly é o conjunto das funções decididas por famílias de tamanho polinomial. O nome tem uma barra porque o modelo é não uniforme: a família pode ser arbitrária, sem nenhum programa que a gere. Isso é mais poderoso do que parece, porque uma família pode codificar uma resposta para cada tamanho de entrada, inclusive respostas que nenhum algoritmo consegue calcular. Por isso P está contido em P/poly trivialmente, e a inclusão que interessa é a outra: se [NP](https://pt.wikipedia.org/wiki/P_versus_NP) estivesse em P/poly, a hierarquia polinomial colapsaria, e é esse teorema, de Karp e Lipton, que transforma cota inferior de circuito em arma contra NP."
+    },
+    {
+      "type": "paragraph",
+      "text": "A profundidade ganha nome próprio quando o fan-in é ilimitado, ou seja, quando uma porta E pode receber cinquenta fios de uma vez. AC0 é a classe das famílias de profundidade constante e tamanho polinomial com fan-in ilimitado, e ela permite NÃO à vontade. Subindo um degrau de profundidade por vez, aparecem AC1, AC2 e assim por diante, todas contidas em NC, a classe dos circuitos de profundidade polilogarítmica e tamanho polinomial, que é o retrato formal do que se pode acelerar com processadores suficientes."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Simplified_AND_gate_circuit_using_diodes.svg/960px-Simplified_AND_gate_circuit_using_diodes.svg.png",
+      "alt": "Circuito de uma porta E feita com dois diodos e um resistor, com as duas entradas à esquerda e a saída à direita",
+      "caption": "Dois diodos e um resistor bastam para uma porta E, e nenhum deles sabe o que é lógica. O que a teoria conta é quantas peças dessas e quantas camadas em série uma função exige quando as entradas chegam todas de uma vez.",
+      "credit": "Wikimedia Commons, porta E simplificada com dois diodos e um resistor, CC0",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Simplified_AND_gate_circuit_using_diodes.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com as duas medidas, a pergunta de Shannon muda de forma. Não é mais quantas portas uma função precisa, e sim qual é o menor tamanho possível para cada profundidade. A paridade responde a essa pergunta de um jeito que ninguém esperava: com profundidade 2, a resposta é exponencial, porque só existem duas camadas e cada mintermo precisa de uma porta; com profundidade logarítmica, a resposta é linear, porque uma árvore de XOR resolve. O custo em portas despenca quando você aceita mais camadas, e é essa troca que o playground mede."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1937",
+          "title": "Shannon e os relés",
+          "text": "A dissertação mostra que circuitos de relés calculam álgebra booleana, e desenhar hardware vira manipular fórmulas."
+        },
+        {
+          "year": "1949",
+          "title": "A contagem de circuitos",
+          "text": "Shannon prova que quase toda função de n bits exige um circuito exponencial, por contagem de funções contra circuitos."
+        },
+        {
+          "year": "1981",
+          "title": "Paridade fora de AC0",
+          "text": "Furst, Saxe e Sipser e, em paralelo, Ajtai provam que profundidade constante e tamanho polinomial não calculam paridade."
+        },
+        {
+          "year": "2011",
+          "title": "Williams e o ACC0",
+          "text": "Ryan Williams separa NEXP de ACC0 combinando diagonalização com uma cota inferior, e quebra um jejum de décadas."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: duas paridades, oito fios e uma cota"
+    },
+    {
+      "type": "paragraph",
+      "text": "O experimento compara duas construções para a mesma função. A paridade por tabela monta um mintermo para cada linha ímpar da tabela verdade e junta tudo numa árvore de OU; é a definição em forma de circuito, e o tamanho explode com n. A paridade balanceada junta os fios em pares com XOR, e cada XOR custa três portas (dois E, um OU) mais as negações que ainda não existem. Com quatro fios, a tabela gasta 35 portas e a árvore gasta 15, ambas com profundidade 6. Com oito fios, a diferença vira abismo: 1031 contra 35."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Two parity circuits, same function, different costs.\ndef xor_size(n):\n    # (a and not b) or (not a and b): 3 gates per xor; the not gates add up to 2 per xor\n    return 5 * (n - 1)\n\n\ndef table_size(n):\n    mintermos = 2 ** (n - 1)\n    return n + mintermos * (n - 1) + (mintermos - 1)\n\n\nfor n in (4, 8, 16, 32):\n    print(f\"n={n:2} tabela={table_size(n):>12} arvore={xor_size(n):>6} \"\n          f\"razao={table_size(n) / xor_size(n):>10.1f}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A tabela de oito fios tem 1031 portas e a árvore tem 35, uma diferença de quase trinta vezes para a mesma função. A profundidade quase não muda, 11 contra 9, o que é o ponto: a tabela compra profundidade baixa com um número absurdo de portas, e a árvore compra portas baratas com um pouco mais de camadas. O que Håstad prova é que esse comércio não tem saída em profundidade constante: para qualquer profundidade fixa d, o tamanho necessário cresce como 2 elevado a n elevado a 1 sobre d menos 1, então não existe família de profundidade constante e tamanho polinomial que calcule paridade."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# The price of constant depth: Håstad's bound for parity at depth d.\ndef cota(n, d):\n    return 2 ** (n ** (1 / (d - 1)))\n\n\nfor n in (8, 64, 256):\n    linha = \" \".join(f\"d={d}: {cota(n, d):>12.0f}\" for d in (2, 3, 4))\n    print(f\"n={n:3} {linha}\")\n\n# At depth 2 the DNF needs one gate per odd row, which is exponential.\nfor n in (4, 8, 12):\n    print(f\"n={n:2} mintermos={2 ** (n - 1):>6} portas={n + 2 ** (n - 1) * (n - 1) + 2 ** (n - 1) - 1}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa deixa a cota visível em três tamanhos. Em profundidade 2, a exigência para 256 fios já é um número com setenta e sete dígitos, e nenhum truque de síntese escapa disso, porque a cota vale para qualquer porta de fan-in ilimitado. Em profundidade 3, o expoente cai para a raiz quadrada, e o número fica menor, mas ainda é exponencial em n. A lição é que profundidade constante não é uma restrição de engenharia que se contorna com mais área: ela é uma barreira matemática."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: síntese, verificação e cotas"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é a síntese de hardware. Quando uma ferramenta escolhe entre uma soma com carry antecipado e uma soma ripple, ela está resolvendo exatamente este problema: fixar o tempo (profundidade) e minimizar a área (tamanho), ou o contrário. As bibliotecas de células e os relatórios de timing falam em caminho crítico, que é a profundidade do circuito depois do mapeamento para a tecnologia."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é a verificação formal. Provar que dois circuitos calculam a mesma função é decidir equivalência de redes, e a técnica que funciona na prática é reduzir a pergunta a SAT e entregar ao solucionador: as duas saídas viram um par de fórmulas, e a diferença vira uma instância que se tenta satisfazer. É a ponte direta com o bloco de lógica computacional."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o desenho de algoritmos paralelos. Uma soma de prefixos, um escalonamento de partículas ou uma multiplicação de matrizes em GPU são avaliados por profundidade e trabalho, e a pergunta é sempre se existe versão em NC. Quando alguém diz que certo problema é inerentemente sequencial, a afirmação formal é que ele não está em NC, e provar isso é ainda mais difícil do que provar cota inferior de circuito para NP."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é o motivo de a área estar travada há décadas. As cotas inferiores conhecidas usam restrições fortes (profundidade constante, monotonicidade, fan-in limitado), e as tentativas de estender sofrem com duas barreiras provadas: a relativização e as provas naturais de Razborov e Rudich. Saber que as barreiras existem muda a expectativa: quem promete resolver P contra NP com uma ideia simples não leu o suficiente."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre circuitos"
+    },
+    {
+      "type": "paragraph",
+      "text": "O modelo é simples de enunciar e fácil de confundir. As quatro confusões abaixo aparecem em prova, em entrevista e em reunião de arquitetura, e a primeira é a que mais estraga decisão de projeto."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Circuito pequeno quer dizer algoritmo rápido\". Não quer. A família é não uniforme e pode não ter gerador; para virar programa, precisa de uma família uniforme, computável em tempo polinomial. P/poly é um modelo de custo, não de executabilidade.",
+        "\"Profundidade é o número de linhas do desenho\". Profundidade é o caminho mais longo em portas, e um desenho pode ter dez linhas com caminho de três. O que conta é a distância entre a entrada e a saída, não a estética do esquema.",
+        "\"AC0 é o conjunto dos circuitos sem NÃO\". AC0 permite NÃO em qualquer lugar; o que ele limita é a profundidade constante e o fan-in ilimitado. A confusão vem do fato de que negações podem ser empurradas para as entradas sem mudar a classe.",
+        "\"Se NP estivesse em P/poly, P seria igual a NP\". A implicação conhecida é outra: NP em P/poly colapsa a hierarquia polinomial para o segundo nível. É forte o bastante para provar que uma cota inferior superpolinomial para NP separaria as classes, mas não é a igualdade."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é sobre o que a medida compra. Tamanho e profundidade não dizem se o problema é difícil no sentido de NP; dizem quanto custa a função em portas e camadas. Quando as duas perguntas se encontram, é porque alguém perguntou se uma família de circuitos pequenos poderia decidir uma linguagem NP, e a resposta hoje é ninguém sabe. Saber que não se sabe, e por quais barreiras, é o estado da arte."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o analisador em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground guarda um circuito como uma lista de portas com fios nomeados: a i-ésima entrada é e seguido do índice, e a j-ésima porta é p seguido do índice. `porta` cria a porta, `nao` tem uma otimização que vale a pena notar (negação de negação devolve o fio original, então o construtor não empilha dois NÃO), e `avaliar` percorre as portas na ordem de criação, que já é topológica por construção."
+    },
+    {
+      "type": "paragraph",
+      "text": "`niveis` é o coração da medida: entrada tem nível zero, e cada porta tem nível igual a um mais o maior nível das suas entradas. `profundidade` devolve o maior nível, `porNivel` conta quantas portas há em cada camada, e `caminhoCritico` desce da saída até uma entrada pelo pai de maior nível, provando que a conta corresponde a um caminho de verdade. `verificaParidade` avalia todas as 2 elevado a n entradas e confere a paridade esperada, o que transforma a construção em teste, não em desenho."
+    },
+    {
+      "type": "paragraph",
+      "text": "As duas construções são `paridadeTabela`, que monta um mintermo por linha ímpar e junta com uma árvore de OU, e `paridadeBalanceada`, que junta os fios em pares com XOR. `cotaHåstad` fecha o raciocínio com a expressão assintótica. Comece medindo as duas para quatro fios, depois para oito, e observe a razão entre os tamanhos crescer enquanto a profundidade quase não muda. Depois mexa em `cotaHåstad` para profundidade 2 e veja o número explodir: é a diferença entre uma barreira de engenharia e uma barreira matemática."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "família de circuitos",
+          "text": "Um circuito para cada tamanho de entrada. Uma função booleana é decidida por uma família, não por um circuito só, porque n muda."
+        },
+        {
+          "term": "profundidade",
+          "text": "O comprimento do caminho mais longo entre uma entrada e a saída. Mede o tempo quando as portas de uma mesma camada rodam em paralelo."
+        },
+        {
+          "term": "fan-in ilimitado",
+          "text": "Porta que recebe quantos fios quiser, sem custo extra. É o que define AC0 e o que torna a cota de Håstad surpreendente."
+        },
+        {
+          "term": "P/poly",
+          "text": "Famílias de tamanho polinomial, sem exigir que um programa as gere. Modelo não uniforme, mais poderoso que P e ligado ao colapso da hierarquia."
+        },
+        {
+          "term": "AC0",
+          "text": "Profundidade constante, fan-in ilimitado e tamanho polinomial. Contém soma e multiplicação de bits, mas não contém paridade."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Claude Shannon",
+          "years": "1916-2001",
+          "role": "Ligou relés a álgebra booleana",
+          "text": "A dissertação de 1937 mostrou que circuitos de relés calculam lógica, e o artigo de 1949 provou por contagem que quase toda função exige circuito exponencial."
+        },
+        {
+          "name": "Oleg Lupanov",
+          "years": "1932-2006",
+          "role": "Fechou a conta do tamanho",
+          "text": "Construiu circuitos de tamanho próximo de 2 elevado a n dividido por n, mostrando que a cota da contagem de Shannon era quase justa."
+        },
+        {
+          "name": "Johan Håstad",
+          "years": "n. 1960",
+          "role": "Provou a cota justa da paridade",
+          "text": "Em 1986 deu o limite exponencial para paridade em profundidade constante, com o lema de troca que virou ferramenta padrão em cotas inferiores."
+        },
+        {
+          "name": "Ryan Williams",
+          "years": "n. 1979",
+          "role": "Quebrou o jejum de ACC0",
+          "text": "Em 2011 separou NEXP de ACC0 combinando diagonalização com uma cota inferior, o primeiro avanço do tipo em décadas."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Circuitos Lógicos - Aula 01 - Introdução aos Circuitos Lógicos",
+      "youtubeId": "b7M-vyDRZy8"
+    },
+    {
+      "type": "callout",
+      "title": "A troca que não fecha",
+      "text": "Em profundidade 2, paridade de n fios precisa de 2 elevado a n menos 1 mintermos, cada um com n menos 1 portas E. Em profundidade logarítmica, uma árvore de XOR resolve com 5 vezes n menos 1 portas. A troca entre profundidade e tamanho é real e mensurável, e o que Håstad prova é que ela tem um piso: em profundidade constante, o tamanho é exponencial, por mais portas que você possa comprar."
+    }
   ]
 }

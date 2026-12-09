@@ -102,7 +102,13 @@ export interface FieldMeta {
  * `benchmark-e-perfil` + `algoritmos-em-c` fecha o campo medindo antes de otimizar
  * e reconstruindo hash, heap e BFS em C com dono explícito de memória. O campo
  * segue a promessa do título — em C primeiro, depois em Python — em cada
- * `predecessor` e cada `aiLab`. O atlas fecha a rodada com 308 blocos.
+ * `predecessor` e cada `aiLab`. B31 fecha `c10` em doze blocos: `kolmogorov-e-compressao`
+ * mede a informação de um objeto só (o menor programa que o imprime) e
+ * `circuitos-e-complexidade` troca a máquina sequencial pelo circuito, medindo
+ * trabalho em portas e tempo em profundidade. Os dois entram entre
+ * `logica-computacional` e `teoria-da-informacao`, e o campo inteiro ganhou
+ * `predecessor`, `aiLab` e um `rebuild` em JS por bloco. O atlas fecha a rodada
+ * com 310 blocos.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -563,7 +569,20 @@ export const FIELDS: FieldMeta[] = [
     level: 'core',
     unlockAfter: ['c3'],
     icon: '♾️',
-    blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade', 'reducoes-chomsky', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'teoria-da-informacao'],
+    blockIds: [
+      'linguagens-regulares',
+      'gramaticas-livres',
+      'maquinas-turing',
+      'computabilidade',
+      'reducoes-chomsky',
+      'complexidade-pnp',
+      'np-completude',
+      'aleatoriedade-aproximacao',
+      'logica-computacional',
+      'kolmogorov-e-compressao',
+      'circuitos-e-complexidade',
+      'teoria-da-informacao'
+    ],
     pt: {
       name: 'Campo 14 — Teoria',
       tagline: 'Autômatos, Turing, computabilidade, P vs NP: os limites da máquina.',

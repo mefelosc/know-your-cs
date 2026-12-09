@@ -124,7 +124,7 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'limites', from: 3, to: 5, pt: { name: 'Limites e reduções', tagline: 'Onde a máquina para e como a dureza viaja entre problemas.' }, en: { name: 'Limits and reductions', tagline: 'Where the machine stops and how hardness travels between problems.' } },
     { id: 'complexidade', from: 5, to: 8, pt: { name: 'Complexidade', tagline: 'P, NP e o preço de decidir, aproximar e sortear.' }, en: { name: 'Complexity', tagline: 'P, NP and the price of deciding, approximating and sampling.' } },
     { id: 'logica', from: 8, to: 9, pt: { name: 'Lógica computacional', tagline: 'SAT, SMT e prova assistida por máquina.' }, en: { name: 'Computational logic', tagline: 'SAT, SMT and machine-checked proof.' } },
-    { id: 'informacao', from: 9, to: 10, pt: { name: 'Teoria da informação', tagline: 'Entropia, redundância e o limite da compressão.' }, en: { name: 'Information theory', tagline: 'Entropy, redundancy and the compression limit.' } },
+    { id: 'informacao', from: 9, to: 12, pt: { name: 'Informação e custo', tagline: 'Três medidas do mesmo objeto: o menor programa, o custo em portas e a entropia da fonte.' }, en: { name: 'Information and cost', tagline: 'Three measures of the same object: the shortest program, the gate count and the source entropy.' } },
   ],
   c8: [
     { id: 'traducao', from: 0, to: 3, pt: { name: 'Sintaxe, árvore e bytecode', tagline: 'Reconhecer, interpretar e executar símbolos.' }, en: { name: 'Syntax, tree and bytecode', tagline: 'Recognise, interpret and execute symbols.' } },

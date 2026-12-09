@@ -42,6 +42,7 @@ V3_TOPICS = {
     "arvore-das-linguagens",
     "calculadora-maquina-de-pilha",
     "circuito-integrado",
+    "circuitos-e-complexidade",
     "cobol-lisp-algol",
     "compilador-vs-interpretador",
     "da-tecla-ao-pixel",
@@ -311,6 +312,7 @@ V3_TOPICS = {
     # B12–B14: logica-digital fechado em quinze blocos (Parte 1).
     "barramentos-e-buffers",
     "karnaugh-minimizacao",
+    "kolmogorov-e-compressao",
     "memoria-associativa",
     "portas-universais",
     # B15–B17: programa-armazenado fechado em treze blocos (Parte 1 inteira).

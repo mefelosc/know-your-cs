@@ -5247,22 +5247,340 @@
     "layer": 5,
     "kind": "teoria",
     "part": 3,
-    "era": "1956"
+    "era": "1956",
+    "asOf": "2026-12",
+    "mathJustInTime": [
+      "contagem-e-combinatoria"
+    ],
+    "predecessor": {
+      "era": "1943",
+      "before": {
+        "pt": "Descrever um padrão era montar um circuito de neurônios artificiais à mão, como McCulloch e Pitts fizeram em 1943: cada caso do padrão virava uma ligação, e a lista crescia em folhas separadas.",
+        "en": "Describing a pattern meant wiring a network of artificial neurons by hand, as McCulloch and Pitts did in 1943: each case of the pattern became one connection, and the list grew on separate sheets."
+      },
+      "pain": {
+        "pt": "Ninguém sabia dizer quando a lista estava completa nem quando um padrão exigia memória. O mesmo autômato aparecia em duas folhas com transições diferentes, e o caso de erro era sempre o último a ser escrito.",
+        "en": "Nobody could say when the list was complete, or when a pattern needed memory. The same automaton appeared on two sheets with different transitions, and the error case was always the last one written."
+      },
+      "invention": {
+        "pt": "Kleene deu nome e álgebra ao que já existia: expressão regular de um lado, autômato finito do outro, e a prova de que os dois descrevem a mesma classe. O lema do bombeamento fechou a conta pelo avesso, mostrando quando nenhum número finito de estados resolve.",
+        "en": "Kleene gave a name and an algebra to what already existed: regular expression on one side, finite automaton on the other, and a proof that both describe the same class. The pumping lemma closed the account from the other end, showing when no finite number of states is enough."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Duas máquinas e a palavra que as separa",
+        "en": "Two machines and the word that separates them"
+      },
+      "prompt": {
+        "pt": "Implemente `aceita`, `palavras`, `primeiraDiferenca`, `bombeia` e `mantem`. O `PAR` aceita quantidade par de zeros e o `MOD3` aceita quantidade divisível por três: a busca em ordem curta acha `00` como primeira divergência e, como as duas máquinas concordam até o tamanho 4, isso não as torna equivalentes. O bombeamento entra como teste executável do lema, não como prova.",
+        "en": "Implement `aceita`, `palavras`, `primeiraDiferenca`, `bombeia` and `mantem`. `PAR` accepts an even number of zeros and `MOD3` a multiple of three: the shortlex search finds `00` as the first disagreement and, since the two machines agree up to size 4, that does not make them equivalent. The pumping step enters as an executable test of the lemma, not as a proof."
+      },
+      "starterCode": "// afd.js: duas máquinas e a primeira palavra que as separa.\n\nconst PAR = {\n  alfabeto: ['0', '1'],\n  inicial: 'par',\n  finais: ['par'],\n  delta: {\n    par: { '0': 'impar', '1': 'par' },\n    impar: { '0': 'par', '1': 'impar' }\n  }\n};\n\nconst MOD3 = {\n  alfabeto: ['0', '1'],\n  inicial: 'r0',\n  finais: ['r0'],\n  delta: {\n    r0: { '0': 'r1', '1': 'r0' },\n    r1: { '0': 'r2', '1': 'r1' },\n    r2: { '0': 'r0', '1': 'r2' }\n  }\n};\n\nfunction aceita(afd, palavra) {\n  // TODO: comece em afd.inicial, siga afd.delta por símbolo e confira os finais.\n  return false;\n}\n\nfunction palavras(afd, n) {\n  // TODO: a lista cresce por tamanho: '' e depois cada palavra com um símbolo a mais.\n  return [''];\n}\n\nfunction primeiraDiferenca(a, b, n) {\n  // TODO: percorra palavras(a, n) na ordem e devolva a primeira que discorda.\n  return null;\n}\n\nfunction bombeia(palavra, i, n) {\n  // TODO: prefixo, o caractere da posição i repetido n vezes, e o sufixo.\n  return palavra;\n}\n\nfunction mantem(afd, palavra, i, limite) {\n  // TODO: teste bombeia(...) para todo n de 0 a limite.\n  return false;\n}\n",
+      "solutionCheck": "`aceita(PAR, '00')` é `true` e `primeiraDiferenca(PAR, MOD3, 4)` devolve `00`; `palavras(PAR, 2)` tem 7 palavras e `bombeia('011', 1, 3)` devolve `01111`. `mantem(PAR, '000', 1, 3)` é `true` porque repetir o zero central mantém a paridade, e `mantem(MOD3, '000', 1, 3)` é `false` porque 2 e 4 não são múltiplos de 3.",
+      "tests": [
+        {
+          "name": "máquina de paridade aceita dois zeros",
+          "input": "aceita(PAR, '00')",
+          "expected": "true"
+        },
+        {
+          "name": "máquina de paridade rejeita um zero",
+          "input": "aceita(PAR, '0')",
+          "expected": "false"
+        },
+        {
+          "name": "três zeros caem no resto zero",
+          "input": "aceita(MOD3, '000')",
+          "expected": "true"
+        },
+        {
+          "name": "até tamanho dois há sete palavras",
+          "input": "palavras(PAR, 2).length",
+          "expected": "7"
+        },
+        {
+          "name": "a primeira divergência entre par e mod 3 é 00",
+          "input": "primeiraDiferenca(PAR, MOD3, 4)",
+          "expected": "\"00\""
+        },
+        {
+          "name": "a mesma máquina não diverge de si mesma",
+          "input": "primeiraDiferenca(PAR, PAR, 3)",
+          "expected": "null"
+        },
+        {
+          "name": "bombear três vezes dobra a corrida",
+          "input": "bombeia('011', 1, 3)",
+          "expected": "\"01111\""
+        },
+        {
+          "name": "bombear zero vezes apaga o caractere",
+          "input": "bombeia('abc', 1, 0)",
+          "expected": "\"ac\""
+        },
+        {
+          "name": "paridade sobrevive ao bombeamento do um central",
+          "input": "mantem(PAR, '0110', 1, 3)",
+          "expected": "true"
+        },
+        {
+          "name": "mod 3 não sobrevive ao mesmo bombeamento",
+          "input": "mantem(MOD3, '0110', 1, 3)",
+          "expected": "false"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "o-automato-finito-e-a-memoria-que-cabe-no-bolso",
+      "goal": {
+        "pt": "Transformar a intuição de regex em definição operacional: a IA deve exigir a tupla do autômato, o estado depois de cada símbolo e a conta de estados antes de aceitar qualquer resposta sobre o que a linguagem aceita.",
+        "en": "Turn regex intuition into an operational definition: the AI must demand the automaton tuple, the state after each symbol and the state count before accepting any answer about what the language accepts."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de expressão regular de biblioteca nem de backtracking sem avisar. Quero montar o DFA de uma linguagem pequena com você: primeiro a tupla, depois a tabela de transição, depois o estado alcançado símbolo a símbolo. No fim, me peça para provar com o bombeamento que 0 elevado a n 1 elevado a n não cabe em nenhum DFA, e recuse a resposta se eu não disser quantos estados eu teria.",
+        "en": "I have studied: {blocos}. Do not bring up library regular expressions or backtracking without warning. I want to build the DFA for a small language with you: first the tuple, then the transition table, then the state reached symbol by symbol. At the end, make me prove with the pumping lemma that 0 to the n 1 to the n fits no DFA, and refuse my answer if I do not say how many states I would need."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA chama de DFA um `re.match` que aceita substring no meio. Pergunte se o autômato precisa consumir a palavra inteira e por que a busca muda a classe.",
+          "Ela afirma que a linguagem 0^n1^n é regular porque a regex parece simples. Peça a contagem de estados e o bombeamento, nessa ordem.",
+          "Quando você pede o NFA, ela devolve o DFA direto e esconde a conversão por subconjunto. Peça os dois e a conta de estados que dobra."
+        ],
+        "en": [
+          "The AI calls a `re.match` that accepts a substring in the middle a DFA. Ask whether the automaton must consume the whole word and why the search changes the class.",
+          "It claims 0^n1^n is regular because the regex looks simple. Ask for the state count and the pumping step, in that order.",
+          "When you ask for the NFA, it hands you the DFA directly and hides the subset construction. Ask for both and for the state count that doubles."
+        ]
+      },
+      "verifyCommand": "node -e \"const par=(s)=>{let n=0;for(const c of s)if(c==='0')n+=1;return n%2===0};console.log(par('00'),par('0'),par('0110'))\""
+    }
   },
   "maquinas-turing": {
     "layer": 5,
     "kind": "teoria",
     "part": 3,
-    "era": "1936"
+    "era": "1936",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1931",
+      "before": {
+        "pt": "Computar era o que um funcionário fazia com lápis, papel e uma lista de regras. Gödel e Church já tinham funções recursivas e cálculo lambda, mas os dois descreviam o resultado, não a máquina que chega nele.",
+        "en": "Computing was what a clerk did with pencil, paper and a list of rules. Gödel and Church already had recursive functions and lambda calculus, but both described the result, not the machine that reaches it."
+      },
+      "pain": {
+        "pt": "Sem um modelo de máquina não havia como provar que um problema não tem solução por procedimento nenhum. Cada tentativa de impossibilidade virava filosofia, e a comunidade não tinha onde apoiar a régua.",
+        "en": "Without a machine model there was no way to prove that a problem has no procedural solution. Every impossibility attempt turned into philosophy, and the community had nothing to rest the ruler on."
+      },
+      "invention": {
+        "pt": "Turing desenhou a máquina mais chata possível, fita, cabeça e tabela, e com ela fez duas coisas: definiu procedimento efetivo e mostrou que a mesma máquina pode ler o código de outra. A universalidade é o que transforma uma definição em limite, porque agora dá para perguntar se um programa para.",
+        "en": "Turing drew the dullest possible machine, tape, head and table, and did two things with it: he defined effective procedure and showed that the same machine can read another machine's code. Universality is what turns a definition into a limit, because now one can ask whether a program halts."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A fita que anda: passo, parada e contagem de passos",
+        "en": "The tape that moves: step, halt and step counting"
+      },
+      "prompt": {
+        "pt": "Implemente `leitura`, `passo`, `executa` e `texto` para a máquina de fita. `INCREMENTA` soma um em unário e `PARIDADE` aceita só a quantidade par de uns. O ponto do exercício é a diferença entre parar por estado final e parar por falta de regra: as duas coisas encerram a execução, e só a primeira é aceitação.",
+        "en": "Implement `leitura`, `passo`, `executa` and `texto` for the tape machine. `INCREMENTA` adds one in unary and `PARIDADE` accepts only an even number of ones. The point of the exercise is the difference between halting in a final state and halting because no rule applies: both end the run, and only the first is acceptance."
+      },
+      "starterCode": "// fita.js: a fita que anda, o programa que para.\n\nconst BRANCO = '_';\nconst ACEITA = ['qf'];\n\nconst INCREMENTA = {\n  q0: { '1': ['1', 'D', 'q0'], _: ['1', 'D', 'qf'] }\n};\n\nconst PARIDADE = {\n  q0: { '1': ['1', 'D', 'q1'], _: ['_', 'D', 'qf'] },\n  q1: { '1': ['1', 'D', 'q0'], _: ['_', 'D', 'qn'] }\n};\n\nfunction cria(programa, fita, finais) {\n  return { programa, fita: fita.split(''), cabeca: 0, estado: 'q0', finais: finais || ACEITA, passos: 0 };\n}\n\nfunction leitura(maquina) {\n  // TODO: branco quando a cabeça cai fora da fita.\n  return BRANCO;\n}\n\nfunction passo(maquina) {\n  // TODO: leia a regra, escreva o símbolo, ande e troque de estado; sem regra, false.\n  return false;\n}\n\nfunction executa(maquina, limite) {\n  // TODO: rode até o estado final, até travar ou até o limite de passos.\n  return { estado: maquina.estado, fita: texto(maquina), passos: maquina.passos, parou: false };\n}\n\nfunction texto(maquina) {\n  // TODO: junte a fita e tire os brancos das duas pontas.\n  return '';\n}\n",
+      "solutionCheck": "`executa(cria(INCREMENTA, '111'), 20).fita` devolve `1111` em 4 passos, e `executa(cria(PARIDADE, '11'), 20).parou` é `true` com 3 passos, enquanto `'111'` termina em `qn` com `parou` falso. `leitura` de fita vazia devolve `_`, e `texto` corta os brancos das pontas.",
+      "tests": [
+        {
+          "name": "a fita nasce com a entrada",
+          "input": "cria(INCREMENTA, '111').fita.join('')",
+          "expected": "\"111\""
+        },
+        {
+          "name": "somar um em unário escreve mais um 1",
+          "input": "executa(cria(INCREMENTA, '111'), 20).fita",
+          "expected": "\"1111\""
+        },
+        {
+          "name": "somar um custa quatro passos",
+          "input": "executa(cria(INCREMENTA, '111'), 20).passos",
+          "expected": "4"
+        },
+        {
+          "name": "paridade par aceita dois uns",
+          "input": "executa(cria(PARIDADE, '11'), 20).parou",
+          "expected": "true"
+        },
+        {
+          "name": "paridade ímpar para em qn",
+          "input": "executa(cria(PARIDADE, '111'), 20).estado",
+          "expected": "\"qn\""
+        },
+        {
+          "name": "paridade par gasta três passos",
+          "input": "executa(cria(PARIDADE, '11'), 20).passos",
+          "expected": "3"
+        },
+        {
+          "name": "fita vazia lê branco",
+          "input": "leitura(cria(PARIDADE, ''))",
+          "expected": "\"_\""
+        },
+        {
+          "name": "somar um em fita vazia dá 1",
+          "input": "executa(cria(INCREMENTA, ''), 10).fita",
+          "expected": "\"1\""
+        },
+        {
+          "name": "o limite de passos interrompe a execução",
+          "input": "executa(cria(INCREMENTA, '1111'), 2).passos",
+          "expected": "2"
+        },
+        {
+          "name": "texto corta os brancos das pontas",
+          "input": "texto({ fita: ['_', '1', '1', '_'] })",
+          "expected": "\"11\""
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "a-fita-e-a-definicao-operacional-de-computavel",
+      "goal": {
+        "pt": "Obrigar a IA a executar a máquina antes de falar de tese: cada resposta deve vir com fita, cabeça, estado e a regra que disparou, para a definição deixar de ser frase decorada.",
+        "en": "Force the AI to run the machine before talking about the thesis: every answer comes with tape, head, state and the rule that fired, so the definition stops being a memorised sentence."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de máquina de Turing não determinística nem de redução sem avisar. Quero simular uma fita que soma um em unário com você, passo por passo, dizendo fita, cabeça e estado depois de cada regra. Depois me peça a versão universal e me faça explicar por que ler o código de outra máquina não é trapaça.",
+        "en": "I have studied: {blocos}. Do not bring up nondeterministic Turing machines or reductions without warning. I want to simulate a tape that adds one in unary with you, step by step, stating tape, head and state after each rule. Then ask me for the universal version and make me explain why reading another machine's code is not cheating."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA diz que a fita é infinita e por isso a máquina resolve qualquer coisa. Infinito é espaço, não tempo: peça quantos passos até parar.",
+          "Ela trata parar e aceitar como sinônimos. Peça a diferença entre travar sem regra e chegar ao estado final, com um caso de cada.",
+          "Quando você pergunta o que a máquina universal faz, ela descreve um computador moderno. Peça a codificação da máquina na fita, símbolo por símbolo."
+        ],
+        "en": [
+          "The AI says the tape is infinite and therefore the machine solves anything. Infinite is space, not time: ask how many steps until it halts.",
+          "It treats halting and accepting as synonyms. Ask for the difference between getting stuck with no rule and reaching the final state, with one case each.",
+          "When you ask what the universal machine does, it describes a modern computer. Ask for the encoding of the machine on the tape, symbol by symbol."
+        ]
+      },
+      "verifyCommand": "node -e \"const f=(s)=>{let i=0;while(s[i]==='1')i+=1;return s.slice(0,i)+'1'+s.slice(i)};console.log(f('111'),f(''))\""
+    }
   },
   "complexidade-pnp": {
     "layer": 5,
     "kind": "teoria",
     "part": 3,
     "era": "1971",
+    "asOf": "2026-12",
     "mathJustInTime": [
       "big-o"
-    ]
+    ],
+    "predecessor": {
+      "era": "1965",
+      "before": {
+        "pt": "Complexidade era contar passos de uma máquina específica. Um algoritmo era rápido ou lento conforme o computador e a linguagem, e não havia vocabulário para comparar dois problemas em vez de dois programas.",
+        "en": "Complexity was counting steps of one specific machine. An algorithm was fast or slow depending on the computer and the language, and there was no vocabulary for comparing two problems instead of two programs."
+      },
+      "pain": {
+        "pt": "Sem classes, dizer que um problema era difícil significava dizer que ninguém tinha achado um algoritmo rápido. A fronteira entre o tratável e o intratável era folclore, e o mesmo problema era chamado de fácil e de impossível em departamentos diferentes.",
+        "en": "Without classes, calling a problem hard meant saying nobody had found a fast algorithm. The border between tractable and intractable was folklore, and the same problem was called easy and impossible in different departments."
+      },
+      "invention": {
+        "pt": "Cobham e Edmonds fixaram a régua no polinômio, Cook mostrou que SAT carrega todo o NP e Karp espalhou a dureza por vinte e um problemas. A pergunta virou uma igualdade entre duas classes, com prêmio de um milhão e meio século de tentativas.",
+        "en": "Cobham and Edmonds fixed the ruler at the polynomial, Cook showed that SAT carries all of NP and Karp spread the hardness across twenty-one problems. The question became an equality between two classes, with a million-dollar prize and half a century of attempts."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "2-SAT em tempo linear: implicação, componente e valoração",
+        "en": "2-SAT in linear time: implication, component and assignment"
+      },
+      "prompt": {
+        "pt": "Implemente `negar`, `grafo`, `ordemPost`, `componentes`, `satisfaz2`, `valoracao` e `avalia`. Cada cláusula `(p ou q)` vira duas implicações, e a fórmula é satisfatível exatamente quando nenhuma variável cai junto com o seu oposto na mesma componente. A graça do exercício é que ele decide uma instância de SAT sem tentar atribuição nenhuma, em tempo linear no tamanho da fórmula.",
+        "en": "Implement `negar`, `grafo`, `ordemPost`, `componentes`, `satisfaz2`, `valoracao` and `avalia`. Every clause `(p or q)` becomes two implications, and the formula is satisfiable exactly when no variable lands in the same component as its opposite. The point of the exercise is that it decides a SAT instance without trying any assignment, in time linear in the size of the formula."
+      },
+      "starterCode": "// dois-sat.js: satisfatibilidade em tempo linear, por componentes.\n\nfunction negar(literal) {\n  // TODO: 'a' vira '!a' e '!a' vira 'a'.\n  return literal;\n}\n\nfunction grafo(clausulas) {\n  // TODO: para (p ou q), ligue !p -> q e !q -> p; todo literal vira nó.\n  return new Map();\n}\n\nfunction ordemPost(g) {\n  // TODO: busca em profundidade iterativa, empilhando ao terminar.\n  return [];\n}\n\nfunction componentes(g) {\n  // TODO: Kosaraju: ordem de término no grafo invertido.\n  return new Map();\n}\n\nfunction satisfaz2(clausulas) {\n  // TODO: falso quando um literal e o seu oposto caem na mesma componente.\n  return false;\n}\n\nfunction valoracao(clausulas) {\n  // TODO: verdadeiro quando a componente do literal vem depois da do oposto.\n  return {};\n}\n\nfunction avalia(clausulas, valoracao) {\n  // TODO: toda cláusula precisa fechar com esta valoração.\n  return false;\n}\n",
+      "solutionCheck": "`satisfaz2([['a','b'],['!a','b']])` é `true` e a valoração devolvida por `valoracao` fecha as duas cláusulas em `avalia`. `[['a','a'],['!a','!a']]` força a e !a para a mesma componente e `satisfaz2` devolve `false`. `grafo([['a','b']])` tem quatro nós e `!a` aponta para `b`.",
+      "tests": [
+        {
+          "name": "a fórmula com b comum é satisfatível",
+          "input": "satisfaz2([['a', 'b'], ['!a', 'b']])",
+          "expected": "true"
+        },
+        {
+          "name": "a valoração devolvida fecha a fórmula",
+          "input": "avalia([['a', 'b'], ['!a', 'b']], valoracao([['a', 'b'], ['!a', 'b']]))",
+          "expected": "true"
+        },
+        {
+          "name": "a e não a juntos são insatisfatíveis",
+          "input": "satisfaz2([['a', 'a'], ['!a', '!a']])",
+          "expected": "false"
+        },
+        {
+          "name": "fórmula vazia é satisfatível",
+          "input": "satisfaz2([])",
+          "expected": "true"
+        },
+        {
+          "name": "a valoração da fórmula vazia é vazia",
+          "input": "valoracao([])",
+          "expected": "{}"
+        },
+        {
+          "name": "quatro cláusulas contraditórias não têm solução",
+          "input": "satisfaz2([['a', 'b'], ['a', '!b'], ['!a', 'b'], ['!a', '!b']])",
+          "expected": "false"
+        },
+        {
+          "name": "duas variáveis viram quatro nós",
+          "input": "componentes(grafo([['a', 'b']])).size",
+          "expected": "4"
+        },
+        {
+          "name": "não a implica b",
+          "input": "grafo([['a', 'b']]).get('!a')",
+          "expected": "[\"b\"]"
+        },
+        {
+          "name": "a avaliação rejeita valoração que deixa cláusula aberta",
+          "input": "avalia([['a', 'b']], { a: false, b: false })",
+          "expected": "false"
+        },
+        {
+          "name": "a avaliação aceita uma cláusula fechada",
+          "input": "avalia([['a', 'b']], { a: false, b: true })",
+          "expected": "true"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "a-classe-mede-o-problema-nao-o-programa",
+      "goal": {
+        "pt": "Separar problema de algoritmo na conversa: a IA deve dizer qual é a instância, qual é o certificado e qual é a máquina antes de usar a palavra difícil.",
+        "en": "Keep problem and algorithm apart in the conversation: the AI must say what the instance is, what the certificate is and what the machine is before using the word hard."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de P versus NP como conjectura antes de definir as duas classes com máquina e limite. Quero classificar três problemas pequenos com você: para cada um, o certificado, o verificador e o tempo de cada lado. Se eu chamar NP de não polinomial, me faça refazer a definição com um exemplo de problema em NP que tem algoritmo polinomial.",
+        "en": "I have studied: {blocos}. Do not bring up P versus NP as a conjecture before defining both classes with a machine and a bound. I want to classify three small problems with you: for each one, the certificate, the checker and the time on each side. If I call NP non-polynomial, make me redo the definition with an example of a problem in NP that does have a polynomial algorithm."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA diz que NP é o conjunto dos problemas sem algoritmo polinomial. NP é o dos verificáveis em tempo polinomial: peça a definição e um contraexemplo, como 2-SAT.",
+          "Ela responde que P diferente de NP é quase certo. Peça o que foi provado e o que é conjectura, separando as duas colunas.",
+          "Quando você pergunta por PSPACE, ela trata como sinônimo de NP. Peça um problema que está em PSPACE e não se sabe se está em NP, e outro no sentido contrário."
+        ],
+        "en": [
+          "The AI says NP is the set of problems with no polynomial algorithm. NP is the set of those checkable in polynomial time: ask for the definition and a counterexample, such as 2-SAT.",
+          "It answers that P is almost certainly different from NP. Ask what has been proved and what is conjecture, keeping the two columns apart.",
+          "When you ask about PSPACE, it treats it as a synonym for NP. Ask for one problem in PSPACE not known to be in NP, and one the other way."
+        ]
+      },
+      "verifyCommand": "node -e \"const cls=[['a','b'],['a','!b'],['!a','b'],['!a','!b']];let ok=0;for(let m=0;m<4;m++){const v={a:!!(m&1),b:!!(m&2)};if(cls.every(c=>c.some(l=>l[0]==='!'?!v[l.slice(1)]:v[l])))ok+=1}console.log(ok,2**20)\""
+    }
   },
   "sintaxe-gramaticas": {
     "layer": 5,
@@ -7878,19 +8196,347 @@
     }
   },
   "aleatoriedade-aproximacao": {
+    "layer": 5,
+    "kind": "teoria",
+    "part": 3,
+    "era": "1977",
+    "asOf": "2026-12",
     "mathJustInTime": [
       "prob-estatistica"
-    ]
+    ],
+    "predecessor": {
+      "era": "1971",
+      "before": {
+        "pt": "Ou o algoritmo era exato e provadamente correto, ou não entrava. Sorteio era coisa de simulação numérica, não de decisão, e um algoritmo que errava com probabilidade pequena era tratado como errado.",
+        "en": "Either the algorithm was exact and provably correct, or it did not ship. Randomness belonged to numerical simulation, not to decision, and an algorithm that erred with small probability was treated as wrong."
+      },
+      "pain": {
+        "pt": "Problemas exatos e caros ficavam sem saída: primalidade em número grande, corte mínimo em grafo enorme, verificação de identidade de polinômios. O projeto ou pagava o custo exponencial, ou desistia do problema.",
+        "en": "Exact and expensive problems had no way out: primality for large numbers, minimum cut in a huge graph, polynomial identity checking. The project either paid the exponential cost or gave up on the problem."
+      },
+      "invention": {
+        "pt": "Solovay e Strassen, Rabin e Miller mostraram que o sorteio dirigido decide com erro controlado, e a amplificação transforma erro de meio em erro desprezível repetindo a experiência. Las Vegas e Monte Carlo ganharam nome, e a aproximação virou o terceiro caminho entre o exato e o impossível.",
+        "en": "Solovay and Strassen, Rabin and Miller showed that guided sampling decides with controlled error, and amplification turns an error of one half into a negligible one by repeating the trial. Las Vegas and Monte Carlo got names, and approximation became the third road between the exact and the impossible."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Monte Carlo com semente fixa e a conta da amplificação",
+        "en": "Monte Carlo with a fixed seed and the amplification arithmetic"
+      },
+      "prompt": {
+        "pt": "Implemente `lcg`, `dentro`, `pi`, `erroApos` e `repeticoes`. O gerador é determinístico de propósito: com semente fixa a estimativa de pi é reproduzível, e é isso que permite usar Monte Carlo em teste. Depois faça a conta que transforma um erro de 0,5 em um erro de 1%: sete repetições, e o custo cresce linearmente no número de repetições, enquanto o erro cai exponencialmente.",
+        "en": "Implement `lcg`, `dentro`, `pi`, `erroApos` and `repeticoes`. The generator is deterministic on purpose: with a fixed seed the pi estimate is reproducible, and that is what makes Monte Carlo usable in tests. Then do the arithmetic that turns an error of 0.5 into an error of 1%: seven repetitions, with cost growing linearly in repetitions while the error falls exponentially."
+      },
+      "starterCode": "// monte-carlo.js: sorteio com semente e a conta da amplificação.\n\nfunction lcg(semente) {\n  // TODO: estado = (1664525 * estado + 1013904223) % 4294967296, dividido por 2^32.\n  return function () {\n    return 0;\n  };\n}\n\nfunction dentro(x, y) {\n  // TODO: o ponto cai no círculo unitário quando x^2 + y^2 <= 1.\n  return false;\n}\n\nfunction pi(amostras, semente) {\n  // TODO: conte os pontos dentro e multiplique por quatro.\n  return 0;\n}\n\nfunction erroApos(p, k) {\n  // TODO: p elevado a k, arredondado a nove casas.\n  return 0;\n}\n\nfunction repeticoes(p, alvo) {\n  // TODO: multiplique o erro por p até caber no alvo e conte as repetições.\n  return 0;\n}\n",
+      "solutionCheck": "`pi(4000, 7)` devolve 3,118 e a mesma semente devolve o mesmo número em qualquer máquina. `erroApos(0.5, 10)` é 0,000976563 e `repeticoes(0.5, 0.01)` é 7, porque 0,5 elevado a 7 já cabe em 1%. `repeticoes(0.1, 0.001)` é 3: base menor, menos repetições.",
+      "tests": [
+        {
+          "name": "o ponto no centro está dentro",
+          "input": "dentro(0.5, 0.5)",
+          "expected": "true"
+        },
+        {
+          "name": "o canto do quadrado está fora",
+          "input": "dentro(0.9, 0.9)",
+          "expected": "false"
+        },
+        {
+          "name": "a borda do círculo conta como dentro",
+          "input": "dentro(1, 0)",
+          "expected": "true"
+        },
+        {
+          "name": "dez repetições com erro de meio chegam a milésimo",
+          "input": "erroApos(0.5, 10)",
+          "expected": "0.000976563"
+        },
+        {
+          "name": "três repetições com erro de um décimo dão um milésimo",
+          "input": "erroApos(0.1, 3)",
+          "expected": "0.001"
+        },
+        {
+          "name": "sete repetições bastam para caber em um por cento",
+          "input": "repeticoes(0.5, 0.01)",
+          "expected": "7"
+        },
+        {
+          "name": "base de um décimo precisa de três repetições",
+          "input": "repeticoes(0.1, 0.001)",
+          "expected": "3"
+        },
+        {
+          "name": "alvo igual ao erro inicial pede uma repetição",
+          "input": "repeticoes(0.5, 0.5)",
+          "expected": "1"
+        },
+        {
+          "name": "a estimativa de pi com semente sete fica perto de 3,14",
+          "input": "Math.round(pi(4000, 7) * 1000) / 1000",
+          "expected": "3.118"
+        },
+        {
+          "name": "o primeiro sorteio da semente um é reproduzível",
+          "input": "Math.round(lcg(1)() * 1000) / 1000",
+          "expected": "0.236"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "sorteio-dirigido-troca-certeza-por-custo-controlado",
+      "goal": {
+        "pt": "Fazer a IA declarar o contrato de erro: qual é a probabilidade de errar, quantas repetições, e qual é a garantia do resultado antes de qualquer promessa de velocidade.",
+        "en": "Make the AI declare the error contract: what the failure probability is, how many repetitions, and what the result guarantees, before any promise of speed."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de algoritmo quântico nem de derandomização sem avisar. Quero escolher entre Las Vegas e Monte Carlo para um problema pequeno e justificar a escolha com a conta: erro por execução, repetições e custo total. Se eu disser que o resultado é exato, me faça calcular a chance de estar errado.",
+        "en": "I have studied: {blocos}. Do not bring up quantum algorithms or derandomisation without warning. I want to choose between Las Vegas and Monte Carlo for a small problem and justify the choice with the arithmetic: error per run, repetitions and total cost. If I say the result is exact, make me compute the chance of being wrong."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA chama de Monte Carlo um algoritmo que sempre devolve a resposta certa. Peça a definição dos dois e um exemplo de cada.",
+          "Ela diz que repetir resolve qualquer erro. Só resolve se as execuções forem independentes e o erro for de um lado: pergunte o que acontece com erro sistemático.",
+          "Quando você pede a amplificação, ela soma as probabilidades em vez de multiplicar. Peça a conta para duas e três repetições, termo por termo."
+        ],
+        "en": [
+          "The AI calls an algorithm that always returns the right answer Monte Carlo. Ask for both definitions and one example of each.",
+          "It says repetition fixes any error. It only fixes it when runs are independent and the error is one-sided: ask what happens with systematic error.",
+          "When you ask for amplification, it adds the probabilities instead of multiplying them. Ask for the arithmetic for two and three repetitions, term by term."
+        ]
+      },
+      "verifyCommand": "node -e \"let e=1,k=0;while(e>0.01){e*=0.5;k++}console.log(k,e)\""
+    }
   },
   "logica-computacional": {
+    "layer": 5,
+    "kind": "teoria",
+    "part": 3,
+    "era": "1960",
+    "asOf": "2026-12",
     "mathJustInTime": [
       "logica-e-quantificadores"
-    ]
+    ],
+    "predecessor": {
+      "era": "1954",
+      "before": {
+        "pt": "Programa se conferia com teste e com leitura de código. A prova de que um invariante valia era um parágrafo em papel, e a lógica ficava na disciplina de filosofia, separada do compilador.",
+        "en": "A program was checked with tests and code reading. The proof that an invariant held was a paragraph on paper, and logic lived in the philosophy course, apart from the compiler."
+      },
+      "pain": {
+        "pt": "Teste mostra um bug e nunca mostra a ausência dele. Em protocolo e em hardware, o caso que ninguém testou era exatamente o que quebrava em produção, e não havia procedimento mecânico para varrer o espaço inteiro.",
+        "en": "A test shows one bug and never shows its absence. In protocols and hardware, the case nobody tested was exactly the one that broke in production, and there was no mechanical procedure to sweep the whole space."
+      },
+      "invention": {
+        "pt": "Davis e Putnam trataram a fórmula como dado e a busca como cálculo: cláusula, propagação unitária, decisão. Com SAT como motor, a verificação de modelo passou a varrer estados de um protocolo e o SMT juntou teoria de números à mesma máquina, sem sair da lógica proposicional.",
+        "en": "Davis and Putnam treated the formula as data and the search as computation: clause, unit propagation, decision. With SAT as the engine, model checking began sweeping a protocol's states and SMT joined number theory to the same machine, without leaving propositional logic."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "DPLL de bolso: propagação unitária antes da decisão",
+        "en": "Pocket DPLL: unit propagation before decisions"
+      },
+      "prompt": {
+        "pt": "Implemente `chave`, `valorDo`, `variaveis`, `ordena` e `dpll`. A cada chamada, `dpll` descarta as cláusulas já satisfeitas, remove os literais falsos e devolve `null` se sobrar cláusula vazia. Antes de escolher um literal, propaga a cláusula unitária: é essa ordem que separa um DPLL útil de uma força bruta com nome bonito.",
+        "en": "Implement `chave`, `valorDo`, `variaveis`, `ordena` and `dpll`. On each call, `dpll` drops satisfied clauses, removes false literals and returns `null` if an empty clause is left. Before choosing a literal it propagates the unit clause: that order is what separates a useful DPLL from brute force with a nicer name."
+      },
+      "starterCode": "// dpll.js: o estado da busca, propagação unitária e a atribuição final.\n\nfunction chave(literal) {\n  // TODO: o nome da variável, sem o sinal de negação.\n  return literal;\n}\n\nfunction valorDo(literal, atribuicao) {\n  // TODO: null quando a variável não está na atribuição; senão, o valor com sinal.\n  return null;\n}\n\nfunction variaveis(clausulas) {\n  // TODO: nomes distintos em ordem alfabética.\n  return [];\n}\n\nfunction ordena(atribuicao) {\n  // TODO: objeto com as chaves em ordem alfabética.\n  return {};\n}\n\nfunction dpll(clausulas, atribuicao) {\n  // TODO: descarte cláusulas satisfeitas, devolva null na cláusula vazia,\n  // propague a cláusula unitária e só então escolha um literal para tentar.\n  return null;\n}\n",
+      "solutionCheck": "`dpll([['a','b'],['!a']])` devolve `{a: false, b: true}` porque a unitária fixa `a` antes de qualquer escolha. `dpll([['a'],['!a']])` devolve `null` e `dpll([])` devolve `{}`. A fórmula com três cláusulas termina em `{a: true, b: false}`, a primeira atribuição que fecha tudo sem contradição.",
+      "tests": [
+        {
+          "name": "a unitária fixa a antes da escolha",
+          "input": "dpll([['a', 'b'], ['!a']])",
+          "expected": "{\"a\":false,\"b\":true}"
+        },
+        {
+          "name": "unidade e o seu oposto não têm solução",
+          "input": "dpll([['a'], ['!a']])",
+          "expected": "null"
+        },
+        {
+          "name": "fórmula sem cláusulas é satisfeita pela atribuição vazia",
+          "input": "dpll([])",
+          "expected": "{}"
+        },
+        {
+          "name": "b fecha as duas cláusulas",
+          "input": "dpll([['a', 'b'], ['!a', 'b']])",
+          "expected": "{\"a\":true,\"b\":true}"
+        },
+        {
+          "name": "três cláusulas terminam em a verdadeiro e b falso",
+          "input": "dpll([['a', 'b'], ['!a', '!b'], ['a', '!b']])",
+          "expected": "{\"a\":true,\"b\":false}"
+        },
+        {
+          "name": "as quatro combinações de duas variáveis se contradizem",
+          "input": "dpll([['a', 'b'], ['!a', 'b'], ['a', '!b'], ['!a', '!b']])",
+          "expected": "null"
+        },
+        {
+          "name": "a chave descarta o sinal",
+          "input": "chave('!x')",
+          "expected": "\"x\""
+        },
+        {
+          "name": "o valor do literal negado inverte o valor da variável",
+          "input": "valorDo('!a', { a: false })",
+          "expected": "true"
+        },
+        {
+          "name": "as variáveis saem em ordem",
+          "input": "variaveis([['b', 'a'], ['!a']])",
+          "expected": "[\"a\",\"b\"]"
+        },
+        {
+          "name": "cláusula unitária negativa fixa a variável em falso",
+          "input": "dpll([['!b']])",
+          "expected": "{\"b\":false}"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "sat-e-a-propriedade-escrita-em-clausulas",
+      "goal": {
+        "pt": "Obrigar a tradução antes da resposta: a IA deve escrever a propriedade em cláusulas, dizer o que cada variável significa e só então discutir o veredito.",
+        "en": "Force the translation before the answer: the AI must write the property as clauses, say what each variable means and only then discuss the verdict."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de SMT nem de prova assistida sem avisar. Quero escrever uma propriedade pequena de protocolo em cláusulas com você, nomear cada variável e rodar o DPLL na mão numa ramificação. Se eu disser que SAT provou que o sistema está correto, me faça dizer qual propriedade foi codificada e qual ficou de fora.",
+        "en": "I have studied: {blocos}. Do not bring up SMT or machine-checked proofs without warning. I want to write a small protocol property as clauses with you, name every variable and run DPLL by hand on one branch. If I say SAT proved the system correct, make me say which property was encoded and which was left out."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA diz que a fórmula insatisfatível prova o sistema correto, sem dizer qual propriedade foi codificada. Peça a propriedade em português antes das cláusulas.",
+          "Ela confunde SAT com validade. Satisfatível é existir uma atribuição; válido é toda atribuição servir: peça a negação para trocar de um lado para o outro.",
+          "Quando o DPLL estoura, ela sugere aumentar o limite. Pergunte qual foi a decisão que gerou o ramo ruim e qual heurística teria evitado."
+        ],
+        "en": [
+          "The AI says the unsatisfiable formula proves the system correct, without saying which property was encoded. Ask for the property in plain language before the clauses.",
+          "It confuses SAT with validity. Satisfiable is one assignment existing; valid is every assignment working: ask for the negation that swaps the two sides.",
+          "When DPLL blows up, it suggests raising the limit. Ask which decision created the bad branch and which heuristic would have avoided it."
+        ]
+      },
+      "verifyCommand": "node -e \"const cl=[['a'],['!a']];const s=(v)=>cl.every(c=>c.some(l=>l[0]==='!'?!v[l.slice(1)]:v[l]));console.log([0,1].filter(m=>s({a:!!m})).length,[0,1].filter(m=>s({a:!!m})===false).length)\""
+    }
   },
   "teoria-da-informacao": {
+    "layer": 5,
+    "kind": "teoria",
+    "part": 3,
+    "era": "1948",
+    "asOf": "2026-12",
     "mathJustInTime": [
-      "prob-estatistica"
-    ]
+      "prob-estatistica",
+      "potencias-raizes-logaritmos"
+    ],
+    "predecessor": {
+      "era": "1928",
+      "before": {
+        "pt": "Nyquist e Hartley mediram a capacidade de um canal pela largura de banda e pelo número de níveis do sinal. O código era desenhado por intuição: mais níveis, mais rápido, e o resto se resolvia na oficina.",
+        "en": "Nyquist and Hartley measured a channel by its bandwidth and the number of signal levels. The code was designed by intuition: more levels, faster, and the rest was settled in the workshop."
+      },
+      "pain": {
+        "pt": "Ninguém sabia quanta redundância era necessária para o ruído não virar erro, nem quando um código era bom. Cada transmissor era ajustado por tentativa, e o limite entre economizar banda e perder dado era empírico.",
+        "en": "Nobody knew how much redundancy the noise required before it became an error, nor when a code was good. Every transmitter was tuned by trial, and the border between saving bandwidth and losing data was empirical."
+      },
+      "invention": {
+        "pt": "Shannon tirou a medida de dentro do hardware: entropia da fonte, capacidade do canal e um teorema que diz existir código com taxa abaixo da capacidade e erro arbitrariamente pequeno. Huffman, quatro anos depois, entregou um código ótimo construtivo e barato, e a conta virou engenharia.",
+        "en": "Shannon took the measure out of the hardware: source entropy, channel capacity and a theorem saying that a code exists below capacity with arbitrarily small error. Huffman, four years later, delivered an optimal constructive and cheap code, and the arithmetic became engineering."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Entropia como piso e Huffman como código",
+        "en": "Entropy as a bound and Huffman as a code"
+      },
+      "prompt": {
+        "pt": "Implemente `entropia`, `huffman` e `prefixoLivre`. A entropia diz quantos bits por símbolo são inevitáveis; Huffman constrói a árvore ótima de código prefixo e chega a menos de um bit de distância. No exemplo com pesos 5, 3, 1 e 1, a entropia é 1,685 e o código gasta 1,7 bit por símbolo: a conta fecha em 17 bits para dez símbolos.",
+        "en": "Implement `entropia`, `huffman` and `prefixoLivre`. Entropy says how many bits per symbol are unavoidable; Huffman builds the optimal prefix code tree and lands within one bit of it. In the example with weights 5, 3, 1 and 1, entropy is 1.685 and the code spends 1.7 bits per symbol: the arithmetic closes at 17 bits for ten symbols."
+      },
+      "starterCode": "// huffman.js: a entropia como piso e o código que chega perto dela.\n\nfunction entropia(frequencias) {\n  // TODO: média de -log2(p), arredondada a três casas.\n  return 0;\n}\n\nfunction huffman(frequencias) {\n  // TODO: junte os dois menores pesos até sobrar uma árvore, desça marcando\n  // 0 na esquerda e 1 na direita e devolva { codigos, bits, comprimentoMedio }.\n  return { codigos: {}, bits: 0, comprimentoMedio: 0 };\n}\n\nfunction prefixoLivre(codigos) {\n  // TODO: recuse quando um código for prefixo de outro.\n  return false;\n}\n",
+      "solutionCheck": "`entropia({a:1,b:1})` é 1 bit e `entropia({a:4})` é 0, porque não há surpresa. Com pesos 5, 3, 1 e 1, `huffman` gasta 17 bits e devolve comprimento médio 1,7, logo acima da entropia 1,685. `prefixoLivre` confirma que nenhum código é prefixo de outro, e o caso uniforme de quatro símbolos dá exatamente 2 bits.",
+      "tests": [
+        {
+          "name": "dois símbolos equiprováveis custam um bit",
+          "input": "entropia({ a: 1, b: 1 })",
+          "expected": "1"
+        },
+        {
+          "name": "um símbolo só não carrega surpresa",
+          "input": "entropia({ a: 4 })",
+          "expected": "0"
+        },
+        {
+          "name": "quatro símbolos equiprováveis custam dois bits",
+          "input": "entropia({ a: 1, b: 1, c: 1, d: 1 })",
+          "expected": "2"
+        },
+        {
+          "name": "a entropia do exemplo fica em um vírgula seis oito cinco",
+          "input": "entropia({ a: 5, b: 3, c: 1, d: 1 })",
+          "expected": "1.685"
+        },
+        {
+          "name": "o código gasta dezessete bits no total",
+          "input": "huffman({ a: 5, b: 3, c: 1, d: 1 }).bits",
+          "expected": "17"
+        },
+        {
+          "name": "o comprimento médio fica logo acima da entropia",
+          "input": "huffman({ a: 5, b: 3, c: 1, d: 1 }).comprimentoMedio",
+          "expected": "1.7"
+        },
+        {
+          "name": "o símbolo mais comum usa um bit",
+          "input": "huffman({ a: 5, b: 3, c: 1, d: 1 }).codigos.a.length",
+          "expected": "1"
+        },
+        {
+          "name": "nenhum código é prefixo de outro",
+          "input": "prefixoLivre(huffman({ a: 5, b: 3, c: 1, d: 1 }).codigos)",
+          "expected": "true"
+        },
+        {
+          "name": "com quatro símbolos iguais o código é uniforme",
+          "input": "huffman({ a: 1, b: 1, c: 1, d: 1 }).comprimentoMedio",
+          "expected": "2"
+        },
+        {
+          "name": "pesos três, um e um gastam sete bits",
+          "input": "huffman({ a: 3, b: 1, c: 1 }).bits",
+          "expected": "7"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "a-entropia-e-o-piso-da-compressao",
+      "goal": {
+        "pt": "Fazer a IA calcular entropia e comprimento médio antes de opinar sobre compressor: sem os dois números lado a lado, a comparação é opinião.",
+        "en": "Make the AI compute entropy and mean length before commenting on a compressor: without both numbers side by side, the comparison is opinion."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de LZ nem de compressor de arquivo sem avisar. Quero distribuir frequências de um texto pequeno com você, calcular a entropia, montar o Huffman e comparar os dois comprimentos. Se eu disser que a entropia mede aleatoriedade, me faça refazer a conta com uma fonte tendenciosa e mostrar que a aleatoriedade não é o que ela mede.",
+        "en": "I have studied: {blocos}. Do not bring up LZ or file compressors without warning. I want to take frequencies from a small text with you, compute entropy, build Huffman and compare the two lengths. If I say entropy measures randomness, make me redo the arithmetic with a biased source and show that randomness is not what it measures."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA diz que entropia alta significa texto aleatório. Entropia mede falta de previsibilidade de uma fonte: peça a conta para um texto enviesado e para um sorteio uniforme.",
+          "Ela afirma que Huffman é sempre melhor que qualquer outro código. Huffman é ótimo por símbolo, não por bloco: pergunte o que muda quando o código trabalha em pares.",
+          "Quando você pede o limite da compressão sem perda, ela cita a taxa de um compressor real. Peça o limite teórico da fonte e a diferença para a prática."
+        ],
+        "en": [
+          "The AI says high entropy means random text. Entropy measures a source's lack of predictability: ask for the arithmetic on a biased text and on a uniform draw.",
+          "It claims Huffman is always better than any other code. Huffman is optimal per symbol, not per block: ask what changes when the code works on pairs.",
+          "When you ask for the lossless compression limit, it quotes a real compressor's ratio. Ask for the source's theoretical limit and the gap to practice."
+        ]
+      },
+      "verifyCommand": "node -e \"const f=[5,3,1,1],t=10;console.log(Math.round(-f.reduce((s,x)=>s+(x/t)*Math.log2(x/t),0)*1000)/1000)\""
+    }
   },
   "indices-otimizacao": {
     "mathJustInTime": [
@@ -16364,5 +17010,741 @@
       ]
     },
     "mathJustInTime": []
+  },
+  "kolmogorov-e-compressao": {
+    "layer": 5,
+    "kind": "teoria",
+    "part": 3,
+    "asOf": "2026-12",
+    "mathJustInTime": [
+      "contagem-e-combinatoria"
+    ],
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes de 1965, a informação tinha uma medida só, a entropia de Shannon, e ela era uma média sobre uma fonte. Para um objeto isolado não havia resposta: perguntar quanta informação há nesta cadeia de bits não era uma pergunta bem formada.",
+        "en": "Before 1965 information had a single measure, Shannon entropy, and it was an average over a source. For an isolated object there was no answer: asking how much information a given bit string carries was not a well-formed question."
+      },
+      "pain": {
+        "pt": "A dor aparecia sempre que alguém queria dizer que uma cadeia é aleatória. Testes estatísticos respondem a perguntas sobre frequências, não sobre a cadeia: uma sequência pode passar em todos e ainda ser gerada por um programa de dez linhas, e outra pode falhar num teste e não ter estrutura nenhuma.",
+        "en": "The pain appeared whenever someone wanted to say that a string is random. Statistical tests answer questions about frequencies, not about the string: a sequence can pass every test and still be produced by a ten-line program, and another can fail one test while having no structure at all."
+      },
+      "invention": {
+        "pt": "Kolmogorov trocou a fonte pelo objeto: a informação de x é o comprimento do menor programa que imprime x numa máquina universal. A troca resolve a pergunta e cria outra, porque essa medida tão natural é incomputável.",
+        "en": "Kolmogorov replaced the source with the object: the information in x is the length of the shortest program that prints x on a universal machine. The swap answers the question and creates another, because this natural measure is not computable."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Dois codificadores e a menor descrição que eles provam",
+        "en": "Two encoders and the shortest description they can prove"
+      },
+      "prompt": {
+        "pt": "Implemente o RLE, o LZ78 mínimo e a estimativa em bits, depois meça a razão nas três cadeias: corridas, periódica e pseudoaleatória. A conta que fecha é a do argumento de contagem, não a da intuição.",
+        "en": "Implement RLE, the minimal LZ78 and the bit estimate, then measure the ratio on the three strings: runs, periodic and pseudorandom. The argument that closes is the counting one, not intuition."
+      },
+      "starterCode": "// kolmogorov.js: dois codificadores e a menor descrição que eles provam.\n// A linguagem de brinquedo só sabe repetir um caractere n vezes (\"12a\") ou\n// copiá-lo uma vez (\"1a\"). O comprimento do programa, em bytes, é a cota\n// superior de K(x) que este arquivo consegue provar.\n\nconst ALFABETO = 'abcdefghijklmnopqrstuvwxyz ';\n\n// \"aaab\" vira \"3a1b\": contagem, caractere, contagem, caractere.\nfunction rle(texto) {\n  // TODO: percorra a cadeia contando a corrida atual e escrevendo n + caractere.\n  return '';\n}\n\n// A lista de pares [n, caractere] que o dicionário consome.\nfunction pares(texto) {\n  // TODO: mesma varredura do rle, devolvendo a lista em vez da string.\n  return [];\n}\n\n// LZ78 mínimo: cada token é (índice do prefixo, caractere); 16 bits por token.\nfunction tokensLz(texto) {\n  // TODO: acumule o prefixo atual, consulte o dicionário, emita o token e\n  // registre o prefixo novo quando ele aparecer pela primeira vez.\n  return [];\n}\n\n// Os três tamanhos em bits e a razão do menor deles sobre o texto cru.\nfunction estimativa(texto) {\n  // TODO: bruto = 8 * length, rle = 8 * rle(texto).length,\n  // lz = 16 * tokensLz(texto).length; devolva o menor e a razão em 3 casas.\n  return { bruto: 0, rle: 0, lz: 0, menor: 0, razao: 0 };\n}\n\n// Ponto fixo do codificador: nenhum dos dois encurta a cadeia.\nfunction ePontoFixo(texto) {\n  // TODO: compare estimativa(texto).menor com o tamanho cru em bits.\n  return false;\n}\n\n// Segunda passada do RLE: o comprimido costuma crescer.\nfunction segundaPassada(texto) {\n  // TODO: devolva os três comprimentos, original, primeira e segunda passada.\n  return { original: 0, primeira: 0, segunda: 0 };\n}\n\n// Entropia de Shannon por símbolo, em bits, com três casas.\nfunction entropia(texto) {\n  // TODO: conte cada símbolo, calcule -soma p*log2(p) e arredonde.\n  return 0;\n}\n\n// Gerador congruente linear: mesma semente, mesma cadeia.\nfunction pseudoaleatoria(semente, n) {\n  // TODO: s = (s * 1664525 + 1013904223) >>> 0 e escolha a letra por (s >>> 16).\n  return '';\n}\n\n// Doze letras iguais, depois doze da próxima, até fechar n.\nfunction repetitiva(n) {\n  // TODO: monte corridas de 12 em 12 e corte no tamanho pedido.\n  return '';\n}\n\n// \"abcd\" repetido: nenhuma corrida longa, muita estrutura de dicionário.\nfunction periodica(n) {\n  // TODO: repita o bloco de quatro letras e corte no tamanho pedido.\n  return '';\n}\n\n// 2^n cadeias contra 2^n - 1 programas de menos de n bits.\nfunction contagem(n) {\n  // TODO: devolva cadeias, programas e quantas ficam sem descrição curta.\n  return { cadeias: 0, programas: 0, semDescricaoCurta: 0 };\n}\n\n// Quantas cadeias de n bits cabem em descrições de até b bits.\nfunction comDescricaoCurta(n, bits) {\n  // TODO: descrevíveis = 2^(bits+1) - 1, limitado ao total de cadeias.\n  return { cadeias: 0, descreviveis: 0, fracao: 0 };\n}\n\n// Menor programa da linguagem de brinquedo que imprime o texto, ou null.\nfunction kLimitado(texto, limite) {\n  // TODO: compare rle(texto) e o literal, descarte o que passa do limite,\n  // ordene por comprimento e devolva { bits, tipo, programa }.\n  return null;\n}\n\n// A promessa de Shannon contra o que o codificador entrega.\nfunction compararComShannon(texto) {\n  // TODO: entropia, bytes prometidos e bytes obtidos, com a sobra.\n  return { entropia: 0, prometido: 0, obtido: 0, sobra: 0 };\n}\n",
+      "solutionCheck": "15 testes: RLE exato, três razões, entropia, ponto fixo, contagem e o limite de K.",
+      "tests": [
+        {
+          "name": "a codificação de repetição escreve contagem e caractere",
+          "input": "rle('aaab')",
+          "expected": "\"3a1b\""
+        },
+        {
+          "name": "sem repetição, o codificador cresce: cada letra custa dois bytes",
+          "input": "rle('abc')",
+          "expected": "\"1a1b1c\""
+        },
+        {
+          "name": "quarenta e oito letras em corridas de doze custam 96 bits",
+          "input": "estimativa(repetitiva(48)).menor",
+          "expected": "96"
+        },
+        {
+          "name": "a cadeia periódica não tem corrida: o RLE a estica e o dicionário salva",
+          "input": "estimativa(periodica(48)).menor",
+          "expected": "288"
+        },
+        {
+          "name": "a pseudoaleatória não comprime em nenhum dos dois codificadores",
+          "input": "estimativa(pseudoaleatoria(7, 48)).razao",
+          "expected": "1"
+        },
+        {
+          "name": "a entropia da cadeia em corridas é de dois bits por símbolo",
+          "input": "entropia(repetitiva(48))",
+          "expected": "2"
+        },
+        {
+          "name": "a pseudoaleatória tem entropia de 4,111 bits por símbolo",
+          "input": "entropia(pseudoaleatoria(7, 48))",
+          "expected": "4.111"
+        },
+        {
+          "name": "a pseudoaleatória é ponto fixo: nenhum codificador a encurta",
+          "input": "ePontoFixo(pseudoaleatoria(7, 48))",
+          "expected": "true"
+        },
+        {
+          "name": "a periódica não é ponto fixo: o dicionário a encurta",
+          "input": "ePontoFixo(periodica(48))",
+          "expected": "false"
+        },
+        {
+          "name": "há 2^n cadeias e 2^n menos 1 programas curtos: sobra pelo menos uma",
+          "input": "contagem(8).semDescricaoCurta",
+          "expected": "1"
+        },
+        {
+          "name": "descrições de até dez bits alcançam 2047 cadeias de vinte bits",
+          "input": "comDescricaoCurta(20, 10).descreviveis",
+          "expected": "2047"
+        },
+        {
+          "name": "com limite de vinte bytes, a corrida vence o literal",
+          "input": "kLimitado(repetitiva(48), 20).tipo",
+          "expected": "\"repeticao\""
+        },
+        {
+          "name": "sem limite suficiente, K limitado devolve nulo em vez de chutar",
+          "input": "kLimitado(pseudoaleatoria(7, 48), 5)",
+          "expected": "null"
+        },
+        {
+          "name": "a promessa de Shannon para a cadeia em corridas é atingida exatamente",
+          "input": "compararComShannon(repetitiva(48)).sobra",
+          "expected": "0"
+        },
+        {
+          "name": "o dicionário gasta dezoito tokens na periódica de quarenta e oito",
+          "input": "tokensLz(periodica(48)).length",
+          "expected": "18"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "kolmogorov-e-compressao",
+      "goal": {
+        "pt": "Usar a IA para testar a intuição de incompressibilidade, e não para receber a definição pronta.",
+        "en": "Use the AI to test the intuition of incompressibility, not to receive the definition ready-made."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Quero entender por que a complexidade de Kolmogorov não é computável. Explique a redução ao problema da parada em no máximo cinco frases, uma camada por vez, e pare para me perguntar o que acontece se eu limitar o tamanho do programa. Não use conceito fora da minha lista sem avisar.",
+        "en": "I have studied: {blocos}. I want to understand why Kolmogorov complexity is not computable. Explain the reduction to the halting problem in at most five sentences, one layer at a time, and stop to ask me what happens if I bound the program length. Do not use concepts outside my list without warning me."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA costuma dizer que K(x) é a entropia de x. Peça a diferença e confira com o diagrama da capa: entropia precisa de distribuição, K não.",
+          "Quando você pede um exemplo de cadeia incompressível, ela inventa uma. A contagem garante que existem, mas nenhuma pode ser exibida com prova curta.",
+          "Se ela afirmar que um compressor prova aleatoriedade, pergunte qual compressor e qual o tamanho do programa que gera a cadeia. A resposta honesta é que nenhum compressor prova nada."
+        ],
+        "en": [
+          "The AI usually says K(x) is the entropy of x. Ask for the difference and check it against the cover diagram: entropy needs a distribution, K does not.",
+          "When you ask for an example of an incompressible string, it makes one up. Counting guarantees they exist, but none can be exhibited with a short proof.",
+          "If it claims a compressor proves randomness, ask which compressor and what the generating program size is. The honest answer is that no compressor proves anything."
+        ]
+      },
+      "verifyCommand": "node -e \"const rle=(s)=>{let o='',i=0;while(i<s.length){let n=1;while(s[i+n]===s[i])n+=1;o+=n+s[i];i+=n}return o};console.log(rle('aaab'),rle('abc'),2**10-1)\""
+    }
+  },
+  "circuitos-e-complexidade": {
+    "layer": 5,
+    "kind": "teoria",
+    "part": 3,
+    "asOf": "2026-12",
+    "mathJustInTime": [
+      "somas-e-series",
+      "contagem-e-combinatoria"
+    ],
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes dos circuitos virarem modelo de custo, a complexidade contava passos de uma máquina de Turing: tempo sequencial e memória. Essa medida tem um ponto cego, porque uma máquina executa uma instrução por vez e não sabe dizer o que um algoritmo faria com mil processadores.",
+        "en": "Before circuits became a cost model, complexity counted steps of a Turing machine: sequential time and memory. That measure has a blind spot, because a machine runs one instruction at a time and cannot say what an algorithm would do with a thousand processors."
+      },
+      "pain": {
+        "pt": "A dor aparecia em duas frentes. Na engenharia, ninguém sabia provar que uma função precisava de muitas portas. Na teoria, a separação entre P e NP parecia inalcançável com as ferramentas de máquina, porque toda prova por diagonalização relativiza e vale também com oráculos.",
+        "en": "The pain appeared on two fronts. In engineering, nobody could prove that a function needed many gates. In theory, separating P from NP looked unreachable with machine tools, because every diagonalisation proof relativises and holds with oracles too."
+      },
+      "invention": {
+        "pt": "O circuito troca a máquina por um objeto combinatório: portas e fios, sem tempo nem memória, com tamanho e profundidade no lugar. A troca torna as cotas inferiores atacáveis por contagem e por restrição aleatória, e é assim que a paridade sai de AC0.",
+        "en": "The circuit replaces the machine with a combinatorial object: gates and wires, no time or memory, with size and depth in their place. The swap makes lower bounds attackable by counting and random restriction, and that is how parity leaves AC0."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Um analisador de circuitos em DAG",
+        "en": "A DAG circuit analyser"
+      },
+      "prompt": {
+        "pt": "Implemente o construtor de portas, o cálculo de níveis, a avaliação e as duas construções de paridade. Depois compare tamanho e profundidade e confira a cota de Håstad.",
+        "en": "Implement the gate builder, the level computation, evaluation and the two parity constructions. Then compare size and depth and check Håstad's bound."
+      },
+      "starterCode": "// circuitos.js: o circuito como objeto de medida.\n// Entradas são \"e0\", \"e1\"; portas são \"p0\", \"p1\" e guardam os fios de entrada.\n// Tamanho é número de portas; profundidade é o caminho crítico em camadas.\n\nfunction novoCircuito(entradas) {\n  // TODO: devolva { entradas, portas: [], saidas: [] }.\n  return { entradas: 0, portas: [], saidas: [] };\n}\n\nfunction porta(circuito, op, fios) {\n  // TODO: crie o id \"p\" + portas.length, guarde { id, op, in: fios } e devolva o id.\n  return '';\n}\n\nfunction marcarSaida(circuito, fio) {\n  // TODO: registre o fio em saidas e devolva o circuito.\n  return circuito;\n}\n\nfunction nao(circuito, fio) {\n  // TODO: negação de negação é o próprio fio; senão crie uma porta not.\n  return fio;\n}\n\nfunction e(circuito, a, b) {\n  // TODO: uma porta and de dois fios.\n  return '';\n}\n\nfunction ou(circuito, a, b) {\n  // TODO: uma porta or de dois fios.\n  return '';\n}\n\nfunction xor(circuito, a, b) {\n  // TODO: (a e não b) ou (não a e b), reaproveitando negações.\n  return '';\n}\n\n// Nível de cada fio: entrada zero, porta um mais o maior nível das entradas.\nfunction niveis(circuito) {\n  // TODO: devolva um Map de fio para nível.\n  return new Map();\n}\n\nfunction profundidade(circuito) {\n  // TODO: o maior nível do circuito.\n  return 0;\n}\n\nfunction porNivel(circuito) {\n  // TODO: quantas portas em cada camada, da primeira para a última.\n  return [];\n}\n\nfunction caminhoCritico(circuito) {\n  // TODO: desça da saída pelo pai de maior nível até uma entrada.\n  return [];\n}\n\nfunction fanIn(circuito) {\n  // TODO: o maior número de fios numa porta.\n  return 0;\n}\n\nfunction avaliar(circuito, valores) {\n  // TODO: preencha os fios na ordem das portas e devolva { valores, saida, saidas }.\n  return { valores: new Map(), saida: 0, saidas: [] };\n}\n\nfunction tabela(circuito, n) {\n  // TODO: avalie as 2^n combinações e devolva a coluna de saída.\n  return [];\n}\n\n// Paridade balanceada: árvore de XOR com profundidade logarítmica.\nfunction paridadeBalanceada(n) {\n  // TODO: junte os fios em pares com xor até sobrar um.\n  return novoCircuito(n);\n}\n\n// Paridade por tabela: um mintermo por linha ímpar, todos num OR.\nfunction paridadeTabela(n) {\n  // TODO: negue cada entrada uma vez, monte os mintermos e junte com arvore.\n  return novoCircuito(n);\n}\n\nfunction arvore(circuito, op, fios) {\n  // TODO: junte os fios em pares, dividindo pela metade, até sobrar um.\n  return '';\n}\n\nfunction verificaParidade(circuito, n) {\n  // TODO: compare a saída com a paridade esperada nas 2^n entradas.\n  return { ok: false, casos: 0, falhou: null };\n}\n\n// Håstad: paridade em profundidade d precisa de 2^(n^(1/(d-1))) portas.\nfunction cotaHastad(n, d) {\n  // TODO: devolva o teto dessa expressão; profundidade 1 é infinita.\n  return 0;\n}\n",
+      "solutionCheck": "15 testes: tamanho, profundidade, camadas, avaliação, as duas paridades e a cota.",
+      "tests": [
+        {
+          "name": "a paridade balanceada de quatro fios usa quinze portas",
+          "input": "paridadeBalanceada(4).portas.length",
+          "expected": "15"
+        },
+        {
+          "name": "a árvore de XOR tem profundidade seis para quatro fios",
+          "input": "profundidade(paridadeBalanceada(4))",
+          "expected": "6"
+        },
+        {
+          "name": "o circuito balanceado é verificado em todas as dezesseis entradas",
+          "input": "verificaParidade(paridadeBalanceada(4), 4).casos",
+          "expected": "16"
+        },
+        {
+          "name": "a paridade por tabela também calcula paridade em quatro fios",
+          "input": "verificaParidade(paridadeTabela(4), 4).ok",
+          "expected": "true"
+        },
+        {
+          "name": "a tabela de oito fios precisa de 1031 portas",
+          "input": "paridadeTabela(8).portas.length",
+          "expected": "1031"
+        },
+        {
+          "name": "a tabela de oito fios tem profundidade onze",
+          "input": "profundidade(paridadeTabela(8))",
+          "expected": "11"
+        },
+        {
+          "name": "a árvore de oito fios usa 35 portas",
+          "input": "paridadeBalanceada(8).portas.length",
+          "expected": "35"
+        },
+        {
+          "name": "a árvore de oito fios tem profundidade nove",
+          "input": "profundidade(paridadeBalanceada(8))",
+          "expected": "9"
+        },
+        {
+          "name": "a paridade de 1,0,1,1 é um",
+          "input": "avaliar(paridadeBalanceada(4), [1,0,1,1]).saida",
+          "expected": "1"
+        },
+        {
+          "name": "o fan-in do balanceado é dois, não ilimitado",
+          "input": "fanIn(paridadeBalanceada(4))",
+          "expected": "2"
+        },
+        {
+          "name": "as camadas do balanceado são 4,4,2,2,2,1",
+          "input": "porNivel(paridadeBalanceada(4)).join(',')",
+          "expected": "\"4,4,2,2,2,1\""
+        },
+        {
+          "name": "a cota de Håstad para oito fios em profundidade dois é 256",
+          "input": "cotaHastad(8, 2)",
+          "expected": "256"
+        },
+        {
+          "name": "a mesma cota em profundidade três cai para oito",
+          "input": "cotaHastad(8, 3)",
+          "expected": "8"
+        },
+        {
+          "name": "o caminho crítico de quatro fios tem sete fios",
+          "input": "caminhoCritico(paridadeBalanceada(4)).length",
+          "expected": "7"
+        },
+        {
+          "name": "a tabela de oito fios é verificada em 256 casos",
+          "input": "verificaParidade(paridadeTabela(8), 8).casos",
+          "expected": "256"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "circuitos-e-complexidade",
+      "goal": {
+        "pt": "Usar a IA para conferir a hierarquia de classes e desmontar a intuição de que profundidade é só desenho.",
+        "en": "Use the AI to check the class hierarchy and to dismantle the intuition that depth is just layout."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Quero entender por que AC0 não contém a paridade. Explique o argumento de restrição aleatória em quatro passos, um por vez, e pare para me pedir a intuição de cada passo. Não cite teorema que eu não tenha visto sem dizer o nome e o que ele afirma.",
+        "en": "I have studied: {blocos}. I want to understand why AC0 does not contain parity. Explain the random restriction argument in four steps, one at a time, and stop to ask me for the intuition of each. Do not cite a theorem I have not seen without naming it and stating what it says."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA costuma dizer que AC0 é o conjunto dos circuitos sem NOT. AC0 permite NOT; o que ele limita é a profundidade e o fan-in.",
+          "Quando você pergunta se um circuito pequeno dá um algoritmo rápido, ela esquece a uniformidade. Pergunte quem gera a família e em quanto tempo.",
+          "Se ela disser que provar P diferente de NP é questão de achar a cota certa, lembre dos limites: diagonalização relativiza e as provas naturais não separam."
+        ],
+        "en": [
+          "The AI usually says AC0 is the set of circuits without NOT. AC0 allows NOT; what it limits is depth and fan-in.",
+          "When you ask whether a small circuit gives a fast algorithm, it forgets uniformity. Ask who generates the family and in what time.",
+          "If it says proving P different from NP is a matter of finding the right bound, remember the barriers: diagonalisation relativises and natural proofs do not separate."
+        ]
+      },
+      "verifyCommand": "node -e \"const t=(n)=>2**n-1,b=(n)=>5*n-5;console.log(t(8),b(8),t(4))\""
+    }
+  },
+  "gramaticas-livres": {
+    "layer": 5,
+    "kind": "teoria",
+    "part": 3,
+    "era": "1956",
+    "asOf": "2026-12",
+    "mathJustInTime": [
+      "inducao-e-recursao"
+    ],
+    "predecessor": {
+      "era": "1951",
+      "before": {
+        "pt": "A linguística descrevia a estrutura da frase com constituintes imediatos: colchetes desenhados à mão sobre a sentença, revisados por intuição de quem falava a língua.",
+        "en": "Linguistics described sentence structure with immediate constituents: brackets drawn by hand over the sentence, revised by the intuition of whoever spoke the language."
+      },
+      "pain": {
+        "pt": "Não havia critério mecânico para dizer quais sequências eram da língua, nem para separar duas leituras legítimas de uma frase ambígua. Cada analista desenhava a sua árvore, e as duas árvores discordavam sem que ninguém pudesse decidir.",
+        "en": "There was no mechanical criterion for saying which sequences belonged to the language, nor for separating two legitimate readings of an ambiguous sentence. Each analyst drew a different tree, and the two disagreed without anyone being able to decide."
+      },
+      "invention": {
+        "pt": "Chomsky escreveu a gramática como um conjunto finito de regras de reescrita, e o que era intuição passou a ser derivação: a árvore sai das regras, o reconhecedor com pilha decide a pertinência e a ambiguidade vira a pergunta de quantas árvores a palavra tem.",
+        "en": "Chomsky wrote the grammar as a finite set of rewrite rules, and what was intuition became derivation: the tree comes out of the rules, the stack recogniser decides membership and ambiguity becomes the question of how many trees the word has."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A mesma palavra, duas árvores: derivar e contar ambiguidade",
+        "en": "The same word, two trees: deriving and counting ambiguity"
+      },
+      "prompt": {
+        "pt": "Implemente `conta`, `balanceado` e `profundidade`. `conta` faz a conta de derivações por intervalo: uma produção com dois símbolos escolhe um ponto de corte e multiplica, e a memoização evita a explosão. Com a gramática `S -> SS | a`, a palavra `aaa` tem duas árvores e `aaaa` tem cinco, os números de Catalan; com a gramática de parênteses, a palavra precisa fechar na ordem certa.",
+        "en": "Implement `conta`, `balanceado` and `profundidade`. `conta` counts derivations per interval: a production with two symbols picks a split point and multiplies, and memoisation avoids the blow-up. With the grammar `S -> SS | a`, the word `aaa` has two trees and `aaaa` has five, the Catalan numbers; with the parenthesis grammar, the word must close in the right order."
+      },
+      "starterCode": "// ambiguidade.js: a mesma palavra, duas árvores.\n\nconst REPETICAO = { S: [['S', 'S'], ['a']] };\n\nconst PARENTESES = { S: [['S', 'S'], ['(', 'S', ')'], []] };\n\nfunction conta(gramatica, simbolo, palavra) {\n  // TODO: recorra por intervalo [i, j) e guarde no memo a chave simbolo|i|j.\n  // Produção vazia só gera o intervalo vazio; terminal exige j - i === 1.\n  return 0;\n}\n\nfunction balanceado(texto) {\n  // TODO: some no abre, subtraia no fecha e recuse quando o fundo ficar negativo.\n  return false;\n}\n\nfunction profundidade(texto) {\n  // TODO: acompanhe o fundo e guarde o maior valor visto.\n  return 0;\n}\n",
+      "solutionCheck": "`conta(REPETICAO, 'S', 'aaa')` devolve 2 e `conta(REPETICAO, 'S', 'aaaa')` devolve 5, a sequência de Catalan que mede ambiguidade. `conta(PARENTESES, 'S', '())(')` devolve 0 porque a pilha não fecha, e `balanceado('(())')` é `true` enquanto `balanceado('(()')` é `false`.",
+      "tests": [
+        {
+          "name": "uma letra tem uma árvore",
+          "input": "conta(REPETICAO, 'S', 'a')",
+          "expected": "1"
+        },
+        {
+          "name": "duas letras só concatenam",
+          "input": "conta(REPETICAO, 'S', 'aa')",
+          "expected": "1"
+        },
+        {
+          "name": "três letras têm duas árvores",
+          "input": "conta(REPETICAO, 'S', 'aaa')",
+          "expected": "2"
+        },
+        {
+          "name": "quatro letras dão cinco árvores",
+          "input": "conta(REPETICAO, 'S', 'aaaa')",
+          "expected": "5"
+        },
+        {
+          "name": "letra fora do alfabeto não deriva",
+          "input": "conta(REPETICAO, 'S', 'b')",
+          "expected": "0"
+        },
+        {
+          "name": "parênteses balanceados derivam",
+          "input": "conta(PARENTESES, 'S', '()')",
+          "expected": "1"
+        },
+        {
+          "name": "parênteses fora de ordem não derivam",
+          "input": "conta(PARENTESES, 'S', '())(')",
+          "expected": "0"
+        },
+        {
+          "name": "dois pares em sequência são aceitos",
+          "input": "balanceado('()()')",
+          "expected": "true"
+        },
+        {
+          "name": "um par aberto a mais é recusado",
+          "input": "balanceado('(()')",
+          "expected": "false"
+        },
+        {
+          "name": "a profundidade do aninhamento conta dois",
+          "input": "profundidade('(()())')",
+          "expected": "2"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "uma-gramatica-e-um-gerador-finito-de-infinitas-frases",
+      "goal": {
+        "pt": "Fazer a IA separar geração de reconhecimento: pedir as regras, uma derivação completa e o reconhecedor de pilha, nessa ordem, sem aceitar que ela chame a intuição de derivação.",
+        "en": "Make the AI keep generation apart from recognition: ask for the rules, one complete derivation and the stack recogniser, in that order, without letting it call intuition a derivation."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de ANTLR, de yacc nem de parser de biblioteca sem avisar. Quero escrever a gramática de parênteses balanceados com você, derivar uma palavra passo a passo, e depois decidir se a gramática é ambígua contando árvores. Se eu disser que a árvore é óbvia, me obrigue a escrever a derivação inteira e aponte onde eu pulei uma regra.",
+        "en": "I have studied: {blocos}. Do not bring up ANTLR, yacc or library parsers without warning. I want to write the grammar of balanced parentheses with you, derive one word step by step, and then decide whether the grammar is ambiguous by counting trees. If I say the tree is obvious, force me to write the whole derivation and point out where I skipped a rule."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA confunde reconhecer com gerar e diz que a gramática aceita uma palavra só porque consegue derivá-la de um jeito. Pergunte se existem outras derivações e se o reconhecedor aceita a mesma palavra.",
+          "Ela esconde a ambiguidade dizendo que a gramática está errada. Ambiguidade não é erro de gramática, é propriedade dela: peça duas árvores para a mesma palavra.",
+          "Quando você pede um autômato de pilha, ela devolve uma pilha infinita de estados. Peça o alfabeto da pilha e onde cada símbolo é empilhado."
+        ],
+        "en": [
+          "The AI confuses recognising with generating and says the grammar accepts a word just because it can derive it one way. Ask whether other derivations exist and whether the recogniser accepts the same word.",
+          "It hides ambiguity by saying the grammar is wrong. Ambiguity is not a grammar bug, it is a property of it: ask for two trees for the same word.",
+          "When you ask for a pushdown automaton, it returns an infinite stack of states. Ask for the stack alphabet and where each symbol is pushed."
+        ]
+      },
+      "verifyCommand": "node -e \"const b=(n)=>{const d=[1];for(let i=1;i<=n;i++){let s=0;for(let j=0;j<i;j++)s+=d[j]*d[i-1-j];d[i]=s}return d[n]};console.log(b(3),b(4))\""
+    }
+  },
+  "computabilidade": {
+    "layer": 5,
+    "kind": "teoria",
+    "part": 3,
+    "era": "1936",
+    "asOf": "2026-12",
+    "mathJustInTime": [
+      "contagem-e-combinatoria",
+      "conjuntos-relacoes-funcoes"
+    ],
+    "predecessor": {
+      "era": "1928",
+      "before": {
+        "pt": "O programa de Hilbert supunha que toda pergunta bem formulada tinha resposta por procedimento: decidir uma fórmula, achar uma prova, resolver uma equação diofantina. A matemática era vista como um cálculo que só faltava terminar.",
+        "en": "Hilbert's programme assumed every well-posed question had an answer by procedure: decide a formula, find a proof, solve a Diophantine equation. Mathematics was seen as a computation that only needed finishing."
+      },
+      "pain": {
+        "pt": "Quando alguém afirmava que um problema não tinha algoritmo, não havia como provar. A tentativa ficava em argumento de autoridade ou em desistência, e a fronteira do possível era opinião.",
+        "en": "When someone claimed a problem had no algorithm, there was no way to prove it. The attempt ended in an argument from authority or in giving up, and the boundary of the possible was opinion."
+      },
+      "invention": {
+        "pt": "Com a máquina universal na mão, Turing montou a diagonal: suponha o verificador de parada, alimente-o com o próprio código e inverta a resposta. O absurdo fecha, e a partir dele qualquer problema que carregue a parada fica indecidível por redução.",
+        "en": "With the universal machine in hand, Turing built the diagonal: suppose the halting checker, feed it its own code and flip the answer. The contradiction closes, and from it any problem carrying halting becomes undecidable by reduction."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A diagonal em três linhas: contar cadeias, contar programas",
+        "en": "The diagonal in three lines: count strings, count programs"
+      },
+      "prompt": {
+        "pt": "Implemente `cadeias`, `programas`, `diagonal`, `igual`, `escapa` e `enumera`. A conta é o coração da prova: existem 2 elevado a n cadeias e só 2 elevado a n menos 1 programas com menos de n bits, então pelo menos uma cadeia não tem descrição curta. `escapa` transforma o argumento da diagonal em teste executável: nenhuma linha de uma tabela finita é igual à diagonal dela.",
+        "en": "Implement `cadeias`, `programas`, `diagonal`, `igual`, `escapa` and `enumera`. The counting is the heart of the proof: there are 2 to the n strings and only 2 to the n minus 1 programs shorter than n bits, so at least one string has no short description. `escapa` turns the diagonal argument into an executable test: no row of a finite table equals its own diagonal."
+      },
+      "starterCode": "// diagonal.js: a diagonal em três linhas.\n\nfunction cadeias(n) {\n  // TODO: quantas cadeias de n bits existem.\n  return 0;\n}\n\nfunction programas(n) {\n  // TODO: some 2^k para k de 0 até n - 1.\n  return 0;\n}\n\nfunction diagonal(tabela) {\n  // TODO: para cada linha i, devolva o oposto de tabela[i][i].\n  return [];\n}\n\nfunction igual(linha, outra) {\n  // TODO: mesmo tamanho e todos os valores iguais.\n  return false;\n}\n\nfunction escapa(tabela) {\n  // TODO: compare a diagonal com cada linha da tabela.\n  return false;\n}\n\nfunction enumera(n) {\n  // TODO: a lista cresce por tamanho, dois filhos por prefixo.\n  return [''];\n}\n",
+      "solutionCheck": "`cadeias(4)` é 16 e `programas(4)` é 15, a diferença de uma cadeia que a contagem garante. `diagonal([[1,0],[0,0]])` devolve `[0,1]` e `escapa` confirma que nenhuma das duas linhas é essa. `enumera(2).length` é 7, todas as cadeias de até dois bits.",
+      "tests": [
+        {
+          "name": "quatro bits dão dezesseis cadeias",
+          "input": "cadeias(4)",
+          "expected": "16"
+        },
+        {
+          "name": "programas com menos de quatro bits são quinze",
+          "input": "programas(4)",
+          "expected": "15"
+        },
+        {
+          "name": "a diferença de uma cadeia é a prova de existência",
+          "input": "cadeias(4) - programas(4)",
+          "expected": "1"
+        },
+        {
+          "name": "a diagonal inverte a linha principal",
+          "input": "diagonal([[1, 0], [0, 0]])",
+          "expected": "[0,1]"
+        },
+        {
+          "name": "nenhuma linha é a diagonal",
+          "input": "escapa([[1, 0], [0, 0]])",
+          "expected": "true"
+        },
+        {
+          "name": "a tabela identidade também escapa",
+          "input": "escapa([[0, 1], [1, 0]])",
+          "expected": "true"
+        },
+        {
+          "name": "dez bits dão mil e vinte e quatro cadeias",
+          "input": "cadeias(10)",
+          "expected": "1024"
+        },
+        {
+          "name": "programas com menos de dez bits são mil e vinte e três",
+          "input": "programas(10)",
+          "expected": "1023"
+        },
+        {
+          "name": "até dois bits existem sete cadeias",
+          "input": "enumera(2).length",
+          "expected": "7"
+        },
+        {
+          "name": "duas listas iguais passam no teste",
+          "input": "igual([1, 0], [1, 0])",
+          "expected": "true"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "a-diagonal-prova-que-nem-todo-conjunto-e-listavel",
+      "goal": {
+        "pt": "Fazer a IA escrever a diagonal e a contagem antes de qualquer conclusão: sem a lista de programas e sem a inversão da diagonal, a resposta sobre indecidibilidade não vale.",
+        "en": "Make the AI write the diagonal and the counting before any conclusion: without the list of programs and without flipping the diagonal, the answer about undecidability does not count."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de teorema de Rice nem de complexidade sem avisar. Quero refazer a prova da parada com você em três passos: enumerar programas, supor o verificador, inverter a resposta na diagonal. Depois me faça aplicar a mesma diagonal a um problema diferente e me peça para dizer qual redução eu usei e em que direção ela aponta.",
+        "en": "I have studied: {blocos}. Do not bring up Rice's theorem or complexity without warning. I want to redo the halting proof with you in three steps: enumerate programs, suppose the checker, flip the answer on the diagonal. Then make me apply the same diagonal to a different problem and tell me which reduction I used and which way its arrow points."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA confunde indecidível com não resolvido. Indecidível é teorema, não falta de pesquisa: peça a prova e não a conjectura.",
+          "Ela diz que o verificador de parada não existe porque ninguém conseguiu escrever. Pergunte por que a diagonal derruba qualquer tentativa, inclusive as futuras.",
+          "Quando você pergunta se o verificador com limite de passos resolve, ela responde que sim e esquece de dizer que ele erra para programas lentos. Peça o contraexemplo."
+        ],
+        "en": [
+          "The AI confuses undecidable with unsolved. Undecidable is a theorem, not a lack of research: ask for the proof, not a conjecture.",
+          "It says the halting checker does not exist because nobody managed to write it. Ask why the diagonal kills every attempt, including future ones.",
+          "When you ask whether the step-bounded checker works, it says yes and forgets that it errs on slow programs. Ask for the counterexample."
+        ]
+      },
+      "verifyCommand": "node -e \"const c=(n)=>2**n,p=(n)=>2**n-1;console.log(c(10),p(10),c(10)-p(10))\""
+    }
+  },
+  "reducoes-chomsky": {
+    "layer": 5,
+    "kind": "teoria",
+    "part": 3,
+    "era": "1972",
+    "asOf": "2026-12",
+    "mathJustInTime": [
+      "conjuntos-relacoes-funcoes"
+    ],
+    "predecessor": {
+      "era": "1944",
+      "before": {
+        "pt": "Post mostrou que dava para codificar um problema dentro de outro, e a ideia ficou como curiosidade: cada problema difícil ainda pedia a sua própria prova de impossibilidade, escrita do zero.",
+        "en": "Post showed that one problem could be encoded inside another, and the idea stayed a curiosity: every hard problem still demanded its own impossibility proof, written from scratch."
+      },
+      "pain": {
+        "pt": "Provar dureza era trabalho artesanal e não transferia. Quem provava que um problema era difícil não ajudava ninguém a provar o problema vizinho, e o mapa das classes não existia: cada linguagem era um caso.",
+        "en": "Proving hardness was craft work and did not transfer. Whoever proved one problem hard helped nobody prove the neighbouring problem, and the map of classes did not exist: every language was a case."
+      },
+      "invention": {
+        "pt": "Karp transformou a codificação de Post numa alavanca: se A reduz a B e B tem algoritmo, A também tem, e a contrapositiva dá dureza de graça. A hierarquia de Chomsky entrou como o mapa dos quatro andares, e a partir dali uma prova servia para uma família inteira de problemas.",
+        "en": "Karp turned Post's encoding into a lever: if A reduces to B and B has an algorithm, A has one too, and the contrapositive gives hardness for free. The Chomsky hierarchy came in as the map of the four floors, and from then on one proof served a whole family of problems."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "3-SAT vira conjunto independente, com certificado conferido",
+        "en": "3-SAT becomes an independent set, with a checked certificate"
+      },
+      "prompt": {
+        "pt": "Implemente `negar`, `reduz`, `independente`, `satisfaz` e `valoracaoDe`. A redução de Karp é construtiva: um nó por literal, aresta entre literais da mesma cláusula e entre literais contraditórios. `independente` confere o certificado do lado do grafo e `valoracaoDe` traduz o independente de volta em atribuição, para você ver as duas pontas da mesma prova.",
+        "en": "Implement `negar`, `reduz`, `independente`, `satisfaz` and `valoracaoDe`. The Karp reduction is constructive: one node per literal, an edge between literals of the same clause and between contradicting literals. `independente` checks the certificate on the graph side and `valoracaoDe` translates the independent set back into an assignment, so you see both ends of the same proof."
+      },
+      "starterCode": "// reducao.js: 3-SAT vira conjunto independente.\n\nfunction negar(literal) {\n  // TODO: 'a' vira '!a' e '!a' vira 'a'.\n  return literal;\n}\n\nfunction reduz(clausulas) {\n  // TODO: um nó por literal; aresta quando as cláusulas diferem e os literais não se contradizem.\n  return { nos: [], arestas: [], k: clausulas.length };\n}\n\nfunction independente(reducao, escolha) {\n  // TODO: tamanho exato k, ids válidos, sem repetição e sem aresta dentro.\n  return false;\n}\n\nfunction satisfaz(clausulas, valoracao) {\n  // TODO: toda cláusula precisa ter ao menos um literal verdadeiro.\n  return false;\n}\n\nfunction valoracaoDe(reducao, escolha) {\n  // TODO: para cada id escolhido, o sinal do literal define o valor da variável.\n  return {};\n}\n",
+      "solutionCheck": "`reduz([['a','b'],['!a','c']])` tem 4 nós e 3 arestas, e `['0.0','1.1']` é independente de tamanho 2. Em `[['a'],['!a']]` a única aresta liga os dois nós e `independente` é falso, exatamente quando `satisfaz` falha para as duas valorações. `valoracaoDe` devolve `{a: true, c: true}` no exemplo satisfatível.",
+      "tests": [
+        {
+          "name": "negar inverte o sinal do literal",
+          "input": "negar('!a')",
+          "expected": "\"a\""
+        },
+        {
+          "name": "negar duas vezes volta ao começo",
+          "input": "negar(negar('b'))",
+          "expected": "\"b\""
+        },
+        {
+          "name": "duas cláusulas de dois literais dão quatro nós",
+          "input": "reduz([['a', 'b'], ['!a', 'c']]).nos.length",
+          "expected": "4"
+        },
+        {
+          "name": "o tamanho do independente é o número de cláusulas",
+          "input": "reduz([['a', 'b'], ['!a', 'c']]).k",
+          "expected": "2"
+        },
+        {
+          "name": "sobram três arestas depois dos conflitos",
+          "input": "reduz([['a', 'b'], ['!a', 'c']]).arestas.length",
+          "expected": "3"
+        },
+        {
+          "name": "um literal de cada cláusula forma independente",
+          "input": "independente(reduz([['a', 'b'], ['!a', 'c']]), ['0.0', '1.1'])",
+          "expected": "true"
+        },
+        {
+          "name": "literais contraditórios não formam independente",
+          "input": "independente(reduz([['a', 'b'], ['!a', 'c']]), ['0.0', '1.0'])",
+          "expected": "false"
+        },
+        {
+          "name": "fórmula insatisfatível tem uma só aresta e nenhum independente",
+          "input": "independente(reduz([['a'], ['!a']]), ['0.0', '1.0'])",
+          "expected": "false"
+        },
+        {
+          "name": "a valoração do independente satisfaz a fórmula",
+          "input": "satisfaz([['a', 'b'], ['!a', 'c']], valoracaoDe(reduz([['a', 'b'], ['!a', 'c']]), ['0.0', '1.1']))",
+          "expected": "true"
+        },
+        {
+          "name": "a mesma fórmula falha com a valoração oposta",
+          "input": "satisfaz([['a', 'b'], ['!a', 'c']], { a: false, b: false, c: false })",
+          "expected": "false"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "reduzir-e-provar-dureza-uma-vez-e-herdar",
+      "goal": {
+        "pt": "Fixar a direção da seta: a IA deve sempre escrever a redução nos dois sentidos e mostrar qual implicação a prova usa antes de concluir qualquer coisa sobre dureza.",
+        "en": "Nail the direction of the arrow: the AI must always write the reduction both ways and show which implication the proof uses before concluding anything about hardness."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de coNP nem de aproximação sem avisar. Quero reduzir 3-SAT a conjunto independente com você e, em cada passo, dizer qual é a entrada, qual é a saída e o que a existência do independente significa para a fórmula. Se eu inverter a seta, me faça refazer a redução inteira em vez de corrigir a frase.",
+        "en": "I have studied: {blocos}. Do not bring up coNP or approximation without warning. I want to reduce 3-SAT to independent set with you and, at each step, say what the input is, what the output is and what the existence of the independent set means for the formula. If I flip the arrow, make me redo the whole reduction instead of fixing the sentence."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA escreve a redução no sentido contrário e conclui dureza do lado errado. Peça a direção em voz alta: de qual problema para qual, e por quê.",
+          "Ela diz que reduzir prova que os dois problemas são iguais. Redução é implicação de uma via: pergunte o que falta para a volta.",
+          "Quando você pergunta onde a hierarquia entra, ela lista as quatro classes sem dizer qual linguagem mora em cada uma. Peça um exemplo por andar e o autômato que reconhece."
+        ],
+        "en": [
+          "The AI writes the reduction the other way round and concludes hardness on the wrong side. Ask for the direction out loud: from which problem to which, and why.",
+          "It says a reduction proves the two problems are equal. A reduction is a one-way implication: ask what is missing for the converse.",
+          "When you ask where the hierarchy comes in, it lists the four classes without saying which language lives in each. Ask for one example per floor and the machine that recognises it."
+        ]
+      },
+      "verifyCommand": "node -e \"const neg=(l)=>l[0]==='!'?l.slice(1):'!'+l;const cl=[['a','b'],['!a','c']];let e=0;const n=[];cl.forEach((c,i)=>c.forEach((l,j)=>n.push({i,l})));for(let a=0;a<n.length;a++)for(let b=a+1;b<n.length;b++)if(n[a].i===n[b].i||n[a].l===neg(n[b].l))e++;console.log(n.length,e)\""
+    }
+  },
+  "np-completude": {
+    "layer": 5,
+    "kind": "teoria",
+    "part": 3,
+    "era": "1971",
+    "asOf": "2026-12",
+    "mathJustInTime": [
+      "contagem-e-combinatoria"
+    ],
+    "predecessor": {
+      "era": "1960",
+      "before": {
+        "pt": "SAT era resolvido por tabela e discutido caso a caso. Davis e Putnam já tinham um procedimento de eliminação, mas a conversa sobre dificuldade ficava no tempo de execução de um programa.",
+        "en": "SAT was solved by truth tables and discussed case by case. Davis and Putnam already had an elimination procedure, but the conversation about difficulty stayed at the running time of one program."
+      },
+      "pain": {
+        "pt": "Ninguém conseguia provar que um problema era tão difícil quanto todos os outros de NP. Cada um chegava com a sua própria prova, e a comunidade não tinha um problema âncora para onde reduzir.",
+        "en": "Nobody could prove that a problem was as hard as every other problem in NP. Each one arrived with its own proof, and the community had no anchor problem to reduce to."
+      },
+      "invention": {
+        "pt": "Cook desenhou o tableau: qualquer máquina não determinística em tempo polinomial vira uma fórmula, e a fórmula é satisfatível exatamente quando a máquina aceita. Levin chegou ao mesmo por outro caminho, e a cadeia de reduções transformou um resultado em catálogo.",
+        "en": "Cook drew the tableau: any nondeterministic machine running in polynomial time becomes a formula, and the formula is satisfiable exactly when the machine accepts. Levin reached the same result by another route, and the chain of reductions turned one theorem into a catalogue."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O certificado é barato, a busca não: 2 elevado a n em duas funções",
+        "en": "The certificate is cheap, the search is not: 2 to the n in two functions"
+      },
+      "prompt": {
+        "pt": "Implemente `variaveis`, `avalia`, `verifica`, `combinacoes`, `busca` e `certificado`. O verificador percorre n variáveis e m cláusulas; a busca percorre 2 elevado a n valorações. Meça os dois números: é a mesma fórmula, o mesmo resultado e um abismo de custo entre conferir e achar, que é o que a classe NP nomeia.",
+        "en": "Implement `variaveis`, `avalia`, `verifica`, `combinacoes`, `busca` and `certificado`. The checker walks n variables and m clauses; the search walks 2 to the n assignments. Measure both numbers: same formula, same answer, and a gulf of cost between checking and finding, which is what the class NP names."
+      },
+      "starterCode": "// certificado.js: o certificado é barato, a busca não.\n\nfunction variaveis(clausulas) {\n  // TODO: nomes distintos, sem o sinal, em ordem alfabética.\n  return [];\n}\n\nfunction avalia(clausulas, valoracao) {\n  // TODO: toda cláusula precisa ter um literal verdadeiro.\n  return false;\n}\n\nfunction verifica(clausulas, valoracao) {\n  // TODO: devolva { ok, literais, passos }, com passos = variáveis vezes cláusulas.\n  return { ok: false, literais: 0, passos: 0 };\n}\n\nfunction combinacoes(n) {\n  // TODO: duas elevado a n.\n  return 0;\n}\n\nfunction busca(clausulas) {\n  // TODO: percorra as 2^n valorações por máscara e devolva a primeira que satisfaz.\n  return null;\n}\n\nfunction certificado(clausulas) {\n  // TODO: a valoração encontrada mais o tamanho dela; null quando não existe.\n  return null;\n}\n",
+      "solutionCheck": "`verifica([['a','b'],['!a']], {a:false,b:true})` custa 4 passos com 2 literais e devolve `ok` verdadeiro, enquanto `busca` da mesma fórmula testa até a segunda valoração. Para vinte variáveis, `combinacoes(20)` é 1.048.576, e `busca([['a'],['!a']])` devolve `null` depois de percorrer todas.",
+      "tests": [
+        {
+          "name": "o verificador aceita a valoração correta",
+          "input": "verifica([['a', 'b'], ['!a']], { a: false, b: true }).ok",
+          "expected": "true"
+        },
+        {
+          "name": "o verificador recusa a valoração errada",
+          "input": "verifica([['a', 'b'], ['!a']], { a: true, b: false }).ok",
+          "expected": "false"
+        },
+        {
+          "name": "verificar custa literais vezes cláusulas",
+          "input": "verifica([['a', 'b'], ['!a']], { a: false, b: true }).passos",
+          "expected": "4"
+        },
+        {
+          "name": "a fórmula tem dois literais",
+          "input": "verifica([['a', 'b'], ['!a']], { a: false, b: true }).literais",
+          "expected": "2"
+        },
+        {
+          "name": "vinte variáveis dão um milhão de combinações",
+          "input": "combinacoes(20)",
+          "expected": "1048576"
+        },
+        {
+          "name": "fórmula contraditória não tem valoração",
+          "input": "busca([['a'], ['!a']])",
+          "expected": "null"
+        },
+        {
+          "name": "a busca acha a primeira valoração em ordem de máscara",
+          "input": "busca([['a', 'b'], ['!a']])",
+          "expected": "{\"a\":false,\"b\":true}"
+        },
+        {
+          "name": "cláusula unitária positiva fixa a variável",
+          "input": "busca([['a']])",
+          "expected": "{\"a\":true}"
+        },
+        {
+          "name": "cláusula unitária negativa também",
+          "input": "busca([['!b']])",
+          "expected": "{\"b\":false}"
+        },
+        {
+          "name": "sem solução, não há certificado",
+          "input": "certificado([['a'], ['!a']])",
+          "expected": "null"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "o-certificado-e-a-prova-curta-que-a-busca-nao-tem",
+      "goal": {
+        "pt": "Medir os dois lados na mesma instância: a IA deve calcular o custo de verificar um certificado e o custo de procurá-lo antes de chamar um problema de NP-completo.",
+        "en": "Measure both sides on the same instance: the AI must compute the cost of checking a certificate and the cost of searching for one before calling a problem NP-complete."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de solver industrial nem de heurística sem avisar. Quero pegar a cadeia Cook-Levin e percorrer dois elos com você: a fórmula que descreve a máquina e a redução seguinte, dizendo em cada elo o que entra e o que sai. Depois me peça para verificar um certificado à mão e cronometrar a diferença para a busca.",
+        "en": "I have studied: {blocos}. Do not bring up industrial solvers or heuristics without warning. I want to take the Cook-Levin chain and walk two links with you: the formula that describes the machine and the following reduction, saying what goes in and what comes out at each link. Then make me check a certificate by hand and time the difference against the search."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA diz que NP-completo significa sem solução. Significa tão difícil quanto o resto de NP, e todo problema NP-completo tem solução: peça um exemplo resolvido.",
+          "Ela afirma que um problema é NP-completo citando um artigo, sem a redução. Peça a redução de um problema já conhecido para ele, com a construção explícita.",
+          "Quando você pede a diferença entre NP-difícil e NP-completo, ela responde que são sinônimos. Pergunte se o problema precisa estar em NP para ser completo."
+        ],
+        "en": [
+          "The AI says NP-complete means unsolvable. It means as hard as the rest of NP, and every NP-complete problem has a solution: ask for a solved example.",
+          "It claims a problem is NP-complete by citing a paper, without the reduction. Ask for the reduction from a known problem to it, with the construction written out.",
+          "When you ask for the difference between NP-hard and NP-complete, it says they are synonyms. Ask whether the problem must be in NP to be complete."
+        ]
+      },
+      "verifyCommand": "node -e \"const cls=[['a','b'],['!a']],v={a:false,b:true};console.log(cls.every(c=>c.some(l=>l[0]==='!'?!v[l.slice(1)]:v[l])),2**20)\""
+    }
   }
 }

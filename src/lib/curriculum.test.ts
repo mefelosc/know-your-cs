@@ -82,16 +82,57 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'design-patterns-avancado')).toBe(false);
   });
 
-  it('C10 is the 10-block theory field (reformed 2026-12-07)', () => {
+  it('C10 is the 12-block theory field, from finite state to entropy (B31)', () => {
     const c10 = langs.pt.find((a) => a.id === 'c10')!;
-    expect(c10.blocks.map((b) => b.id)).toEqual([
+    const ids = [
       'linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade',
       'reducoes-chomsky', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao',
-      'logica-computacional', 'teoria-da-informacao'
-    ]);
+      'logica-computacional', 'kolmogorov-e-compressao', 'circuitos-e-complexidade',
+      'teoria-da-informacao'
+    ];
+    expect(c10.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c10')!.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'automatos')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'indecidibilidade')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'limites-da-computacao')).toBe(false);
+    const pc = (id: string) => c10.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a lógica é a porta do campo novo: Kolmogorov pousa nela, circuitos pousam em Kolmogorov
+    expect(pc('kolmogorov-e-compressao')).toEqual(['logica-computacional']);
+    expect(pc('circuitos-e-complexidade')).toEqual(['kolmogorov-e-compressao']);
+    expect(pc('teoria-da-informacao')).toEqual(['circuitos-e-complexidade', 'complexidade-pnp']);
+    // o trilho de matemática nunca entra em requires: só em mathJustInTime
+    const c1ids = new Set(langs.pt.find((a) => a.id === 'c1')!.blocks.map((b) => b.id));
+    for (const b of c10.blocks) {
+      for (const m of b.mathJustInTime ?? []) expect(c1ids.has(m), `${b.id}: ${m}`).toBe(true);
+    }
+    for (const b of c10.blocks) {
+      expect(b.kind, b.id).toBe('teoria');
+      expect(b.part, b.id).toBe(3);
+      expect(b.layer, b.id).toBe(5);
+      expect(b.asOf, b.id).toBe('2026-12');
+      expect(b.predecessor?.before.pt.length, b.id).toBeGreaterThan(80);
+      expect(b.predecessor?.pain.en.length, b.id).toBeGreaterThan(80);
+      expect(b.predecessor?.invention.pt.length, b.id).toBeGreaterThan(80);
+      expect(b.aiLab?.pitfalls.pt.length, b.id).toBe(3);
+      expect(b.aiLab?.pitfalls.en.length, b.id).toBe(3);
+      expect(b.aiLab?.promptTemplate.pt, b.id).toContain('{blocos}');
+      const cmd = b.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${b.id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${b.id}: require`).toBe(false);
+      // a teoria de c10 também reconstrói: toda simulação roda em js com testes
+      expect(b.rebuild?.runtime, b.id).toBe('js');
+      expect(b.rebuild?.tests?.length, b.id).toBeGreaterThanOrEqual(10);
+      expect(b.rebuild?.solutionCheck?.length, b.id).toBeGreaterThan(40);
+    }
+    expect(c10.blocks.find((b) => b.id === 'kolmogorov-e-compressao')!.depth).toBe(4);
+    expect(c10.blocks.find((b) => b.id === 'kolmogorov-e-compressao')!.era).toBeUndefined();
+    expect(c10.blocks.find((b) => b.id === 'circuitos-e-complexidade')!.era).toBeUndefined();
+    expect(c10.blocks.find((b) => b.id === 'teoria-da-informacao')!.era).toBe('1948');
+    expect(c10.blocks.find((b) => b.id === 'linguagens-regulares')!.era).toBe('1956');
+    // a ordem plana do campo é a mesma dos dados: sem buraco e sem bloco fora
+    expect(FIELDS.find((x) => x.id === 'c10')!.blockIds).toEqual(ids);
+    // o campo seguinte continua atrás de Teoria inteira
+    expect(FIELDS.find((x) => x.id === 'c8')!.unlockAfter).toEqual(['c10']);
   });
 
   it('C11 is the 12-block distributed field (reformed 2026-12-07)', () => {

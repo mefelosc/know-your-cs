@@ -79631,5 +79631,513 @@
       "title": "The memory bill",
       "text": "Every `malloc` has an owner and a moment of release, including on the error path. Every vertex enters the BFS queue once, so the queue fits in the vertex count. Every heap index follows the same convention from start to finish. If those three sentences hold, valgrind closes at zero and the project is done."
     }
+  ],
+  "kolmogorov-e-compressao": [
+    {
+      "type": "lede",
+      "text": "Take two files of the same size, one with a photo and one with random bits. Both look like noise to the eye. The compressor shrinks the first and grows the second, and it is not appearance it measures. What it measures, badly and from above, is the size of the shortest program able to reproduce the file. That sentence is the definition of Kolmogorov complexity, published in 1965, and it answers a question that Shannon's [information theory](https://en.wikipedia.org/wiki/Information_theory) had left open: how much information is there in one specific string."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: Shannon measures the source and leaves the object unmeasured",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: the shortest program, counting and incomputability",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: two encoders and three strings",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: compression, MDL, tests and distance",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: Shannon measures the source, Kolmogorov measures the object"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1948, [Claude Shannon](https://en.wikipedia.org/wiki/Claude_Shannon) published two papers that founded the field. The measure that stuck was an average: the entropy H of a source is minus the sum of p log p over the symbols, in bits per symbol. For a fair coin it gives 1 bit; for a Portuguese text it lands near 1.5 bits per letter. Notice what the calculation requires: a probability distribution over symbols, and the assumption that the message was drawn from it. Entropy is a property of the source, not of the message."
+    },
+    {
+      "type": "paragraph",
+      "text": "The question left over is embarrassing in its simplicity. This bit string right here, the one on my disk, how much information does it carry? There is no draw, no distribution, no ensemble. A file is a single object. Saying it has 1.2 bits per byte means nothing without knowing which source it came from, and the source is exactly what nobody knows when the file arrives."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1965, [Andrey Kolmogorov](https://en.wikipedia.org/wiki/Andrey_Kolmogorov) published a short note with three possible definitions of information for an object. The one that won was the rawest: the complexity of a string x is the length of the shortest program that, running on a [universal machine](https://en.wikipedia.org/wiki/Universal_Turing_machine), prints x and halts. No probability, no average. The program is the description, and the shortest program is the shortest possible description."
+    },
+    {
+      "type": "paragraph",
+      "text": "The idea appeared in three places almost at once, which usually means it was ripe. [Ray Solomonoff](https://en.wikipedia.org/wiki/Ray_Solomonoff) reached it in 1964 from induction: to predict the next bit, sum over every program that explains the bits seen so far, giving more weight to short ones. [Gregory Chaitin](https://en.wikipedia.org/wiki/Gregory_Chaitin) reached it in 1966 from randomness and defined the constant Omega, a number between zero and one whose bits are undecidable. Kolmogorov reached it from computability theory and gave the definition the name it carries today."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: the shortest program, counting and the price of naturalness"
+    },
+    {
+      "type": "paragraph",
+      "text": "Formally, for a universal machine U, K_U(x) is the minimum of |p| over all programs p with U(p) = x, and infinite when no program prints x. The first problem is that the answer depends on U. The second problem solves the first: the invariance theorem says that, for any two universal machines, the two measures differ by a constant that depends only on the machines, never on the object. The interpreter that runs one machine's programs on the other is the program that pays that constant, and it is fixed. So K(x) is well defined up to an additive constant, which is enough asymptotically and not enough for a forty-byte string."
+    },
+    {
+      "type": "paragraph",
+      "text": "The argument that gives the definition content is a count, and it is the prettiest piece of the subject. There are 2 to the n strings of n bits. There are 2 to the l programs of exactly l bits, and summing l from zero to n minus one gives 2 to the n minus 1 programs shorter than n bits. Since each program prints at most one string, some strings are left without a short program: at least one string of n bits has K(x) greater than or equal to n. It is incompressible, and no such string needs to be exhibited for the proof to hold."
+    },
+    {
+      "type": "paragraph",
+      "text": "The consequence is an inversion of expectation worth feeling. Compressible strings are the minority, and incompressible ones are almost all of them. A random number generator does not produce noise because it is good: it does so because the overwhelming majority of strings is noise. What lossless compression does is recognise the structured minority, which is why it can never guarantee anything about a single string, only about the ones it managed to shrink."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/PRBS_15_generator.png/960px-PRBS_15_generator.png",
+      "alt": "Diagram of a pseudo-random binary sequence generator with fifteen chained stages and feedback",
+      "caption": "Fifteen components produce a sequence that passes any randomness test for a good while, and the recipe fits in two lines. The output is long, the description is short, and that difference is what Kolmogorov complexity measures.",
+      "credit": "Wikimedia Commons, fifteen-stage pseudo-random binary sequence generator, public domain",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:PRBS_15_generator.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "The price is missing, and it is the reason the subject is more than an elegant curiosity. K is not computable. The reduction is direct: if you had a function returning K(x), you would run every program shorter than n in parallel, and when none printed x you would know that K(x) is at least n. That decides the [halting problem](https://en.wikipedia.org/wiki/Halting_problem) for the programs that print x, and halting is already undecidable. There is also the paradoxical version, which is Berry's paradox dressed as computer science: the smallest number that no program shorter than a thousand bits prints would itself have a program shorter than a thousand bits describing it."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1948",
+          "title": "Shannon and entropy",
+          "text": "Two papers define information as an average over a source and turn coding into an engineering problem with a proven limit."
+        },
+        {
+          "year": "1964",
+          "title": "Solomonoff and induction",
+          "text": "The universal distribution, which sums over every program with weight decreasing in length, appears as a basis for predicting the next symbol."
+        },
+        {
+          "year": "1965",
+          "title": "Kolmogorov and the object",
+          "text": "A three-page note defines the information in a single string by the shortest program that prints it on a universal machine."
+        },
+        {
+          "year": "1966",
+          "title": "Chaitin and randomness",
+          "text": "The constant Omega and the algorithmic definition of a random sequence close the triangle and show randomness has degrees, not a yes or no."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: two encoders, three strings and one ratio"
+    },
+    {
+      "type": "paragraph",
+      "text": "The experiment fits in an afternoon and needs no library. Three strings of forty-eight characters: one with runs of twelve equal letters, one periodic like abcd repeated, and one pseudorandom from a linear congruential generator. Two encoders: run-length, which writes a count and a character, and a minimal LZ78, which keeps prefixes in a dictionary and emits index and character pairs. The measure is always the same, the output size in bits divided by the raw size."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Three strings, two encoders, one ratio. No library, no timing.\nimport math\n\n\ndef rle(texto):\n    saida, i = \"\", 0\n    while i < len(texto):\n        n = 1\n        while i + n < len(texto) and texto[i + n] == texto[i]:\n            n += 1\n        saida += str(n) + texto[i]\n        i += n\n    return saida\n\n\ndef tokens_lz(texto):\n    dicionario, tokens, atual = {}, [], \"\"\n    for c in texto:\n        proximo = atual + c\n        if proximo in dicionario:\n            atual = proximo\n            continue\n        tokens.append((dicionario.get(atual, 0), c))\n        dicionario[proximo] = len(dicionario) + 1\n        atual = \"\"\n    if atual:\n        tokens.append((dicionario[atual], \"\"))\n    return tokens\n\n\ndef pseudoaleatoria(semente, n):\n    alfabeto, s, saida = \"abcdefghijklmnopqrstuvwxyz \", semente, \"\"\n    for _ in range(n):\n        s = (s * 1664525 + 1013904223) % (2 ** 32)\n        saida += alfabeto[(s >> 16) % len(alfabeto)]\n    return saida\n\n\nrepetitiva = \"a\" * 12 + \"b\" * 12 + \"c\" * 12 + \"d\" * 12\nperiodica = \"abcd\" * 12\naleatoria = pseudoaleatoria(7, 48)\n\nfor nome, texto in ((\"corridas\", repetitiva), (\"periodica\", periodica), (\"aleatoria\", aleatoria)):\n    bruto = len(texto) * 8\n    com_rle = len(rle(texto)) * 8\n    com_lz = len(tokens_lz(texto)) * 16\n    menor = min(bruto, com_rle, com_lz)\n    print(f\"{nome:10} bruto={bruto:4} rle={com_rle:4} lz={com_lz:4} razao={menor / bruto:.2f}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output has three patterns and each one is worth reading. On runs, RLE wins comfortably, because the structure is exactly what it knows how to name. On the periodic string, RLE loses badly, since there is no run at all, and the LZ78 dictionary wins, because the four-letter block repeats and becomes a reference. On the pseudorandom string, both tie with the raw text: neither shrinks it, and that is what an incompressible string should do. Notice the uncomfortable lesson: the same object can be compressible for one encoder and incompressible for another, and Kolmogorov complexity is the minimum over every possible program, not over the two you wrote."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# The counting argument in numbers: 2^n strings, 2^n - 1 short programs.\nimport math\nfrom itertools import groupby\n\n\nfor n in (8, 16, 24, 32):\n    cadeias = 2 ** n\n    programas = cadeias - 1\n    print(f\"n={n:2} cadeias={cadeias:>10} programas_curtos={programas:>10} \"\n          f\"sobra={cadeias - programas}\")\n\n\ndef entropia(texto):\n    contagem = {}\n    for c in texto:\n        contagem[c] = contagem.get(c, 0) + 1\n    total = len(texto)\n    return -sum((n / total) * math.log2(n / total) for n in contagem.values())\n\n\ndef pseudoaleatoria(semente, n):\n    alfabeto, s, saida = \"abcdefghijklmnopqrstuvwxyz \", semente, \"\"\n    for _ in range(n):\n        s = (s * 1664525 + 1013904223) % (2 ** 32)\n        saida += alfabeto[(s >> 16) % len(alfabeto)]\n    return saida\n\n\ndef menor_descricao(texto):\n    corridas = \"\".join(f\"{len(list(g))}{c}\" for c, g in groupby(texto))\n    return min(len(texto), len(corridas))\n\n\nrepetitiva = \"a\" * 12 + \"b\" * 12 + \"c\" * 12 + \"d\" * 12\nperiodica = \"abcd\" * 12\naleatoria = pseudoaleatoria(7, 48)\n\nfor nome, texto in ((\"corridas\", repetitiva), (\"periodica\", periodica), (\"aleatoria\", aleatoria)):\n    prometido = math.ceil(entropia(texto) * len(texto) / 8)\n    print(f\"{nome:10} H={entropia(texto):4.2f} shannon={prometido:3}B \"\n          f\"cru={len(texto):3}B rle={menor_descricao(texto):3}B\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second program does the arithmetic that prose usually hides. The string and short-program columns are powers of two, and the difference between them is always one: for every n there is at least one string that no short description reaches. That depends on neither technology nor luck, only on counting. The second half measures the distance between Shannon's promise and what a toy encoder delivers. On the runs string, the promise is 12 bytes and the toy delivers 12, because the source really has two bits per symbol. On the pseudorandom string, the promise is 25 bytes and the toy delivers 48. The difference is not in the string: it is in the source model entropy assumes and in the encoder you own."
+    },
+    {
+      "type": "paragraph",
+      "text": "That distance is why two concepts exist. Shannon answers what the best code for a known source can do, and the answer is a number you compute. Kolmogorov answers what the shortest program for an object is, and the answer is a number you cannot compute. Real compression lives between the two: it uses a source model (order zero, context, dictionary) and charges the price when the model does not fit that particular string."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: compression, MDL, tests and distance"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first application is the one you already used today. Deflate in zip, brotli in the browser and zstd in databases are crude approximations of K: each defines a set of possible programs (its formats) and looks for the smallest one that reproduces the file. The gain of one compressor over another measures how well its format covers the structure of that data, not the complexity of the data. That is why a compressor benchmark without a corpus is empty talk."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is the formal version of Occam's razor. Minimum description length, known as MDL, chooses among hypotheses the one that describes the data in fewer bits, adding the cost of describing the hypothesis and the cost of describing the data given the hypothesis. Every time you prefer a simple model to a complicated one with the same accuracy, you are doing that sum without writing it down. Solomonoff induction is the limit of the idea: sum over every program, with weight halving at each extra bit."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is randomness testing. The NIST and Dieharder batteries measure statistical properties of a sequence, and none of them proves randomness, because the definition of randomness is incompressibility and that is not computable. What a test does is refute: if the sequence has a gross bias, the test calls it. Passing every test is necessary and not sufficient, and the classic counterexample is a sequence from a bad generator that still passes."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is the normalised compression distance, used in plagiarism detection, text phylogeny and series comparison. The idea is to measure the distance between two objects by how much compressing them together beats compressing each alone. It works in practice and has an honest theoretical problem: the result depends on the compressor, and two good compressors can disagree about which pair of texts is more alike. Still, for large volumes with no ready model, it is the only measure that requires no training."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about randomness"
+    },
+    {
+      "type": "paragraph",
+      "text": "Almost every conversation about the subject trips on the same four sentences, and each hides a different confusion. The first is the most common and the most expensive in architecture discussions, because it leads to wrong decisions about compression and about cryptography."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Kolmogorov complexity is the entropy of a string\". It is not. Entropy needs a distribution over symbols and returns an average; K needs no distribution and returns a number for one object. They agree for typical sources, and that is where the confusion starts.",
+        "\"If it compressed, it has structure; if it did not, it is random\". The no depends on the compressor. A bad encoder misses structure that exists, and an encoder that knows the generator finds structure in a string that looks like noise. Only the minimum over every program decides, and it is not computable.",
+        "\"Just bound the time and the search, then K becomes computable\". Bounding gives an upper bound, never the value. You find a program of size l and prove K(x) is at most l; to prove it is larger you must rule out every shorter one, and that is exactly what halting prevents.",
+        "\"Every piece of data has a hidden pattern\". Counting says otherwise: for each n, at least one string of n bits has no description shorter than itself. Looking for patterns is reasonable; promising they exist is not."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The useful conclusion is about vocabulary. Before saying a datum is random, say whether you mean it passed a test, that a compressor did not shrink it, or that no short program generates it. The three sentences look synonymous and are not: the first is empirical, the second is relative to a tool, and only the third is the definition. Whoever conflates them ends up treating a zip file as proof of cryptographic quality."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the toy in a hundred lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground implements fourteen functions with the same discipline. `rle` and `tokensLz` are the two encoders, and `estimativa` returns the three sizes in bits together with the ratio of the smallest one. `pseudoaleatoria`, `repetitiva` and `periodica` generate the three test strings deterministically: the seed enters the linear congruential generator and the same seed returns the same string on any machine, which is essential for tests that compare numbers."
+    },
+    {
+      "type": "paragraph",
+      "text": "`entropia` computes Shannon's average with three decimals, and `compararComShannon` puts side by side what entropy promises and what the encoder delivers. `ePontoFixo` answers the question that names the phenomenon: does neither encoder shorten this string? If the answer is yes, the string is its own program and the compressor has nothing to bite. `segundaPassada` shows the side effect of compressing the compressed, which is growth, because the structure was already spent in the first round."
+    },
+    {
+      "type": "paragraph",
+      "text": "`contagem` and `comDescricaoCurta` are the counting argument as a number, and `kLimitado` is the honest part: it searches for the shortest toy-language program that prints the text within a limit, and returns null when not even the literal fits. It is an upper bound, and that is exactly what a real compressor delivers. Start with the three strings, change the length and watch the pseudorandom ratio stay at one while the runs ratio falls. Then swap the generator alphabet for two symbols and watch entropy drop without the ratio moving: it is the difference between the source and the object showing up on screen."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "Kolmogorov complexity",
+          "text": "The length of the shortest program that prints the string on a universal machine. Defined up to an additive constant, and incomputable."
+        },
+        {
+          "term": "universal machine",
+          "text": "A machine that reads the description of another machine and simulates it. It is what lets programs in different languages be compared under one measure."
+        },
+        {
+          "term": "incompressible",
+          "text": "A string whose shortest description is no shorter than the string itself. Counting guarantees they exist, and that they are the majority at each length."
+        },
+        {
+          "term": "invariance theorem",
+          "text": "Two universal machines yield complexity measures that differ by a constant depending only on them, never on the object being measured."
+        },
+        {
+          "term": "lossless compression",
+          "text": "An encoder that shrinks the size and allows exact reconstruction. Each one defines a set of programs and returns an upper bound on K."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "People",
+      "items": [
+        {
+          "name": "Andrey Kolmogorov",
+          "years": "1903-1987",
+          "role": "Defined the complexity of an object",
+          "text": "Published in 1965 the note with three definitions of information for a single string. The one that stuck is the shortest-program definition, and he himself noted the measure is not computable."
+        },
+        {
+          "name": "Claude Shannon",
+          "years": "1916-2001",
+          "role": "Founded information theory",
+          "text": "Gave information an average measure, entropy, and with it the compression limit for a known source. The individual object stayed out of reach of his arithmetic."
+        },
+        {
+          "name": "Ray Solomonoff",
+          "years": "1926-2009",
+          "role": "Arrived from induction",
+          "text": "Proposed in 1964 the universal distribution over programs as a basis for predicting the next symbol. It is the Bayesian version of the same short-description idea."
+        },
+        {
+          "name": "Gregory Chaitin",
+          "years": "b. 1947",
+          "role": "Arrived from randomness",
+          "text": "Defined algorithmic randomness in 1966 and the constant Omega, whose bits encode the halting problem. The proof that randomness has degrees is his."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Randomness and Kolmogorov Complexity",
+      "youtubeId": "0cHHKDAelCo"
+    },
+    {
+      "type": "callout",
+      "title": "The argument that closes",
+      "text": "There are 2 to the n strings of n bits and 2 to the n minus 1 programs shorter than n bits. Since each program prints at most one string, at least one string of n bits has no description shorter than itself. That proves the incompressible exists without exhibiting a single example, and it is also why no compressor can promise a string is random: it can only say it found no short program, and the next compressor may find one."
+    }
+  ],
+  "circuitos-e-complexidade": [
+    {
+      "type": "lede",
+      "text": "Every program that runs becomes, in the end, a network of logic gates. If you measure that network by two numbers, how many gates it has and how long the path from input to output is, you gain two units the rest of computing theory does not offer: total work and parallel time. That is the circuit model, and it was invented to answer an engineering question that became the hardest question in the field: how many gates does a function really need."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: counting steps of a sequential machine does not measure parallelism",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: families, depth, fan-in and the class P/poly",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: two parities, size and layers",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: synthesis, verification and lower bounds",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from Shannon's relay to parity outside AC0"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1937, a 21-year-old student named [Claude Shannon](https://en.wikipedia.org/wiki/Claude_Shannon) wrote the master's thesis that joined two worlds: a relay circuit in series and parallel computes exactly the operations of a [propositional algebra](https://en.wikipedia.org/wiki/Logic_gate). From then on, drawing hardware became manipulating formulas, and the natural question became how many switches a function requires."
+    },
+    {
+      "type": "paragraph",
+      "text": "Shannon returned to the subject in 1949 with a paper on synthesising two-terminal switching circuits, proving that almost every function of n bits needs a number of contacts that grows exponentially. The result is a count, not a construction: there are 2 to the 2 to the n functions and only 2 to the s circuits of size s, so most functions do not fit in a small circuit. In 1956 Oleg Lupanov closed the account with a construction of size near 2 to the n divided by n, showing the counting bound was almost tight."
+    },
+    {
+      "type": "paragraph",
+      "text": "For twenty years size was the only measure. The second came from parallelism: if the gates of one layer run at the same time, total time is the [depth](https://en.wikipedia.org/wiki/Circuit_complexity) of the network, not the number of gates. In 1981 Furst, Saxe and Sipser proved that parity does not fit in constant depth with polynomial size, and Ajtai reached the same result another way. In 1986 Johan Håstad gave the tight bound, and David Barrington showed that branching-program width captures NC1. The first separation of a circuit class was proved, and it did not need to settle P versus NP."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: families, depth and what P/poly is"
+    },
+    {
+      "type": "paragraph",
+      "text": "A circuit is a directed acyclic graph with n input wires and one output wire, where each internal node is an AND, OR or NOT gate. Size is the number of gates; depth is the length of the longest path from an input to the output. A function is not a circuit but a circuit family, one for each n, because the number of inputs changes with the input length. That distinction looks like bureaucracy and it is the heart of the model: talking about a function means talking about infinitely many circuits, one per length."
+    },
+    {
+      "type": "paragraph",
+      "text": "The class P/poly is the set of functions decided by families of polynomial size. The name has a slash because the model is non-uniform: the family can be arbitrary, with no program generating it. That is more powerful than it looks, because a family can encode an answer for each input length, including answers no algorithm can compute. Hence P is contained in P/poly trivially, and the inclusion that matters is the other one: if [NP](https://en.wikipedia.org/wiki/P_versus_NP_problem) were in P/poly, the polynomial hierarchy would collapse, and it is that theorem, by Karp and Lipton, that turns a circuit lower bound into a weapon against NP."
+    },
+    {
+      "type": "paragraph",
+      "text": "Depth gets its own name when fan-in is unbounded, that is, when an AND gate may receive fifty wires at once. AC0 is the class of [families of constant depth](https://en.wikipedia.org/wiki/AC0) and polynomial size with unbounded fan-in, and it allows NOT freely. Climbing one depth level at a time gives AC1, AC2 and so on, all contained in NC, the class of circuits of polylogarithmic depth and polynomial size, which is the formal picture of what enough processors can speed up."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Simplified_AND_gate_circuit_using_diodes.svg/960px-Simplified_AND_gate_circuit_using_diodes.svg.png",
+      "alt": "Circuit of an AND gate built from two diodes and a resistor, with the two inputs on the left and the output on the right",
+      "caption": "Two diodes and a resistor are enough for an AND gate, and none of them knows what logic is. What the theory counts is how many such parts and how many series layers a function needs when all inputs arrive at once.",
+      "credit": "Wikimedia Commons, simplified AND gate with two diodes and a resistor, CC0",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Simplified_AND_gate_circuit_using_diodes.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "With both measures, Shannon's question changes shape. It is no longer how many gates a function needs, but what the smallest possible size is for each depth. Parity answers that question in a way nobody expected: at depth 2 the answer is exponential, because there are only two layers and each minterm needs a gate; at logarithmic depth the answer is linear, because an XOR tree does it. The gate cost collapses when you accept more layers, and that trade is what the playground measures."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1937",
+          "title": "Shannon and relays",
+          "text": "The thesis shows that relay circuits compute Boolean algebra, and drawing hardware becomes manipulating formulas."
+        },
+        {
+          "year": "1949",
+          "title": "Counting circuits",
+          "text": "Shannon proves that almost every function of n bits needs an exponential circuit, by counting functions against circuits."
+        },
+        {
+          "year": "1981",
+          "title": "Parity outside AC0",
+          "text": "Furst, Saxe and Sipser, and Ajtai in parallel, prove that constant depth and polynomial size cannot compute parity."
+        },
+        {
+          "year": "2011",
+          "title": "Williams and ACC0",
+          "text": "Ryan Williams separates NEXP from ACC0 by combining diagonalisation with a lower bound, breaking a decades-long drought."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: two parities, eight wires and one bound"
+    },
+    {
+      "type": "paragraph",
+      "text": "The experiment compares two constructions for the same function. Table parity builds a minterm for each odd row of the truth table and joins them in an OR tree; it is the definition as a circuit, and size explodes with n. Balanced parity joins wires in pairs with XOR, and each XOR costs three gates (two AND, one OR) plus the negations that do not exist yet. With four wires, the table spends 35 gates and the tree spends 15, both at depth 6. With eight wires the difference becomes a chasm: 1031 against 35."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Two parity circuits, same function, different costs.\ndef xor_size(n):\n    # (a and not b) or (not a and b): 3 gates per xor; the not gates add up to 2 per xor\n    return 5 * (n - 1)\n\n\ndef table_size(n):\n    mintermos = 2 ** (n - 1)\n    return n + mintermos * (n - 1) + (mintermos - 1)\n\n\nfor n in (4, 8, 16, 32):\n    print(f\"n={n:2} tabela={table_size(n):>12} arvore={xor_size(n):>6} \"\n          f\"razao={table_size(n) / xor_size(n):>10.1f}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The eight-wire table has 1031 gates and the tree has 35, a difference of nearly thirty times for the same function. Depth barely moves, 11 against 9, which is the point: the table buys low depth with an absurd number of gates, and the tree buys cheap gates with a few more layers. What Håstad proves is that this trade has no exit at constant depth: for any fixed depth d, the required size grows like 2 to the n to the 1 over d minus 1, so no family of constant depth and polynomial size computes parity."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# The price of constant depth: Håstad's bound for parity at depth d.\ndef cota(n, d):\n    return 2 ** (n ** (1 / (d - 1)))\n\n\nfor n in (8, 64, 256):\n    linha = \" \".join(f\"d={d}: {cota(n, d):>12.0f}\" for d in (2, 3, 4))\n    print(f\"n={n:3} {linha}\")\n\n# At depth 2 the DNF needs one gate per odd row, which is exponential.\nfor n in (4, 8, 12):\n    print(f\"n={n:2} mintermos={2 ** (n - 1):>6} portas={n + 2 ** (n - 1) * (n - 1) + 2 ** (n - 1) - 1}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second program makes the bound visible at three sizes. At depth 2 the requirement for 256 wires is already a number with seventy-seven digits, and no synthesis trick escapes it, because the bound holds for any gate with unbounded fan-in. At depth 3 the exponent drops to a square root and the number is smaller, but still exponential in n. The lesson is that constant depth is not an engineering restriction you route around with more area: it is a mathematical barrier."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: synthesis, verification and bounds"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first application is hardware synthesis. When a tool chooses between a carry-lookahead adder and a ripple-carry adder, it is solving exactly this problem: fix time (depth) and minimise area (size), or the other way round. Cell libraries and timing reports talk about the critical path, which is the depth of the circuit after mapping to the technology."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is formal verification. Proving that two circuits compute the same function is deciding equivalence of networks, and the technique that works in practice reduces the question to SAT and hands it to the solver: the two outputs become a pair of formulas, and the difference becomes an instance to satisfy. It is the direct bridge to the computational logic block."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is parallel algorithm design. A prefix sum, a particle sort or a matrix multiplication on a GPU is judged by depth and work, and the question is always whether an NC version exists. When someone says a problem is inherently sequential, the formal claim is that it is not in NC, and proving that is even harder than proving a circuit lower bound for NP."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is why the area has been stuck for decades. Known lower bounds use strong restrictions (constant depth, monotonicity, bounded fan-in), and attempts to extend them run into two proved barriers: relativisation and the natural proofs of Razborov and Rudich. Knowing the barriers exist changes expectations: whoever promises to settle P versus NP with a simple idea has not read enough."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about circuits"
+    },
+    {
+      "type": "paragraph",
+      "text": "The model is simple to state and easy to confuse. The four confusions below show up in exams, interviews and architecture meetings, and the first one ruins more projects than the others."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"A small circuit means a fast algorithm\". It does not. The family is non-uniform and may have no generator; to become a program it needs to be a uniform family, computable in polynomial time. P/poly is a cost model, not a runnability model.",
+        "\"Depth is the number of rows in the drawing\". Depth is the longest path in gates, and a drawing may have ten rows with a path of three. What counts is the distance from input to output, not the aesthetics of the schematic.",
+        "\"AC0 is the set of circuits without NOT\". AC0 allows NOT anywhere; what it limits is constant depth and unbounded fan-in. The confusion comes from the fact that negations can be pushed to the inputs without changing the class.",
+        "\"If NP were in P/poly, P would equal NP\". The known implication is different: NP in P/poly collapses the polynomial hierarchy to its second level. That is strong enough to prove a superpolynomial lower bound for NP would separate the classes, but it is not equality."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The useful conclusion is about what the measure buys. Size and depth do not say whether a problem is hard in the NP sense; they say what the function costs in gates and layers. The two questions meet only when someone asks whether a family of small circuits could decide an NP language, and the answer today is that nobody knows. Knowing that it is unknown, and through which barriers, is the state of the art."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the analyser in a hundred lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground stores a circuit as a list of gates with named wires: the i-th input is e followed by the index, and the j-th gate is p followed by the index. `porta` creates a gate, `nao` has an optimisation worth noticing (double negation returns the original wire, so the builder never stacks two NOTs), and `avaliar` walks the gates in creation order, which is topological by construction."
+    },
+    {
+      "type": "paragraph",
+      "text": "`niveis` is the heart of the measure: an input has level zero, and each gate has level one plus the highest level among its inputs. `profundidade` returns the maximum level, `porNivel` counts gates per layer, and `caminhoCritico` descends from the output to an input through the parent with the highest level, proving the count corresponds to a real path. `verificaParidade` evaluates all 2 to the n inputs and checks the expected parity, which turns the construction into a test rather than a drawing."
+    },
+    {
+      "type": "paragraph",
+      "text": "The two constructions are `paridadeTabela`, which builds one minterm per odd row and joins them in an OR tree, and `paridadeBalanceada`, which joins wires in pairs with XOR. `cotaHastad` closes the reasoning with the asymptotic expression. Start by measuring both for four wires, then eight, and watch the size ratio grow while depth barely moves. Then push `cotaHastad` to depth 2 and watch the number explode: it is the difference between an engineering barrier and a mathematical one."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "circuit family",
+          "text": "One circuit for each input length. A Boolean function is decided by a family, not by a single circuit, because n changes."
+        },
+        {
+          "term": "depth",
+          "text": "The length of the longest path from an input to the output. It measures time when gates in the same layer run in parallel."
+        },
+        {
+          "term": "unbounded fan-in",
+          "text": "A gate that takes as many wires as it likes at no extra cost. It defines AC0 and makes Håstad's bound surprising."
+        },
+        {
+          "term": "P/poly",
+          "text": "Families of polynomial size, with no requirement that a program generates them. A non-uniform model, stronger than P and tied to hierarchy collapse."
+        },
+        {
+          "term": "AC0",
+          "text": "Constant depth, unbounded fan-in and polynomial size. It contains bit addition and multiplication, but not parity."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "People",
+      "items": [
+        {
+          "name": "Claude Shannon",
+          "years": "1916-2001",
+          "role": "Joined relays to Boolean algebra",
+          "text": "The 1937 thesis showed relay circuits compute logic, and the 1949 paper proved by counting that almost every function needs an exponential circuit."
+        },
+        {
+          "name": "Oleg Lupanov",
+          "years": "1932-2006",
+          "role": "Closed the size account",
+          "text": "Built circuits of size near 2 to the n divided by n, showing Shannon's counting bound was almost tight."
+        },
+        {
+          "name": "Johan Håstad",
+          "years": "b. 1960",
+          "role": "Proved the tight parity bound",
+          "text": "In 1986 he gave the exponential limit for parity at constant depth, with the switching lemma that became a standard tool for lower bounds."
+        },
+        {
+          "name": "Ryan Williams",
+          "years": "b. 1979",
+          "role": "Broke the ACC0 drought",
+          "text": "In 2011 he separated NEXP from ACC0 by combining diagonalisation with a lower bound, the first advance of its kind in decades."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Random Restrictions and AC0 Circuit Lower Bounds: Graduate Complexity Lecture 18 at CMU",
+      "youtubeId": "lC7m0u2b40c"
+    },
+    {
+      "type": "callout",
+      "title": "The trade that does not close",
+      "text": "At depth 2, parity of n wires needs 2 to the n minus 1 minterms, each with n minus 1 AND gates. At logarithmic depth, an XOR tree does it with 5 times n minus 1 gates. The trade between depth and size is real and measurable, and what Håstad proves is that it has a floor: at constant depth the size is exponential, however many gates you are willing to buy."
+    }
   ]
 }

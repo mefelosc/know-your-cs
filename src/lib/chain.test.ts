@@ -130,6 +130,21 @@ describe('chain', () => {
     expect(trilhas[7].blockIds).toEqual(['benchmark-e-perfil', 'algoritmos-em-c']);
   });
 
+  it('c10 costura doze blocos em cinco estações, da linguagem formal à informação', () => {
+    const field = FIELDS.find((f) => f.id === 'c10')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([3, 2, 3, 1, 3]);
+    expect(trilhas.map((t) => t.to)).toEqual([3, 5, 8, 9, 12]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[3].blockIds).toEqual(['logica-computacional']);
+    // a estação nova fecha o campo com as três medidas: programa, porta e entropia
+    expect(trilhas[4].blockIds).toEqual([
+      'kolmogorov-e-compressao',
+      'circuitos-e-complexidade',
+      'teoria-da-informacao'
+    ]);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);
