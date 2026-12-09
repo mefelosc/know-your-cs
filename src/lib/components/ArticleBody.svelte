@@ -57,15 +57,15 @@
       <section class="mt-6 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do bloco' : 'Block map')}</h2>
         <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}</p>
-        <div class="grid gap-2 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {#each b.items as item}
-            <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 flex items-center gap-3">
+            <div class="min-w-0 rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 flex items-center gap-3">
               {#if item.kind === 'image' && item.src}
                 <img src={item.src} alt={item.alt ?? item.label} loading="lazy" class="w-10 h-10 rounded-lg object-cover shrink-0" />
               {:else}
                 <span class="mono text-[11px] font-bold text-stone-600 dark:text-stone-400 tabular-nums shrink-0">{item.value ?? '•'}</span>
               {/if}
-              <span class="text-sm">{item.label}</span>
+              <span class="min-w-0 text-sm">{@html rt(item.label)}</span>
             </div>
           {/each}
         </div>
@@ -155,9 +155,9 @@
       <section id={ids[i]} class="mt-8 clear-both scroll-mt-28 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Atores' : 'People'))}</h2>
         <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'Quem abriu caminho, e o que roubar de cada um para o seu código.' : 'Who blazed the trail, and what to steal from each for your code.'}</p>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {#each b.items as item}
-            <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+            <div class="min-w-0 rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
               {#if item.src}
                 <button
                   type="button"
@@ -186,9 +186,9 @@
       <section class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts'))}</h2>
         <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'Vocabulário para recuperar sem voltar ao texto.' : 'Vocabulary to retrieve without returning to the text.'}</p>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {#each b.items as item}
-            <div class="rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-white/[0.02] px-4 py-3">
+            <div class="min-w-0 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-white/[0.02] px-4 py-3">
               <p class="mono text-xs font-bold uppercase tracking-[0.12em] text-stone-600 dark:text-stone-300">{@html rt(item.term)}</p>
               <p class="mt-1 text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">{@html rt(item.text)}</p>
             </div>

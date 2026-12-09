@@ -90013,5 +90013,1613 @@
       "type": "callout",
       "text": "Answer from memory: why does egress grow when the product succeeds? What does the daily average hide about the GPU? And why can a reserved instance cost more than on-demand for a seasonal workload?"
     }
+  ],
+  "perceptron-e-invernos": [
+    {
+      "type": "lede",
+      "text": "In 1958 the perceptron was announced as the embryo of a computer that would walk, talk and reproduce itself. In 1969 a 258-page book showed it could not even solve exclusive or, and the field took almost twenty years to come back. This block tells what the perceptron really did, why the Minsky and Papert proof hurt so much and what the 1986 backpropagation changed."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The break: a threshold that only draws one line, and the XOR proof.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The model: weighted sum, threshold, error rule and convergence.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "The bridge: from 1943 neurobiology to the gradient that trains today.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "The bench: learning rule, line search and a two-layer MLP.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from McCulloch-Pitts to the book that froze the field"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1943, [Warren McCulloch](https://en.wikipedia.org/wiki/Warren_McCulloch) and [Walter Pitts](https://en.wikipedia.org/wiki/Walter_Pitts) published a neuron model that simulates no brain at all: it is a weighted sum followed by a threshold. If the sum crosses the threshold the unit fires; if it does not, the unit stays quiet. Two operations, a stack of paper and the first serious bridge between logic and nervous tissue."
+    },
+    {
+      "type": "paragraph",
+      "text": "The bridge became concrete in 1958, when [Frank Rosenblatt](https://en.wikipedia.org/wiki/Frank_Rosenblatt) presented the [perceptron](https://en.wikipedia.org/wiki/Perceptron) and built the Mark I, a machine with four hundred photocells, potentiometers and electric motors that turned to correct the weights. The weights were not numbers in a spreadsheet: they were motor positions, adjusted on every error. Learning was physical, audible and slow, and it worked for simple patterns."
+    },
+    {
+      "type": "paragraph",
+      "text": "The press treated the Mark I as the start of a machine that would learn by itself. The US Navy funded it, newspapers repeated the promise, and the field got money before it got method. It is the first clear case of a rule that returns in every artificial intelligence cycle: when the demo becomes a headline, funding arrives before engineering, and the bill arrives later."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1969, [Marvin Minsky](https://en.wikipedia.org/wiki/Marvin_Minsky) and Seymour Papert published Perceptrons. The book does not say neural networks are impossible: it proves that a single-layer perceptron cannot separate [exclusive or](https://en.wikipedia.org/wiki/Exclusive_or) nor decide whether a figure is connected. The proof is geometric and short, and the effect was devastating because the target was exactly the advertised product. The first AI winter starts there, together with the 1973 Lighthill report, which cut British funding."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: weighted sum, threshold and the rule that only learns from error"
+    },
+    {
+      "type": "paragraph",
+      "text": "The perceptron account fits in one line: the decision is the sign of w times x plus b. The vector w holds the weights, b is the bias, and the result is a line cutting the input plane. Everything on one side becomes zero, everything on the other becomes one. A perceptron is, literally, a line with an opinion."
+    },
+    {
+      "type": "paragraph",
+      "text": "Rosenblatt's [learning rule](https://en.wikipedia.org/wiki/Perceptron) also fits in one line: when the answer is wrong, add the input multiplied by the difference between expected and predicted. When it is right, do nothing. The important detail is the nothing: the rule only uses error, which is why it stops when error reaches zero. Novikoff proved in 1962 that, if a separating line exists, the rule gets there in a finite number of steps."
+    },
+    {
+      "type": "paragraph",
+      "text": "The condition is [linear separability](https://en.wikipedia.org/wiki/Linear_separability): a line must exist that leaves every zero on one side and every one on the other. AND and OR have that line. XOR does not, and it is not a matter of training: the four points form an X, and any line leaves two of them on the wrong side. A single-layer perceptron will never get it right, no matter how many epochs you run."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Organization_of_a_biological_brain_and_a_perceptron.png/960px-Organization_of_a_biological_brain_and_a_perceptron.png",
+      "alt": "Diagram comparing the organisation of a biological brain with that of a perceptron, with input neurons wired to a decision unit.",
+      "caption": "The 1958 drawing sold the analogy: dendrites become inputs, synapses become weights, the axon becomes the output. The analogy is useful to explain the weighted sum and dangerous when it becomes a promise, because a biological neuron is not a threshold and the brain is not one layer.",
+      "credit": "Public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Organization_of_a_biological_brain_and_a_perceptron.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "The way out of the winter did not come from a new proof, it came from one extra layer. If two lines solve XOR, stack lines: the first layer turns the inputs into new coordinates and the second draws the line in those new coordinates. The [multilayer perceptron](https://en.wikipedia.org/wiki/Multilayer_perceptron) solves the problem that sank the single layer, and the price shows up when training: Rosenblatt's rule cannot tell which hidden weight was wrong."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: run the rule, fail on XOR and search for the impossible line"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first program implements the 1958 rule with no shortcut. It trains AND until the error is zero and tries the same thing on XOR for two hundred epochs. The result is the lesson of the whole block: one case converges and the other gets stuck at two errors, and no learning rate fixes it."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The 1958 rule learns AND and gets stuck on XOR.\nconst AND = [[0,0,0],[0,1,0],[1,0,0],[1,1,1]];\nconst XOR = [[0,0,0],[0,1,1],[1,0,1],[1,1,0]];\nconst step = (z) => (z >= 0 ? 1 : 0);\n\nfunction fit(data, epochs) {\n  const w = [0, 0];\n  let b = 0;\n  let errors = data.length;\n  for (let e = 0; e < epochs && errors > 0; e += 1) {\n    for (const [x1, x2, y] of data) {\n      const pred = step(w[0] * x1 + w[1] * x2 + b);\n      const d = y - pred;\n      w[0] += d * x1; w[1] += d * x2; b += d;\n    }\n    errors = data.filter(([x1, x2, y]) => step(w[0]*x1 + w[1]*x2 + b) !== y).length;\n  }\n  return { w: w, b: b, errors: errors };\n}\n\nconsole.log('AND:', JSON.stringify(fit(AND, 20)));\nconsole.log('XOR:', JSON.stringify(fit(XOR, 200)));"
+    },
+    {
+      "type": "paragraph",
+      "text": "Note that the XOR error does not oscillate down to zero and back: it settles at two points, because every correction on one point spoils the other. It is a system with no solution, not a badly tuned optimiser. More epochs only repeat the same walk between weights that cancel each other."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second program trades learning for brute force. It sweeps candidate lines, with weights and bias in half steps, and counts the smallest possible error on XOR. If a perfect line existed, the loop would find zero error. The smallest error found is one, and one hundred and ten lines tie at it: all of them miss exactly one of the four points."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// No straight line separates XOR: search 9 x 9 x 9 candidates.\nconst data = [[0,0,0],[0,1,1],[1,0,1],[1,1,0]];\nconst step = (z) => (z >= 0 ? 1 : 0);\nlet best = 4;\nlet ties = 0;\n\nfor (let a = -2; a <= 2; a += 0.5) {\n  for (let c = -2; c <= 2; c += 0.5) {\n    for (let b = -2; b <= 2; b += 0.5) {\n      const errors = data.filter(([x, y, t]) => step(a*x + c*y + b) !== t).length;\n      if (errors < best) { best = errors; ties = 1; }\n      else if (errors === best) ties += 1;\n    }\n  }\n}\nconsole.log('smallest error of any line:', best);\nconsole.log('lines tied at the smallest error:', ties);"
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: today's linear layer and what really ended the winters"
+    },
+    {
+      "type": "paragraph",
+      "text": "The perceptron never disappeared: it became the linear layer of every modern network. A language model with billions of parameters ends in a layer that does exactly the weighted sum with a bias and returns one number per token. What changed was stacking, the non-linear activation between layers and the algorithm that adjusts every weight at once."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Backpropagation](https://en.wikipedia.org/wiki/Backpropagation), popularised in 1986 by Rumelhart, Hinton and Williams, is the chain rule applied layer by layer: the error travels from the end to the beginning and every weight gets its share of the blame. It is not a new idea from 1986, it is reverse-mode automatic differentiation from the 1970s, but 1986 made it a workable recipe for networks with a hidden layer."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second winter did not end because of a better equation. It ended when [expert systems](https://en.wikipedia.org/wiki/Expert_system) became expensive and brittle products, and it warmed again when three cheap things arrived together: data at volume, GPUs to multiply matrices and a benchmark to prove it worked. AlexNet, in 2012, is the picture of that meeting: the same idea from the 1980s running on gaming hardware over a million images."
+    },
+    {
+      "type": "list",
+      "items": [
+        "The theory was ready in 1986: a hidden layer, a gradient and an error that goes down.",
+        "The practice came later: labelled data at scale, cheap GPUs and a competition with a single metric.",
+        "What separates 1986 from 2012 is not the idea, it is how many times the idea could run."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the four wrong readings this block tries to prevent"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is saying Minsky and Papert proved neural networks do not work. The book proves a one-layer limit, and at the time there was no algorithm to train more than one layer. The legitimate conclusion is about what was missing, not about what was impossible, and the gap between those two sentences cost a decade of research."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is believing backpropagation was born in 1986. The chain rule is Leibniz's, reverse-mode automatic differentiation was described by Linnainmaa in 1970 and Werbos applied it to networks in 1974. The 1986 paper won because it showed the method worked on real problems and because the community was ready to listen."
+    },
+    {
+      "type": "list",
+      "items": [
+        "One layer cannot separate XOR, and that is no proof against stacked layers.",
+        "The winter was about funding and expectation, not about a single mathematical proof.",
+        "The learning rule needs error; no error means no update, and with no solution the error never reaches zero.",
+        "Data and compute closed the cycle, not a more elegant equation."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the same XOR solved by hand with three lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "Build XOR without training anything, to see that the solution exists and is small. The first line is OR: it fires when at least one input is one. The second is NAND: it fires when the two inputs are not one at the same time. The third is AND over the two previous outputs. The result is the XOR table, and the whole account fits in three one-line functions."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Two lines solve what one cannot: OR, NAND and AND.\nconst step = (z) => (z >= 0 ? 1 : 0);\nconst or = (x, y) => step(x + y - 0.5);\nconst nand = (x, y) => step(-x - y + 1.5);\nconst and = (a, b) => step(a + b - 1.5);\n\nfor (const [x, y] of [[0,0],[0,1],[1,0],[1,1]]) {\n  console.log(x, y, '->', and(or(x, y), nand(x, y)));\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "What just happened is the central idea of deep learning: the hidden layer does not solve the problem, it changes the representation into a space where the problem is solved by a line. Learning, from there on, is finding the weights of that change without writing them by hand. That is exactly what backpropagation does, and that is why the deep learning block comes back to this point."
+    },
+    {
+      "type": "timeline",
+      "title": "From logic neuron to gradient",
+      "items": [
+        {
+          "year": "1943",
+          "title": "McCulloch and Pitts propose the threshold neuron",
+          "text": "The weighted sum with a threshold shows that logic can be built from simple units, and starts the brain-machine comparison."
+        },
+        {
+          "year": "1958",
+          "title": "Rosenblatt presents the perceptron and the Mark I",
+          "text": "Weights become potentiometers turned by motors, and supervised learning gets a physical machine and a headline promise."
+        },
+        {
+          "year": "1969",
+          "title": "Minsky and Papert publish the XOR proof",
+          "text": "The book shows a single layer cannot separate exclusive or, and funding dries up for almost two decades in the first AI winter."
+        },
+        {
+          "year": "1986",
+          "title": "Backpropagation becomes a workable recipe",
+          "text": "Rumelhart, Hinton and Williams show how to spread the error through hidden layers, and the two-layer network stops being a hand exercise."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Terms of the block",
+      "items": [
+        {
+          "term": "perceptron",
+          "text": "A unit that sums weighted inputs, compares with a threshold and returns zero or one; today's linear layer is its direct heir."
+        },
+        {
+          "term": "linear separability",
+          "text": "The property of a data set in which a line separates the classes; without it, one layer never converges."
+        },
+        {
+          "term": "learning rule",
+          "text": "An update that adds the input times the gap between expected and predicted, and that acts only when the answer is wrong."
+        },
+        {
+          "term": "backpropagation",
+          "text": "The chain rule applied layer by layer, which spreads the final error across every weight in the network."
+        },
+        {
+          "term": "AI winter",
+          "text": "A period of cut funding and lowered expectation after an unfulfilled promise, such as 1969 and 1987."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Four milestones of the cycle",
+      "items": [
+        {
+          "name": "Threshold neuron",
+          "years": "1943",
+          "role": "The first formal unit",
+          "text": "It showed that a sum with a threshold solves propositional logic, and created the vocabulary the field would use for eight decades."
+        },
+        {
+          "name": "Mark I Perceptron",
+          "years": "1958",
+          "role": "The machine that learned",
+          "text": "Four hundred photocells and weights in potentiometers: the first physical demo of supervised learning with automatic adjustment."
+        },
+        {
+          "name": "Perceptrons",
+          "years": "1969",
+          "role": "The counterexample book",
+          "text": "It proved the one-layer limit with XOR and connectivity, and changed the course of funding without proposing an alternative."
+        },
+        {
+          "name": "Backpropagation",
+          "years": "1986",
+          "role": "The gradient that unlocks",
+          "text": "It turned the hidden layer into something trainable and opened the road that, with data and GPU, reaches AlexNet in 2012."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Perceptrons: The First Trainable Neural Networks | Teaching Computers to Learn, Part 3",
+      "youtubeId": "Ip6RIHwi21c"
+    },
+    {
+      "type": "callout",
+      "text": "Answer from memory: why does Rosenblatt's rule converge on AND and not on XOR? What exactly does the 1969 book prove, and what does it not prove? And why was the 1986 backpropagation not enough to prevent the second winter?"
+    }
+  ],
+  "difusao-e-multimodal": [
+    {
+      "type": "lede",
+      "text": "Generating images with a neural network meant GAN for five years: two networks fighting until one learned to fool the other. Training was unstable, modes collapsed and tuning consumed months. In 2020 [diffusion](https://en.wikipedia.org/wiki/Diffusion_model) became the practical alternative: damage the image with noise and train the network to undo one step at a time. This block shows the mechanism, the arithmetic and what changes when image, audio and text enter the same Transformer."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The break: the unstable GAN and the minimax account that does not converge.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The model: Gaussian noise forward, noise prediction backward.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "The bridge: from [Gaussian noise](https://en.wikipedia.org/wiki/Gaussian_noise) to the visual token of a ViT.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "The bench: a 4-step schedule, reverse sampling and the CFG scale.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from the 2014 GAN to the 2022 latent diffusion"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2014, Ian Goodfellow published the [generative adversarial network](https://en.wikipedia.org/wiki/Generative_adversarial_network): a generator produces samples and a discriminator tries to separate fake from real. Both train together, and the theoretical equilibrium is a zero-sum game. In practice the game oscillates, the generator collapses into a few modes and tuning every experiment becomes an art."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2015, Sohl-Dickstein and colleagues proposed something else: destroy the data with Gaussian noise in many small steps and train a network to undo one step. The idea sat for five years because quality was worse than a GAN. In 2020, DDPM showed the account closes and the sample looks good, and in 2022 latent diffusion moved the model into the compressed space of an autoencoder, cheap enough to run on a consumer card."
+    },
+    {
+      "type": "paragraph",
+      "text": "The multimodal turn came from another side. In 2020 ViT cut the image into patches and treated each patch as a token; in 2021 CLIP aligned image and text in the same vector space, training on pairs collected from the web. With that, the Transformer stopped being a text model and became a sequence model, whether the tokens are words, image patches or spectrogram frames."
+    },
+    {
+      "type": "paragraph",
+      "text": "Today the frontier is the natively multimodal model: the same attention stack receives tokenised text, image and audio and returns text, image or speech. The gain is not having three glued models, it is having a shared space where the sentence and the patch compete for the same attention heads."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: noise forward, noise prediction backward"
+    },
+    {
+      "type": "paragraph",
+      "text": "The forward process is a Markov chain with a fixed schedule: at each step, add a little Gaussian noise to the image. Because a sum of Gaussians is Gaussian, there is a closed form for any step: x at step t is the square root of alphaBar times the original image plus the square root of one minus alphaBar times the accumulated noise. You do not need to simulate step by step to train."
+    },
+    {
+      "type": "paragraph",
+      "text": "The reverse step is the learning. The network receives the damaged image and the step number, and answers one thing: which noise was injected. With that predicted noise, the posterior mean formula returns a slightly less damaged version. Repeating from the highest step down to zero turns noise into an image. The network never learns to draw, it learns to estimate noise, which is why the training target is cheap to compute."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Bentley_Snowflake_815.jpg/960px-Bentley_Snowflake_815.jpg",
+      "alt": "Old photograph of a hexagonal snowflake, taken by Wilson Bentley on dark glass.",
+      "caption": "The snowflake is the exact metaphor for what diffusion does: ordered structure that appears as randomness is removed step by step. The difference is that the model has no crystallisation rule, it learned to estimate the noise of each step from millions of examples.",
+      "credit": "Public domain, via Wikimedia Commons (Wilson Bentley, 1902)",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Bentley_Snowflake_815.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "The architecture changed twice. DDPM used a U-Net, which downsamples and comes back, with skip connections between levels. DiT replaced the U-Net with Transformer blocks over patches, and scaled better. In both cases the text condition enters through cross-attention or modulation, and the step number enters as a positional embedding."
+    },
+    {
+      "type": "paragraph",
+      "text": "Classifier-free guidance is the trick that separates the request from what the model learned. The same network is trained with and without the condition, and sampling extrapolates the difference: the final prediction is the unconditional one plus a scale times the gap between conditional and unconditional. Scale zero returns the generic, scale one returns the pure conditional and a high scale pushes the request, at the price of saturated colour and lost diversity."
+    },
+    {
+      "type": "paragraph",
+      "text": "In latent space, diffusion does not work on pixels: an autoencoder compresses the image into a smaller map, diffusion happens there and the decoder returns pixels. The bill drops by an order of magnitude, which is what allows generating in seconds. The price shows in fine detail, which depends on the decoder rather than on the diffusion model."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: build the schedule, inject noise and walk down the ladder"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first program builds a four-step schedule and prints the accumulated alphaBar. That number is the fraction of signal that survives: it starts at one at step zero and falls on every step. In four steps the drop is small, to fit on screen; in a thousand steps it approaches zero and the image becomes pure noise."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The noise schedule and the reverse step, in one dimension.\nconst steps = 4;\nconst betas = [0];\nfor (let t = 1; t <= steps; t += 1) {\n  betas.push(0.0001 + ((0.02 - 0.0001) * (t - 1)) / (steps - 1));\n}\nconst alphas = betas.map((b) => 1 - b);\nconst alphaBars = [1];\nfor (let t = 1; t <= steps; t += 1) {\n  alphaBars.push(alphaBars[t - 1] * alphas[t]);\n}\nconsole.log('alphaBar per step:', alphaBars.map((v) => v.toFixed(4)));\n\nconst x0 = 3;\nconst eps = 1.5;\nconst xt = (t) => Math.sqrt(alphaBars[t]) * x0 + Math.sqrt(1 - alphaBars[t]) * eps;\nconsole.log('x_t at step 4:', xt(4).toFixed(4));\nconsole.log('x_t at step 0:', xt(0).toFixed(4));"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second program samples with an oracle instead of the network, that is, it computes the exact noise that was injected. It is the upper bound of what the model can do: if the account closes with the oracle, the only possible error in practice is the network predicting the wrong noise. Note that each step returns a value closer to 3, the original image."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Walk down the noise ladder with the oracle instead of the network.\nconst steps = 4, x0 = 3, eps = 1.5;\nconst betas = [0], alphas = [1], alphaBars = [1];\nfor (let t = 1; t <= steps; t += 1) {\n  betas.push(0.0001 + ((0.02 - 0.0001) * (t - 1)) / (steps - 1));\n  alphas.push(1 - betas[t]);\n  alphaBars.push(alphaBars[t - 1] * alphas[t]);\n}\nfunction denoise(xt, t) {\n  const ab = alphaBars[t];\n  const predictedEps = (xt - Math.sqrt(ab) * x0) / Math.sqrt(1 - ab);\n  return (xt - (betas[t] / Math.sqrt(1 - ab)) * predictedEps) / Math.sqrt(alphas[t]);\n}\nlet current = eps;\nfor (let t = steps; t >= 1; t -= 1) {\n  current = denoise(current, t);\n  console.log('step', t - 1, '->', current.toFixed(4));\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "The same ladder, with the network instead of the oracle, is what the model learns to do. The difference is that the network does not see x zero, it sees only the step and the damaged image and must guess the noise. The whole training is a noise regression, with mean squared error between predicted and injected noise."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first use is image and video: text to image, masked editing, upscaling and frame interpolation. The same mechanism generates audio as a spectrogram, because a spectrogram is also an image, and generates motion as pose sequences."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second use is decision, not aesthetics. Diffusion policies for robotics generate multimodal trajectories, that is, several valid ways to perform the same task, which a deterministic policy cannot do. In protein and material design, the same process samples structures that satisfy physical constraints."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third use is the multimodal interface. An assistant answering about a photo needs [computer vision](https://en.wikipedia.org/wiki/Computer_vision) and language in the same space, and CLIP is the piece that allows comparing sentence and image without training a classifier per task."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Text to image: the condition enters through cross-attention and the CFG scale decides how much to obey.",
+        "Audio and video: the same process, with the data tokenised into spectrograms or frame sequences.",
+        "Multimodal: image patches and text tokens in the same Transformer, comparable by similarity."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the traps the demo hides"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first is thinking diffusion starts from a blurry photo. It starts from pure noise, with no information about the final image, and the only thing guiding the descent is the text condition and what the network learned. Run twice with the same seed and you get the same image; with different seeds, different images."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is confusing sampling steps with training epochs. The model is trained once, with thousands of steps drawn at random per example. At inference you choose how many steps to use, and fewer steps costs less time and less quality. Samplers such as DDIM perform the same descent in twenty steps, and the account is different."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is thinking the CFG scale is free. Raising the scale increases adherence to the request and reduces diversity, saturates colour and creates artefacts. There is a useful range, and it depends on the model and the request. The same holds for step count: there is a point where more steps improve nothing."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Initial noise is not a blurry image: it is a Gaussian sample with no information about the target.",
+        "Fewer sampling steps is not a worse model, it is an explicit trade of time for quality.",
+        "A high CFG scale obeys more and diversifies less, with visible saturation.",
+        "A high CLIP score does not mean beautiful: similarity to the text measures neither aesthetics nor truth."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the guidance scale at three values"
+    },
+    {
+      "type": "paragraph",
+      "text": "Suppose the network predicts noise two for the conditioned request and minus one for the unconditional one. At scale zero the answer is the unconditional and the request is ignored. At scale one the answer is the pure conditional. At scale three the answer is eight, far beyond both predictions, and that extrapolation is what increases adherence."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// CFG: the same request with and without the condition, and the scale between.\nconst cond = 2.0;\nconst uncond = -1.0;\nfor (const scale of [0, 1, 3]) {\n  const predicted = uncond + scale * (cond - uncond);\n  console.log('scale', scale, '->', predicted.toFixed(2));\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "The number eight looks arbitrary and it is: it is not a plausible noise prediction, it is the request direction amplified. It works because the reverse step is a mean and the extrapolation pushes the sample towards the region where the condition weighs more. Exaggerating takes the image outside the learned distribution, and the result is that plastic look of a high scale."
+    },
+    {
+      "type": "timeline",
+      "title": "Ten years of image generation",
+      "items": [
+        {
+          "year": "2014",
+          "title": "The GAN puts two networks in competition",
+          "text": "Generator and discriminator train together, and quality impresses before stability shows up as an engineering problem."
+        },
+        {
+          "year": "2015",
+          "title": "Diffusion appears as a theoretical proposal",
+          "text": "Destroying the data with noise and learning the reverse step works on paper, but still loses to the GAN in quality."
+        },
+        {
+          "year": "2021",
+          "title": "CLIP aligns image and text",
+          "text": "Pairs collected from the web put sentence and patch in the same space, and the text condition no longer needs curated labels."
+        },
+        {
+          "year": "2022",
+          "title": "Latent diffusion becomes a product",
+          "text": "Compressing the image into an autoencoder cheapens sampling, and generating in seconds fits on a consumer card."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Terms of the block",
+      "items": [
+        {
+          "term": "diffusion model",
+          "text": "A network trained to estimate the noise injected at each step and to undo one step at a time until it reaches a sample."
+        },
+        {
+          "term": "reverse step",
+          "text": "The update that uses the predicted noise and the posterior mean to return a less damaged version of the sample."
+        },
+        {
+          "term": "classifier-free guidance",
+          "text": "The extrapolation between the conditioned and the unconditional prediction, controlled by a scale that decides how much to obey."
+        },
+        {
+          "term": "latent space",
+          "text": "The compressed representation produced by an autoencoder, where diffusion runs at lower resolution and the decoder returns pixels."
+        },
+        {
+          "term": "visual token",
+          "text": "An image patch treated as a sequence token, the same way a word enters a text Transformer."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Four pieces of the mechanism",
+      "items": [
+        {
+          "name": "GAN",
+          "years": "2014",
+          "role": "Adversarial generation",
+          "text": "It showed a network could generate realistic images and imposed the training instability problem, which diffusion solved another way."
+        },
+        {
+          "name": "DDPM",
+          "years": "2020",
+          "role": "The diffusion that worked",
+          "text": "It closed the reverse-step account and proved that estimating noise was enough to generate samples competitive with a GAN."
+        },
+        {
+          "name": "CLIP",
+          "years": "2021",
+          "role": "The bridge between text and image",
+          "text": "It aligned the two modalities by contrast and created the space where a text condition and a patch became comparable."
+        },
+        {
+          "name": "Latent diffusion",
+          "years": "2022",
+          "role": "The cheapening",
+          "text": "It moved diffusion into the compressed space of the autoencoder and turned image generation into something a consumer card can run."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Diffusion models explained in 4-difficulty levels",
+      "youtubeId": "yTAMrHVG1ew"
+    },
+    {
+      "type": "callout",
+      "text": "Answer from memory: why does diffusion predict noise instead of predicting the image? What does the guidance scale do to diversity? And why can an image patch and a word enter the same attention?"
+    }
+  ],
+  "interpretabilidade": [
+    {
+      "type": "lede",
+      "text": "A language model has billions of weights and not one line of commentary. The question interpretability tries to answer is easy to state and hard to pay for: why did the model say that? This block shows the three instruments the field built, what each one proves and, above all, what each one does not prove. The central case is attention, which looks like a ready-made explanation and is not one."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The break: the attention map looks like an explanation and is not proof of cause.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The model: superposition, sparse autoencoder, probe and causal test.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "The bridge: from [explainable artificial intelligence](https://en.wikipedia.org/wiki/Explainable_artificial_intelligence) to safety research.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "The bench: a toy SAE, feature interference and token ablation.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from opaque weights to the hunt for circuits"
+    },
+    {
+      "type": "paragraph",
+      "text": "Until 2015, explaining a language model meant staring at the weights and giving up. [Attention](https://en.wikipedia.org/wiki/Attention_(machine_learning)) changed that conversation because it produces a map: for every token, a row of weights summing to one. The map is visual, it looks like an underline and became the default explanation in papers, dashboards and hallway talk."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2019, two researchers showed the explanation does not hold. If you shuffle the attention weights and swap the positions of the supporting words, the model's prediction can remain identical. A map that can be permuted without changing the output is not a causal explanation of the output, it is a description of the path the model took on that example."
+    },
+    {
+      "type": "paragraph",
+      "text": "The answer came on two fronts. The first was theoretical: in 2022, the work on superposition showed that a network with more concepts than dimensions must pack features into nearly orthogonal directions, and that is what produces polysemy in neurons. The second was instrumental: sparse autoencoders, trained to decompose activations into a few active features at a time, managed to separate legible concepts from a large model, and in 2024 that was done at the scale of millions of features."
+    },
+    {
+      "type": "paragraph",
+      "text": "The most recent front is circuit tracing: instead of looking at one layer, reconstruct the path linking an input token to an output token, with edges measured by activation substitution. The result is an attribution graph, not a story. It is the difference between saying the model looked at the word and showing which component read the word and what it wrote downstream."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: superposition, sparse dictionary, probe and ablation"
+    },
+    {
+      "type": "paragraph",
+      "text": "The superposition hypothesis starts from an uncomfortable account: if the model has more features than dimensions in a layer, it cannot give each one an orthogonal direction. The way out is packing into angles, accepting interference. Two features sixty degrees apart have cosine one half, which means activating one moves the other a little. A neuron that answers to several things is not a bug, it is a consequence of the account."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/PET_MRI_Scanner_%28NIH_BioArt_687_-_782336%29.png/960px-PET_MRI_Scanner_%28NIH_BioArt_687_-_782336%29.png",
+      "alt": "Illustration of a magnetic resonance scanner with the examination table and the scanner ring, in technical line art.",
+      "caption": "The block's metaphor is medical imaging: seeing inside without cutting. The difference is that the model has no organs set apart by contrast, and the instrument that works here needs a hypothesis and a causal test, not just a pretty picture.",
+      "credit": "Public domain, via Wikimedia Commons (NIH BioArt)",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:PET_MRI_Scanner_(NIH_BioArt_687_-_782336).png"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [sparse autoencoder](https://en.wikipedia.org/wiki/Autoencoder) attacks the packing from outside. It learns a dictionary of directions and an encoder that turns few of them on at a time, with a penalty on the number of active features. The decoder reconstructs the original activation from the code. If the reconstruction is good and the code is sparse, each learned direction tends to match a more legible concept than the raw neuron."
+    },
+    {
+      "type": "paragraph",
+      "text": "The probe takes the opposite road: instead of decomposing, it asks whether a piece of information is there. A simple linear classifier is trained on a layer's activation and its accuracy in predicting an attribute, such as language or tense, is measured. High accuracy shows the information is linearly legible, not that the model uses it. Probe and ablation together answer both questions."
+    },
+    {
+      "type": "paragraph",
+      "text": "The causal test is what separates a map from an explanation: remove the component or swap the activation for another and see whether the output changes. In a [Transformer](https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)) that can be done per attention head, per neuron or per dictionary direction. The measured effect is the only evidence that the piece takes part in the decision, which is why modern interpretability talks about circuits, not maps."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: decompose an activation, measure interference and ablate a token"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first program builds a toy SAE with three features in two dimensions. The bias is negative on purpose: it cuts what is small and keeps the code sparse. The output shows two things at once, the code with a single active feature and the reconstruction, which loses part of the activation because sparsity charges its price."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A toy SAE: 3 features inside a 2-dimensional space.\nconst dictionary = [[1, 0], [0, 1], [1, 1]];\nconst bias = [-0.5, -0.5, -1.5];\nconst activation = [1, 0.2];\nconst relu = (v) => (v > 0 ? v : 0);\n\nconst encode = (x) => dictionary.map(\n  (row, i) => relu(row[0] * x[0] + row[1] * x[1] + bias[i]));\nconst decode = (f) => [0, 1].map(\n  (d) => f.reduce((sum, v, i) => sum + v * dictionary[i][d], 0));\n\nconst code = encode(activation);\nconsole.log('sparse code:', code.map((v) => v.toFixed(2)));\nconsole.log('active features:', code.filter((v) => v !== 0).length);\nconsole.log('reconstruction:', decode(code).map((v) => v.toFixed(4)));"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second program measures the interference of two configurations. With two orthogonal features, the worst cosine is zero and there is no superposition. With three features sixty degrees apart, the worst cosine is one half, and activating one always moves the other. That is the price of packing more concepts than dimensions, and it is why the raw neuron looks confused."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Superposition: how many directions fit in two dimensions?\nconst cosine = (a, b) => Math.abs(a[0] * b[0] + a[1] * b[1]);\nfunction worstInterference(dictionary) {\n  let worst = 0;\n  for (let i = 0; i < dictionary.length; i += 1) {\n    for (let j = i + 1; j < dictionary.length; j += 1) {\n      worst = Math.max(worst, cosine(dictionary[i], dictionary[j]));\n    }\n  }\n  return worst;\n}\nconst orthogonal = [[1, 0], [0, 1]];\nconst hexagonal = [[1, 0], [0.5, 0.866025], [-0.5, 0.866025]];\nconsole.log('two orthogonal features:', worstInterference(orthogonal).toFixed(3));\nconsole.log('three features at 60 degrees:', worstInterference(hexagonal).toFixed(3));"
+    },
+    {
+      "type": "paragraph",
+      "text": "The third program is the test that sinks the easy explanation. The token with the most attention is the second, with ninety percent of the weight. The token that changes the output most when removed is the first, with a forty percent effect. The two rankings do not match, and that divergence is what forces the field to talk about cause instead of talking about a map."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// High attention does not prove cause: compare the weight with the ablation effect.\nconst weights = [0.02, 0.90, 0.08];\nconst effects = [0.40, 0.02, 0.10];\nconst top = (v) => v.indexOf(Math.max.apply(null, v));\nconsole.log('token with most attention:', top(weights));\nconsole.log('token that changes the output most:', top(effects));\nconsole.log('the two rankings agree:', top(weights) === top(effects));"
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first use is debugging. When a model fails in a systematic way, knowing which feature fired allows fixing the data or the instruction instead of rewriting the prompt and hoping. That saves time and avoids the superstition of tuning by trial."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second use is safety. Detecting the direction of an unwanted behaviour, such as the willingness to follow instructions hidden in third-party text, is more robust than testing phrases one by one. Interpretability gives the vocabulary to monitor activation in production, not just the output."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third use is evaluation. An eval measures behaviour and interpretability measures mechanism. The two answer different questions: the eval says whether the model passed, interpretability tries to say why. When the two disagree, it is usually the eval that is measuring the wrong stimulus."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Debugging: find the feature that fires on the error instead of rewriting the prompt in the dark.",
+        "Safety: monitor a behaviour direction instead of hunting phrase by phrase.",
+        "Evaluation: separate what the model does from why it does it, with a hypothesis and a test."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the traps that sink the pretty explanation"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first is treating attention weight as importance. The 2019 paper shows alternative maps that preserve the prediction, and the consequence is harsh: if two contradictory explanations produce the same output, neither is the cause. Attention describes information mixing, not blame assignment."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is confusing probe accuracy with use. A probe can guess the text language almost always and the model can ignore that information when answering. Legibility is not utilisation: the causal question is another one, and it needs ablation or activation swapping."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is believing an SAE feature is a human concept. The dictionary learns directions that reconstruct the activation with sparsity, and some of those directions look like legible concepts. Others are artefacts of dictionary size or training data. The share of features a human can label is an empirical measure, not a guarantee of the method."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Attention is not explanation: alternative maps preserve the prediction.",
+        "A legible probe does not prove use: high accuracy coexists with a model that ignores the information.",
+        "An SAE feature is not a guaranteed concept: part of the dictionary is artefact.",
+        "A hand-picked example is not evidence: the circuit must show up in more than one case."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the same model, two instruments, two answers"
+    },
+    {
+      "type": "paragraph",
+      "text": "Consider a three-token prompt where the second one receives ninety percent of one head's attention. The map says the decision comes from there. Ablation says removing the first token changes the output by forty percent and removing the second changes it by two percent. Both measurements are true at the same time, and they describe different things: where information was mixed and where it came from."
+    },
+    {
+      "type": "paragraph",
+      "text": "The correct reading is that this head copies information from the second token into the output position, and that the first token entered through another head or through a residual path. A circuit is that: several heads with different roles, and attribution only appears when you measure the effect of each one. That is why the modern result is a graph with measured edges, not a sentence of explanation."
+    },
+    {
+      "type": "paragraph",
+      "text": "The exercise holds for your own use of the model. Next time someone says the model answered because of one word, the question is which causal test supports the claim. Without a test it is a hypothesis. With a test it is a mechanism, and a mechanism is what allows correction."
+    },
+    {
+      "type": "timeline",
+      "title": "From visual explanation to measured circuit",
+      "items": [
+        {
+          "year": "2015",
+          "title": "Attention becomes a map and a explanation",
+          "text": "The per-token weight is visual and intuitive, and the field starts treating the map as if it were the cause of the decision."
+        },
+        {
+          "year": "2019",
+          "title": "Alternative maps preserve the prediction",
+          "text": "If weights can be permuted without changing the output, the map describes a path and not the cause, and the easy explanation loses its ground."
+        },
+        {
+          "year": "2022",
+          "title": "Superposition explains the confused neuron",
+          "text": "With more concepts than dimensions, features pack into angles and polysemy stops being a mystery."
+        },
+        {
+          "year": "2024",
+          "title": "SAEs separate features at scale",
+          "text": "Sparse dictionaries decompose a large model's activations into millions of directions, some of them legible, and the hunt for circuits opens."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Terms of the block",
+      "items": [
+        {
+          "term": "superposition",
+          "text": "Packing more features than dimensions, accepting interference between nearly orthogonal directions."
+        },
+        {
+          "term": "polysemy",
+          "text": "One neuron answering to unrelated concepts, the visible effect of feature packing."
+        },
+        {
+          "term": "sparse autoencoder",
+          "text": "A dictionary with an encoder that turns few features on and a decoder that reconstructs the original activation."
+        },
+        {
+          "term": "probe",
+          "text": "A simple classifier trained on the activation to measure whether information is linearly legible there."
+        },
+        {
+          "term": "circuit",
+          "text": "A path of components linked by measured effect, going from the input token to the output token."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Four instruments and one limit",
+      "items": [
+        {
+          "name": "Attention map",
+          "years": "2015",
+          "role": "The explanation that looked ready",
+          "text": "It gave visibility to the path of information and created the misunderstanding that a high weight means the cause of the decision."
+        },
+        {
+          "name": "Attention is not Explanation",
+          "years": "2019",
+          "role": "The counterexample",
+          "text": "It showed alternative maps with the same prediction, and forced the field to separate description from causal attribution."
+        },
+        {
+          "name": "Toy Models of Superposition",
+          "years": "2022",
+          "role": "The arithmetic of packing",
+          "text": "It explained why neurons answer to several things, with a small model where interference is computable."
+        },
+        {
+          "name": "Scaling Monosemanticity",
+          "years": "2024",
+          "role": "The dictionary at scale",
+          "text": "It extracted millions of features from a large model and showed that some are legible and steerable, while others are artefact."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "How might LLMs store facts | Deep Learning Chapter 7",
+      "youtubeId": "9-Jl0dxWQs8"
+    },
+    {
+      "type": "callout",
+      "text": "Answer from memory: why can an attention map be permuted without changing the prediction? What does a probe prove and what does it not prove? And why is an SAE feature not automatically a human concept?"
+    }
+  ],
+  "evals-e-benchmarks": [
+    {
+      "type": "lede",
+      "text": "Without measurement, tuning a prompt becomes guesswork and fine-tuning becomes faith. The field learned that the expensive way: every new benchmark is solved, saturated and then suspected of contamination. This block shows how a benchmark is built, what pass@k hides, why an automatic judge has a favourite seat and how a confidence interval sinks the comparison that looked decisive."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The break: the four-point gap that fits inside the interval.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The model: item, metric, split, contamination and automatic judge.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "The bridge: from [benchmark](https://en.wikipedia.org/wiki/Benchmark_(computing)) to prompt regression tests.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "The bench: pass@k, the Wilson interval and a judge bias detector.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from GLUE saturation to benchmarks that resist"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2018, GLUE packed nine text understanding tasks into a single score. The idea was good and the effect was predictable: within eighteen months models approached the human ceiling, and the community released SuperGLUE with harder tasks. Benchmarks are born, saturate and are replaced, and each replacement reveals what the previous one did not measure."
+    },
+    {
+      "type": "paragraph",
+      "text": "MMLU, from 2020, changed the scale: fifty-seven subjects, thousands of multiple choice items and a simple accuracy metric. It became the number every release cites, and therefore the target. When a benchmark is the release number, it stops measuring capability and starts measuring effort spent adapting to the benchmark."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2023 came the task benchmarks: SWE-bench asks for a real issue fixed in an open repository, and GPQA asks graduate level physics and biology, with items designed so that search alone does not solve them. In 2024, tau-bench brought tool evaluation: the model must converse and call functions, and the metric is whether the final system state is correct."
+    },
+    {
+      "type": "paragraph",
+      "text": "The lesson of those six years is that a good benchmark ages fast. What does not age is the method: a set of items separated from training, a deterministic metric where possible, a confidence interval on every comparison and a regression test that runs on every prompt change."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: item, metric, contamination and judge"
+    },
+    {
+      "type": "paragraph",
+      "text": "A benchmark is a triple: items, metric and split. The items must really be separated from training, and that is where [contamination](https://en.wikipedia.org/wiki/Overfitting) enters. If the question appeared in the training corpus, the hit measures memory, not capability. Detecting it requires n-gram comparison, textual watermarking or a cut by publication date."
+    },
+    {
+      "type": "paragraph",
+      "text": "The deterministic metric is the one with no opinion: exact match for short answers, token-level F1 for extraction, pass@k for code. pass@k is the most misread of all: it is the probability that at least one of k attempts is right and is estimated without bias from n samples with c correct. With 2 hits in 10, pass@1 is 0.2 and pass@5 is 0.78, and the gap between those two numbers is what separates 'does not know' from 'knows and was unlucky'."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Scantron_form_815-E_Half_Testing_Sheet.png/960px-Scantron_form_815-E_Half_Testing_Sheet.png",
+      "alt": "Multiple choice answer sheet with bubbles to fill in, split into two columns.",
+      "caption": "The answer sheet is the benchmark in its pure state: fixed items, fixed key and a metric that does not argue. It works to measure progress and fails when the candidate has already seen the key, which is exactly the contamination problem.",
+      "credit": "CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Scantron_form_815-E_Half_Testing_Sheet.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "When the answer is open, the automatic judge walks in. The judge model receives the question, the reference answer and the candidate answer, and returns a score. It is cheaper than human annotation and dearer than it looks: the judge prefers a position, a length and a style, and without control those three biases show up as a quality difference between two models."
+    },
+    {
+      "type": "paragraph",
+      "text": "The minimum control is running the same pair in both orders. If the winner changes sides when the order flips, the judge is measuring position and not content. The second control is measuring agreement with a small human set: a judge that agrees ninety percent of the time is useful, one that agrees sixty percent is generating noise with the appearance of a score."
+    },
+    {
+      "type": "paragraph",
+      "text": "Every comparison needs a [confidence interval](https://en.wikipedia.org/wiki/Confidence_interval). With ten items and nine hits, the ninety-five percent Wilson interval runs from 0.596 to 0.982, and any model inside that band is statistically indistinguishable. For a three-point margin at ninety percent accuracy you need 385 samples, and that number explains why so many published comparisons prove nothing."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: measure pass@k, compute the interval and catch the bias"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first program computes pass@k from the same sample. With two correct answers among ten generated, pass@1 is 0.2, pass@5 is 0.778 and pass@10 is 1. None of the three lies, but each answers a different question, and citing pass@10 as if it were accuracy is the most common advertising in the field."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// pass@1 and pass@k look at the same sample in different ways.\nconst choose = (n, k) => {\n  if (k < 0 || k > n) return 0;\n  let r = 1;\n  for (let i = 1; i <= k; i += 1) r = (r * (n - k + i)) / i;\n  return Math.round(r);\n};\nconst passAtK = (n, c, k) => 1 - choose(n - c, k) / choose(n, k);\nconsole.log('pass@1 with 2 hits out of 10:', passAtK(10, 2, 1).toFixed(3));\nconsole.log('pass@5 with 2 hits out of 10:', passAtK(10, 2, 5).toFixed(3));\nconsole.log('pass@10 with 2 hits out of 10:', passAtK(10, 2, 10).toFixed(3));"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second program shows the interval and the sample size. Nine hits in ten becomes a wide band, and the band is the honest result: you know the model is good, you do not know whether it beats its neighbour. The sample account returns 385 for three percentage points, the number any serious research report uses."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// 9 out of 10 looks great until the confidence interval shows up.\nfunction wilson(k, n, z) {\n  const p = k / n;\n  const den = 1 + (z * z) / n;\n  const centre = (p + (z * z) / (2 * n)) / den;\n  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / den;\n  return [Math.max(0, centre - half), Math.min(1, centre + half)];\n}\nconst [lo, hi] = wilson(9, 10, 1.96);\nconsole.log('9 out of 10:', lo.toFixed(3), 'to', hi.toFixed(3));\nconsole.log('interval width:', (hi - lo).toFixed(3));\nconst target = 0.03;\nconsole.log('samples for 3 points:', Math.ceil((1.96 * 1.96 * 0.9 * 0.1) / (target * target)));"
+    },
+    {
+      "type": "paragraph",
+      "text": "The third program is the bias detector. With two answers of equal score, the honest judge does not switch sides, because it ties. The judge with a position bonus does switch, because the answer presented first always wins. That is why order must be sampled and recorded, and why a judge metric never enters a report alone."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The bias detector: judge the same pair in both orders.\nconst winner = (a, b, positionBonus) => {\n  const d = (a.score + positionBonus) - b.score;\n  return d === 0 ? 'tie' : d > 0 ? 'a' : 'b';\n};\nfunction flips(par, positionBonus) {\n  const direct = winner(par[0], par[1], positionBonus);\n  const inverse = winner(par[1], par[0], positionBonus);\n  const inverseId = inverse === 'a' ? 'b' : inverse === 'b' ? 'a' : 'tie';\n  return direct !== 'tie' && inverseId !== 'tie' && direct !== inverseId;\n}\nconst par = [{ score: 1.0 }, { score: 1.0 }];\nconsole.log('honest judge flips:', flips(par, 0));\nconsole.log('position-biased judge flips:', flips(par, 0.5));"
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first use is in the development cycle itself. Changing the prompt, the model or the RAG index is a software change like any other, and needs a [regression test](https://en.wikipedia.org/wiki/Regression_testing). A set of fifty cases with expected answers catches the regression the unit test cannot see, because the defect is not in the code, it is in the behaviour."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second use is model selection. Comparing two models on the same set, the same temperature and the same token budget is the minimum. Comparing on different sets, or with prompts tuned for one of them, measures adaptation effort and not model capability."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third use is audit. An aggregate number hides the subset where the model fails, and the failure almost always concentrates in one kind of item. Reporting accuracy per category, with intervals, is what allows deciding whether the model fits that use and not another."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Prompt regression: a fixed set that runs on every change, with a result diff.",
+        "Model selection: same set, same configuration and an interval on every comparison.",
+        "Audit: accuracy per category, because the mean hides the subset that fails."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the traps that turn evals into theatre"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first is the single number. A benchmark measures what it measures, and MMLU measures multiple choice knowledge, not long task reasoning, not tool use and not calibration. When the number becomes a synonym for capability, the model starts being optimised for the number."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is silent contamination. The item can be in the training corpus, in the framework documentation or in a repository the model saw. Without a corpus comparison and a date cut, the benchmark result is a memory test wearing the name of a capability test."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is comparing without an interval. Two models at 82 and 84 percent on a hundred items are indistinguishable, and the two-point gap is often the entire argument of a release. The interval settles the discussion before it becomes a purchasing decision."
+    },
+    {
+      "type": "list",
+      "items": [
+        "A single number is not capability: each benchmark measures one task.",
+        "Contamination inflates the result silently: compare with the corpus and cut by date.",
+        "Without an interval, two percentage points are evidence of nothing.",
+        "An automatic judge without order and length control measures style, not content."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: an honest comparison in three accounts"
+    },
+    {
+      "type": "paragraph",
+      "text": "Put the three accounts in one case. Model A gets 2 of 10 on pass@1, model B gets 9 of 10. Is the 0.7 gap large enough to survive the interval? B's interval runs from 0.596 to 0.982, and A's, with 2 of 10, runs from 0.057 to 0.510. The intervals do not touch, so the difference is real, and that is what a report has to show."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now swap the set for fifty items and the gap for two points. The interval becomes about twelve points wide on each side, the intervals overlap and the honest conclusion is that the experiment did not decide. The right answer is not repeating the test until it is significant, it is increasing the sample or narrowing the question."
+    },
+    {
+      "type": "paragraph",
+      "text": "The same reasoning holds for a judge. If the judge switches sides in half the pairs, its score carries too little information to separate two models. Before discussing the score, discuss the detector: sampled order, controlled length and measured human agreement."
+    },
+    {
+      "type": "timeline",
+      "title": "Six years of benchmarks and saturation",
+      "items": [
+        {
+          "year": "2018",
+          "title": "GLUE packs tasks into one score",
+          "text": "Nine text understanding tasks become a single number, and saturation arrives in under two years."
+        },
+        {
+          "year": "2020",
+          "title": "MMLU changes the scale of the exam",
+          "text": "Fifty-seven subjects and thousands of items become the number cited in every release, and the target of every tune."
+        },
+        {
+          "year": "2023",
+          "title": "SWE-bench and GPQA measure the task",
+          "text": "Fixing a real issue and answering graduate questions move the measure from memory to use, and make contamination harder."
+        },
+        {
+          "year": "2024",
+          "title": "tau-bench evaluates tool and state",
+          "text": "The metric stops being text and becomes the final system state, which needs an environment and not just an answer key."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Terms of the block",
+      "items": [
+        {
+          "term": "contamination",
+          "text": "Presence of an evaluation item in the training corpus, which turns a hit into memory and inflates the result."
+        },
+        {
+          "term": "pass@k",
+          "text": "Probability that at least one of k attempts is right, estimated from n samples with c correct."
+        },
+        {
+          "term": "confidence interval",
+          "text": "The band that quantifies the uncertainty of a proportion measured on a small sample, such as the Wilson interval."
+        },
+        {
+          "term": "automatic judge",
+          "text": "A model that scores an open answer, with position, length and style biases that must be measured."
+        },
+        {
+          "term": "regression test",
+          "text": "A fixed set of cases that runs on every prompt, model or index change to catch a behaviour drop."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Four evaluations and what each one charges",
+      "items": [
+        {
+          "name": "GLUE",
+          "years": "2018",
+          "role": "The single score",
+          "text": "It showed tasks could be aggregated into one number and taught, at saturation, that a single number becomes a tuning target."
+        },
+        {
+          "name": "MMLU",
+          "years": "2020",
+          "role": "The knowledge exam",
+          "text": "It moved evaluation to fifty-seven subjects and became the release number, with the risk of measuring memory."
+        },
+        {
+          "name": "SWE-bench",
+          "years": "2023",
+          "role": "The real task",
+          "text": "It replaced the multiple choice question with a real repository issue, and brought the measure closer to professional use."
+        },
+        {
+          "name": "tau-bench",
+          "years": "2024",
+          "role": "The final state",
+          "text": "It scored a tool conversation by the state of the system rather than the answer, which needs an environment and not just a key."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "What Do LLM Benchmarks Actually Tell Us? (+ How to Run Your Own)",
+      "youtubeId": "1JaL5eVqFq0"
+    },
+    {
+      "type": "callout",
+      "text": "Answer from memory: with 2 hits out of 10, what is pass@1 and what is pass@5? Why does 9 out of 10 not prove superiority over 8 out of 10? And what does a judge that switches sides reveal about its score?"
+    }
+  ],
+  "mlops-e-deploy": [
+    {
+      "type": "lede",
+      "text": "Training the model is the part that shows up in the notebook and takes ten percent of the work. The rest is making the same number come out in production tomorrow, with the same preprocessing, acceptable latency, a traceable version and a way back when it goes wrong. This block is about that rest, which is where projects die and where the bill shows up."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The break: the model that scores in the notebook and misses at the endpoint.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The model: skew, versioning, tail latency, drift and canary.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "The bridge: from [machine learning](https://en.wikipedia.org/wiki/Machine_learning) to the operations on call.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "The bench: skew and PSI, the inference queue and the cost of quantisation.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from notebook to on-call, and the debt nobody sees"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2015, a Google paper called the problem by its name: hidden technical debt in machine learning systems. The model is just a small box inside a big system, and the expensive parts are the data plumbing, the configuration, the feedback collection and the change in real-world behaviour. The paper aged well, and it is why the field invented a name of its own."
+    },
+    {
+      "type": "paragraph",
+      "text": "[MLOps](https://en.wikipedia.org/wiki/MLOps) joined two traditions that did not talk to each other: [continuous integration](https://en.wikipedia.org/wiki/Continuous_integration) and [continuous delivery](https://en.wikipedia.org/wiki/Continuous_delivery) from software, with experiments and data versioning from data science. The result is a pipeline where the artefact is not only the code: it is code, data, configuration and the number proving it worked."
+    },
+    {
+      "type": "paragraph",
+      "text": "From 2018 on, the tools settled around three ideas: track the experiment, register the model and serve it through an endpoint. Then came the infrastructure layer, with [Kubernetes](https://en.wikipedia.org/wiki/Kubernetes) and containers, and the data layer, with the feature store. Each solved a piece of the same problem, which is keeping training and production pointed at the same thing."
+    },
+    {
+      "type": "paragraph",
+      "text": "With language models, the bill moved again. The artefact became the prompt, the retrieval index and the version of a third-party model, and the cost became per token. The MLOps discipline is the same: if you cannot reproduce what ran yesterday, you do not have a system, you have an experiment that worked by accident."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: skew, version, tail latency, drift and canary"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first problem is training-serving skew: the same data arrives in a different shape at the two ends. In training the value went through a logarithm and a normalisation; in serving it arrives raw because the function was rewritten in another language. The model receives a number outside the range it saw and answers with confidence, and the error shows up in no unit test."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Inazawa_Freight_Marshalling_yard_%281962%29%2C_Japan.webp/960px-Inazawa_Freight_Marshalling_yard_%281962%29%2C_Japan.webp",
+      "alt": "Freight marshalling yard seen from above, with dozens of wagons lined up on parallel tracks.",
+      "caption": "The marshalling yard is a picture of inference: requests arrive on different tracks, wait for a slot and leave in the order the yard can manage, not the order they arrived. Batching is that, and the wait of whoever arrived last is the p99.",
+      "credit": "Public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Inazawa_Freight_Marshalling_yard_(1962),_Japan.webp"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is versioning. Four things need a version at the same time: the training data, the weights, the serving configuration and the preprocessing code. If one changes without a record, yesterday's model cannot be reproduced and today's incident cannot be explained. Recording only the weights is the most common mistake, because it is the part that looks important."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is latency. The mean lies: a service with a fifty-millisecond average and a two-second p99 delivers a bad experience to one person in a hundred. Queueing, batching and cache move that number, and continuous batching exists to stop the card from idling while the batch fills. The account is always the same: high occupancy lowers cost per token and raises waiting."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is drift, and it comes in two shapes. Input drift is the data distribution changing, like a form that starts receiving values in another currency. Concept drift is the relation between input and output changing, like the definition of fraud changing after a new rule. The first is measured without labels, with PSI or KS; the second needs new labels and is slower to detect."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fifth is how to switch. Shadow deployment sends a copy of the traffic to the candidate without returning its answer, and compares. Canary returns the answer to a small fraction and watches a metric. In both cases, what makes the process safe is not the test, it is the rollback: if going back takes an hour, a five percent canary is a bet, not an experiment."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: measure skew, compare queues and pay for quantisation"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first program measures the skew between the training distribution and the one that arrived in serving. The serving mean sits eight standard deviations above the training mean, which is a huge signal: either the preprocessing did not run, or the population changed. In production this number becomes an alert before it becomes a complaint."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The same data arriving differently in training and in serving.\nconst mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;\nconst stdev = (v) => {\n  const m = mean(v);\n  return Math.sqrt(mean(v.map((x) => (x - m) * (x - m))));\n};\nconst training = [1, 2, 3, 4];\nconst rawServing = [10, 11, 12, 13];\nconsole.log('training mean:', mean(training).toFixed(2));\nconsole.log('serving mean:', mean(rawServing).toFixed(2));\nconsole.log('skew in deviations:', (Math.abs(mean(rawServing) - mean(training)) / stdev(training)).toFixed(3));"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second program compares two ways of serving three requests that arrive spread out. Static batching waits for the batch of four to fill and only then starts, which gives a wait of twenty steps for the first request. Continuous batching starts each request as soon as a slot is free, and the worst wait drops to zero. Throughput is similar; what changes is who waits."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Static batching waits for the batch; continuous enters as soon as a slot opens.\nconst arrivals = [{ at: 0, tokens: 10 }, { at: 10, tokens: 10 }, { at: 20, tokens: 10 }];\n\nfunction staticBatch(batch, perToken) {\n  const waits = [];\n  let free = 0;\n  for (let i = 0; i < arrivals.length; i += batch) {\n    const group = arrivals.slice(i, i + batch);\n    const start = Math.max(free, Math.max.apply(null, group.map((p) => p.at)));\n    const duration = Math.max.apply(null, group.map((p) => p.tokens)) * perToken;\n    for (const p of group) waits.push(start - p.at);\n    free = start + duration;\n  }\n  return Math.max.apply(null, waits);\n}\n\nfunction continuous(slots, perToken) {\n  const free = new Array(slots).fill(0);\n  let worst = 0;\n  for (const p of arrivals) {\n    let slot = 0;\n    for (let k = 1; k < slots; k += 1) if (free[k] < free[slot]) slot = k;\n    const start = Math.max(free[slot], p.at);\n    free[slot] = start + p.tokens * perToken;\n    worst = Math.max(worst, start - p.at);\n  }\n  return worst;\n}\n\nconsole.log('worst wait in static:', staticBatch(4, 1));\nconsole.log('worst wait in continuous:', continuous(3, 1));"
+    },
+    {
+      "type": "paragraph",
+      "text": "The third program pays the quantisation bill. One billion parameters at eight bits fit in one gigabyte, and the error per weight sits around a few thousandths. That number decides whether the quality loss is acceptable, and it has to be measured on the evaluation set, not estimated from the feeling that the answer looked similar."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Quantising is cheap; the price shows up in the error per weight.\nconst scale = 1 / 127;\nconst weights = [0, 0.5, -1];\nconst codes = weights.map((w) => Math.round(w / scale));\nconst back = codes.map((c) => c * scale);\nconst error = Math.max.apply(null, weights.map((w, i) => Math.abs(w - back[i])));\nconsole.log('bytes per weight in int8:', 1);\nconsole.log('one billion weights in GB:', (1000000000 * 8) / 8 / 1e9);\nconsole.log('maximum error per weight:', error.toFixed(6));"
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "In language model serving, MLOps shows up in the queue and in the cache. Serving a large model with continuous batching and prefix cache changes cost per token by an order of magnitude, and it is the difference between a viable product and an unpayable bill. Tail latency is the number the user feels, not the dashboard mean."
+    },
+    {
+      "type": "paragraph",
+      "text": "In RAG, the artefact to version includes the index. If the document changes and the index does not, the answer cites text that no longer exists. Updating the index is a deploy like any other, with a regression test over questions whose expected answer is known."
+    },
+    {
+      "type": "paragraph",
+      "text": "In an agent, what you monitor is the trajectory, not only the final answer. Step count, repeated tool calls, cost per task and tool failures are operations metrics. Without them, the agent looks fine until the invoice arrives."
+    },
+    {
+      "type": "list",
+      "items": [
+        "LLM serving: continuous batching, prefix cache and p99 on the dashboard, not the mean.",
+        "RAG: the index is a versioned artefact and updating it goes through a regression test.",
+        "Agent: monitor trajectory, repeated tool calls and cost per finished task."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the traps that turn a deploy into an incident"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first is looking at mean latency. The mean hides the tail, and the tail is what people feel. An honest dashboard shows p50, p95 and p99, and treats p99 as a requirement, because that is where the user gives up."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is rewriting the preprocessing in serving. The function is reimplemented in another language, with another order of operations and another edge case, and the model receives data it never saw. The fix is sharing the same transformation code or recording the parameters and checking them on input."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is retraining without a data snapshot. Without the training snapshot there is no way to know what changed between the version that worked and the one that broke, and the team argues about hypotheses instead of comparing distributions."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is the canary without a way back. Testing five percent of the traffic without a tested rollback path increases the bet, it does not reduce the risk. And the fifth is quantising without measuring quality: the memory saving is certain, the accuracy loss is a measurement nobody made."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Mean latency hides the tail people actually feel.",
+        "Preprocessing rewritten in serving is the classic cause of skew.",
+        "Retraining without a data snapshot makes the regression unexplainable.",
+        "A canary without a tested rollback is a bet, not an experiment."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: three requests, two ways to queue"
+    },
+    {
+      "type": "paragraph",
+      "text": "Consider three requests of ten tokens, arriving at steps zero, ten and twenty, with one millisecond per token. In static batching with a batch of four, the server waits for the batch to fill and starts at step twenty: the first request waits twenty, the second ten and the third zero. The worst wait is twenty, and it comes from the batch shape, not from the load."
+    },
+    {
+      "type": "paragraph",
+      "text": "In continuous batching with three slots, each request starts as soon as it arrives, because there is always a free slot. The worst wait is zero and throughput is the same. The lesson is that the gain of continuous batching is not doing more with less, it is not punishing whoever arrived first because of whoever arrived later."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now join it with quantisation. The same billion parameters at eight bits fit in one gigabyte, and the memory account per request falls with it. Less memory per request means room for a bigger batch, and a bigger batch means better throughput. The chain is: quantise, measure quality, raise the batch, measure p99. In that order, not the reverse."
+    },
+    {
+      "type": "timeline",
+      "title": "From hidden debt to the LLM on-call",
+      "items": [
+        {
+          "year": "2015",
+          "title": "The hidden technical debt paper",
+          "text": "It names the problem: the model is a small box inside a big system, and the plumbing is the expensive part."
+        },
+        {
+          "year": "2018",
+          "title": "MLflow organises experiment and model",
+          "text": "Run tracking and model registry become common practice, and the artefact stops being just the weights file."
+        },
+        {
+          "year": "2020",
+          "title": "Feature stores and data as code",
+          "text": "The transformation becomes shared between training and serving, which is the direct remedy for skew."
+        },
+        {
+          "year": "2023",
+          "title": "Continuous batching changes the LLM account",
+          "text": "Serving token by token with a dynamic queue lowers cost per token, and tail latency becomes a product requirement."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Terms of the block",
+      "items": [
+        {
+          "term": "training-serving skew",
+          "text": "The difference between the transformation applied to data in training and in serving, which feeds the model an out-of-range input."
+        },
+        {
+          "term": "drift",
+          "text": "A change in the input distribution or in the relation between input and output, which degrades the model without touching the code."
+        },
+        {
+          "term": "continuous batching",
+          "text": "An inference queue that starts each request as soon as a slot opens, instead of waiting for the whole batch."
+        },
+        {
+          "term": "quantisation",
+          "text": "Reducing weight precision from floating point to integer, which cuts memory and cost at the price of error per weight."
+        },
+        {
+          "term": "shadow deployment",
+          "text": "Sending a copy of the traffic to the candidate without returning its answer, to compare against the model in production."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Four pieces of the operation",
+      "items": [
+        {
+          "name": "Hidden technical debt",
+          "years": "2015",
+          "role": "The diagnosis",
+          "text": "It showed the model is the smallest part of the system and that data plumbing is the real source of cost and failure."
+        },
+        {
+          "name": "MLflow",
+          "years": "2018",
+          "role": "The registry",
+          "text": "It brought run tracking and model registry, and made reproducible what used to be a local folder."
+        },
+        {
+          "name": "Feature store",
+          "years": "2020",
+          "role": "The shared transformation",
+          "text": "It unified preprocessing between training and serving, which is the direct remedy against skew."
+        },
+        {
+          "name": "Continuous batching",
+          "years": "2023",
+          "role": "The queue that does not wait",
+          "text": "It replaced the closed batch with a dynamic slot, and tail latency became an architecture decision."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "What Is Quantization? How AI Models Get Smaller & Faster",
+      "youtubeId": "mmns33BsBcY"
+    },
+    {
+      "type": "callout",
+      "text": "Answer from memory: what is training-serving skew and how does it show up on the dashboard? Why does mean latency lie? And what has to be versioned for you to reproduce yesterday's model?"
+    }
+  ],
+  "mini-gpt": [
+    {
+      "type": "lede",
+      "text": "In Part 0 of this atlas, a bigram model counted letter pairs and promised the account would come back in a real Transformer. This block pays that note: tokenise, add token embedding to position, pass through causal attention, project to logits, cut with top-k and sample with temperature. At the end, the numeric-gradient training step and the cross-entropy account close both ends."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The break: without a causal mask the model sees the answer and training lies.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The model: token, position, masked attention, softmax and cross-entropy.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "The bridge: from the Part 0 bigram model to the [Transformer](https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)).",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "The bench: causal mask, temperature and a full forward pass in JS.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from bigram to Transformer, without skipping a step"
+    },
+    {
+      "type": "paragraph",
+      "text": "The Part 0 bigram model is the honest ancestor of this block. It looks at one letter and returns the distribution of the next, learned by counting, and it has no memory beyond one position. It works to show what modelling language means and fails at everything that needs context, because the only past it knows is the last symbol."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2017, the Attention Is All You Need paper replaced recurrence with attention: every position queries all previous positions at once, with weights computed by inner product. The account is parallel, the path between distant tokens shortens and the model starts scaling in size in a way the RNN did not."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2019, GPT-2 showed that the same architecture, trained at volume, generates coherent text for paragraphs. In 2020, GPT-3 took the parameter count to one hundred and seventy-five billion and showed in-context learning. In 2022, nanoGPT rewrote the training in a few hundred lines and became the path through which almost everyone understands the architecture from the inside."
+    },
+    {
+      "type": "paragraph",
+      "text": "This block follows that path in JavaScript, with a tiny deterministic model. The goal is not to compete with anything: it is to hold every piece, from token to logit, so that the word Transformer stops being a box and becomes an account you can redo."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: token, position, masked attention and cross-entropy"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first step is tokenising. A vocabulary maps symbol to integer, and the model never sees a letter, it sees an index. Character vocabulary is simple and spends a long sequence; BPE groups frequent pieces and returns the same sentence in fewer tokens. The choice changes the cost of everything after it, because attention is quadratic in sequence length."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is the embedding. Each token becomes a vector, and a position vector is added to it, otherwise the model cannot tell the same word at different positions. The original [Transformer](https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)) used sine and cosine of different frequencies; modern models learn the position vector with the rest."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/QRS_player_piano_-_Bayernhof_Museum_-_DSC06383.JPG/960px-QRS_player_piano_-_Bayernhof_Museum_-_DSC06383.JPG",
+      "alt": "Wooden player piano with a perforated paper roll mounted in the upper compartment and roll boxes on top of the cabinet.",
+      "caption": "The roll mounted on the player piano is the exact metaphor for an autoregressive model: a sequence of symbols that only makes sense read in order, one position at a time. A hole does not know what comes next, and the whole piece depends on the order.",
+      "credit": "CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:QRS_player_piano_-_Bayernhof_Museum_-_DSC06383.JPG"
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is causal [attention](https://en.wikipedia.org/wiki/Attention_(machine_learning)). For each position, a score is computed against every key, divided by the square root of the dimension, softmaxed and averaged over the values. The mask zeroes the future before the softmax, and it is what turns a sequence model into a generator: without a mask, each position sees the answer it was supposed to predict."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is the projection to logits and the draw. Logits go through [softmax](https://en.wikipedia.org/wiki/Softmax_function) with temperature, which flattens or sharpens the distribution, and through top-k, which zeroes everything outside the k largest and renormalises. Temperature zero is equivalent to taking the argmax, which is why deterministic generation tends to repeat."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fifth is the loss. [Cross-entropy](https://en.wikipedia.org/wiki/Cross-entropy) is minus the logarithm of the probability given to the right token, and it becomes the gradient that flows back through the stack. The numeric gradient in this block computes the derivative by central difference and shows the same number backpropagation automates, at the price of one pass per parameter."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: mask, sample and run a whole forward pass"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first program shows the mask at work. Row zero may only look at itself and gets weight one. Row one splits between positions zero and one. Row two already sees all three, and the sum always closes at one, because it is a softmax. The future has exactly zero weight, not a small weight."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Causal attention: each position may only look backwards.\nconst E = [[1, 0], [0, 1], [1, 1]];\nconst dot = (a, b) => a[0] * b[0] + a[1] * b[1];\nconst T = E.length;\nconst D = 2;\n\nfunction weights(i) {\n  const scores = [];\n  for (let j = 0; j < T; j += 1) {\n    scores.push(j <= i ? dot(E[i], E[j]) / Math.sqrt(D) : -Infinity);\n  }\n  const top = Math.max.apply(null, scores.filter((v) => v !== -Infinity));\n  const exps = scores.map((v) => (v === -Infinity ? 0 : Math.exp(v - top)));\n  const total = exps.reduce((a, b) => a + b, 0);\n  return exps.map((v) => Math.round((v / total) * 1e6) / 1e6);\n}\n\nconsole.log('row 0:', weights(0));\nconsole.log('row 1:', weights(1));\nconsole.log('row 2:', weights(2));\nconsole.log('row 2 sum:', weights(2).reduce((a, b) => a + b, 0).toFixed(3));"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second program shows the effect of temperature and of the loss. At temperature two the distribution flattens and the top loses dominance. At zero point five it sharpens and the top almost decides alone. The cross-entropy on target zero returns a number that falls as the target probability rises, which is exactly what training pursues."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// From logit to token: softmax, temperature, top-k and cross-entropy.\nconst logits = [2, 1, 0.5, 0];\nfunction softmax(v, temperature) {\n  const exps = v.map((x) => Math.exp(x / temperature));\n  const total = exps.reduce((a, b) => a + b, 0);\n  return exps.map((x) => x / total);\n}\n\nconst hot = softmax(logits, 2);\nconst cold = softmax(logits, 0.5);\nconsole.log('temperature 2:', hot.map((p) => p.toFixed(3)));\nconsole.log('temperature 0.5:', cold.map((p) => p.toFixed(3)));\nconsole.log('top-1 by argmax:', logits.indexOf(Math.max.apply(null, logits)));\nconsole.log('cross-entropy on target 0:', -Math.log(softmax(logits, 1)[0]).toFixed(4));"
+    },
+    {
+      "type": "paragraph",
+      "text": "The third program runs the full forward pass of a toy model: two input tokens, embedding added to position, output projection and next-token choice by argmax. It is the same path as GPT, with two dimensions instead of thousands and three words instead of a hundred thousand."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A full toy forward pass: embedding, position, attention and logits.\nconst vocab = ['a', 'b', 'c'];\nconst table = [[0.2, -0.1], [0.5, 0.3], [-0.4, 0.6]];\nconst out = [[0.1, 0.2], [0.7, -0.3], [-0.2, 0.4]];\nconst phrase = 'ab';\nconst ids = phrase.split('').map((c) => vocab.indexOf(c));\n\nconst position = (p) => [Math.sin(p), Math.cos(p)];\nconst emb = ids.map((id, p) => table[id].map((v, d) => v + position(p)[d]));\nconst last = emb[emb.length - 1];\nconst logits = out.map((row) => row[0] * last[0] + row[1] * last[1]);\n\nconsole.log('ids:', ids);\nconsole.log('logits:', logits.map((v) => v.toFixed(3)));\nconsole.log('next token:', vocab[logits.indexOf(Math.max.apply(null, logits))]);"
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first use is understanding pretraining. A large model's loss is the same cross-entropy as this block, measured over trillions of tokens. When you read that the loss fell from three to two point five, you are reading the average of the same number the program prints in one line."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second use is diagnosing generation. Repetitive text is usually temperature too low or top-k too small. Incoherent text is usually temperature too high. Hallucination is not a sampling problem: it is the model giving high probability to something false, and no temperature fixes that."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third use is understanding cost. Attention is quadratic in length, which is why long context is expensive. Key and value cache avoids recomputing the past, and it is why the first token of an answer takes longer than the following ones, which find the cache ready."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Pretraining: the loss is average cross-entropy, from the toy to the large model.",
+        "Generation: temperature and top-k explain repetition and incoherence, not hallucination.",
+        "Cost: quadratic attention and key-value cache explain the bill per token."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the traps that make the toy lie"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first is forgetting the causal mask. Without it, the position predicting the next token has already seen the next token, the loss falls close to zero and generation makes no sense, because at generation time there is no future to peek at. It is the most common bug in a first Transformer, and the symptom is always the same: good training, bad generation."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is confusing token with word. A token can be a character, a word piece or a whole word, and the same text takes different numbers of tokens in different vocabularies. Counting words to estimate cost is off by a factor that varies with language."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is evaluating on training data. The model memorises the sequence and the loss falls, which says nothing about the next sequence. The split between training and validation is the same as in the evaluation block, and it holds for a toy model too."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is expecting numeric gradient to scale. It costs two passes per parameter, which is feasible in two dimensions and impossible in a billion. Backpropagation exists because it computes every derivative in one pass, and that is the difference between an exercise and real training."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Without a causal mask the loss falls and generation gets worse: the model saw the answer.",
+        "Token is not word: cost depends on the vocabulary, not on the text.",
+        "Evaluating on training data measures memory, not the ability to continue a sequence.",
+        "Numeric gradient is didactic and costs one pass per parameter."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: a full forward pass, token by token"
+    },
+    {
+      "type": "paragraph",
+      "text": "Join the pieces in the order they run. Tokenising returns indices; embedding adds table and position; attention mixes the past; the projection returns one logit per vocabulary symbol; softmax turns logit into probability; and sampling picks the next symbol. Each step is one line of code and one concept of the block."
+    },
+    {
+      "type": "paragraph",
+      "text": "The rebuild exercise asks exactly that, with tests that compare numbers. The mask must give zero on the future, the attention row must sum to one, the cross-entropy of equal logits over four classes must be the log of four, and sampling with the same seed must always return the same token. If any of those numbers fails, the model is not wrong for lack of data, it is wrong for one line of arithmetic."
+    },
+    {
+      "type": "paragraph",
+      "text": "When the tests pass, you hold the same loop as GPT at toy scale. The difference from the model answering this question is one of magnitude, not of nature: more layers, more dimensions, more data and the same path from token to probability."
+    },
+    {
+      "type": "timeline",
+      "title": "From bigram to the model that generates",
+      "items": [
+        {
+          "year": "2017",
+          "title": "The Transformer swaps recurrence for attention",
+          "text": "Each position queries the past in parallel, and the architecture scales in size without losing the thread."
+        },
+        {
+          "year": "2019",
+          "title": "GPT-2 generates coherent paragraphs",
+          "text": "The same stack, with more parameters and more data, shows that predicting the next token is enough to generate useful text."
+        },
+        {
+          "year": "2020",
+          "title": "GPT-3 takes the scale to 175 billion",
+          "text": "In-context learning appears, and the prompt becomes worth as much as fine-tuning on many tasks."
+        },
+        {
+          "year": "2022",
+          "title": "nanoGPT rewrites training in a few lines",
+          "text": "The architecture becomes a reproducible exercise, and the gap between understanding and using shrinks to an afternoon of code."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Terms of the block",
+      "items": [
+        {
+          "term": "token",
+          "text": "The unit the model reads, from a character to a word piece, mapped to a vocabulary index."
+        },
+        {
+          "term": "causal attention",
+          "text": "Information mixing where each position only queries the past, guaranteed by a mask applied before the softmax."
+        },
+        {
+          "term": "cross-entropy",
+          "text": "The loss measuring minus the logarithm of the probability given to the right token, which becomes the training gradient."
+        },
+        {
+          "term": "temperature",
+          "text": "The divisor applied to logits before softmax, flattening the distribution as it rises and sharpening it as it falls."
+        },
+        {
+          "term": "top-k",
+          "text": "A cut that keeps only the k largest logits and renormalises, reducing the chance of sampling an unlikely tail."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Four pieces of the model",
+      "items": [
+        {
+          "name": "Transformer",
+          "years": "2017",
+          "role": "The architecture",
+          "text": "It replaced recurrence with parallel attention and defined the block every modern language model stacks."
+        },
+        {
+          "name": "GPT-2",
+          "years": "2019",
+          "role": "Coherent generation",
+          "text": "It showed that predicting the next token at scale produces readable paragraphs, and that the task needs no label."
+        },
+        {
+          "name": "GPT-3",
+          "years": "2020",
+          "role": "Scale and context",
+          "text": "It took the parameter count to 175 billion and revealed in-context learning, which changed how models are used."
+        },
+        {
+          "name": "nanoGPT",
+          "years": "2022",
+          "role": "The reproducible path",
+          "text": "It rewrote training and generation in a few hundred lines, and made the architecture something one rebuilds at home."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Visualizing transformers and attention | Talk for TNG Big Tech Day '24",
+      "youtubeId": "KJtZARuO3JY"
+    },
+    {
+      "type": "callout",
+      "text": "Answer from memory: what happens to the loss and to generation when the causal mask is missing? Why does temperature zero repeat? And why is the cross-entropy of equal logits over four classes the log of four?"
+    }
   ]
 }

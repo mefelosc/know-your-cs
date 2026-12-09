@@ -743,6 +743,97 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c16']);
   });
 
+  it('c13 fecha a Parte 6 em vinte blocos, do perceptron ao mini-GPT (reformed 2026-12-09)', () => {
+    const c13 = langs.pt.find((a) => a.id === 'c13')!;
+    const ids = [
+      'ia-ml', 'perceptron-e-invernos', 'features-avaliacao', 'regressao-regularizacao',
+      'arvores-boosting', 'ml-probabilistico', 'deep-learning', 'otimizacao-ml', 'visao-cnn',
+      'nlp-embeddings', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-alinhamento',
+      'difusao-e-multimodal', 'interpretabilidade', 'evals-e-benchmarks', 'rag-avaliacao-llm',
+      'agentes-seguranca-mlops', 'mlops-e-deploy', 'mini-gpt'
+    ];
+    expect(c13.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c13')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => c13.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a espinha do campo: o perceptron entra cedo, os novos blocos costuram a geração e o projeto fecha
+    expect(pc('ia-ml')).toEqual(['finops-e-custos', 'python-basico']);
+    expect(pc('perceptron-e-invernos')).toEqual(['ia-ml']);
+    expect(pc('features-avaliacao')).toEqual(['perceptron-e-invernos', 'ia-ml', 'python-basico']);
+    expect(pc('regressao-regularizacao')).toEqual(['features-avaliacao']);
+    expect(pc('arvores-boosting')).toEqual(['regressao-regularizacao', 'features-avaliacao']);
+    expect(pc('ml-probabilistico')).toEqual(['arvores-boosting', 'features-avaliacao']);
+    expect(pc('deep-learning')).toEqual(['ml-probabilistico', 'regressao-regularizacao']);
+    expect(pc('otimizacao-ml')).toEqual(['deep-learning']);
+    expect(pc('visao-cnn')).toEqual(['otimizacao-ml', 'deep-learning']);
+    expect(pc('nlp-embeddings')).toEqual(['visao-cnn', 'python-basico']);
+    expect(pc('atencao-transformer')).toEqual(['nlp-embeddings', 'deep-learning']);
+    expect(pc('bert-gpt-pretraining')).toEqual(['atencao-transformer']);
+    expect(pc('finetuning-alinhamento')).toEqual(['bert-gpt-pretraining']);
+    expect(pc('difusao-e-multimodal')).toEqual(['finetuning-alinhamento']);
+    expect(pc('interpretabilidade')).toEqual(['difusao-e-multimodal']);
+    expect(pc('evals-e-benchmarks')).toEqual(['interpretabilidade']);
+    expect(pc('rag-avaliacao-llm')).toEqual(['evals-e-benchmarks', 'bert-gpt-pretraining', 'nlp-embeddings']);
+    expect(pc('agentes-seguranca-mlops')).toEqual(['rag-avaliacao-llm', 'finetuning-alinhamento', 'owasp-top10']);
+    expect(pc('mlops-e-deploy')).toEqual(['agentes-seguranca-mlops']);
+    expect(pc('mini-gpt')).toEqual(['mlops-e-deploy']);
+    const kinds: Record<string, string> = {
+      'ia-ml': 'ideia', 'perceptron-e-invernos': 'ideia', 'features-avaliacao': 'ideia',
+      'regressao-regularizacao': 'mecanismo', 'arvores-boosting': 'mecanismo',
+      'ml-probabilistico': 'mecanismo', 'deep-learning': 'mecanismo', 'otimizacao-ml': 'mecanismo',
+      'visao-cnn': 'mecanismo', 'nlp-embeddings': 'mecanismo', 'atencao-transformer': 'mecanismo',
+      'bert-gpt-pretraining': 'mecanismo', 'finetuning-alinhamento': 'mecanismo',
+      'difusao-e-multimodal': 'mecanismo', 'interpretabilidade': 'ideia',
+      'evals-e-benchmarks': 'ferramenta', 'rag-avaliacao-llm': 'ferramenta',
+      'agentes-seguranca-mlops': 'ferramenta', 'mlops-e-deploy': 'ferramenta', 'mini-gpt': 'projeto'
+    };
+    // sem rebuild: as duas ideias antigas do campo (cláusula da rodada); perceptron e interpretabilidade
+    // nascem com reconstrução JS medida, como o CP-40 e o FinOps da Parte 5
+    const semRebuild = ['ia-ml', 'features-avaliacao'];
+    for (const id of ids) {
+      const block = c13.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(6);
+      expect(block.layer, id).toBe(7);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (!semRebuild.includes(id)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+        expect(block.rebuild?.starterCode, id).toContain('TODO');
+      } else {
+        expect(block.rebuild, id).toBeUndefined();
+      }
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+    }
+    // a matemática mora no trilho sob demanda, nunca como pré-requisito do grafo
+    const mjit = (id: string) => c13.blocks.find((b) => b.id === id)!.mathJustInTime ?? [];
+    expect(mjit('ia-ml')).toEqual(['prob-estatistica']);
+    expect(mjit('regressao-regularizacao')).toEqual(['algebra-linear', 'calculo-otimizacao']);
+    expect(mjit('ml-probabilistico')).toEqual(['prob-estatistica']);
+    expect(mjit('deep-learning')).toEqual(['calculo-otimizacao']);
+    expect(mjit('atencao-transformer')).toEqual(['algebra-linear']);
+    // as promissórias do campo são pagas onde o livro-razão manda
+    expect(c13.blocks.find((b) => b.id === 'perceptron-e-invernos')!.era).toBe('1958');
+    expect(c13.blocks.find((b) => b.id === 'atencao-transformer')!.era).toBe('2017');
+    expect(c13.blocks.find((b) => b.id === 'atencao-transformer')!.blackBoxesPaid).toEqual(['llm-transformer', 'modelo-de-bigramas']);
+    expect(c13.blocks.find((b) => b.id === 'nlp-embeddings')!.blackBoxesPaid).toEqual(['tokenizacao-bpe']);
+    expect(c13.blocks.find((b) => b.id === 'finetuning-alinhamento')!.blackBoxesPaid).toEqual(['llm-alinhamento']);
+    expect(c13.blocks.find((b) => b.id === 'agentes-seguranca-mlops')!.blackBoxesPaid).toEqual(['agente-llm']);
+    expect(c13.blocks.find((b) => b.id === 'deep-learning')!.blackBoxesOpened).toEqual(['gpu-paralelismo']);
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 20) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c13')!.blockIds).toEqual(ids);
+    expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c16']);
+  });
+
   it('C1 is the 17-block math ramp (reformed 2026-09-26, cost before tools in 7A)', () => {
     const c1 = langs.pt.find((a) => a.id === 'c1')!;
     expect(c1.blocks.map((b) => b.id)).toEqual([
