@@ -337,6 +337,52 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'bancada')!.unlockAfter).toEqual(['c-e-unix']);
   });
 
+  it('bancada fecha a ferramenta real em onze blocos, do terminal ao mini-shell (B24–B25)', () => {
+    const f = langs.pt.find((a) => a.id === 'bancada')!;
+    const ids = [
+      'terminal-e-shell', 'tty-e-historia-do-terminal', 'path-e-ambiente',
+      'editor-de-texto', 'man-e-documentacao', 'gcc-e-o-compilador',
+      'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind',
+      'instalacao-ambiente', 'mini-shell-em-c'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'bancada')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // o shell pousa no Unix, e cada bloco novo abre o seguinte da bancada
+    expect(pc('terminal-e-shell')).toEqual(['unix-e-o-c']);
+    expect(pc('tty-e-historia-do-terminal')).toContain('terminal-e-shell');
+    expect(pc('path-e-ambiente')).toContain('tty-e-historia-do-terminal');
+    expect(pc('editor-de-texto')).toContain('path-e-ambiente');
+    expect(pc('man-e-documentacao')).toContain('editor-de-texto');
+    expect(pc('gcc-e-o-compilador')).toContain('man-e-documentacao');
+    // o toolchain antigo agora encosta no gcc, e o projeto fecha na bancada instalada
+    expect(pc('linker-loader-elf')).toContain('gcc-e-o-compilador');
+    expect(pc('build-make-cmake')).toContain('linker-loader-elf');
+    expect(pc('debug-gdb-valgrind')).toContain('build-make-cmake');
+    expect(pc('instalacao-ambiente')).toContain('debug-gdb-valgrind');
+    expect(pc('mini-shell-em-c')).toEqual(['instalacao-ambiente']);
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.part, id).toBe(2);
+      expect([4, 5], id).toContain(block.layer);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+    }
+    expect(f.blocks.find((b) => b.id === 'tty-e-historia-do-terminal')!.era).toBe('1950');
+    expect(f.blocks.find((b) => b.id === 'gcc-e-o-compilador')!.era).toBe('1987');
+    expect(f.blocks.find((b) => b.id === 'mini-shell-em-c')!.kind).toBe('projeto');
+    expect(f.blocks.find((b) => b.id === 'mini-shell-em-c')!.layer).toBe(5);
+    expect(f.blocks.find((b) => b.id === 'tty-e-historia-do-terminal')!.kind).toBe('ideia');
+    // a bancada fica entre o C e o Python, sem atalho
+    expect(FIELDS.find((x) => x.id === 'c2')!.unlockAfter).toEqual(['bancada']);
+  });
+
   it('C7 is the 12-block database field, model before SQL (7A)', () => {
     const c7 = langs.pt.find((a) => a.id === 'c7')!;
     const ids = [

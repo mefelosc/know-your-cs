@@ -82,6 +82,16 @@ describe('chain', () => {
     expect(trilhas[3].blockIds).toEqual(['biblioteca-padrao-c', 'cat-wc-em-c', 'c-em-2026']);
   });
 
+  it('bancada costura onze blocos em quatro estações', () => {
+    const field = FIELDS.find((f) => f.id === 'bancada')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([2, 4, 3, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([2, 6, 9, 11]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[0].blockIds).toEqual(['terminal-e-shell', 'tty-e-historia-do-terminal']);
+    expect(trilhas[3].blockIds).toEqual(['instalacao-ambiente', 'mini-shell-em-c']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

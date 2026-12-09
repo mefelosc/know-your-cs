@@ -99,9 +99,10 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'projeto', from: 9, to: 12, pt: { name: 'libc, projeto e o C de hoje', tagline: 'A biblioteca que a norma não traz, o cat e o wc, e onde o C ainda manda.' }, en: { name: 'libc, project and C today', tagline: 'The library the standard does not ship, cat and wc, and where C still rules.' } },
   ],
   bancada: [
-    { id: 'terminal', from: 0, to: 1, pt: { name: 'Terminal e shell', tagline: 'Teclado, comando e pipe: a bancada ligada e verificada.' }, en: { name: 'Terminal and shell', tagline: 'Keyboard, command and pipe: the workbench switched on and checked.' } },
-    { id: 'toolchain', from: 1, to: 4, pt: { name: 'Toolchain', tagline: 'Ligação, build e depuração: do objeto ao executável medido.' }, en: { name: 'Toolchain', tagline: 'Linking, build and debugging: from object to measured executable.' } },
-    { id: 'ambiente', from: 4, to: 5, pt: { name: 'Ambiente', tagline: 'Editor, PATH e ambiente prontos para o primeiro Python.' }, en: { name: 'Environment', tagline: 'Editor, PATH and environment ready for the first Python.' } },
+    { id: 'terminal', from: 0, to: 2, pt: { name: 'Terminal e tty', tagline: 'Teclado, comando e pipe; depois a disciplina de linha que faz do terminal um arquivo.' }, en: { name: 'Terminal and tty', tagline: 'Keyboard, command and pipe; then the line discipline that turns the terminal into a file.' } },
+    { id: 'ambiente', from: 2, to: 6, pt: { name: 'PATH, editor, manual e gcc', tagline: 'Como o shell acha o programa, onde o código mora, quem responde a dúvida e quem traduz o texto.' }, en: { name: 'PATH, editor, manual and gcc', tagline: 'How the shell finds the program, where code lives, who answers the question and who translates the text.' } },
+    { id: 'toolchain', from: 6, to: 9, pt: { name: 'Toolchain', tagline: 'Ligação, build e depuração: do objeto ao executável medido.' }, en: { name: 'Toolchain', tagline: 'Linking, build and debugging: from object to measured executable.' } },
+    { id: 'projeto', from: 9, to: 11, pt: { name: 'Bancada real e o projeto', tagline: 'As peças instaladas e provadas, e o mini-shell que usa fork, exec e pipe.' }, en: { name: 'Real workbench and project', tagline: 'The pieces installed and proved, and the mini shell that uses fork, exec and pipe.' } },
   ],
   c2: [
     { id: 'lingua', from: 0, to: 4, pt: { name: 'A língua', tagline: 'Do pseudocódigo ao Python de verdade: guardar, decidir, repetir e decompor.' }, en: { name: 'The language', tagline: 'From pseudocode to real Python: store, decide, repeat and decompose.' } },

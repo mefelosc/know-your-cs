@@ -341,6 +341,13 @@ ESCADA_TOPICS = {
     "montador-por-dentro",
     "montador-projeto",
     # B22–B23: c-e-unix fechado em doze blocos (do Unix ao C de 2026).
+    # B24–B25: bancada fechada em onze blocos (terminal, ambiente, toolchain, projeto).
+    "tty-e-historia-do-terminal",
+    "path-e-ambiente",
+    "editor-de-texto",
+    "man-e-documentacao",
+    "gcc-e-o-compilador",
+    "mini-shell-em-c",
     "biblioteca-padrao-c",
     "c-arquivos-e-io",
     "c-em-2026",

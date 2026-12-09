@@ -86,7 +86,14 @@ export interface FieldMeta {
  * e `compilacao-separada` abrem o que o compilador faz antes e entre as unidades;
  * `c-arquivos-e-io`, `c-processos-e-pipes` e `malloc-por-dentro` entram no sistema;
  * `biblioteca-padrao-c`, `cat-wc-em-c` e `c-em-2026` fecham com a libc, o projeto
- * e onde o C ainda manda. O atlas fecha a rodada com 297 blocos.
+ * e onde o C ainda manda. B24–B25 fecharam `bancada` em onze blocos: `terminal-e-shell`
+ * abre com o shell como linguagem, `tty-e-historia-do-terminal` e `path-e-ambiente`
+ * abrem a interface e a busca, `editor-de-texto` e `man-e-documentacao` dão morada e
+ * fonte primária, `gcc-e-o-compilador` entra antes dos três blocos de toolchain que
+ * já existiam (`linker-loader-elf`, `build-make-cmake`, `debug-gdb-valgrind`), e
+ * `instalacao-ambiente` fecha com a bancada real de C/Unix antes do projeto
+ * `mini-shell-em-c`, que usa `fork`, `execvp` e `pipe`. O atlas fecha a rodada com
+ * 303 blocos.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -459,15 +466,27 @@ export const FIELDS: FieldMeta[] = [
     level: 'intro',
     unlockAfter: ['c-e-unix'],
     icon: '🔧',
-    blockIds: ['terminal-e-shell', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'instalacao-ambiente'],
+    blockIds: [
+      'terminal-e-shell',
+      'tty-e-historia-do-terminal',
+      'path-e-ambiente',
+      'editor-de-texto',
+      'man-e-documentacao',
+      'gcc-e-o-compilador',
+      'linker-loader-elf',
+      'build-make-cmake',
+      'debug-gdb-valgrind',
+      'instalacao-ambiente',
+      'mini-shell-em-c'
+    ],
     pt: {
       name: 'Campo 11 — A bancada',
-      tagline: 'Terminal, shell, ligação, build e depuração: a ferramenta real, montada e medida.',
+      tagline: 'Terminal, PATH, editor, manual, gcc, build, debug e a bancada instalada: a ferramenta real, montada e provada.',
       milestone: '1971 · Thompson: o shell como linguagem'
     },
     en: {
       name: 'Field 11 — The workbench',
-      tagline: 'Terminal, shell, linking, build and debugging: the real tool, assembled and measured.',
+      tagline: 'Terminal, PATH, editor, manual, gcc, build, debug and the installed workbench: the real tool, assembled and proved.',
       milestone: '1971 · Thompson: the shell as a language'
     },
     cover: {

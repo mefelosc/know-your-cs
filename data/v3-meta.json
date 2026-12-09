@@ -1,41 +1,285 @@
 {
   "instalacao-ambiente": {
-    "layer": 5,
-    "kind": "ferramenta",
     "part": 2,
+    "layer": 5,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
     "era": "1970",
-    "asOf": "2026-11",
     "blackBoxesOpened": [
       "interpretador-python",
       "virtualizacao"
-    ]
-  },
-  "terminal-e-shell": {
-    "layer": 4,
-    "kind": "ferramenta",
-    "part": 2,
-    "era": "1964",
-    "asOf": "2026-11",
+    ],
+    "blackBoxesPaid": [],
     "predecessor": {
-      "era": "1950",
       "before": {
-        "pt": "Painéis de luzes e cartões perfurados: um programa era uma pilha de cartões entregue ao operador, e o resultado saía horas depois.",
-        "en": "Light panels and punched cards: a program was a stack of cards handed to the operator, and results came back hours later."
+        "pt": "Antes dos pacotes, cada máquina recebia o ambiente que a instituição havia compilado, e o programador novo herdava versões que ninguém tinha escolhido. Descobrir o que faltava era perguntar a quem já tinha montado a mesma bancada.",
+        "en": "Before packages, each machine received the environment the institution had compiled, and a newcomer inherited versions nobody had chosen. Finding what was missing meant asking whoever had assembled the same workbench."
       },
       "pain": {
-        "pt": "Sem resposta imediata, cada erro custava uma rodada inteira de fila; depurar era adivinhar.",
-        "en": "Without immediate feedback, every error cost a full queue round; debugging was guessing."
+        "pt": "A dor era a combinação invisível. Compilador, montador, ligador e biblioteca precisavam combinar, e uma peça fora de lugar produzia um erro que parecia do código. Sem um cartão de versões, o diagnóstico começava do zero a cada máquina.",
+        "en": "The pain was the invisible combination. Compiler, assembler, linker and library had to match, and one piece out of place produced an error that looked like the code. Without a version card, diagnosis started from scratch on every machine."
       },
       "invention": {
-        "pt": "O terminal em tempo compartilhado trouxe resposta na hora; o shell (Thompson, 1971) transformou o terminal numa linguagem: cada comando é um programa, e programas se encadeiam com pipes.",
-        "en": "The time-sharing terminal brought immediate feedback; the shell (Thompson, 1971) turned the terminal into a language: every command is a program, and programs chain through pipes."
+        "pt": "A metapackage transformou a bancada num acordo com nome. `build-essential` promete compilador, make e cabeçalhos juntos, e o cartão de cinco linhas devolve ao aluno a prova que o instalador não dá: a versão que realmente está no PATH.",
+        "en": "The metapackage turned the workbench into an agreement with a name. `build-essential` promises compiler, make and headers together, and the five-line card gives the learner the proof the installer does not: the version actually on the PATH."
       }
     },
+    "aiLab": {
+      "conceptKey": "bancada-como-cadeia-de-pecas-com-versao",
+      "goal": {
+        "pt": "Levar o aluno a diagnosticar uma instalação pelo nome da peça que falta, em vez de reinstalar tudo, e a provar cada elo com um comando que devolve versão.",
+        "en": "Lead the learner to diagnose an installation by the name of the missing piece instead of reinstalling everything, and to prove each link with a command that returns a version."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me mande rodar `sudo apt install` de novo: me faça três perguntas sobre qual peça da cadeia falhou e espere minha resposta. Depois me dê uma mensagem de erro de cada tipo (compilador ausente, cabeçalho ausente, binário sem -g) e me peça o diagnóstico e o comando de prova para cada uma.",
+        "en": "I have studied: {blocos}. Do not tell me to run `sudo apt install` again: ask me three questions about which link of the chain failed and wait for my answer. Then give me one error message of each kind (missing compiler, missing header, binary without -g) and ask for the diagnosis and the proof command for each."
+      },
+      "pitfalls": {
+        "pt": [
+          "Reinstalar tudo quando o erro é só um cabeçalho ausente, e apagar a pista do diagnóstico no primeiro comando.",
+          "Confiar no `which` e não na versão, sem perceber que há dois compiladores no PATH.",
+          "Depurar sem `-g` e concluir que o GDB está quebrado, quando o binário é que não tem símbolo."
+        ],
+        "en": [
+          "Reinstalling everything when the error is a single missing header, erasing the diagnostic clue with the first command.",
+          "Trusting `which` instead of the version, without noticing that two compilers sit on the PATH.",
+          "Debugging without `-g` and concluding that GDB is broken, when the binary is the one without symbols."
+        ]
+      },
+      "verifyCommand": "node -e \"const c=['gcc: command not found','stdio.h: No such file','No debugging symbols found'];console.log(c.length, c[0].includes('command not found'))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O cartão da bancada: versão, cabeçalho e o nome do erro",
+        "en": "The workbench card: version, header and the name of the error"
+      },
+      "prompt": {
+        "pt": "Complete `analisarVersao`, que extrai programa, versão e major da primeira linha de `cc --version`. Depois `comandoInstalacao`, com o comando certo por família de sistema, `diagnosticar`, que traduz mensagem de erro no nome da peça faltando, e `cartao`, que lista os requisitos ausentes na ordem de `REQUISITOS`. Por fim, `verificacoes` devolve os três comandos que provam a bancada.",
+        "en": "Complete `analisarVersao`, which extracts program, version and major from the first line of `cc --version`. Then `comandoInstalacao`, with the right command per system family, `diagnosticar`, which turns an error message into the name of the missing piece, and `cartao`, which lists missing requirements in `REQUISITOS` order. Finally, `verificacoes` returns the three commands that prove the workbench."
+      },
+      "starterCode": "// bancada.js: o cartão do ambiente. Antes de escrever código, o aluno prova\n// que cada peça da corrente existe e que o erro sabe o nome da peça faltando.\n\nconst REQUISITOS = ['compilador', 'make', 'gdb', 'editor', 'terminal'];\n\nconst INSTALACAO = {\n  debian: 'sudo apt install build-essential gdb',\n  fedora: 'sudo dnf install gcc make gdb',\n  arch: 'sudo pacman -S base-devel gdb',\n  macos: 'xcode-select --install',\n  windows: 'wsl --install'\n};\n\n// Extraia o nome do programa, a versão semântica e o major da primeira linha.\nfunction analisarVersao(saida) {\n  // TODO: 'gcc (Ubuntu 13.2.0-23ubuntu4) 13.2.0' -> { programa, versao, major }\n  return { programa: '', versao: '', major: null };\n}\n\nfunction comandoInstalacao(familia) {\n  // TODO: devolva o comando da família ou null quando não houver atalho.\n  return null;\n}\n\nfunction diagnosticar(mensagem) {\n  // TODO: 'toolchain' | 'cabecalhos' | 'simbolos' | 'permissao' | 'make' | 'desconhecido'\n  return 'desconhecido';\n}\n\nfunction cartao(ambiente) {\n  // TODO: devolva { ok, faltando } com os requisitos ausentes, na ordem de REQUISITOS.\n  return { ok: false, faltando: [] };\n}\n\nfunction verificacoes() {\n  // TODO: os três comandos que provam a bancada antes do primeiro programa.\n  return [];\n}\n",
+      "solutionCheck": "`analisarVersao('gcc (Ubuntu 13.2.0-23ubuntu4) 13.2.0')` devolve `gcc`, `13.2.0` e `13`. `comandoInstalacao('macos')` devolve `xcode-select --install` e `beos` devolve `null`. `diagnosticar('gcc: command not found')` devolve `toolchain`, o erro de `stdio.h` devolve `cabecalhos` e o binário sem símbolo devolve `simbolos`. `cartao` sem `gdb` devolve `faltando: ['gdb']`, e `verificacoes()` devolve os três comandos de versão.",
+      "tests": [
+        {
+          "name": "nome do compilador na primeira linha",
+          "input": "analisarVersao('gcc (Ubuntu 13.2.0-23ubuntu4) 13.2.0').programa",
+          "expected": "\"gcc\""
+        },
+        {
+          "name": "versão semântica extraída da saída",
+          "input": "analisarVersao('gcc (Ubuntu 13.2.0-23ubuntu4) 13.2.0').versao",
+          "expected": "\"13.2.0\""
+        },
+        {
+          "name": "major vira número",
+          "input": "analisarVersao('gcc (Ubuntu 13.2.0-23ubuntu4) 13.2.0').major",
+          "expected": "13"
+        },
+        {
+          "name": "clang também é reconhecido",
+          "input": "analisarVersao('clang version 17.0.6').programa",
+          "expected": "\"clang\""
+        },
+        {
+          "name": "saída vazia não inventa versão",
+          "input": "analisarVersao('').versao",
+          "expected": "\"\""
+        },
+        {
+          "name": "comando do Debian instala a bancada inteira",
+          "input": "comandoInstalacao('debian')",
+          "expected": "\"sudo apt install build-essential gdb\""
+        },
+        {
+          "name": "comando do Fedora",
+          "input": "comandoInstalacao('fedora')",
+          "expected": "\"sudo dnf install gcc make gdb\""
+        },
+        {
+          "name": "macOS pede as ferramentas de linha de comando",
+          "input": "comandoInstalacao('macos')",
+          "expected": "\"xcode-select --install\""
+        },
+        {
+          "name": "família desconhecida não tem atalho",
+          "input": "comandoInstalacao('beos')",
+          "expected": "null"
+        },
+        {
+          "name": "command not found é falta de toolchain",
+          "input": "diagnosticar('gcc: command not found')",
+          "expected": "\"toolchain\""
+        },
+        {
+          "name": "cabeçalho ausente é instalação incompleta",
+          "input": "diagnosticar('fatal error: stdio.h: No such file or directory')",
+          "expected": "\"cabecalhos\""
+        },
+        {
+          "name": "sem símbolo é build sem -g",
+          "input": "diagnosticar('No debugging symbols found in ./check')",
+          "expected": "\"simbolos\""
+        },
+        {
+          "name": "cartão incompleto lista o que falta",
+          "input": "cartao({compilador:true, make:true, gdb:false, editor:true, terminal:true}).faltando",
+          "expected": "[\"gdb\"]"
+        },
+        {
+          "name": "cartão completo fecha a bancada",
+          "input": "cartao({compilador:true, make:true, gdb:true, editor:true, terminal:true}).ok",
+          "expected": "true"
+        },
+        {
+          "name": "três verificações antes do primeiro programa",
+          "input": "verificacoes().length",
+          "expected": "3"
+        }
+      ]
+    }
+  },
+  "terminal-e-shell": {
+    "part": 2,
+    "layer": 4,
+    "kind": "ferramenta",
+    "era": "1964",
+    "asOf": "2026-12",
     "blackBoxesOpened": [
       "so-processo",
       "sistema-arquivos-vfs",
       "so-chamadas-sistema"
-    ]
+    ],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "era": "1950",
+      "before": {
+        "pt": "Antes do terminal em tempo compartilhado, o programa era uma pilha de cartões entregue ao operador, e o resultado voltava horas depois. Não havia conversa com a máquina, só lote.",
+        "en": "Before the time-sharing terminal, a program was a stack of cards handed to the operator and the result came back hours later. There was no conversation with the machine, only batches."
+      },
+      "pain": {
+        "pt": "A dor era o ciclo de resposta. Cada erro custava uma rodada de fila, e o programador escrevia para não errar, não para experimentar. Não existia a ideia de encadear programas por um fluxo comum.",
+        "en": "The pain was the response cycle. Every mistake cost a queue round, and the programmer wrote to avoid errors rather than to experiment. The idea of chaining programs through a shared stream did not exist."
+      },
+      "invention": {
+        "pt": "O shell de Thompson, em 1971, tratou a linha como uma linguagem: o primeiro nome é o programa, o resto é argumento, e o pipe de 1973 deixou dois programas conversarem sem arquivo intermediário. O terminal virou interface porque o shell virou sintaxe.",
+        "en": "Thompson's shell, in 1971, treated the line as a language: the first name is the program, the rest are arguments, and the 1973 pipe let two programs talk without an intermediate file. The terminal became an interface because the shell became syntax."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O shell antes do exec: tokens, pipes e status",
+        "en": "The shell before exec: tokens, pipes and status"
+      },
+      "prompt": {
+        "pt": "Complete `tokenize`, que respeita aspas simples e duplas e separa `|`, `>` e `>>` como tokens próprios mesmo colados na palavra. Depois `parsePipeline`, que distribui `entrada` e `saida` para o comando certo, `ehBuiltin`, `statusDe` (sinal soma 128) e `prompt`, que monta o convite do terminal.",
+        "en": "Complete `tokenize`, which respects single and double quotes and splits `|`, `>` and `>` as their own tokens even when glued to a word. Then `parsePipeline`, which gives `entrada` and `saida` to the right command, `ehBuiltin`, `statusDe` (a signal adds 128) and `prompt`, which builds the terminal prompt."
+      },
+      "starterCode": "// shell.js: a frase que o shell lê antes de executar qualquer coisa.\n// Tokens: palavras, aspas, pipe, redirecionamentos. Nada aqui roda programa:\n// esta é a camada que decide o que será executado e por quem.\n\nconst BUILTINS = ['cd', 'exit', 'export', 'echo', 'pwd'];\nconst OPERADORES = ['|', '>', '>>', '<'];\n\n// Respeite aspas simples e duplas; `|`, `>` e `>>` são tokens próprios, mesmo\n// colados na palavra. Espaços em excesso não geram token vazio.\nfunction tokenize(linha) {\n  // TODO: devolva a lista de tokens.\n  return [];\n}\n\n// Separe os comandos pelo pipe e guarde `entrada`/`saida` em cada comando.\nfunction parsePipeline(linha) {\n  // TODO: devolva { comandos: [{ argv, entrada, saida }] }.\n  return { comandos: [] };\n}\n\nfunction ehBuiltin(nome) {\n  // TODO: consulte BUILTINS.\n  return false;\n}\n\nfunction statusDe(resultado) {\n  // TODO: sinal soma 128 ao código (128 + sinal); sem sinal, devolva o código.\n  return 0;\n}\n\nfunction prompt(estado) {\n  // TODO: monte \"usuario@maquina:pasta$ \" com os padrões aluno, bancada e ~.\n  return '';\n}\n",
+      "solutionCheck": "`tokenize('echo \"oi mundo\"')` devolve `['echo', 'oi mundo']`; `tokenize('echo a >> out.txt')` devolve quatro tokens, com `>>` separado. `parsePipeline('grep x < in.txt | sort > out.txt').comandos[1].saida.arquivo` devolve `out.txt`. `ehBuiltin('cd')` é verdadeiro e `ehBuiltin('ls')` é falso. `statusDe({sinal: 2})` devolve 130, e o prompt com usuário, máquina e pasta devolve `aluno@bancada:~/proj$ `.",
+      "tests": [
+        {
+          "name": "duas palavras viram dois tokens",
+          "input": "tokenize('ls -l')",
+          "expected": "[\"ls\",\"-l\"]"
+        },
+        {
+          "name": "aspas duplas mantêm o espaço dentro da palavra",
+          "input": "tokenize('echo \"oi mundo\"')",
+          "expected": "[\"echo\",\"oi mundo\"]"
+        },
+        {
+          "name": "aspas simples também são respeitadas",
+          "input": "tokenize(\"grep 'a b' x\")",
+          "expected": "[\"grep\",\"a b\",\"x\"]"
+        },
+        {
+          "name": "pipe colado é separado em token próprio",
+          "input": "tokenize('ls|wc')",
+          "expected": "[\"ls\",\"|\",\"wc\"]"
+        },
+        {
+          "name": "redirecionamento de saída vira token",
+          "input": "tokenize('echo a > out.txt')",
+          "expected": "[\"echo\",\"a\",\">\",\"out.txt\"]"
+        },
+        {
+          "name": "append é reconhecido como um operador só",
+          "input": "tokenize('echo a >> out.txt')",
+          "expected": "[\"echo\",\"a\",\">>\",\"out.txt\"]"
+        },
+        {
+          "name": "pipelines contam os comandos",
+          "input": "parsePipeline('ls -l | wc -l').comandos.length",
+          "expected": "2"
+        },
+        {
+          "name": "argv do primeiro comando",
+          "input": "parsePipeline('ls -l | wc -l').comandos[0].argv",
+          "expected": "[\"ls\",\"-l\"]"
+        },
+        {
+          "name": "entrada e saída ficam no comando certo",
+          "input": "parsePipeline('grep x < in.txt | sort > out.txt').comandos[0].entrada",
+          "expected": "\"in.txt\""
+        },
+        {
+          "name": "saída do segundo comando",
+          "input": "parsePipeline('grep x < in.txt | sort > out.txt').comandos[1].saida.arquivo",
+          "expected": "\"out.txt\""
+        },
+        {
+          "name": "builtin de cd",
+          "input": "ehBuiltin('cd')",
+          "expected": "true"
+        },
+        {
+          "name": "ls não é builtin",
+          "input": "ehBuiltin('ls')",
+          "expected": "false"
+        },
+        {
+          "name": "código de saída simples",
+          "input": "statusDe({codigo: 2})",
+          "expected": "2"
+        },
+        {
+          "name": "sinal soma 128 ao código",
+          "input": "statusDe({sinal: 2})",
+          "expected": "130"
+        },
+        {
+          "name": "prompt com usuário, máquina e pasta",
+          "input": "prompt({usuario: 'aluno', maquina: 'bancada', pasta: '~/proj'})",
+          "expected": "\"aluno@bancada:~/proj$ \""
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "shell-como-linguagem-de-tokens-antes-do-exec",
+      "goal": {
+        "pt": "Fazer o aluno separar a sintaxe da execução: antes de rodar qualquer programa, o shell transformou a linha em tokens e decidiu quem recebe cada descritor.",
+        "en": "Make the learner separate syntax from execution: before running any program, the shell turned the line into tokens and decided who receives each descriptor."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê um shell pronto: me peça para tokenizar três linhas que eu escolher, incluindo uma com aspas e pipe colado, e espere minha resposta. Depois me apresente um caso em que o redirecionamento muda o resultado e me faça explicar qual descritor cada processo recebeu.",
+        "en": "I have studied: {blocos}. Do not give me a shell: ask me to tokenize three lines I choose, including one with quotes and a glued pipe, and wait for my answer. Then show me a case where redirection changes the result and make me explain which descriptor each process received."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que as aspas chegam ao programa: elas existem só no shell e somem na tokenização.",
+          "Tratar o pipe como um arquivo temporário, quando ele é um descritor criado antes do `fork`.",
+          "Esquecer que status de sinal é 128 + número, e não o código devolvido pelo programa."
+        ],
+        "en": [
+          "Thinking the quotes reach the program: they exist only in the shell and disappear during tokenization.",
+          "Treating the pipe as a temporary file, when it is a descriptor created before the `fork`.",
+          "Forgetting that a signal status is 128 + number, not the code the program returned."
+        ]
+      },
+      "verifyCommand": "node -e \"const l='echo \\\"oi mundo\\\" | wc -w';const t=l.match(/\\\"[^\\\"]*\\\"|\\S+/g);console.log(t.length, t[1])\""
+    }
   },
   "git-essencial": {
     "layer": 6,
@@ -2805,28 +3049,375 @@
     }
   },
   "linker-loader-elf": {
+    "part": 2,
     "layer": 4,
     "kind": "ferramenta",
-    "part": 2,
     "era": "1999",
-    "asOf": "2026-11",
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
     "blackBoxesPaid": [
       "linker-simbolos"
-    ]
+    ],
+    "predecessor": {
+      "era": "1970",
+      "before": {
+        "pt": "Antes do ligador com tabela de símbolos, o programa que chamava uma rotina de outro arquivo precisava saber o endereço final dela. O montador deixava um buraco e alguém preenchia à mão, ou o programa inteiro era montado de uma vez.",
+        "en": "Before the linker with a symbol table, a program calling a routine from another file had to know its final address. The assembler left a hole and someone filled it by hand, or the whole program was assembled at once."
+      },
+      "pain": {
+        "pt": "A dor era a recompilação total. Cada mudança em um arquivo obrigava a remontar todos, porque os endereços mudavam juntos. Bibliotecas compartilhadas eram impossíveis sem um mapa que dissesse onde cada nome mora.",
+        "en": "The pain was full recompilation. Every change in one file forced reassembling all of them, because the addresses moved together. Shared libraries were impossible without a map saying where each name lives."
+      },
+      "invention": {
+        "pt": "O ligador separou o objeto do executável: cada arquivo guarda símbolos e relocações, e o mapa é resolvido no fim, quando o endereço de carga é conhecido. O ELF padronizou esse contrato no Unix, com seções, tabela de símbolos e entradas de relocação.",
+        "en": "The linker separated the object from the executable: each file keeps symbols and relocations, and the map is resolved at the end, when the load address is known. ELF standardised that contract on Unix, with sections, a symbol table and relocation entries."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O mapa do ligador: seção, símbolo e relocação",
+        "en": "The linker's map: section, symbol and relocation"
+      },
+      "prompt": {
+        "pt": "Complete `alinhar`, `enderecos` (percorra as seções a partir da base, alinhando antes de cada uma), `pendentes` (símbolos citados e não definidos), `resolver` (copie os bytes e aplique ABS32 e R_PC32 em little endian) e `entrada` (endereço de `main`).",
+        "en": "Complete `alinhar`, `enderecos` (walk the sections from the base, aligning before each one), `pendentes` (symbols referenced but not defined), `resolver` (copy the bytes and apply ABS32 and R_PC32 in little endian) and `entrada` (address of `main`)."
+      },
+      "starterCode": "// linker.js: o ligador em brinquedo. Duas seções, uma tabela de símbolos e\n// duas relocações: o suficiente para ver por que o ligador precisa do mapa.\n\nconst BASE_PADRAO = 0x400000;\nconst OBJ = {\"secoes\":[{\"nome\":\".text\",\"tamanho\":16,\"alinhamento\":4},{\"nome\":\".data\",\"tamanho\":8,\"alinhamento\":8}],\"simbolos\":[{\"nome\":\"main\",\"secao\":\".text\",\"offset\":0},{\"nome\":\"msg\",\"secao\":\".data\",\"offset\":0}],\"relocs\":[{\"secao\":\".text\",\"offset\":4,\"simbolo\":\"msg\",\"tipo\":\"ABS32\"},{\"secao\":\".text\",\"offset\":12,\"simbolo\":\"main\",\"tipo\":\"R_PC32\",\"addend\":0}],\"bytes\":{\".text\":[85,72,137,229,0,0,0,0,72,137,236,93,0,0,0,0],\".data\":[104,105,10,0,0,0,0,0]}};\nconst OBJ2 = {\"secoes\":[{\"nome\":\".text\",\"tamanho\":8,\"alinhamento\":4}],\"simbolos\":[{\"nome\":\"main\",\"secao\":\".text\",\"offset\":0}],\"relocs\":[{\"secao\":\".text\",\"offset\":4,\"simbolo\":\"printf\",\"tipo\":\"ABS32\"}],\"bytes\":{\".text\":[0,0,0,0,0,0,0,0]}};\n\n// Arredonde para cima no múltiplo do alinhamento (1 é o padrão).\nfunction alinhar(valor, alinhamento) {\n  // TODO\n  return valor;\n}\n\n// Caminhe do `base` para baixo, seção por seção, alinhando antes de cada uma.\nfunction enderecos(objeto, base) {\n  // TODO: devolva { base, secoes, simbolos }.\n  return { base, secoes: {}, simbolos: {} };\n}\n\n// Símbolos citados por relocação e não definidos pelo objeto.\nfunction pendentes(objeto) {\n  // TODO\n  return [];\n}\n\n// Copie os bytes e aplique as relocações: ABS32 grava S + addend; R_PC32\n// grava S + addend - (endereço da seção + offset).\nfunction resolver(objeto, base) {\n  // TODO: devolva { bytes, mapa }.\n  return { bytes: {}, mapa: enderecos(objeto, base) };\n}\n\nfunction entrada(objeto, base) {\n  // TODO: endereço de `main`; recuse se não existir.\n  return 0;\n}\n",
+      "solutionCheck": "`enderecos(OBJ).simbolos.msg` devolve 4194320, porque `.text` ocupa 16 bytes a partir de 0x400000 e `.data` já está alinhada. `pendentes(OBJ2)` devolve `['printf']`. A relocação ABS32 grava `[16,0,64,0]` em `.text[4..8]` e a R_PC32 grava `[244,255,255,255]`, provando que o lugar da relocação desconta do destino.",
+      "tests": [
+        {
+          "name": "alinhamento para cima",
+          "input": "alinhar(13, 8)",
+          "expected": "16"
+        },
+        {
+          "name": "endereço da primeira seção",
+          "input": "enderecos(OBJ).secoes['.text']",
+          "expected": "4194304"
+        },
+        {
+          "name": "seção seguinte respeita o alinhamento de 8",
+          "input": "enderecos(OBJ).secoes['.data']",
+          "expected": "4194320"
+        },
+        {
+          "name": "símbolo main no começo do texto",
+          "input": "enderecos(OBJ).simbolos.main",
+          "expected": "4194304"
+        },
+        {
+          "name": "símbolo msg no começo dos dados",
+          "input": "enderecos(OBJ).simbolos.msg",
+          "expected": "4194320"
+        },
+        {
+          "name": "main é a entrada do programa",
+          "input": "entrada(OBJ)",
+          "expected": "4194304"
+        },
+        {
+          "name": "símbolo indefinido aparece como pendente",
+          "input": "pendentes(OBJ2)",
+          "expected": "[\"printf\"]"
+        },
+        {
+          "name": "objeto fechado não tem pendências",
+          "input": "pendentes(OBJ).length",
+          "expected": "0"
+        },
+        {
+          "name": "absoluto grava o endereço em little endian",
+          "input": "resolver(OBJ).bytes['.text'].slice(4, 8)",
+          "expected": "[16,0,64,0]"
+        },
+        {
+          "name": "pc32 desconta o lugar da relocação",
+          "input": "resolver(OBJ).bytes['.text'].slice(12, 16)",
+          "expected": "[244,255,255,255]"
+        },
+        {
+          "name": "base deslocada desloca os símbolos",
+          "input": "enderecos(OBJ, 0x500000).simbolos.msg",
+          "expected": "5242896"
+        },
+        {
+          "name": "os bytes originais não são mutados",
+          "input": "resolver(OBJ).bytes['.data'][0]",
+          "expected": "104"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "ligador-como-mapa-de-secoes-simbolos-e-relocacoes",
+      "goal": {
+        "pt": "Levar o aluno a prever os endereços finais antes de rodar o ligador, lendo seções, alinhamento e relocações como um mapa, e a explicar por que o objeto ainda não tem endereço absoluto.",
+        "en": "Lead the learner to predict the final addresses before running the linker, reading sections, alignment and relocations as a map, and to explain why the object still has no absolute address."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me mostre um mapa pronto: me dê um objeto com duas seções e três símbolos e me peça para calcular os endereços na ordem, incluindo o efeito do alinhamento. Depois me pergunte por que o símbolo indefinido só pode ser resolvido no fim, e espere minha explicação.",
+        "en": "I have studied: {blocos}. Do not show me a finished map: give me an object with two sections and three symbols and ask me to compute the addresses in order, including the effect of alignment. Then ask me why an undefined symbol can only be resolved at the end, and wait for my explanation."
+      },
+      "pitfalls": {
+        "pt": [
+          "Somar tamanhos sem alinhar e concluir que `.data` começa no byte seguinte a `.text`.",
+          "Confundir ABS32 com R_PC32 e gravar o endereço absoluto onde o código espera um deslocamento.",
+          "Achar que o símbolo indefinido é erro do objeto, quando é exatamente o que o ligador foi feito para resolver."
+        ],
+        "en": [
+          "Adding sizes without aligning and concluding that `.data` starts on the byte after `.text`.",
+          "Confusing ABS32 with R_PC32 and writing an absolute address where the code expects an offset.",
+          "Thinking an undefined symbol is an object error, when it is exactly what the linker was made to resolve."
+        ]
+      },
+      "verifyCommand": "node -e \"let c=0x400000;c=Math.ceil(c/4)*4;const t=c;c+=16;c=Math.ceil(c/8)*8;console.log(t,c,c-t)\""
+    }
   },
   "build-make-cmake": {
+    "part": 2,
     "layer": 4,
     "kind": "ferramenta",
-    "part": 2,
     "era": "1976",
-    "asOf": "2026-11"
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "era": "1970",
+      "before": {
+        "pt": "Antes do Make, o build era um script de shell com a ordem escrita à mão. Quem mantinha o projeto sabia qual objeto dependia de qual cabeçalho, e essa lista vivia na cabeça de uma pessoa ou num README desatualizado.",
+        "en": "Before Make, the build was a shell script with a hand-written order. Whoever maintained the project knew which object depended on which header, and that list lived in one person head or in an outdated README."
+      },
+      "pain": {
+        "pt": "A dor era recompilar tudo ou esquecer um arquivo. O script ou refazia o trabalho inteiro, gastando minutos por mudança, ou pulava um objeto e produzia um binário que misturava código velho e novo, o pior tipo de erro para depurar.",
+        "en": "The pain was rebuilding everything or forgetting one file. The script either redid all the work, costing minutes per change, or skipped an object and produced a binary mixing old and new code, the worst kind of error to debug."
+      },
+      "invention": {
+        "pt": "O Make de Stuart Feldman (1976) trocou a lista escrita por um grafo declarado: cada alvo diz de que depende, e as datas decidem o que roda. O CMake acrescentou uma camada portátil de configuração, e o Ninja levou o grafo para execução paralela.",
+        "en": "Stuart Feldman's Make (1976) replaced the written list with a declared graph: each target says what it depends on, and timestamps decide what runs. CMake added a portable configuration layer, and Ninja took the graph into parallel execution."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O grafo do Make: ordem, data e plano",
+        "en": "The Make graph: order, timestamp and plan"
+      },
+      "prompt": {
+        "pt": "Complete `regras` (alvo, pré-requisitos e receita a partir do texto), `ordem` (dependências antes do alvo, `null` em ciclo), `desatualizados` (alvo ausente, pré-requisito mais novo ou pré-requisito que também vai rodar) e `receita` (lista de comandos do alvo).",
+        "en": "Complete `regras` (target, prerequisites and recipe from the text), `ordem` (dependencies before the target, `null` on a cycle), `desatualizados` (missing target, newer prerequisite or a prerequisite that will also run) and `receita` (the target command list)."
+      },
+      "starterCode": "// make.js: o Make lê um grafo de arquivos, compara datas e executa receitas.\n// Nada aqui inventa mtime: o relógio entra como dado, e o plano é a resposta.\n\nconst MAKEFILE = \"app: main.o util.o\\n\\tcc -o app main.o util.o\\n\\nmain.o: main.c util.h\\n\\tcc -c main.c\\n\\nutil.o: util.c util.h\\n\\tcc -c util.c\\n\";\n\n// Alvo à esquerda dos dois-pontos; pré-requisitos à direita; receita nas linhas\n// que começam com tab. Comentário e linha vazia ficam fora.\nfunction regras(texto) {\n  // TODO: devolva { alvo: { prereqs, receita } }.\n  return {};\n}\n\n// Ordem de execução: dependências antes do alvo. Ciclo devolve null.\nfunction ordem(texto, alvo) {\n  // TODO\n  return [];\n}\n\n// Um alvo precisa rodar se não existe, se um pré-requisito é mais novo ou se\n// um pré-requisito também vai ser reconstruído nesta rodada.\nfunction desatualizados(texto, tempos, alvo) {\n  // TODO\n  return [];\n}\n\nfunction receita(texto, alvo) {\n  // TODO: lista de comandos do alvo (vazia se o alvo não tem regra).\n  return [];\n}\n",
+      "solutionCheck": "`ordem(MAKEFILE, 'app')` devolve `['main.o', 'util.o', 'app']`, porque as dependências entram antes. Com `util.h` mais novo que `app`, `main.o` e `util.o`, `desatualizados` devolve os três na ordem do grafo. `ordem('a: b\\nb: a', 'a')` devolve `null`, e `receita(MAKEFILE, 'install')` devolve lista vazia.",
+      "tests": [
+        {
+          "name": "três regras lidas do Makefile",
+          "input": "Object.keys(regras(MAKEFILE)).length",
+          "expected": "3"
+        },
+        {
+          "name": "prereqs de app",
+          "input": "regras(MAKEFILE).app.prereqs",
+          "expected": "[\"main.o\",\"util.o\"]"
+        },
+        {
+          "name": "receita de util.o",
+          "input": "regras(MAKEFILE)['util.o'].receita[0]",
+          "expected": "\"cc -c util.c\""
+        },
+        {
+          "name": "ordem põe as dependências antes do alvo",
+          "input": "ordem(MAKEFILE, 'app')",
+          "expected": "[\"main.o\",\"util.o\",\"app\"]"
+        },
+        {
+          "name": "receita do alvo final",
+          "input": "receita(MAKEFILE, 'app')",
+          "expected": "[\"cc -o app main.o util.o\"]"
+        },
+        {
+          "name": "arquivo inexistente obriga recompilar",
+          "input": "desatualizados(MAKEFILE, {'main.o': 50, 'util.o': 50, 'main.c': 10, 'util.c': 10, 'util.h': 10}, 'app')",
+          "expected": "[\"app\"]"
+        },
+        {
+          "name": "cabeçalho mais novo que o objeto",
+          "input": "desatualizados(MAKEFILE, {'app': 100, 'main.o': 50, 'util.o': 120, 'main.c': 10, 'util.c': 10, 'util.h': 130}, 'app')",
+          "expected": "[\"main.o\",\"util.o\",\"app\"]"
+        },
+        {
+          "name": "tudo em dia não executa nada",
+          "input": "desatualizados(MAKEFILE, {'app': 200, 'main.o': 100, 'util.o': 100, 'main.c': 10, 'util.c': 10, 'util.h': 10}, 'app')",
+          "expected": "[]"
+        },
+        {
+          "name": "ciclo devolve null",
+          "input": "ordem('a: b\\nb: a', 'a')",
+          "expected": "null"
+        },
+        {
+          "name": "alvo sem regra não tem receita",
+          "input": "receita(MAKEFILE, 'install')",
+          "expected": "[]"
+        },
+        {
+          "name": "comentário não vira regra",
+          "input": "Object.keys(regras('# so comentario\\napp: main.c\\n\\tcc main.c')).length",
+          "expected": "1"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "build-como-grafo-de-dependencias-e-datas",
+      "goal": {
+        "pt": "Levar o aluno a prever o plano de build antes de rodar o Make, justificando cada recompilação por data ou por dependência, e a reconhecer o ciclo como erro de declaração, não de ferramenta.",
+        "en": "Lead the learner to predict the build plan before running Make, justifying each rebuild by timestamp or dependency, and to recognise a cycle as a declaration error, not a tool error."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me diga o que o Make vai fazer: me dê um Makefile de três alvos e uma tabela de datas e me peça o plano na ordem, com a justificativa de cada recompilação. Se eu esquecer um cabeçalho na lista de pré-requisitos, me faça descobrir qual teste falharia antes de corrigir.",
+        "en": "I have studied: {blocos}. Do not tell me what Make will do: give me a three-target Makefile and a table of timestamps and ask for the plan in order, with the reason for each rebuild. If I forget a header in the prerequisite list, make me find which test would fail before correcting it."
+      },
+      "pitfalls": {
+        "pt": [
+          "Rodar `make clean` por reflexo e perder a informação de data que o Make usa para decidir.",
+          "Declarar só o `.c` e esquecer o cabeçalho, produzindo um binário que mistura versões.",
+          "Ler um ciclo como limitação do Make, quando o grafo é que está mal declarado."
+        ],
+        "en": [
+          "Running `make clean` by reflex and losing the timestamp information Make uses to decide.",
+          "Declaring only the `.c` and forgetting the header, producing a binary that mixes versions.",
+          "Reading a cycle as a Make limitation, when the graph is the thing badly declared."
+        ]
+      },
+      "verifyCommand": "node -e \"const d={app:[100,0],'main.o':[50,0]};const novo=130>50||130>100;console.log(novo, Object.keys(d).length)\""
+    }
   },
   "debug-gdb-valgrind": {
+    "part": 2,
     "layer": 4,
     "kind": "ferramenta",
-    "part": 2,
     "era": "1986",
-    "asOf": "2026-11"
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "era": "1970",
+      "before": {
+        "pt": "Antes do depurador simbólico, o diagnóstico era `printf` no meio do código e, no melhor caso, um core dump lido em hexadecimal. O estado do programa só existia depois da morte, e sem nome.",
+        "en": "Before the symbolic debugger, diagnosis was `printf` in the middle of the code and, at best, a core dump read in hexadecimal. Program state existed only after death, and without names."
+      },
+      "pain": {
+        "pt": "A dor era não ver o presente. Cada hipótese exigia recompilar com mais uma impressão, e o bug de memória aparecia longe da causa: um `free` duplo derrubava o programa três funções depois, sem pista do endereço original.",
+        "en": "The pain was not seeing the present. Every hypothesis required recompiling with one more print, and a memory bug appeared far from its cause: a double `free` crashed the program three functions later, with no clue to the original address."
+      },
+      "invention": {
+        "pt": "O GDB (1986) leu a tabela de símbolos e passou a parar o programa vivo, com nome de função e de variável. O Valgrind (2002) levou a ideia para a memória: cada alocação e cada liberação auditadas, com o vazamento e o acesso inválido relatados no ponto de origem.",
+        "en": "GDB (1986) read the symbol table and started stopping the live program, with function and variable names. Valgrind (2002) took the idea into memory: every allocation and release audited, with the leak and the invalid access reported at the point of origin."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "GDB e Valgrind em brinquedo: comando e alocação",
+        "en": "GDB and Valgrind as toys: command and allocation"
+      },
+      "prompt": {
+        "pt": "Complete `parseGdb` (comando e argumento por linha, comentário fora), `paradas`, `temSimbolos`, `rastrear` (malloc, free, leitura e escrita com faixa, vazamento e total de bytes) e `resumoGdb` (quebras, prints, execuções).",
+        "en": "Complete `parseGdb` (command and argument per line, comments out), `paradas`, `temSimbolos`, `rastrear` (malloc, free, read and write with bounds, leak and byte total) and `resumoGdb` (breaks, prints, runs)."
+      },
+      "starterCode": "// debug.js: dois instrumentos para o mesmo programa. O GDB olha o estado vivo;\n// o Valgrind audita cada alocação. Sem símbolo, o GDB vê endereço, não nome.\n\nconst QUEBRAS = ['break', 'b'];\nconst CONTINUAR = ['continue', 'c', 'next', 'n', 'step', 's', 'run', 'r'];\n\n// Uma linha vira { cmd, arg }; comentário depois de # é ignorado.\nfunction parseGdb(texto) {\n  // TODO\n  return [];\n}\n\nfunction paradas(texto) {\n  // TODO: argumentos dos comandos de break, na ordem.\n  return [];\n}\n\nfunction temSimbolos(saida) {\n  // TODO: falso quando a saída diz \"no debugging symbols found\".\n  return true;\n}\n\n// malloc guarda tamanho por id; free remove; write/read fora da faixa viram\n// inválidos; o que sobra ao fim é vazamento, e `total` soma os bytes.\nfunction rastrear(ops) {\n  // TODO: devolva { vazamentos, invalidos, total }.\n  return { vazamentos: [], invalidos: [], total: 0 };\n}\n\nfunction resumoGdb(texto) {\n  // TODO: devolva { quebras, prints, execucoes }.\n  return { quebras: [], prints: [], execucoes: 0 };\n}\n",
+      "solutionCheck": "`paradas('break main\\nb soma\\nbreak 42')` devolve `['main', 'soma', '42']`; `resumoGdb('run\\nnext\\nrun').execucoes` devolve 2. `temSimbolos('No debugging symbols found')` é falso. `rastrear` com dois mallocs sem free devolve vazamentos `[1, 2]` e `total` 12; escrita em `offset: 8` de um bloco de 8 bytes entra em `invalidos`, e `free` duplo também.",
+      "tests": [
+        {
+          "name": "três comandos viram três ações",
+          "input": "parseGdb('break main\\nrun\\nprint x').length",
+          "expected": "3"
+        },
+        {
+          "name": "comentário é ignorado",
+          "input": "parseGdb('# nota\\nnext').length",
+          "expected": "1"
+        },
+        {
+          "name": "argumento do break fica separado",
+          "input": "parseGdb('break soma')[0].arg",
+          "expected": "\"soma\""
+        },
+        {
+          "name": "paradas recolhem os breakpoints",
+          "input": "paradas('break main\\nb soma\\nbreak 42\\ncontinue')",
+          "expected": "[\"main\",\"soma\",\"42\"]"
+        },
+        {
+          "name": "run conta como execução",
+          "input": "resumoGdb('run\\nnext\\nrun').execucoes",
+          "expected": "2"
+        },
+        {
+          "name": "print entra no resumo",
+          "input": "resumoGdb('print n\\np total').prints",
+          "expected": "[\"n\",\"total\"]"
+        },
+        {
+          "name": "binário sem símbolo é detectado",
+          "input": "temSimbolos('No debugging symbols found in ./a.out')",
+          "expected": "false"
+        },
+        {
+          "name": "binário com -g tem símbolo",
+          "input": "temSimbolos('Reading symbols from ./a.out...done.')",
+          "expected": "true"
+        },
+        {
+          "name": "malloc sem free vira vazamento",
+          "input": "rastrear([{op:'malloc', id:1, tamanho:8}]).vazamentos",
+          "expected": "[1]"
+        },
+        {
+          "name": "bytes vazados somam",
+          "input": "rastrear([{op:'malloc', id:1, tamanho:8}, {op:'malloc', id:2, tamanho:4}]).total",
+          "expected": "12"
+        },
+        {
+          "name": "escrita depois do fim é inválida",
+          "input": "rastrear([{op:'malloc', id:1, tamanho:8}, {op:'write', id:1, offset:8, tamanho:4}]).invalidos.length",
+          "expected": "1"
+        },
+        {
+          "name": "free duplo é inválido",
+          "input": "rastrear([{op:'malloc', id:1, tamanho:8}, {op:'free', id:1}, {op:'free', id:1}]).invalidos[0].op",
+          "expected": "\"free\""
+        },
+        {
+          "name": "programa limpo não tem vazamento",
+          "input": "rastrear([{op:'malloc', id:1, tamanho:8}, {op:'free', id:1}]).vazamentos.length",
+          "expected": "0"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "depurador-como-leitura-de-estado-e-auditoria-de-memoria",
+      "goal": {
+        "pt": "Levar o aluno a escolher o instrumento pelo sintoma: estado vivo pede breakpoint, memória suspeita pede auditoria de alocação, e binário sem símbolo pede recompilar antes de culpar o depurador.",
+        "en": "Lead the learner to choose the instrument by the symptom: live state asks for a breakpoint, suspicious memory asks for allocation auditing, and a binary without symbols asks for a rebuild before blaming the debugger."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a resposta: me apresente três sintomas (valor errado no meio do cálculo, queda depois de um free, resultado que muda quando compilo com -O2) e me peça escolher o instrumento e o primeiro comando. Espere minha escolha antes de corrigir.",
+        "en": "I have studied: {blocos}. Do not give me the answer: present three symptoms (wrong value mid-calculation, crash after a free, result that changes when compiled with -O2) and ask me to choose the instrument and the first command. Wait for my choice before correcting."
+      },
+      "pitfalls": {
+        "pt": [
+          "Debugar sem `-g` e concluir que o GDB não funciona, quando o binário é que não tem símbolo.",
+          "Trocar o depurador por `printf` e perder a capacidade de olhar para trás no estado.",
+          "Ler \"still reachable\" do Valgrind como vazamento e perseguir memória que ainda tem dono."
+        ],
+        "en": [
+          "Debugging without `-g` and concluding GDB does not work, when the binary is the one without symbols.",
+          "Swapping the debugger for `printf` and losing the ability to look back at state.",
+          "Reading Valgrind \"still reachable\" as a leak and chasing memory that still has an owner."
+        ]
+      },
+      "verifyCommand": "node -e \"const v=new Map([[1,8]]);v.set(2,4);let t=0;for(const s of v.values())t+=s;console.log(v.size,t)\""
+    }
   },
   "estruturas-lineares": {
     "layer": 5,
@@ -8698,7 +9289,8 @@
           "input": "NAMES[5]",
           "expected": "\"JZ\""
         }
-      ]
+      ],
+      "verifyCommand": "node -e \"const d={LDA:1,ADD:2,STA:3};const enc=(m,o)=>(d[m]<<5)|o;const dec=b=>Object.keys(d).find(k=>d[k]===b>>5)+' '+(b&31);console.log(enc('ADD',5), dec(enc('ADD',5)))\""
     },
     "aiLab": {
       "conceptKey": "mnemonico-e-montador-como-dicionario-bidirecional",
@@ -8944,7 +9536,8 @@
           "input": "twoPass(\"LOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").code[0].reg",
           "expected": "1"
         }
-      ]
+      ],
+      "verifyCommand": "node -e \"const src='LDA x\\nx: STA 0';const l=src.split('\\n');const tab={};let pc=0;for(let s of l){const m=s.match(/^(\\w+):\\s*(.*)$/);if(m){tab[m[1]]=pc;s=m[2]}if(s.trim())pc++}console.log(tab.x, pc)\""
     }
   },
   "montador-projeto": {
@@ -10980,6 +11573,790 @@
         {
           "name": "código limpo não pede flag",
           "input": "auditC('/* ok */\\nint main(void) { return 0; }').flags.length",
+          "expected": "0"
+        }
+      ]
+    }
+  },
+  "tty-e-historia-do-terminal": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "era": "1950",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do terminal, o computador era uma sala com painéis de luzes e um operador que apertava botões. Para saber o que o programa tinha feito, alguém lia lâmpadas acesas ou esperava a impressora despejar uma listagem horas depois.",
+        "en": "Before the terminal, the computer was a room with light panels and an operator pressing buttons. To find out what the program had done, someone read lit lamps or waited for the printer to dump a listing hours later."
+      },
+      "pain": {
+        "pt": "A dor era o atraso entre a pergunta e a resposta. Sem uma conversa em tempo real com a máquina, depurar era adivinhar, e cada fabricante de terminal inventava o próprio conjunto de códigos, o que obrigava o programa a conhecer o hardware.",
+        "en": "The pain was the delay between question and answer. Without a real-time conversation with the machine, debugging was guessing, and every terminal maker invented its own code set, forcing the program to know the hardware."
+      },
+      "invention": {
+        "pt": "O teletipo virou terminal quando a saída passou a ser vídeo e o código de controle virou padrão. O Unix colocou uma disciplina de linha no kernel e um arquivo por terminal, e o programa passou a falar com um fluxo de bytes em vez de com um modelo de equipamento.",
+        "en": "The teletype became a terminal when output moved to video and control codes became a standard. Unix put a line discipline in the kernel and one file per terminal, so the program talks to a byte stream instead of a specific piece of equipment."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "tty-como-arquivo-com-disciplina-de-linha",
+      "goal": {
+        "pt": "Levar o aluno a explicar, para uma tecla qualquer, todo o caminho até o programa, e a prever o que muda quando a saída deixa de ser um terminal.",
+        "en": "Lead the learner to explain, for any single keypress, the whole path to the program, and to predict what changes when output stops being a terminal."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a resposta pronta: me faça três perguntas sobre o caminho de uma tecla até o programa e espere a minha explicação antes de corrigir. Depois me apresente dois comandos que mudam de comportamento num pipe e me peça a causa em termos de `isatty`.",
+        "en": "I have studied: {blocos}. Do not give me the ready answer: ask me three questions about the path from a keypress to the program and wait for my explanation before correcting it. Then show me two commands that change behaviour in a pipe and ask for the cause in terms of `isatty`."
+      },
+      "pitfalls": {
+        "pt": [
+          "Chamar terminal, shell e tty de sinônimos e concluir que o emulador é o shell.",
+          "Achar que o Ctrl-C é o programa lendo a letra C e decidindo parar.",
+          "Supor que o modo raw existe só para editores e não para ssh, less e depuradores."
+        ],
+        "en": [
+          "Treating terminal, shell and tty as synonyms and concluding the emulator is the shell.",
+          "Thinking Ctrl-C means the program reads the letter C and decides to stop.",
+          "Assuming raw mode exists only for editors and not for ssh, less and debuggers."
+        ]
+      },
+      "verifyCommand": "node -e \"const ls=[108,120,127,115,10];let o='',e='';for(const b of ls){if(b===127){o=o.slice(0,-1);e+='\\\\b \\\\b'}else if(b===10){o+='\\\\n';e+='\\\\n'}else{o+=String.fromCharCode(b);e+=String.fromCharCode(b)}}console.log(JSON.stringify(o),JSON.stringify(e))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Disciplina de linha e tela de escape",
+        "en": "Line discipline and escape screen"
+      },
+      "prompt": {
+        "pt": "Complete `lineDiscipline` e `renderScreen`: no modo cooked, Ctrl-C e Ctrl-Z viram sinal e descartam a linha, DEL apaga o último caractere (devolvendo `\\b \\b` no eco), Ctrl-U mata a linha, Ctrl-D levanta `eof` e LF entrega a linha com `\\n`; no modo raw todo byte chega ao programa. Na tela, interprete `\\x1b[...m` (cor), `J`, `K`, `A/B/C/D` e `H`, além de `\\r`, `\\b` e `\\n`, e devolva as linhas sem os espaços da direita.",
+        "en": "Complete `lineDiscipline` and `renderScreen`: in cooked mode, Ctrl-C and Ctrl-Z become a signal and drop the line, DEL erases the last character (echoing `\\b \\b`), Ctrl-U kills the line, Ctrl-D raises `eof` and LF delivers the line with `\\n`; in raw mode every byte reaches the program. On screen, interpret `\\x1b[...m` (colour), `J`, `K`, `A/B/C/D` and `H`, plus `\\r`, `\\b` and `\\n`, and return the lines without trailing spaces."
+      },
+      "starterCode": "// terminal.js: o tty por dentro. Uma disciplina de linha (cooked x raw) e um\n// interpretador mínimo de sequências de escape ANSI, do jeito que um emulador\n// de terminal moderno faz antes de pintar a tela.\n//\n// Bytes de controle que interessam aqui:\n//   3 = Ctrl-C (SIGINT), 4 = Ctrl-D (EOF), 21 = Ctrl-U (mata a linha),\n//   26 = Ctrl-Z (SIGTSTP), 127 = DEL (apaga), 8 = BS, 10 = LF.\n\nconst CTRL_C = 3;\nconst CTRL_D = 4;\nconst CTRL_U = 21;\nconst CTRL_Z = 26;\nconst DEL = 127;\nconst BS = 8;\nconst LF = 10;\n\nconst SINAIS = { 3: 'SIGINT', 26: 'SIGTSTP' };\n\n// Disciplina de linha: transforma os bytes que o teclado manda nos bytes que o\n// programa lê. No modo cooked quem edita a linha é o kernel; no modo raw quem\n// edita é o programa (vim, ssh, less).\nfunction lineDiscipline(bytes, opts) {\n  const o = opts || {};\n  const modo = o.mode || 'cooked';\n  const apagar = o.erase === BS ? BS : DEL;\n  // TODO: no modo raw, todo byte vai para `entregue` e nenhum sinal é gerado.\n  // No modo cooked: Ctrl-C e Ctrl-Z viram sinal e descartam a linha, DEL apaga\n  // o último caractere (e devolve \"\\b \\b\" no eco), Ctrl-U mata a linha toda,\n  // Ctrl-D levanta `eof` (entregando o que já estava digitado), LF entrega a\n  // linha com \"\\n\" e o resto entra no buffer ecoando.\n  return { entregue: '', eco: '', sinais: [], eof: false };\n}\n\n// Interpretador de escape: uma tela de brinquedo com cursor, LIMPAR (J), APAGAR\n// ATÉ O FIM (K), movimento de cursor (A/B/C/D/H) e cor (SGR, o \"m\").\nfunction renderScreen(texto, opts) {\n  const o = opts || {};\n  const linhas = o.rows || 6;\n  const colunas = o.cols || 40;\n  // TODO: monte a grade linhas x colunas e percorra o texto. Escape é\n  // \"\\x1b[<números>;<números><letra>\": A/B/C/D movem o cursor, H posiciona,\n  // J com 2 limpa a tela, K apaga até o fim da linha e m guarda o código em\n  // `sgr`. \"\\r\" volta para a coluna zero, \"\\b\" recua um, \"\\n\" desce uma linha,\n  // \"\\x07\" só toca a campainha. Devolva as linhas sem espaços à direita.\n  return { lines: [], sgr: [], cursor: { row: 0, col: 0 } };\n}\n",
+      "solutionCheck": "`lineDiscipline([108,115,10])` devolve `ls\\n` no entregue e no eco; DEL no meio de `lx` devolve `lx\\b \\bs\\n`; `[108,3]` levanta `SIGINT` e `[108,3,115,10]` entrega `s\\n`; em raw o mesmo 0x03 chega como caractere. `renderScreen('ola\\rvoce')` deixa `voce` e `\\x1b[1;31m` guarda os códigos 1 e 31 sem imprimir o escape.",
+      "tests": [
+        {
+          "name": "ls com Enter entrega a linha ao programa",
+          "input": "lineDiscipline([108, 115, 10]).entregue",
+          "expected": "\"ls\\n\""
+        },
+        {
+          "name": "o eco repete o que foi digitado",
+          "input": "lineDiscipline([108, 115, 10]).eco",
+          "expected": "\"ls\\n\""
+        },
+        {
+          "name": "DEL corrige o erro de digitação",
+          "input": "lineDiscipline([108, 120, 127, 115, 10]).entregue",
+          "expected": "\"ls\\n\""
+        },
+        {
+          "name": "o eco apaga com backspace espaço backspace",
+          "input": "lineDiscipline([108, 120, 127, 115, 10]).eco",
+          "expected": "\"lx\\b \\bs\\n\""
+        },
+        {
+          "name": "Ctrl-C em modo cooked vira SIGINT",
+          "input": "lineDiscipline([108, 3]).sinais",
+          "expected": "[\"SIGINT\"]"
+        },
+        {
+          "name": "Ctrl-C joga fora a linha já digitada",
+          "input": "lineDiscipline([108, 3, 115, 10]).entregue",
+          "expected": "\"s\\n\""
+        },
+        {
+          "name": "Ctrl-D sem linha digitada levanta eof",
+          "input": "lineDiscipline([4]).eof",
+          "expected": "true"
+        },
+        {
+          "name": "Ctrl-D entrega o que já estava na linha",
+          "input": "lineDiscipline([97, 4]).entregue",
+          "expected": "\"a\""
+        },
+        {
+          "name": "em raw o Ctrl-C não gera sinal nenhum",
+          "input": "lineDiscipline([108, 3], {mode: 'raw'}).sinais.length",
+          "expected": "0"
+        },
+        {
+          "name": "carriage return reescreve a linha do começo",
+          "input": "renderScreen('ola\\rvoce').lines[0]",
+          "expected": "\"voce\""
+        },
+        {
+          "name": "limpar a tela e voltar ao topo apaga o texto velho",
+          "input": "renderScreen('velho\\x1b[2J\\x1b[1;1Hnovo').lines[0]",
+          "expected": "\"novo\""
+        },
+        {
+          "name": "SGR guarda o código e não imprime o escape",
+          "input": "renderScreen('\\x1b[1;31mvermelho').sgr.join(',')",
+          "expected": "\"1,31\""
+        }
+      ]
+    }
+  },
+  "path-e-ambiente": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Nos primeiros sistemas interativos, ou você digitava o caminho completo do programa ou ele precisava estar em um diretório fixo que o shell conhecia. Instalar uma ferramenta nova era copiar o binário para dentro desse diretório.",
+        "en": "In the first interactive systems, you either typed the full path of the program or it had to live in a fixed directory the shell knew about. Installing a new tool meant copying the binary into that directory."
+      },
+      "pain": {
+        "pt": "A dor aparecia em três lugares: usuário sem permissão não instalava nada, duas versões do mesmo programa não conviviam e cada máquina tinha um conjunto diferente de binários. O shell precisava de uma política, não de uma pasta.",
+        "en": "The pain showed up in three places: a user without permission could not install anything, two versions of the same program could not coexist and every machine had a different set of binaries. The shell needed a policy, not a folder."
+      },
+      "invention": {
+        "pt": "A resposta foi transformar a política em dado: uma lista de diretórios numa variável de ambiente, herdada pelo processo e lida da esquerda para a direita. O programa virou dado de configuração, e o usuário passou a poder instalar no próprio diretório.",
+        "en": "The answer was to turn the policy into data: a list of directories in an environment variable, inherited by the process and read left to right. The program became configuration data, and the user could install into their own directory."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "busca-de-executavel-como-politica-em-dado",
+      "goal": {
+        "pt": "Levar o aluno a diagnosticar, a partir de `echo $PATH` e de um erro de comando, qual diretório venceu, qual foi pulado e qual ambiente o processo realmente herdou.",
+        "en": "Lead the learner to diagnose, from `echo $PATH` and a command error, which directory won, which one was skipped and which environment the process actually inherited."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me diga a resposta: me dê três situações de `command not found` ou de versão trocada e me peça, para cada uma, o primeiro comando de diagnóstico e a hipótese sobre o `PATH`. Depois confira comigo e me faça escrever o `export` correto.",
+        "en": "I have studied: {blocos}. Do not give me the answer: give me three situations of `command not found` or of a swapped version and ask me, for each one, the first diagnostic command and the hypothesis about `PATH`. Then check with me and make me write the correct `export`."
+      },
+      "pitfalls": {
+        "pt": [
+          "Tratar o `PATH` como configuração global do sistema, e não do processo.",
+          "Usar `which` como se fosse builtin e confiar no que ele imprime sem conferir o `type`.",
+          "Esquecer que serviço e cron herdam um ambiente mínimo, sem o `PATH` do seu shell."
+        ],
+        "en": [
+          "Treating `PATH` as global system configuration instead of process configuration.",
+          "Using `which` as if it were a builtin and trusting its output without checking `type`.",
+          "Forgetting that a service and cron inherit a minimal environment, without your shell's `PATH`."
+        ]
+      },
+      "verifyCommand": "node -e \"const PATH='/bin::/usr/bin';const cwd='/home/aluno';const files=['/bin/ls','/home/aluno/hello'];const acha=n=>PATH.split(':').map(s=>s===''?cwd:(s[0]==='/'?s:cwd+'/'+s)).map(d=>d+'/'+n).find(p=>files.includes(p));console.log(acha('hello'),acha('ls'))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Resolvedor de PATH com sombras",
+        "en": "PATH resolver with shadows"
+      },
+      "prompt": {
+        "pt": "Complete `resolveCommand`, `whichAll` e `execve`: comando com barra não consulta o PATH; sem barra, quebre o PATH em `:`, trate segmento vazio como o diretório atual, tente na ordem e pare no primeiro arquivo com bit de execução. `whichAll` devolve todas as sombras e `execve` monta `argv`, `envp` ordenado e procura no PATH do ambiente, com código 127 quando não achar.",
+        "en": "Complete `resolveCommand`, `whichAll` and `execve`: a command with a slash never consults PATH; without one, split PATH on `:`, treat an empty segment as the current directory, try in order and stop at the first executable file. `whichAll` returns every shadowed copy and `execve` builds `argv`, a sorted `envp`, searches the environment PATH and returns code 127 when nothing is found."
+      },
+      "starterCode": "// path.js: como o shell acha o executável. PATH resolvido da esquerda para a\n// direita, sombra de versões e o execve que herda o ambiente do processo pai.\n//\n// `arquivos` é um sistema de arquivos de brinquedo: caminho absoluto -> entrada\n// com `exec` (bit de execução) e, quando faz sentido, a versão do programa.\n\nconst CWD = '/home/aluno';\n\nconst ARQUIVOS = {\n  '/bin/ls': { exec: true },\n  '/usr/bin/ls': { exec: true },\n  '/usr/local/bin/ls': { exec: true },\n  '/bin/cat': { exec: true },\n  '/usr/bin/gcc': { exec: true, versao: '12.3' },\n  '/usr/local/bin/gcc': { exec: true, versao: '13.2' },\n  '/usr/bin/python3': { exec: false },\n  '/usr/local/bin/python3': { exec: true },\n  '/home/aluno/hello': { exec: true },\n  '/home/aluno/bin/hello': { exec: true }\n};\n\n// Um segmento vazio no PATH quer dizer \"o diretório atual\" (POSIX), e é assim\n// que um PATH mal montado acaba executando um binário plantado no cwd.\nfunction montar(dir, comando) {\n  if (dir === '/') return '/' + comando;\n  return dir + '/' + comando;\n}\n\nfunction resolveCommand(pathStr, arquivos, comando, opcoes) {\n  const o = opcoes || {};\n  const cwd = o.cwd || CWD;\n  // TODO: se o comando tem \"/\", não procure no PATH: monte o caminho a partir\n  // do cwd e teste só ele. Senão, quebre o PATH em \":\", troque segmento vazio\n  // pelo cwd, tente na ordem e pare no primeiro arquivo com exec verdadeiro.\n  // Devolva { encontrado, caminho, tentativas }, com todas as tentativas.\n  return { encontrado: false, caminho: null, tentativas: [] };\n}\n\n// O `which -a` da vida: todos os candidatos, na ordem em que o shell os veria.\nfunction whichAll(pathStr, arquivos, comando, opcoes) {\n  // TODO: devolva todos os caminhos executáveis encontrados, na ordem do PATH.\n  return [];\n}\n\n// execve: argv vem do que foi digitado, envp vem do ambiente do processo. O\n// programa novo não herda variável de shell nenhuma, herda o que foi exportado.\nfunction execve(comando, args, env, arquivos) {\n  const ambiente = env || {};\n  // TODO: monte argv ([comando].concat(args)), envp (chave=valor em ordem\n  // alfabética), procure o executável no PATH do ambiente (padrão\n  // \"/usr/bin:/bin\") e devolva { ok, caminho, argv, envp, codigo }, com\n  // código 127 quando não achar.\n  return { ok: false, caminho: null, argv: [], envp: [], codigo: 127 };\n}\n",
+      "solutionCheck": "`resolveCommand('/bin:/usr/bin', ARQUIVOS, 'ls')` devolve `/bin/ls`; com `/usr/local/bin` na frente, devolve a ls local; `whichAll` acha três cópias; `/usr/bin/python3` sem bit de execução não é comando; PATH com segmento vazio acha `/home/aluno/hello`; `execve` de comando inexistente devolve 127.",
+      "tests": [
+        {
+          "name": "o primeiro diretório do PATH vence",
+          "input": "resolveCommand('/bin:/usr/bin', ARQUIVOS, 'ls').caminho",
+          "expected": "\"/bin/ls\""
+        },
+        {
+          "name": "a mesma ls aparece sombreada em /usr/local/bin",
+          "input": "resolveCommand('/usr/local/bin:/usr/bin:/bin', ARQUIVOS, 'ls').caminho",
+          "expected": "\"/usr/local/bin/ls\""
+        },
+        {
+          "name": "which -a devolve as três sombras de ls",
+          "input": "whichAll('/usr/local/bin:/usr/bin:/bin', ARQUIVOS, 'ls').length",
+          "expected": "3"
+        },
+        {
+          "name": "arquivo sem bit de execução não é comando",
+          "input": "resolveCommand('/usr/bin', ARQUIVOS, 'python3').encontrado",
+          "expected": "false"
+        },
+        {
+          "name": "o python3 executável está em /usr/local/bin",
+          "input": "resolveCommand('/usr/local/bin:/usr/bin', ARQUIVOS, 'python3').caminho",
+          "expected": "\"/usr/local/bin/python3\""
+        },
+        {
+          "name": "caminho com barra não passa pelo PATH",
+          "input": "resolveCommand('/bin', ARQUIVOS, '/bin/ls').tentativas.length",
+          "expected": "1"
+        },
+        {
+          "name": "caminho absoluto inexistente não é encontrado",
+          "input": "resolveCommand('/bin', ARQUIVOS, '/usr/bin/nope').encontrado",
+          "expected": "false"
+        },
+        {
+          "name": "segmento vazio do PATH significa o diretório atual",
+          "input": "resolveCommand('/bin::/usr/bin', ARQUIVOS, 'hello').caminho",
+          "expected": "\"/home/aluno/hello\""
+        },
+        {
+          "name": "execve procura no PATH do ambiente, na ordem",
+          "input": "execve('gcc', ['-v'], {PATH: '/usr/bin:/usr/local/bin', LANG: 'pt_BR'}, ARQUIVOS).caminho",
+          "expected": "\"/usr/bin/gcc\""
+        },
+        {
+          "name": "comando inexistente termina com 127",
+          "input": "execve('nada', [], {PATH: '/bin'}, ARQUIVOS).codigo",
+          "expected": "127"
+        },
+        {
+          "name": "envp sai em ordem alfabética",
+          "input": "execve('ls', ['-l'], {PATH: '/bin', LANG: 'pt_BR', HOME: '/home/aluno'}, ARQUIVOS).envp",
+          "expected": "[\"HOME=/home/aluno\",\"LANG=pt_BR\",\"PATH=/bin\"]"
+        },
+        {
+          "name": "argv começa pelo nome digitado",
+          "input": "execve('ls', ['-l'], {PATH: '/bin'}, ARQUIVOS).argv",
+          "expected": "[\"ls\",\"-l\"]"
+        }
+      ]
+    }
+  },
+  "editor-de-texto": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "era": "1976",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do editor de tela, editar um programa era digitar comandos de linha em um teletipo: apagar a linha 12, trocar uma palavra, imprimir o trecho para conferir. Não havia cursor, havia endereço.",
+        "en": "Before the screen editor, editing a program meant typing line commands on a teleprinter: delete line 12, replace a word, print the passage to check it. There was no cursor, there was an address."
+      },
+      "pain": {
+        "pt": "A dor era não ver o texto enquanto mexia nele. Cada correção exigia lembrar o número da linha e o comando certo, e o custo de conferir era tão alto quanto o de escrever de novo.",
+        "en": "The pain was not seeing the text while changing it. Every fix required remembering the line number and the right command, and checking cost as much as writing again."
+      },
+      "invention": {
+        "pt": "O terminal de vídeo permitiu desenhar o texto na tela e mover um cursor, e o editor virou interativo. Décadas depois, a padronização da conversa com o servidor de linguagem separou de novo as duas coisas: editar texto e entender linguagem.",
+        "en": "The video terminal made it possible to draw the text on screen and move a cursor, and the editor became interactive. Decades later, standardising the conversation with a language server separated the two things again: editing text and understanding language."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "editor-e-linguagem-como-duas-camadas",
+      "goal": {
+        "pt": "Levar o aluno a separar, em qualquer editor, o que é edição de texto e o que é análise de linguagem, e a exigir a segunda camada de um agente que escreve código.",
+        "en": "Lead the learner to separate, in any editor, what is text editing and what is language analysis, and to demand the second layer from an agent that writes code."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a explicação pronta: me mostre um trecho de código e me peça para apontar o que o editor sabe sem compilar e o que só o servidor de linguagem sabe. Depois me faça listar o que um agente precisa verificar antes de propor o diff.",
+        "en": "I have studied: {blocos}. Do not give me the ready explanation: show me a code snippet and ask me to point out what the editor knows without compiling and what only the language server knows. Then make me list what an agent must check before proposing the diff."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que o `vi` é difícil por ser antigo, e não por ser modal.",
+          "Tratar o LSP como recurso do VS Code, e não como protocolo aberto.",
+          "Aceitar o diff de um agente sem rodar teste nem ler a alteração."
+        ],
+        "en": [
+          "Thinking `vi` is hard because it is old, instead of because it is modal.",
+          "Treating LSP as a VS Code feature instead of an open protocol.",
+          "Accepting an agent's diff without running tests or reading the change."
+        ]
+      },
+      "verifyCommand": "node -e \"const m=JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize'});console.log('Content-Length: '+Buffer.byteLength(m)+'\\\\r\\\\n\\\\r\\\\n'+m)\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Cliente LSP com moldura e diagnóstico",
+        "en": "LSP client with framing and diagnostics"
+      },
+      "prompt": {
+        "pt": "Complete o cliente LSP: `frame` e `unframe` cuidam da moldura `Content-Length`, `palavraEm` e `definicao` acham o símbolo sob a posição e a linha que o declara, `diagnosticos` aponta variável não usada e atribuição dentro de `if`, e `servir` responde `initialize`, `textDocument/definition`, `textDocument/diagnostic` e erro -32601 para o resto.",
+        "en": "Complete the LSP client: `frame` and `unframe` handle the `Content-Length` framing, `palavraEm` and `definicao` find the symbol under the position and the line that declares it, `diagnosticos` flags unused variables and assignment inside `if`, and `servir` answers `initialize`, `textDocument/definition`, `textDocument/diagnostic` and error -32601 for anything else."
+      },
+      "starterCode": "// lsp.js: o pedaço de editor que fala com um servidor de linguagem. A conversa\n// é JSON-RPC com moldura de tamanho (Content-Length), e o servidor responde\n// \"vai para a definição\" e \"quais são os diagnósticos\" sem que o editor saiba\n// compilar nada.\n\nconst ERRO_METODO = -32601;\nconst ERRO_PARAMETRO = -32602;\n\nfunction frame(mensagem) {\n  // TODO: devolva \"Content-Length: <bytes>\\r\\n\\r\\n\" seguido do JSON. O número\n  // é o tamanho do corpo, não do objeto.\n  return '';\n}\n\nfunction unframe(buffer) {\n  // TODO: corte a moldura, leia o Content-Length, separe o corpo e faça o\n  // JSON.parse de cada mensagem completa. O que não fechou volta em `resto`.\n  return { mensagens: [], resto: String(buffer) };\n}\n\nfunction palavraEm(texto, posicao) {\n  // TODO: devolva { palavra, coluna } da palavra sob a posição (linha e\n  // caractere, contando de zero).\n  return { palavra: '', coluna: 0 };\n}\n\nfunction definicao(texto, posicao) {\n  // TODO: ache a linha em que a palavra é declarada (tipo antes, parêntese\n  // depois, sem \"=\" no meio) e devolva { line, character } ou null.\n  return null;\n}\n\nfunction diagnosticos(texto) {\n  // TODO: aponte variável declarada e nunca usada (\"variavel-nao-usada\") e\n  // atribuição dentro de if (\"atribuicao-em-condicao\"), com linha, coluna e\n  // mensagem em cada achado.\n  return [];\n}\n\nfunction servir(mensagem, documentos) {\n  // TODO: responda initialize (capabilities), textDocument/definition,\n  // textDocument/diagnostic e devolva erro -32601 para método desconhecido.\n  void ERRO_PARAMETRO;\n  return { jsonrpc: '2.0', id: mensagem.id === undefined ? null : mensagem.id, result: null };\n}\n",
+      "solutionCheck": "`frame({a:1})` começa com `Content-Length: 7` e o corpo é `{\"a\":1}`; duas molduras coladas viram dois objetos; `initialize` anuncia `definitionProvider`; pedir definição sobre `soma` devolve linha 0, coluna 4; método desconhecido devolve -32601; `int x = 1;` sozinho gera um diagnóstico de variável não usada.",
+      "tests": [
+        {
+          "name": "a moldura começa pelo tamanho em bytes",
+          "input": "frame({a: 1}).indexOf('Content-Length: 7\\r\\n\\r\\n')",
+          "expected": "0"
+        },
+        {
+          "name": "o corpo da moldura é o JSON puro",
+          "input": "frame({a: 1}).split('\\r\\n\\r\\n')[1]",
+          "expected": "\"{\\\"a\\\":1}\""
+        },
+        {
+          "name": "duas mensagens coladas viram dois objetos",
+          "input": "unframe(frame({a: 1}) + frame({b: 2})).mensagens.length",
+          "expected": "2"
+        },
+        {
+          "name": "o que não fechou fica para a próxima leitura",
+          "input": "unframe(frame({a: 1}) + 'parcial').resto",
+          "expected": "\"parcial\""
+        },
+        {
+          "name": "initialize anuncia definitionProvider",
+          "input": "servir({id: 1, method: 'initialize'}).result.capabilities.definitionProvider",
+          "expected": "true"
+        },
+        {
+          "name": "a definição de soma está na linha zero",
+          "input": "servir({id: 2, method: 'textDocument/definition', params: {uri: 'main.c', position: {line: 5, character: 10}}}, {'main.c': DOC}).result.range.start.line",
+          "expected": "0"
+        },
+        {
+          "name": "e na coluna quatro, onde o nome começa",
+          "input": "servir({id: 2, method: 'textDocument/definition', params: {uri: 'main.c', position: {line: 5, character: 10}}}, {'main.c': DOC}).result.range.start.character",
+          "expected": "4"
+        },
+        {
+          "name": "método desconhecido devolve -32601",
+          "input": "servir({id: 3, method: 'x/y'}).error.code",
+          "expected": "-32601"
+        },
+        {
+          "name": "variável declarada e nunca usada vira diagnóstico",
+          "input": "diagnosticos('int x = 1;\\n').length",
+          "expected": "1"
+        },
+        {
+          "name": "variável usada não gera diagnóstico",
+          "input": "diagnosticos('int x = 1;\\nreturn x;\\n').length",
+          "expected": "0"
+        },
+        {
+          "name": "atribuição dentro do if é apontada",
+          "input": "diagnosticos('if (x = 1) {\\n}\\n')[0].regra",
+          "expected": "\"atribuicao-em-condicao\""
+        },
+        {
+          "name": "o diagnóstico do documento aberto acha o r não usado",
+          "input": "servir({id: 4, method: 'textDocument/diagnostic', params: {uri: 'main.c'}}, {'main.c': DOC}).result.items.length",
+          "expected": "1"
+        }
+      ]
+    }
+  },
+  "man-e-documentacao": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do manual online, cada programa vinha com o que o autor tivesse escrito: uma listagem comentada, uma fita com notas ou nada. Descobrir uma flag exigia ler o código ou perguntar para quem já tinha sofrido.",
+        "en": "Before the online manual, every program shipped with whatever the author had written: a commented listing, a tape with notes or nothing. Finding a flag meant reading the source or asking someone who had already suffered."
+      },
+      "pain": {
+        "pt": "A dor era a distância entre o programa e a explicação. Sem um lugar único e previsível para consultar, o conhecimento ficava na cabeça de meia dúzia de pessoas e cada equipe reinventava a mesma descoberta.",
+        "en": "The pain was the distance between the program and its explanation. Without one predictable place to look, knowledge lived in half a dozen heads and every team reinvented the same discovery."
+      },
+      "invention": {
+        "pt": "O manual do Unix juntou as páginas em um comando só, com seções numeradas e formato fixo. O programa passou a instalar a própria documentação, e consultar virou parte do uso em vez de um favor de quem sabia.",
+        "en": "The Unix manual gathered the pages into a single command, with numbered sections and a fixed format. The program started installing its own documentation, and consulting became part of using it instead of a favour from someone who knew."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "documentacao-local-como-fonte-primaria",
+      "goal": {
+        "pt": "Levar o aluno a escolher a seção certa do manual e a usar a página local para confirmar ou derrubar uma afirmação de flag, de comportamento e de código de saída.",
+        "en": "Lead the learner to pick the right manual section and to use the local page to confirm or refute a claim about a flag, a behaviour and an exit code."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a resposta: me faça três perguntas sobre flags e códigos de saída de comandos que eu uso e me peça, para cada uma, a linha exata da página de manual que confirma. Depois aponte onde eu confundi seção 1 com seção 3.",
+        "en": "I have studied: {blocos}. Do not give me the answer: ask me three questions about flags and exit codes of commands I use and ask me, for each one, the exact line of the manual page that confirms it. Then point out where I confused section 1 with section 3."
+      },
+      "pitfalls": {
+        "pt": [
+          "Tratar a página local como desatualizada e preferir um blog de cinco anos atrás.",
+          "Confundir a flag do builtin do shell com a do programa de mesmo nome.",
+          "Aceitar um código de saída inventado sem conferir a seção EXIT STATUS."
+        ],
+        "en": [
+          "Treating the local page as outdated and preferring a five-year-old blog post.",
+          "Confusing the shell builtin's flag with the one from the program of the same name.",
+          "Accepting an invented exit code without checking the EXIT STATUS section."
+        ]
+      },
+      "verifyCommand": "node -e \"const man='LS(1)  NAME  ls - list directory';console.log(man.includes('--fast')?'existe':'nao existe')\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Leitor de manual e auditor de resposta",
+        "en": "Manual reader and answer auditor"
+      },
+      "prompt": {
+        "pt": "Complete a leitura da página: `secoes` corta o texto nas linhas de título em maiúsculas, `opcoes` expande `-alh` em `-a`, `-l`, `-h` e corta o `=VALOR` das longas, `auditarResposta` compara as flags de uma resposta com as documentadas e separa as inventadas, e `secaoNumero`, `paginasDe` e `codigoSaida` consultam as tabelas.",
+        "en": "Complete the page reader: `secoes` splits the text on the uppercase heading lines, `opcoes` expands `-alh` into `-a`, `-l`, `-h` and strips `=VALUE` from long flags, `auditarResposta` compares the flags in an answer with the documented ones and isolates the invented ones, and `secaoNumero`, `paginasDe` and `codigoSaida` read the tables."
+      },
+      "starterCode": "// man.js: ler a página de manual como fonte primária. Separa seções, extrai as\n// opções documentadas e audita uma resposta pronta (de gente ou de IA) contra o\n// que a página realmente diz.\n\nconst MAN_LS = [\n  'LS(1)                     User Commands                     LS(1)',\n  '',\n  'NAME',\n  '       ls - list directory contents',\n  '',\n  'SYNOPSIS',\n  '       ls [-alh] [--color=WHEN] [FILE]...',\n  '',\n  'DESCRIPTION',\n  '       List information about the FILEs (the current directory by default).',\n  '       Sort entries alphabetically if none of -cftuvSUX nor --sort is given.',\n  '',\n  'OPTIONS',\n  '       -a, --all',\n  '              do not ignore entries starting with .',\n  '',\n  '       -l     use a long listing format',\n  '',\n  '       -h, --human-readable',\n  '              with -l, print sizes like 1K 234M 2G',\n  '',\n  '       --color[=WHEN]',\n  '              colorize the output; WHEN can be never, auto or always',\n  '',\n  'EXIT STATUS',\n  '       0      if OK,',\n  '       1      if minor problems,',\n  '       2      if serious trouble',\n  '',\n  'SEE ALSO',\n  '       man(1), printf(3)',\n  ''\n].join('\\n');\n\nconst INDICE = {\n  ls: ['ls(1)'],\n  man: ['man(1)'],\n  printf: ['printf(1)', 'printf(3)'],\n  execve: ['execve(2)'],\n  fork: ['fork(2)']\n};\n\nconst SECOES = {\n  1: 'comandos do usuário',\n  2: 'chamadas de sistema',\n  3: 'funções de biblioteca',\n  5: 'formatos de arquivo',\n  7: 'convenções e protocolos',\n  8: 'administração do sistema'\n};\n\nconst CODIGOS = {\n  0: 'sucesso',\n  1: 'falha genérica',\n  2: 'uso incorreto do comando',\n  126: 'arquivo encontrado, mas sem permissão de execução',\n  127: 'comando não encontrado',\n  130: 'interrompido por Ctrl-C (SIGINT)'\n};\n\n// Uma seção começa numa linha toda em maiúsculas, na coluna zero, e vai até a\n// próxima. É a convenção que o troff/man usa desde 1971.\nfunction secoes(texto) {\n  // TODO: devolva um objeto com NAME, SYNOPSIS, DESCRIPTION, OPTIONS,\n  // \"EXIT STATUS\" e \"SEE ALSO\", cada um com o corpo já aparado.\n  return {};\n}\n\n// Opções documentadas, na ordem em que aparecem. `-alh` vira -a, -l, -h e\n// `--color=WHEN` vira --color: é assim que o leitor da página entende.\nfunction opcoes(texto) {\n  // TODO: leia SYNOPSIS e OPTIONS, expanda as flags curtas agrupadas, corte o\n  // \"=VALOR\" das longas e não repita nenhuma.\n  return [];\n}\n\n// A auditoria: toda flag citada numa resposta tem que existir na página. O que\n// não existe é invenção, e invenção em material de referência custa caro.\nfunction auditarResposta(resposta, texto) {\n  // TODO: colete as flags da resposta, compare com `opcoes(texto)` e devolva\n  // { citadas, documentadas, inventados, conferidos, ok }.\n  return { citadas: [], documentadas: [], inventados: [], conferidos: 0, ok: false };\n}\n\nfunction secaoNumero(numero) {\n  // TODO: devolva o nome da seção (1 comando, 2 syscall, 3 libc...) ou\n  // \"seção desconhecida\".\n  return 'seção desconhecida';\n}\n\nfunction paginasDe(nome) {\n  // TODO: devolva as páginas que respondem por esse nome (printf tem duas).\n  return [];\n}\n\nfunction codigoSaida(numero) {\n  // TODO: devolva o significado do código de saída ou \"código fora da tabela\".\n  return 'código fora da tabela';\n}\n",
+      "solutionCheck": "`secoes(MAN_LS).NAME` devolve `ls - list directory contents`; `opcoes(MAN_LS)` devolve `-a,-l,-h,--color,--all,--human-readable`; `auditarResposta('use ls -l --fast', MAN_LS)` separa `--fast` como invenção e conta uma flag conferida; `printf` responde em duas páginas; 127 é comando não encontrado.",
+      "tests": [
+        {
+          "name": "a seção NAME vira um campo",
+          "input": "secoes(MAN_LS).NAME",
+          "expected": "\"ls - list directory contents\""
+        },
+        {
+          "name": "EXIT STATUS documenta o código 2",
+          "input": "secoes(MAN_LS)['EXIT STATUS'].indexOf('2') >= 0",
+          "expected": "true"
+        },
+        {
+          "name": "as opções saem na ordem da página",
+          "input": "opcoes(MAN_LS).join(',')",
+          "expected": "\"-a,-l,-h,--color,--all,--human-readable\""
+        },
+        {
+          "name": "a forma longa --all é reconhecida",
+          "input": "opcoes(MAN_LS).indexOf('--all') >= 0",
+          "expected": "true"
+        },
+        {
+          "name": "a seção 2 é a das chamadas de sistema",
+          "input": "secaoNumero(2)",
+          "expected": "\"chamadas de sistema\""
+        },
+        {
+          "name": "resposta só com flag documentada passa",
+          "input": "auditarResposta('use ls -l', MAN_LS).ok",
+          "expected": "true"
+        },
+        {
+          "name": "flag inventada aparece em inventados",
+          "input": "auditarResposta('use ls -l --fast', MAN_LS).inventados.join(',')",
+          "expected": "\"--fast\""
+        },
+        {
+          "name": "duas flags documentadas contam como conferidas",
+          "input": "auditarResposta('use ls -h -l', MAN_LS).conferidos",
+          "expected": "2"
+        },
+        {
+          "name": "printf aparece nas seções 1 e 3",
+          "input": "paginasDe('printf').join(',')",
+          "expected": "\"printf(1),printf(3)\""
+        },
+        {
+          "name": "127 é comando não encontrado",
+          "input": "codigoSaida(127)",
+          "expected": "\"comando não encontrado\""
+        },
+        {
+          "name": "seção fora da tabela é declarada",
+          "input": "secaoNumero(4)",
+          "expected": "\"seção desconhecida\""
+        },
+        {
+          "name": "página que não existe devolve lista vazia",
+          "input": "paginasDe('zsh').length",
+          "expected": "0"
+        }
+      ]
+    }
+  },
+  "gcc-e-o-compilador": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "era": "1987",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes de 1987, o compilador de C vinha junto com a máquina e com o sistema que você comprou. Era um binário fechado, do tamanho de uma cidade, e o bug que ele tinha ficava lá até o fornecedor decidir atualizar.",
+        "en": "Before 1987 the C compiler came with the machine and with the system you had bought. It was a closed binary the size of a city, and whatever bug it had stayed there until the vendor decided to ship an update."
+      },
+      "pain": {
+        "pt": "A dor era dupla: você não podia consertar o compilador e não podia compilar em outra arquitetura sem comprar o compilador daquela arquitetura. Cada placa nova custava um port completo, feito por quem tinha o código.",
+        "en": "The pain was double: you could not fix the compiler and you could not compile for another architecture without buying that architecture's compiler. Every new board cost a full port, done by whoever held the source."
+      },
+      "invention": {
+        "pt": "O GCC juntou duas ideias: fonte livre, para que o usuário consertasse o próprio compilador, e uma descrição de máquina separada do resto, para que um único código gerasse assembly de várias CPUs. O comando `gcc` virou um despachante.",
+        "en": "GCC joined two ideas: free source, so the user could fix their own compiler, and a machine description kept apart from the rest, so one body of code could emit assembly for several CPUs. The `gcc` command became a dispatcher."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "compilador-como-cadeia-de-quatro-programas",
+      "goal": {
+        "pt": "Levar o aluno a identificar qual dos quatro programas reclamou de um erro, o que cada flag de parada produz e o que o `-O2` muda no que ele consegue inspecionar.",
+        "en": "Lead the learner to identify which of the four programs complained about an error, what each stop flag produces and what `-O2` changes in what they can inspect."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê o diagnóstico: me mostre três mensagens de erro de C, sem dizer o arquivo, e me pergunte qual estágio reclamou e qual flag ou arquivo resolve. Depois aponte onde eu confundi erro de sintaxe com símbolo não resolvido.",
+        "en": "I have studied: {blocos}. Do not hand me the diagnosis: show me three C error messages, without naming the file, and ask me which stage complained and which flag or file fixes it. Then point out where I confused a syntax error with an unresolved symbol."
+      },
+      "pitfalls": {
+        "pt": [
+          "Chamar de erro de compilação o que é erro de ligação, e procurar vírgula onde falta um `.o`.",
+          "Trocar `-O0` por `-O3` para ganhar velocidade quando o problema era de algoritmo.",
+          "Copiar `-Werror` para o projeto dos outros e quebrar o build na primeira versão nova."
+        ],
+        "en": [
+          "Calling a link error a compile error, and hunting for a comma where a `.o` is missing.",
+          "Swapping `-O3` for `-O0` to gain speed when the problem was the algorithm.",
+          "Copying `-Werror` into someone else's project and breaking the build on the first new release."
+        ]
+      },
+      "verifyCommand": "node -e \"const s=['-E','-S','-c'];console.log(s.join(' -> '), '-o executa o ligador')\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Pipeline de compilação e leitor de diagnóstico",
+        "en": "Compilation pipeline and diagnostic reader"
+      },
+      "prompt": {
+        "pt": "Complete o driver em miniatura: `parseGccArgs` separa flags de arquivos, escolhe os estágios (`-E`, `-S`, `-c` ou os quatro) e calcula a saída; `parseDiagnostic` diz qual dos quatro programas reclamou; `preprocessar` tira as diretivas e guarda includes e macros; `simbolos` monta a tabela T/U; `ligar` cobra cada U contra os T mais a libc; e `pipeline` amarra tudo parando onde as flags mandarem.",
+        "en": "Complete the miniature driver: `parseGccArgs` separates flags from files, picks the stages (`-E`, `-S`, `-c` or all four) and computes the output; `parseDiagnostic` says which of the four programs complained; `preprocessar` strips directives and keeps includes and macros; `simbolos` builds the T/U table; `ligar` charges every U against the T plus libc; and `pipeline` ties it all together, stopping wherever the flags say."
+      },
+      "starterCode": "// gcc.js: o driver e os quatro estágios, em miniatura.\n// O driver não compila nada: ele escolhe quais dos quatro programas rodar,\n// com que argumentos, e para onde vai cada saída.\n\nconst ESTAGIOS = ['cpp', 'cc1', 'as', 'ld'];\n\n// O nome que aparece no `gcc -v`: o driver chama estes programas.\nconst PROGRAMAS = { cpp: 'cc1 -E', cc1: 'cc1', as: 'as', ld: 'collect2 (ld)' };\n\n// A libc entra em toda ligação sem ninguém pedir (-lc é implícito).\nconst LIBC = ['printf', 'puts', 'putchar', 'perror', 'malloc', 'free', 'calloc',\n  'realloc', 'exit', 'abort', 'fopen', 'fclose', 'fprintf', 'getline', 'open',\n  'close', 'read', 'write', 'dup2', 'fork', 'execvp', 'waitpid', 'chdir',\n  'strcmp', 'strncmp', 'strchr', 'strlen', 'strcpy', 'strtok', 'atoi', 'getenv',\n  '_exit', 'memcpy', 'memset'];\n\nfunction programaDe(estagio) {\n  // TODO: devolva o nome real do programa que executa esse estágio\n  // ('cc1 -E', 'cc1', 'as' ou 'collect2 (ld)').\n  return '?';\n}\n\n// O driver separa flags de arquivos e decide onde a corrente para. `-E`, `-S`\n// e `-c` são a mesma pergunta em três respostas: até onde eu quero ir?\nfunction parseGccArgs(argv) {\n  // TODO: percorra argv e devolva\n  // { entrada, saida, estagios, otimizacao, padrao, avisos, bibliotecas,\n  //   includes, objetos }.\n  // -E para em ['cpp'], -S em ['cpp','cc1'], -c em ['cpp','cc1','as'],\n  // sem flag nenhuma os quatro. `-o` define saida; sem -o, -c escreve .o,\n  // -S escreve .s, -E escreve .i e a ligação escreve a.out.\n  return { entrada: null, saida: null, estagios: ESTAGIOS.slice(), otimizacao: null,\n           padrao: null, avisos: [], bibliotecas: [], includes: [], objetos: [] };\n}\n\n// Quem reclamou. A mensagem muda de dono e isso muda o que você conserta:\n// include que falta é cpp, sintaxe é cc1, símbolo é ld.\nfunction parseDiagnostic(linha) {\n  // TODO: reconheça `arquivo:linha:coluna: erro: msg` (cc1, e cpp quando é\n  // `fatal error` de include), `arquivo:linha: Error: msg` (as) e\n  // `undefined reference` / `collect2: error` (ld). Devolva\n  // { arquivo, linha, coluna, severidade, estagio, mensagem }.\n  return null;\n}\n\n// Primeiro estágio: o texto sai com as diretivas resolvidas e sem os\n// comentários, e o que sobra é uma única unidade de tradução.\nfunction preprocessar(fonte) {\n  // TODO: devolva { texto, includes, macros, removidas }: tire as linhas que\n  // começam com #, guarde os nomes dos includes e das macros e conte quantas\n  // linhas saíram.\n  return { texto: String(fonte), includes: [], macros: [], removidas: 0 };\n}\n\nconst PALAVRAS = new Set(['if', 'for', 'while', 'switch', 'return', 'sizeof', 'do', 'else']);\n\n// O .o não guarda texto: guarda tabela de símbolos. Definido é T, chamado e\n// não definido aqui é U. É essa lista que o ld vai casar.\nfunction simbolos(fonte) {\n  // TODO: devolva { definidos, usados }. Definição é `tipo nome(args) {`;\n  // usado é toda chamada `nome(` que não esteja definida nem seja palavra\n  // reservada.\n  return { definidos: [], usados: [] };\n}\n\n// Último estágio: junta os T de todos os objetos (e das bibliotecas) e cobra\n// cada U. O que sobrar é `undefined reference`.\nfunction ligar(objetos, bibliotecas, implicitos) {\n  // TODO: junte os definidos de todos os objetos, acrescente bibliotecas e\n  // implicitos (LIBC quando não vier nada) e devolva\n  // { ok, definidos, indefinidos }.\n  return { ok: true, definidos: [], indefinidos: [] };\n}\n\n// A corrente inteira, parando onde as flags mandarem. Cada estágio consome o\n// arquivo do anterior: .c, .i, .s, .o, executável.\nfunction pipeline(fonte, argv) {\n  // TODO: rode os estágios do plano e devolva { plano, passos, artefatos, saida }.\n  // Cada passo é { estagio, de, para, nota } e cada artefato entra em\n  // artefatos[nomeDoArquivo].\n  return { plano: parseGccArgs(argv || []), passos: [], artefatos: {}, saida: null };\n}\n",
+      "solutionCheck": "`parseGccArgs(['-c','prog.c']).estagios` devolve `cpp,cc1,as` e a saída é `prog.o`; sem `-o` a ligação escreve `a.out`. `parseDiagnostic` separa `cpp` (include que falta), `cc1` (sintaxe, com coluna) e `ld` (`undefined reference`). `simbolos(MAIN_C)` acha `main` definido e `dobro,relatar,printf` pendentes; `ligar` desconta a libc e cobra `dobro`. Com `-c` o pipeline tem três passos; com ligação, quatro artefatos.",
+      "tests": [
+        {
+          "name": "sem flag de parada, a corrente tem os quatro estágios",
+          "input": "parseGccArgs(['-Wall', 'prog.c', '-o', 'prog']).estagios.join(',')",
+          "expected": "\"cpp,cc1,as,ld\""
+        },
+        {
+          "name": "-c para depois do montador",
+          "input": "parseGccArgs(['-c', 'prog.c']).estagios.join(',')",
+          "expected": "\"cpp,cc1,as\""
+        },
+        {
+          "name": "-S para no assembly",
+          "input": "parseGccArgs(['-S', 'prog.c']).estagios.join(',')",
+          "expected": "\"cpp,cc1\""
+        },
+        {
+          "name": "-E para no pré-processador",
+          "input": "parseGccArgs(['-E', 'prog.c']).estagios.join(',')",
+          "expected": "\"cpp\""
+        },
+        {
+          "name": "sem -o, o -c escreve prog.o ao lado do fonte",
+          "input": "parseGccArgs(['-c', 'prog.c']).saida",
+          "expected": "\"prog.o\""
+        },
+        {
+          "name": "sem -o, a ligação escreve a.out",
+          "input": "parseGccArgs(['prog.c']).saida",
+          "expected": "\"a.out\""
+        },
+        {
+          "name": "o nível de otimização vem da flag",
+          "input": "parseGccArgs(['-O2', 'prog.c']).otimizacao",
+          "expected": "\"O2\""
+        },
+        {
+          "name": "include que falta é reclamação do pré-processador",
+          "input": "parseDiagnostic('prog.c:1:10: fatal error: stdio.h: No such file or directory').estagio",
+          "expected": "\"cpp\""
+        },
+        {
+          "name": "erro de sintaxe é do cc1 e traz coluna",
+          "input": "parseDiagnostic('prog.c:4:19: error: expected \\';\\' before \\'return\\'').coluna",
+          "expected": "19"
+        },
+        {
+          "name": "símbolo que ninguém definiu é do ligador",
+          "input": "parseDiagnostic(\"main.c:(.text+0xa): undefined reference to `dobro'\").estagio",
+          "expected": "\"ld\""
+        },
+        {
+          "name": "o pré-processador tira as diretivas e deixa o código",
+          "input": "preprocessar('#include <stdio.h>\\n#define X 1\\nint a = X;\\n').texto.trim()",
+          "expected": "\"int a = X;\""
+        },
+        {
+          "name": "as macros ficam registradas pelo nome",
+          "input": "preprocessar('#include <stdio.h>\\n#define DOBRO(x) ((x)*2)\\nint a;\\n').macros.join(',')",
+          "expected": "\"DOBRO\""
+        },
+        {
+          "name": "a tabela de símbolos guarda o que o arquivo define",
+          "input": "simbolos(MAIN_C).definidos.join(',')",
+          "expected": "\"main\""
+        },
+        {
+          "name": "e cobra o que ele chama e não define",
+          "input": "simbolos(MAIN_C).usados.join(',')",
+          "expected": "\"dobro,relatar,printf\""
+        },
+        {
+          "name": "o ligador cobra o símbolo que ninguém define",
+          "input": "ligar([{definidos: ['main'], usados: ['dobro', 'printf']}], []).indefinidos.join(',')",
+          "expected": "\"dobro\""
+        },
+        {
+          "name": "a libc entra na ligação sem ninguém pedir",
+          "input": "ligar([{definidos: ['main'], usados: ['printf']}], []).ok",
+          "expected": "true"
+        },
+        {
+          "name": "com -c a corrente para no objeto",
+          "input": "pipeline(MAIN_C, ['-c', 'main.c']).passos.length",
+          "expected": "3"
+        },
+        {
+          "name": "o pipeline nomeia os quatro artefatos",
+          "input": "Object.keys(pipeline(MAIN_C, ['main.c', '-o', 'prog']).artefatos).join(',')",
+          "expected": "\"main.i,main.s,main.o,prog\""
+        },
+        {
+          "name": "o nome real do programa de cada estágio",
+          "input": "programaDe('ld')",
+          "expected": "\"collect2 (ld)\""
+        }
+      ]
+    }
+  },
+  "mini-shell-em-c": {
+    "part": 2,
+    "layer": 5,
+    "asOf": "2026-12",
+    "kind": "projeto",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do shell, o programa que rodava quando você se conectava era um só, escolhido pelo administrador: um editor de linha, uma calculadora, um leitor de correio. Para usar outro, você saía e entrava de novo, e cada programa tinha o seu dialeto de comandos.",
+        "en": "Before the shell, the program that ran when you logged in was a single one, chosen by the administrator: a line editor, a calculator, a mail reader. To use another you left and logged in again, and every program had its own command dialect."
+      },
+      "pain": {
+        "pt": "A dor era não poder encadear. Fazer a saída de um programa virar a entrada de outro exigia um arquivo intermediário, e iniciar um programa de dentro de outro exigia código específico para cada par, escrito à mão por quem tinha o fonte.",
+        "en": "The pain was not being able to chain. Making one program's output become another's input required an intermediate file, and starting a program from inside another required bespoke code for each pair, written by hand by whoever held the source."
+      },
+      "invention": {
+        "pt": "O shell juntou três peças que já existiam soltas: um laço que lê linhas, o par fork e exec para criar o filho, e o pipe para ligar dois deles. Com isso, encadear programas virou sintaxe, e o usuário passou a compor ferramentas em vez de pedir uma ferramenta que fizesse tudo.",
+        "en": "The shell joined three pieces that already existed apart: a loop that reads lines, the fork and exec pair to create the child, and the pipe to connect two of them. Chaining programs became syntax, and the user started composing tools instead of asking for one tool that did everything."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "shell-como-laco-fork-exec-wait",
+      "goal": {
+        "pt": "Levar o aluno a decidir o que roda no pai e o que roda no filho, a fechar os descritores certos e a ler o código de saída como contrato entre processos.",
+        "en": "Lead the learner to decide what runs in the parent and what runs in the child, to close the right descriptors and to read the exit code as a contract between processes."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não escreva o shell por mim: me faça três perguntas sobre o meu código, uma sobre descritor vazado, uma sobre builtin no filho e uma sobre zumbi, e me peça para prever o que o `waitpid` devolve em cada caso antes de rodar.",
+        "en": "I have studied: {blocos}. Do not write the shell for me: ask me three questions about my code, one about a leaked descriptor, one about a builtin in the child and one about zombies, and ask me to predict what `waitpid` returns in each case before running it."
+      },
+      "pitfalls": {
+        "pt": [
+          "Rodar `cd` no filho e concluir que o `chdir` não funciona.",
+          "Esquecer de fechar a ponta de leitura do pipe e travar no `waitpid`.",
+          "Tratar `execvp` como se ele voltasse sempre, e perder o `perror` que dizia o motivo."
+        ],
+        "en": [
+          "Running `cd` in the child and concluding that `chdir` does not work.",
+          "Forgetting to close the pipe's read end and hanging in `waitpid`.",
+          "Treating `execvp` as if it always returned, and losing the `perror` that explained why."
+        ]
+      },
+      "verifyCommand": "node -e \"const l='ls -l | wc -l';const p=l.split('|').map(s=>s.trim().split(/\\\\s+/));console.log(p.length, JSON.stringify(p))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Parser de linha e shell com processos simulados",
+        "en": "Line parser and shell with simulated processes"
+      },
+      "prompt": {
+        "pt": "Complete o shell em miniatura: `parseShellLine` separa comandos em `|`, marca o arquivo de `>` e respeita aspas; `runMiniShell` roda `cd` e `exit` no próprio shell (builtin), e para o resto cria um processo por comando na tabela, encadeia a saída de um na entrada do próximo, escreve no arquivo quando há redirecionamento e devolve o código do último comando, com 127 para comando inexistente.",
+        "en": "Complete the miniature shell: `parseShellLine` splits commands on `|`, marks the `>` target and respects quotes; `runMiniShell` runs `cd` and `exit` in the shell itself (builtin) and for everything else adds one process per command to the table, feeds one's output into the next one's input, writes to the file when there is a redirect and returns the last command's code, with 127 for a missing command."
+      },
+      "starterCode": "// shell.js: o laço REPL, o parser de linha e a tabela de processos, em miniatura.\n// O que o shell faz é sempre o mesmo: ler, separar, decidir se roda aqui dentro\n// (builtin) ou se cria um filho para rodar (fork + exec + wait).\n\nconst DIRETORIO_INICIAL = '/home/aluno';\nconst AMBIENTE_INICIAL = { HOME: '/home/aluno', PATH: '/usr/local/bin:/usr/bin:/bin' };\nconst ARQUIVOS_INICIAIS = {\n  '/home/aluno/nota.txt': 'gcc compila\\nshell executa\\n',\n  '/home/aluno/oi.c': '#include <stdio.h>\\n\\nint main(void) {\\n    return 0;\\n}\\n',\n  '/usr/leiame.txt': 'aqui mora o sistema\\n'\n};\nconst BUILTINS = ['cd', 'exit'];\n\n// Tokeniza a linha inteira: aspas protegem espaços, `|` separa comandos e `>`\n// manda a saída do comando atual para um arquivo.\nfunction parseShellLine(linha) {\n  // TODO: devolva { comandos: [{ argv, saida }], erro }.\n  // Quebre a linha em palavras, trate `\"...\"` e '...' como um argumento só,\n  // `|` abre um comando novo e `>` guarda o nome do arquivo no comando atual.\n  // Recuse `ls |` com erro 'pipe sem comando' e linha vazia com 'linha vazia'.\n  return { comandos: [], erro: 'TODO' };\n}\n\nfunction novoShell(arquivos) {\n  return {\n    cwd: DIRETORIO_INICIAL,\n    ambiente: Object.assign({}, AMBIENTE_INICIAL),\n    arquivos: Object.assign({}, ARQUIVOS_INICIAIS, arquivos || {}),\n    proximoPid: 100,\n    processos: [],\n    status: 0,\n    parou: false\n  };\n}\n\nfunction caminho(estado, nome) {\n  // TODO: resolva `nome` contra o cwd do estado: caminho absoluto fica como\n  // está, relativo ganha o cwd na frente.\n  return nome;\n}\n\n// Os \"binários\" do sistema de brinquedo. Cada um recebe (argv, entrada) e\n// devolve (saída, código). É o que o filho faria depois do execvp.\nfunction executavel(nome, argv, entrada, estado) {\n  // TODO: implemente echo, pwd, ls, cat, wc e grep sobre estado.arquivos.\n  // O que não existir devolve código 127 e a mensagem 'nome: command not found'.\n  return { saida: '', codigo: 0 };\n}\n\n// O laço: builtin roda no processo do shell; o resto vira filho, cada um com o\n// seu pid, e o pai só termina quando waitpid colhe todos.\nfunction runMiniShell(estado, linha) {\n  // TODO: devolva { estado, saida, codigo, erro, parou } sem estragar o estado\n  // recebido. cd e exit rodam no próprio shell; os outros comandos ganham um\n  // pid em estado.processos, a saída de um vira entrada do próximo e o `>`\n  // escreve em estado.arquivos.\n  return { estado: estado, saida: '', codigo: 0, erro: null, parou: false };\n}\n",
+      "solutionCheck": "`parseShellLine('echo \"a b\" c')` devolve três argv com `a b` inteiro; `ls | wc -l` devolve dois comandos; `ls |` é recusado. `echo ola` imprime `ola\\n`, `cd /usr` muda o cwd, `cd` sem argumento vai para `/home/aluno` e `cd /nao` devolve 1. O pipe conta as duas linhas do `ls`, `cat nota.txt | grep shell` filtra uma linha, `echo oi > saida.txt` cria o arquivo, comando inexistente devolve 127 e `exit 3` devolve 3 sem sujar a tabela.",
+      "tests": [
+        {
+          "name": "a linha vira argv na ordem digitada",
+          "input": "parseShellLine('ls -l').comandos[0].argv.join(',')",
+          "expected": "\"ls,-l\""
+        },
+        {
+          "name": "aspas protegem o espaço dentro do argumento",
+          "input": "parseShellLine('echo \"a b\" c').comandos[0].argv.join('|')",
+          "expected": "\"echo|a b|c\""
+        },
+        {
+          "name": "o > manda a saída para um arquivo",
+          "input": "parseShellLine('echo oi > saida.txt').comandos[0].saida",
+          "expected": "\"saida.txt\""
+        },
+        {
+          "name": "o pipe separa dois comandos",
+          "input": "parseShellLine('ls | wc -l').comandos.length",
+          "expected": "2"
+        },
+        {
+          "name": "pipe sem comando do lado direito é recusado",
+          "input": "parseShellLine('ls |').erro",
+          "expected": "\"pipe sem comando\""
+        },
+        {
+          "name": "o builtin echo imprime os argumentos",
+          "input": "runMiniShell(novoShell(), 'echo ola').saida",
+          "expected": "\"ola\\n\""
+        },
+        {
+          "name": "cd muda o diretório do próprio shell",
+          "input": "runMiniShell(novoShell(), 'cd /usr').estado.cwd",
+          "expected": "\"/usr\""
+        },
+        {
+          "name": "cd sem argumento vai para o HOME",
+          "input": "runMiniShell(novoShell(), 'cd').estado.cwd",
+          "expected": "\"/home/aluno\""
+        },
+        {
+          "name": "cd para diretório inexistente falha com código 1",
+          "input": "runMiniShell(novoShell(), 'cd /nao').codigo",
+          "expected": "1"
+        },
+        {
+          "name": "o pipe conta as linhas que o ls produziu",
+          "input": "runMiniShell(novoShell(), 'ls | wc -l').saida",
+          "expected": "\"2\\n\""
+        },
+        {
+          "name": "o grep filtra o que veio pelo pipe",
+          "input": "runMiniShell(novoShell(), 'cat nota.txt | grep shell').saida",
+          "expected": "\"shell executa\\n\""
+        },
+        {
+          "name": "o redirecionamento cria o arquivo",
+          "input": "runMiniShell(novoShell(), 'echo oi > saida.txt').estado.arquivos['/home/aluno/saida.txt']",
+          "expected": "\"oi\\n\""
+        },
+        {
+          "name": "comando inexistente termina com 127",
+          "input": "runMiniShell(novoShell(), 'naoexiste').codigo",
+          "expected": "127"
+        },
+        {
+          "name": "cada comando do pipe vira um processo colhido",
+          "input": "runMiniShell(novoShell(), 'ls | wc -l').estado.processos.length",
+          "expected": "2"
+        },
+        {
+          "name": "exit devolve o código e fecha o laço",
+          "input": "runMiniShell(novoShell(), 'exit 3').codigo",
+          "expected": "3"
+        },
+        {
+          "name": "exit não altera o estado que estava lá antes",
+          "input": "runMiniShell(novoShell(), 'exit 3').estado.processos.length",
           "expected": "0"
         }
       ]

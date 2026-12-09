@@ -29,11 +29,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'O que é o Know Your CS?', en: 'What is Know Your CS?' },
     a: {
       pt: [
-        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **29 campos** e **297 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs e gráficos.',
+        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **29 campos** e **303 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs e gráficos.',
         'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
-        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **29 fields** and **297 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs and graphics.',
+        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **29 fields** and **303 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs and graphics.',
         'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
@@ -85,11 +85,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Preciso saber programar (ou matemática) antes de começar?', en: 'Do I need to know programming or math before starting?' },
     a: {
       pt: [
-        'Não. A jornada começa numa rampa pré-código: mapa, representação, aritmética, máquina, programa como conceito, terminal, lógica, Git básico e pesquisa. O primeiro bloco é [Por que computar](/bloco/por-que-computar); o C entra no [Campo 9](/campo/c-e-unix), a bancada no [Campo 10](/campo/bancada) e Python, depuração e testes no [Campo 11](/campo/c2).',
+        'Não. A jornada começa numa rampa pré-código: mapa, representação, aritmética, máquina, programa como conceito, terminal, lógica, Git básico e pesquisa. O primeiro bloco é [Por que computar](/bloco/por-que-computar); o C entra no [Campo 10](/campo/c-e-unix), a bancada no [Campo 11](/campo/bancada) e Python, depuração e testes no [Campo 12](/campo/c2).',
         'A matemática do Campo 3 pode correr em paralelo desde o início. Ela sustenta algoritmos e teoria, mas não é porteira para entender um primeiro programa.'
       ],
       en: [
-        'No. The journey starts with a pre-code ramp: map, representation, arithmetic, machine, program as a concept, terminal, logic, basic Git and research. The first block is [Why compute](/bloco/por-que-computar); C enters [Field 9](/campo/c-e-unix), the workbench [Field 10](/campo/bancada) and Python, debugging and tests [Field 11](/campo/c2).',
+        'No. The journey starts with a pre-code ramp: map, representation, arithmetic, machine, program as a concept, terminal, logic, basic Git and research. The first block is [Why compute](/bloco/por-que-computar); C enters [Field 10](/campo/c-e-unix), the workbench [Field 11](/campo/bancada) and Python, debugging and tests [Field 12](/campo/c2).',
         'Field 3 mathematics may run in parallel from the start. It underpins algorithms and theory, but it is not the gate for understanding a first program.'
       ]
     }
@@ -155,12 +155,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **297 blocos**, cerca de **508 mil palavras** em português (≈ 42 horas só de leitura), **2.970 questões** de quiz e **1.697 recursos** recomendados (647 vídeos, 668 websites, 382 livros).',
-        'Traduzindo: no ritmo de um bloco por dia, dá uns nove meses. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **303 blocos**, cerca de **570 mil palavras** em português (≈ 48 horas só de leitura), **3.030 questões** de quiz e **1.734 recursos** recomendados (666 vídeos, 680 websites, 388 livros).',
+        'Traduzindo: no ritmo de um bloco por dia, dá uns dez meses. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
-        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **297 blocks**, roughly **508 thousand words** in Portuguese (≈ 42 hours of reading alone), **2,970 quiz questions** and **1,697 recommended resources** (647 videos, 668 websites, 382 books).',
-        'In plain terms: at one block per day, about nine months. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
+        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **303 blocks**, roughly **570 thousand words** in Portuguese (≈ 48 hours of reading alone), **3,030 quiz questions** and **1,734 recommended resources** (666 videos, 680 websites, 388 books).',
+        'In plain terms: at one block per day, about ten months. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
       ]
     }
   },

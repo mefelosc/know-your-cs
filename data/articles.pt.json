@@ -11741,224 +11741,278 @@
   ],
   "instalacao-ambiente": [
     {
-      "text": "No CS50, você abre o navegador e já programa: editor, terminal e Python esperam por você, prontos. Na sua máquina, nada disso existe ainda. Este bloco monta a bancada peça por peça, até o seu computador executar o mesmo primeiro programa que roda no ambiente pronto do curso.",
-      "type": "lede"
+      "type": "lede",
+      "text": "Até aqui a bancada existiu como ideia: você já sabe o que o compilador faz com o texto, por que o ligador precisa da tabela de símbolos, como o Make compara datas e o que o GDB olha quando para um programa. Falta a parte que nenhum tutorial filma direito: instalar as peças na sua máquina, provar a versão de cada uma e descobrir qual elo está faltando quando o erro aparece."
     },
     {
+      "type": "overview",
       "items": [
         {
           "kind": "term",
-          "label": "Editor, terminal e Python instalados",
+          "label": "A dor: tutorial copiado sem prova de versão",
           "value": "01"
         },
         {
           "kind": "term",
-          "label": "Versão certa e caminho no PATH",
+          "label": "A ideia: cada peça com nome, versão e comando de verificação",
           "value": "02"
         },
         {
           "kind": "term",
-          "label": "Primeiro arquivo roda de ponta a ponta",
+          "label": "O que você constrói: o cartão de bancada, cinco linhas que provam o ambiente",
           "value": "03"
         },
         {
           "kind": "term",
-          "label": "Ambiente quebrado se conserta por partes",
+          "label": "Onde decide: ao ver o erro e saber qual peça da corrente falhou",
           "value": "04"
         }
-      ],
-      "type": "overview"
+      ]
     },
     {
-      "text": "Etapa 1 — A história primeiro: a máquina voltou para a sua mesa",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a bancada virou pacote"
     },
     {
-      "text": "Nos anos 1970, programar era dividir um computador gigante com dezenas de pessoas: o ambiente pertencia à instituição, e o iniciante recebia uma conta, não uma máquina. O computador pessoal virou esse jogo e pôs a máquina inteira na sua mesa, com uma condição honesta: montar a bancada passou a ser trabalho seu.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "Nos anos 1970, montar um ambiente de C era compilar o ambiente. O compilador vinha junto com a máquina ou precisava ser construído a partir do código-fonte, e cada instituição mantinha o seu conjunto de programas com as suas versões. O [GNU](https://pt.wikipedia.org/wiki/GNU) mudou o vocabulário no começo dos anos 1980: um conjunto de ferramentas livres, com contrato público e a mesma cara em qualquer máquina."
     },
     {
+      "type": "paragraph",
+      "text": "Entre 1976 e 1987 nasceram três peças que ainda hoje formam a base. O [make](https://pt.wikipedia.org/wiki/Make), de Stuart Feldman, decidiu o que recompilar comparando datas. O [GDB](https://pt.wikipedia.org/wiki/GNU_Debugger), de Richard Stallman, abriu o programa em execução. E o [GCC](https://pt.wikipedia.org/wiki/GNU_Compiler_Collection) juntou pré-processador, compilador, montador e ligador atrás de um comando só, para que o programador não precisasse lembrar o nome de cada estágio."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1993, o [Debian](https://pt.wikipedia.org/wiki/Debian) levou a ideia ao pacote: em vez de compilar cada ferramenta, você pede um conjunto com nome, e o sistema resolve as dependências. O `build-essential` é o nome moderno desse acordo no mundo Debian e Ubuntu, e a mesma promessa aparece como `base-devel` no Arch e como `xcode-select` no macOS."
+    },
+    {
+      "type": "paragraph",
+      "text": "A consequência prática é a deste bloco: a bancada não é um programa que se abre, é um contrato de peças com versão. Você não instala o C; você monta uma corrente em que cada elo conhece o nome do próximo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: cinco peças e uma corrente"
+    },
+    {
+      "type": "paragraph",
+      "text": "A bancada de C tem cinco peças e uma interface. O compilador, `gcc` ou `clang`, é o motorista: lê o `.c`, chama o pré-processador, o compilador C de verdade, o montador e o ligador, e devolve o executável. O montador `as` e o ligador `ld` são chamados por ele, e é por isso que o driver parece fazer tudo sozinho."
+    },
+    {
+      "type": "list",
+      "items": [
+        "compilador: `cc`, `gcc` ou `clang`, o driver que conhece os quatro estágios.",
+        "cabeçalhos e biblioteca: o `stdio.h` que o texto inclui e a libc que o programa chama em tempo de execução.",
+        "montador e ligador: `as` e `ld`, os programas que o driver executa por você.",
+        "build: `make`, que lê o grafo de dependências e decide a ordem.",
+        "depurador: `gdb`, que mostra o estado vivo desde que o binário carregue símbolos."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A [libc](https://pt.wikipedia.org/wiki/GNU_C_Library) é uma peça separada do compilador, e esse é o primeiro erro de instalação que este bloco desarma: um `gcc` sozinho pode compilar um arquivo que não inclui nada, mas falha em `#include <stdio.h>` quando o pacote de desenvolvimento da biblioteca não está instalado. O cabeçalho é a promessa escrita, a biblioteca é o código que atende a promessa, e os dois vêm em pacotes diferentes em muitas distribuições."
+    },
+    {
+      "type": "paragraph",
+      "text": "O `PATH` costura tudo: ele é a lista de pastas onde o shell procura o nome que você digitou. Quando existe mais de um compilador, o primeiro da lista vence, e é por isso que o cartão deste bloco guarda versão, não só o nome. No [Linux](https://pt.wikipedia.org/wiki/Linux) a corrente é essa; no macOS ela vem dentro do Xcode; no Windows ela mora no [WSL](https://pt.wikipedia.org/wiki/Subsistema_Windows_para_Linux), que é um Linux de verdade rodando ao lado do outro sistema."
+    },
+    {
+      "type": "image",
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/CPT_8100_Word_Processor_Desktop_Microcomputer_5185A65A.png/960px-CPT_8100_Word_Processor_Desktop_Microcomputer_5185A65A.png",
-      "alt": "Microcomputador de mesa dos anos 80",
-      "caption": "Um micro de mesa dos anos 80: cada sistema vivia na sua máquina; hoje o WSL junta dois num só.",
+      "alt": "Microcomputador de mesa dos anos 80 com gabinete, teclado e monitor",
+      "caption": "Um micro de mesa dos anos 80: a bancada inteira cabia num gabinete e vinha com o compilador da casa. Hoje a bancada é um conjunto de pacotes com versão declarada.",
       "credit": "CC0, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:CPT_8100_Word_Processor_Desktop_Microcomputer_5185A65A.png",
-      "type": "image"
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:CPT_8100_Word_Processor_Desktop_Microcomputer_5185A65A.png"
     },
     {
-      "text": "Em 1991, dois presentes chegaram juntos: [Guido van Rossum](https://pt.wikipedia.org/wiki/Guido_van_Rossum) publicou o Python, legível e multiplataforma, e [Linus Torvalds](https://pt.wikipedia.org/wiki/Linus_Torvalds) publicou o Linux, livre e completo. Antes deles, [Brian Kernighan](https://pt.wikipedia.org/wiki/Brian_Kernighan) e os colegas dos laboratórios Bell já tinham ensinado a lição que organiza este bloco: ferramentas pequenas que conversam valem mais que programas gigantes isolados.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "Repare no desenho: a corrente não tem um programa central que faz tudo, tem um driver que chama quatro programas e uma biblioteca que responde em tempo de execução. Instalar é garantir que cada elo exista, que a versão seja a que você acha que é e que o próximo elo esteja ao alcance do `PATH`."
     },
     {
-      "text": "Em 2015, a Microsoft lançou o [Visual Studio Code](https://pt.wikipedia.org/wiki/Visual_Studio_Code), editor gratuito com terminal embutido; em 2016, o [Subsistema Windows para Linux](https://pt.wikipedia.org/wiki/Subsistema_Windows_para_Linux) trouxe um Linux oficial para dentro do Windows. Décadas depois do PC, o CS50 fez o caminho inverso e entregou tudo pronto no navegador. Este bloco desfaz esse atalho com honestidade: revela cada peça que o ambiente pronto esconde.",
-      "type": "paragraph"
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: instale, prove e compile"
     },
     {
-      "text": "Etapa 2 — Por dentro: quatro peças e uma corrente",
-      "type": "heading"
+      "type": "paragraph",
+      "text": "A instalação segue a família do sistema, e a família se descobre com `uname -s`. O comando abaixo instala o conjunto inteiro, não só o compilador: compilador, montador, ligador, make e cabeçalhos chegam juntos, porque é isso que a metapackage promete."
     },
     {
-      "text": "A bancada mínima tem quatro peças. O [editor de texto](https://pt.wikipedia.org/wiki/Editor_de_texto) é a morada do trabalho: nele o código é escrito, salvo e revisto, sem esconder o arquivo. O [Python](https://pt.wikipedia.org/wiki/Python_(linguagem_de_programa%C3%A7%C3%A3o)) entra como interpretador: o programa que lê e executa o código linha a linha. O [PATH](https://pt.wikipedia.org/wiki/Vari%C3%A1vel_de_ambiente) é a lista de pastas onde o sistema procura programas quando você digita um comando. E o [shell](https://pt.wikipedia.org/wiki/Shell_(computa%C3%A7%C3%A3o)) é a conversa: a interface textual onde você executa comandos e lê respostas.",
-      "type": "paragraph"
-    },
-    {
-      "alt": "VSCode aberto no Windows",
-      "caption": "VSCode: editor à esquerda, arquivos do projeto ao lado. É aqui que todo programa deste curso vai nascer.",
-      "credit": "Microsoft, MIT, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Visual_Studio_Code_1.18.1_on_Windows10.jpg",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Visual_Studio_Code_1.18.1_on_Windows10.jpg/960px-Visual_Studio_Code_1.18.1_on_Windows10.jpg",
-      "type": "image"
-    },
-    {
-      "text": "Ferramentas chamam ferramentas: o editor chama o interpretador, o interpretador carrega bibliotecas, as bibliotecas pedem serviços ao sistema. Essa corrente tem nome, cadeia de ferramentas, e cada peça de que outra peça precisa para funcionar é uma dependência. Instalar, no fundo, é montar essa corrente e registrar cada elo no PATH, para que todo comando encontre o programa certo.",
-      "type": "paragraph"
-    },
-    {
-      "text": "O terminal integrado do VS Code é o terminal do sistema aberto dentro do editor, já posicionado na pasta do projeto. Ele poupa a troca de janelas hoje e fará a ponte para o próximo bloco, onde o terminal vira instrumento de observação: navegar, inspecionar e encadear comandos.",
-      "type": "paragraph"
-    },
-    {
-      "text": "Etapa 3 — Na prática: monte e prove a bancada",
-      "type": "heading"
-    },
-    {
-      "text": "Instale o Python marcando a opção que o registra no PATH, depois instale o VS Code. Abra no editor a pasta do projeto, escolha o interpretador na barra inferior e abra o terminal integrado. Crie um arquivo de teste e execute pelas duas vias, o terminal do sistema e o terminal integrado: se as duas mostrarem a mesma saída, a bancada é uma só verdade.",
-      "type": "paragraph"
-    },
-    {
-      "code": "printf 'print(\"ok\")\\n' > check.py\npython --version\npython check.py\npwd",
+      "type": "code",
       "language": "bash",
-      "type": "code"
+      "code": "# Debian, Ubuntu e derivados\nsudo apt update\nsudo apt install build-essential gdb\n\n# Fedora e derivados\nsudo dnf install gcc make gdb\n\n# Arch e derivados\nsudo pacman -S base-devel gdb\n\n# macOS: compilador, montador, ligador e make\nxcode-select --install"
     },
     {
-      "text": "Compare versão, pasta e saída nas duas vias. Se o comando python não responde, volte uma casa: confira o PATH antes de escrever dez linhas. Se as versões diferem entre terminal e editor, o problema é ambiente, não código, e a Etapa 5 diz como desatar esse nó.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "As três verificações são o primeiro teste real, porque cada uma responde com nome e versão. Uma resposta vazia, um `command not found` ou duas versões diferentes no mesmo computador são informação, não aborrecimento: dizem qual elo da corrente não está onde você pensa que está."
     },
     {
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: a morada e a ponte",
-      "type": "heading"
+      "type": "code",
+      "language": "bash",
+      "code": "cc --version\nmake --version\ngdb --version"
     },
     {
-      "text": "O editor é a morada do trabalho: todo programa da Jornada nasce, cresce e é revisto ali, com extensões mínimas instaladas por necessidade, nunca por ansiedade. O contraste honesto com o Codespace é este: o ambiente pronto esconde três perguntas, onde estão meus arquivos, qual interpretador roda meu código e por que este comando funciona. Na máquina local, cada pergunta tem endereço, e você agora sabe lê-lo.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "Com as três respondendo, o próximo passo é compilar e rodar o menor programa que prova a corrente inteira: o arquivo inclui um cabeçalho, chama a libc, o driver faz os quatro estágios e o executável devolve um código de saída. O `-g` não é enfeite: ele grava a tabela que permite ao GDB traduzir endereço em nome de função."
     },
     {
-      "text": "O terminal integrado é a ponte para o próximo bloco, onde o terminal deixa de ser botão de executar e vira instrumento de observação. E o degrau seguinte depois da bancada tem nome conhecido: o Missing Semester, a oficina do MIT que transforma este mínimo em proficiência, com o CS50 como primeira experiência de código guiada.",
-      "type": "paragraph"
+      "type": "code",
+      "language": "bash",
+      "code": "printf '#include <stdio.h>\\nint main(void) { puts(\"ok\"); return 0; }\\n' > check.c\ncc -Wall -Wextra -std=c11 -g check.c -o check\n./check"
     },
     {
-      "text": "Etapa 5 — Armadilhas clássicas: instalei, então funciona",
-      "type": "heading"
+      "type": "paragraph",
+      "text": "O mesmo comando pode virar uma regra de Make, e aí a bancada passa a ter um contrato de build, não só uma linha digitada no terminal. A receita abaixo recompila quando o `.c` muda e não faz nada quando nada mudou, que é exatamente o comportamento que você vai cobrar do Make no projeto."
     },
     {
-      "text": "A armadilha mais cara é instalar sem testar: cinco ferramentas empilhadas sem prova empilham cinco dúvidas. A segunda é ter duas versões, uma no terminal e outra no editor, e culpar o código pelo que é ambiente. A terceira é copiar um comando de tutorial sem ler o que ele altera no sistema.",
-      "type": "paragraph"
+      "type": "code",
+      "language": "make",
+      "code": "check: check.c\n\tcc -Wall -Wextra -std=c11 -g check.c -o check"
     },
     {
-      "text": "A quarta armadilha é o espelho do Codespace: funcionou lá, logo funciona aqui. Lá o interpretador, a pasta e o PATH foram escolhidos por outra pessoa; aqui foram escolhidos por você. A regra que desata todos esses nós é uma só: uma peça por vez, um teste por peça, com versão e comando anotados.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "Falta provar o depurador, e a sessão curta basta. O `break main` pede uma parada no símbolo, o `run` inicia o programa, o `next` executa uma linha e o `print $pc` mostra o contador de programa. Se o GDB disser que não achou símbolos, o problema não é o GDB: é o build sem `-g`."
     },
     {
-      "text": "Etapa 6 — Exemplo guiado: o cartão de ambiente",
-      "type": "heading"
+      "type": "code",
+      "language": "bash",
+      "code": "gdb -q ./check\n(gdb) break main\n(gdb) run\n(gdb) next\n(gdb) print $pc\n(gdb) quit"
     },
     {
-      "text": "Escreva um cartão de quatro linhas: sistema operacional, versão do Python, pasta do projeto e comando de execução. Execute o arquivo de teste nas duas vias e anote a saída ao lado do cartão. Em outra máquina, ou depois de reinstalar, reproduza o cartão linha por linha: se funcionar, você tem um ambiente; se falhar, a mensagem de erro agora tem endereço.",
-      "type": "paragraph"
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: a bancada que viaja"
     },
     {
-      "text": "Não avance até executar o mesmo arquivo no terminal do sistema e no terminal integrado com a mesma saída. O próximo bloco usa o terminal como ferramenta de observação, e ele cobra exatamente esta prova.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "O campo inteiro foi uma sequência de aberturas: o terminal virou arquivo com disciplina de linha, o `PATH` virou busca ordenada, o editor virou cliente de protocolo, o `gcc` virou driver de quatro estágios, o ligador virou mapa de símbolos, o Make virou grafo e o GDB virou leitura de estado. Este bloco é o único que faz a volta completa: as peças saem do conceito e passam a existir na sua máquina, com versão anotada."
     },
     {
-      "text": "Guarde para a recuperação estes conceitos: editor, interpretador, PATH, terminal integrado, dependência.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "O próximo bloco usa exatamente esta bancada para escrever o projeto que fecha o campo: um mini-shell em C com `fork`, `execvp` e `pipe`. Sem compilador, sem Make e sem GDB instalados e provados, o projeto vira cópia de código sem diagnóstico possível. Depois dele, o Python do Campo 12 entra com uma vantagem rara: o interpretador não é a primeira caixa-preta que você vê, porque você acabou de abrir o compilador, o ligador e o depurador da linguagem que veio antes."
     },
     {
-      "title": "Linha do tempo",
+      "type": "paragraph",
+      "text": "A bancada também viaja. A mesma sequência de versões e verificações reproduz o ambiente na integração contínua, no servidor remoto e dentro de um container, que é o assunto do Campo 16. O que muda é onde as peças moram; o que não muda é o cartão que prova que elas estão lá."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: instalei, logo funciona"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é instalar sem verificar: cinco pacotes empilhados sem uma linha de prova empilham cinco dúvidas. A segunda é confundir compilador com biblioteca, instalar o `gcc` e estranhar o erro em `stdio.h`. A terceira é rodar `sudo make` por hábito: a receita gera arquivos do root na pasta do projeto e o próximo build falha por permissão, um erro que parece do código e é da bancada."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é o `PATH` velho: instalou, mas o terminal aberto antes da instalação continua com a lista antiga de pastas, e a solução é abrir um shell novo, não reinstalar tudo. A quinta é depurar sem `-g` e concluir que o GDB não funciona. A sexta é o WSL com dois sistemas de arquivos, em que o projeto mora de um lado e o compilador do outro. A regra que desarma todas: uma peça por vez, um teste por peça, versão e comando anotados."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o cartão de bancada"
+    },
+    {
+      "type": "paragraph",
+      "text": "O cartão tem cinco linhas e é o artefato mais útil deste bloco. Ele não guarda o que você instalou, guarda o que você provou: sistema, compilador, build, depurador e a interface onde o trabalho acontece. Os números vão diferir da sua máquina para a minha; o formato não."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "uname -srm\ncc --version | head -1\nmake --version | head -1\ngdb --version | head -1\nprintf '%s %s\\n' \"$EDITOR\" \"$SHELL\""
+    },
+    {
+      "type": "paragraph",
+      "text": "Se qualquer linha voltar vazia ou com `command not found`, pare e conserte antes de seguir: o cartão é o contrato de que a bancada existe. Com as cinco preenchidas, rode `make check` e `./check` de novo, abra o GDB sem argumento nenhum além do binário e confirme que o `break main` para onde deveria. Só então a bancada está pronta para receber código."
+    },
+    {
+      "type": "paragraph",
+      "text": "Guarde para a recuperação estes conceitos: toolchain, cabeçalho, libc, build-essential, símbolo de depuração. Eles voltam no projeto do campo e em qualquer diagnóstico de build que você fizer pelo resto da jornada."
+    },
+    {
       "type": "timeline",
       "items": [
         {
-          "year": "1981",
-          "title": "O computador pessoal",
-          "text": "A máquina inteira chega à sua mesa e a bancada vira sua responsabilidade: escolher, instalar e provar cada ferramenta."
+          "year": "1976",
+          "title": "O make decide o que recompilar",
+          "text": "Stuart Feldman escreve no Bell Labs o programa que compara datas e transforma um grafo de dependências em ordem de execução."
         },
         {
-          "year": "1991",
-          "title": "Python e Linux públicos",
-          "text": "Um interpretador legível e um sistema livre nascem no mesmo ano e viram as duas peças mais copiadas das bancadas locais."
+          "year": "1986",
+          "title": "O GDB abre o programa em execução",
+          "text": "Richard Stallman publica o depurador do projeto GNU, que lê a tabela de símbolos e permite parar o programa sem alterar o código."
         },
         {
-          "year": "2015",
-          "title": "Visual Studio Code",
-          "text": "Um editor gratuito com terminal integrado vira a morada do trabalho: escrever, executar e inspecionar sem sair da janela."
+          "year": "1987",
+          "title": "O GCC junta os quatro estágios",
+          "text": "O compilador C do projeto GNU vira um driver único que chama pré-processador, compilador, montador e ligador atrás de um comando só."
         },
         {
-          "year": "2016",
-          "title": "WSL no Windows",
-          "text": "Um Linux oficial passa a rodar dentro do Windows e o terminal de verdade deixa de exigir uma segunda máquina."
+          "year": "1993",
+          "title": "O Debian transforma a bancada em pacote",
+          "text": "A distribuição leva ao usuário a ideia de conjunto com dependências resolvidas, e o build-essential passa a ser o nome do acordo no mundo Debian."
         }
       ]
     },
     {
-      "title": "Conceitos-chave",
       "type": "keyTerms",
       "items": [
         {
-          "term": "editor",
-          "text": "A morada do trabalho: onde o código é escrito, salvo e revisto, sem esconder o arquivo."
+          "term": "toolchain",
+          "text": "O conjunto de compilador, montador, ligador e biblioteca que transforma texto em executável, sempre com versões que precisam combinar."
         },
         {
-          "term": "interpretador",
-          "text": "O programa que lê e executa o código linha a linha; sem ele, o arquivo é só texto."
+          "term": "cabeçalho",
+          "text": "O arquivo como `stdio.h` que declara o que a biblioteca oferece; sem ele o compilador não sabe que `puts` existe."
         },
         {
-          "term": "PATH",
-          "text": "A lista de pastas onde o sistema procura programas quando você digita um comando."
+          "term": "libc",
+          "text": "A biblioteca C que atende as chamadas em tempo de execução; nos sistemas Unix costuma vir em pacote separado do compilador."
         },
         {
-          "term": "terminal integrado",
-          "text": "O terminal do sistema aberto dentro do editor, já na pasta do projeto; a ponte para o próximo bloco."
+          "term": "build-essential",
+          "text": "A metapackage do Debian e do Ubuntu que instala compilador, make e cabeçalhos de uma vez, com as dependências resolvidas."
         },
         {
-          "term": "dependência",
-          "text": "Cada peça de que outra peça precisa para funcionar; instalar é montar essa corrente sem elo faltando."
+          "term": "símbolo de depuração",
+          "text": "A tabela gravada com `-g` que liga endereço a nome de função e de variável; sem ela o GDB mostra endereço, não o seu código."
         }
       ]
     },
     {
-      "title": "Atores: pessoas e empresas",
       "type": "figures",
+      "title": "Atores: pessoas e instituições",
       "items": [
         {
-          "name": "Guido van Rossum",
-          "years": "1956–",
-          "role": "Criador do Python",
-          "text": "Manteve a linguagem legível para a primeira experiência."
+          "name": "Stuart Feldman",
+          "years": "1976",
+          "role": "Criador do make",
+          "text": "Escreveu no Bell Labs o programa que virou o contrato de build de quase todo projeto em C e C++."
         },
         {
-          "name": "Brian Kernighan",
-          "years": "1942–",
-          "role": "Professor e autor",
-          "text": "Ferramentas pequenas e comandos claros economizam atrito."
+          "name": "Richard Stallman",
+          "years": "1986",
+          "role": "Autor do GDB e iniciador do GCC",
+          "text": "Colocou o depurador e o compilador dentro do projeto GNU, com contrato público e código aberto."
+        },
+        {
+          "name": "Ian Murdock",
+          "years": "1993",
+          "role": "Fundador do Debian",
+          "text": "Transformou a bancada em conjunto de pacotes com dependências declaradas, a ideia que o build-essential carrega até hoje."
         },
         {
           "name": "Linus Torvalds",
-          "years": "1969–",
-          "role": "Criador do Linux",
-          "text": "Publicou o Linux em 1991; é ele que roda dentro do WSL quando o terminal precisa ser de verdade."
+          "years": "1991",
+          "role": "Autor do Linux",
+          "text": "Publicou o kernel que fez da bancada de C o ambiente padrão de servidores e de boa parte das estações de trabalho."
         }
       ]
     },
     {
-      "title": "Curso Python #03 - Instalando o Python3 e o IDLE (Curso em Vídeo)",
       "type": "video",
-      "youtubeId": "VuKvR1J2LQE"
+      "youtubeId": "gJFvFDRV6wU",
+      "title": "Instalação do Gcc no Linux (C/C++) | EQE-044"
     },
     {
-      "text": "Preencha o cartão de ambiente e execute o primeiro arquivo nas duas vias, terminal e editor. Guarde a versão que funcionou.",
-      "title": "Para levar",
-      "type": "callout"
+      "type": "callout",
+      "text": "Monte a bancada numa máquina de verdade, preencha o cartão com as cinco versões e só então escreva o primeiro programa do projeto. O mini-shell depende desta prova."
     }
   ],
   "numeros-codigos": [
@@ -76702,6 +76756,1592 @@
       "type": "callout",
       "title": "Para levar",
       "text": "C em 2026 não é uma disputa entre linguagens, é uma conta de risco. O código antigo fica em C porque a interface precisa durar; o código novo escolhe a linguagem que oferece a garantia que o componente precisa. No meio, a única coisa que não pode faltar é verificação: sanitizer em todo build de desenvolvimento, fuzzer nas funções que leem entrada externa e teste de regressão para cada falha encontrada. Sem isso, a escolha da linguagem é só uma promessa."
+    }
+  ],
+  "tty-e-historia-do-terminal": [
+    {
+      "type": "lede",
+      "text": "Todo Linux e todo macOS respondem a `tty` com um caminho de arquivo, e esse é o sintoma mais visível de uma herança longa. O seu emulador de terminal não fala com o kernel por mágica: ele abre um par de dispositivos e conversa por bytes, como um teletipo de 1963 conversava por um cabo de 110 bits por segundo. Este bloco abre essa camada para mostrar o que ela resolve, o que ela custa e por que ela continua no lugar."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cada terminal falava um dialeto e o programa precisava conhecê-lo",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: um arquivo por terminal e uma disciplina de linha no kernel",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que ficou: modo canônico, sinais, modo raw e o par de pseudoterminais",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "O custo: carregar compatibilidade com hardware que quase ninguém mais tem",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: um teclado que imprimia em papel"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [teletipo](https://pt.wikipedia.org/wiki/Teletipo) era uma máquina de escrever ligada a um fio. Você apertava uma tecla, a máquina mandava um código e o teletipo do outro lado imprimia a mesma letra. Não havia tela: havia papel, cilindro e um martelo batendo na fita. O Teletype Model 33, de 1963, é o exemplar que ficou na memória porque foi o barato e popular, e a 110 bits por segundo ele imprimia dez caracteres por segundo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Dez caracteres por segundo é a informação mais útil deste parágrafo. Significa que o ser humano conseguia digitar mais rápido do que a máquina imprimia, e que o eco do que você digitou chegava com atraso. Toda a interface de texto dos vinte anos seguintes foi desenhada em volta dessa lentidão: nada de redesenhar a tela a cada tecla, nada de cursor piscando. Você aperta Enter e espera."
+    },
+    {
+      "type": "paragraph",
+      "text": "Do lado elétrico, o padrão [RS-232](https://pt.wikipedia.org/wiki/RS-232) resolveu o problema de conectar máquinas de fabricantes diferentes sem queimar nenhuma. Ele define níveis de tensão, pinos e a velocidade combinada dos dois lados. Repare no que ele não define: nenhum significado para os códigos. Um byte 27 podia ser qualquer coisa, e cada fabricante escolhia a sua."
+    },
+    {
+      "type": "paragraph",
+      "text": "O Unix nasceu nesse mundo. Os primeiros programas do sistema foram escritos para rodar em um PDP com teletipo pendurado, e o terminal era o único jeito de falar com a máquina. Quando chegou o [terminal de vídeo](https://pt.wikipedia.org/wiki/Terminal_(inform%C3%A1tica)), a pergunta era como mover o cursor e apagar a tela sem inventar um protocolo por modelo. A resposta veio na forma de uma sequência de escape, e a padronização delas é o assunto do próximo degrau."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: disciplina de linha, sinais e o par de pseudoterminais"
+    },
+    {
+      "type": "paragraph",
+      "text": "No [Linux](https://pt.wikipedia.org/wiki/Linux_(n%C3%BAcleo)) e nos sistemas que seguem o Unix, cada terminal é um arquivo em `/dev`. Quando o programa abre esse arquivo, o kernel não entrega um cano cru: entrega um cano com uma disciplina de linha pendurada, que é um pedaço de código que transforma bytes nos dois sentidos. É ela que faz o seu terminal parecer um terminal."
+    },
+    {
+      "type": "paragraph",
+      "text": "No modo canônico, a disciplina guarda o que você digita até o Enter. Ela também é quem apaga o caractere quando você aperta Backspace, quem mata a linha inteira no Ctrl-U e quem devolve o eco na tela. O programa do outro lado não vê nada disso: ele recebe a linha pronta, de uma vez, e nem sabe que você errou e corrigiu. Essa é a razão de `scanf` e `readline` se comportarem de forma tão diferente."
+    },
+    {
+      "type": "paragraph",
+      "text": "A mesma disciplina interpreta os caracteres de controle como pedidos ao kernel. Ctrl-C não entrega a letra C a ninguém: ele levanta [SIGINT](https://pt.wikipedia.org/wiki/SIGINT) no grupo de processos em primeiro plano. Ctrl-Z levanta SIGTSTP e suspende o processo, Ctrl-D avisa que a entrada acabou. O programa nunca vê esses bytes, a menos que peça o contrário."
+    },
+    {
+      "type": "paragraph",
+      "text": "Pedir o contrário se chama modo raw, e é o que `vim`, `less`, `ssh` e qualquer depurador fazem ao começar. O mesmo par de arquivos que sustenta um pseudoterminal aceita essa troca de modo a qualquer momento. Em raw, a disciplina para de editar, de ecoar e de interpretar controle: cada byte chega como veio, na hora em que veio. O programa passa a desenhar a tela e a mover o cursor sozinho, e é por isso que uma tecla funciona no editor antes de você apertar Enter."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/DEC_VT100_key_switches_and_key_caps.jpg/1280px-DEC_VT100_key_switches_and_key_caps.jpg",
+      "alt": "Close no teclado de um DEC VT100, com as teclas Ctrl, Caps Lock e Set-Up em primeiro plano e os interruptores mecânicos à mostra",
+      "caption": "Cada tecla do VT100 era um interruptor ligado a um codificador. Ctrl não era um atalho de software: era um bit a mais no código enviado pelo cabo.",
+      "credit": "snuci, teclado do DEC VT100, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:DEC_VT100_key_switches_and_key_caps.jpg"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1963",
+          "title": "O Teletype Model 33 vira padrão de facto",
+          "text": "A máquina de escrever com fita perfurada se espalha pelas universidades e define a velocidade e o vocabulário do terminal por duas décadas."
+        },
+        {
+          "year": "1969",
+          "title": "O Unix nasce em cima de um teletipo",
+          "text": "Thompson e Ritchie escrevem o sistema no PDP-7 e o terminal vira a interface padrão, com um arquivo por dispositivo e uma disciplina de linha no kernel."
+        },
+        {
+          "year": "1978",
+          "title": "O VT100 traz vídeo e escape",
+          "text": "A Digital Equipment Corporation lança um terminal que posiciona o cursor e apaga a tela por sequências de escape, e o padrão que ele segue se espalha pelo mercado."
+        },
+        {
+          "year": "1979",
+          "title": "O ANSI X3.64 padroniza o dialeto",
+          "text": "As sequências que o VT100 popularizou viram norma, e a partir daí um programa pode desenhar em qualquer terminal que fale o mesmo dialeto."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: mandar bytes e ver o que o kernel devolve"
+    },
+    {
+      "type": "paragraph",
+      "text": "A melhor forma de sentir a disciplina de linha é mandar bytes e olhar a resposta. O código abaixo é o núcleo do playground deste bloco: uma função que recebe os bytes que o teclado mandaria e devolve o que o programa leria, mais o eco que apareceria na tela. Não há hardware nenhum no meio, só a regra escrita à mão."
+    },
+    {
+      "type": "code",
+      "language": "js",
+      "code": "// bytes de 'ls' seguidos de Enter\nlineDiscipline([108, 115, 10])\n// { entregue: 'ls\\n', eco: 'ls\\n', sinais: [], eof: false }\n\n// 'lx', DEL para corrigir o x, 's' e Enter\nlineDiscipline([108, 120, 127, 115, 10])\n// entregue 'ls\\n', eco 'lx\\b \\bs\\n'\n\n// 'ls' e Ctrl-C: o programa não recebe nada, o kernel levanta SIGINT\nlineDiscipline([108, 115, 3])\n// { entregue: '', sinais: ['SIGINT'], eof: false }\n\n// o mesmo Ctrl-C em modo raw, como o vim veria\nlineDiscipline([108, 115, 3], { mode: 'raw' })\n// entregue com o byte 3 no meio, sinais vazios"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo pedaço do playground é o outro lado do cabo: a tela. `renderScreen` recebe um texto com sequências de escape e devolve as linhas que apareceriam, mais a lista de códigos de cor que o terminal reconheceu. Com ele você vê por que `\\r` reescreve a linha do começo, por que `\\b` recua o cursor e por que `\\x1b[2J` limpa tudo sem mover o cursor."
+    },
+    {
+      "type": "paragraph",
+      "text": "O exercício do bloco pede as duas funções completas. Os testes cobrem o que a vida real cobra: apagar com DEL, matar a linha com Ctrl-U, entregar no Ctrl-D, não gerar sinal em raw, posicionar o cursor e guardar o código de cor sem imprimir o escape. Quando os doze passarem, você tem um tty de brinquedo que se comporta como o de verdade nos casos que importam."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: por que /dev/tty não morreu"
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta honesta é por que uma interface desenhada para uma máquina de escrever de 1963 ainda organiza o trabalho de 2026. A primeira resposta é que o contrato ficou bom: um fluxo de bytes com uma disciplina de linha resolve entrada interativa, saída colorida, controle de fluxo e sinais com uma peça só, e nenhuma alternativa ganhou o mesmo alcance."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda resposta é que o [pseudoterminal](https://pt.wikipedia.org/wiki/Consola) resolveu o problema de rodar terminal dentro de terminal. O ssh não abre um hardware: pede ao kernel um par master/slave, entrega o slave ao shell como terminal de controle e fala com o master pelo soquete da rede. O emulador na sua tela faz o mesmo do outro lado, e é por isso que `tmux`, `docker exec -it` e um terminal remoto funcionam sem que o programa dentro saiba de nada."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira resposta é a compatibilidade de comportamento, que é onde a maior parte dos bugs nasce. Muitos programas perguntam ao kernel se a saída é um terminal, e mudam de postura conforme a resposta: `ls` colore, `git` pagina, `grep` destaca, `python` abre o modo interativo. No pipe, a resposta é não, e o programa fica quieto. Isso é contrato, não bug, e quem escreve script precisa saber."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta resposta é o custo, e ele é real. Carregar `termios`, `TERM`, `terminfo` e um dialeto de escape de 1979 significa carregar ambiguidade: nem todo terminal implementa tudo, algumas sequências são interpretadas de formas diferentes e o teste que funciona na sua máquina pode falhar em outro emulador. A compatibilidade que salvou o terminal é a mesma que impede que ele evolua rápido."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases que atrapalham"
+    },
+    {
+      "type": "paragraph",
+      "text": "A conversa sobre terminal produz quatro frases que parecem verdades e escondem confusão. Todas têm um grão de razão e um erro embutido, e as quatro aparecem em entrevista, em revisão de código e em resposta de IA."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Terminal, shell e tty são a mesma coisa\". O terminal é o dispositivo ou o emulador, o tty é o arquivo com a disciplina de linha e o shell é o programa que lê comandos. Você pode trocar o shell sem trocar de terminal e trocar de terminal sem trocar de shell.",
+        "\"Ctrl-C é o programa lendo a letra C\". Em modo canônico o byte nunca chega ao programa: a disciplina levanta SIGINT. Em modo raw o byte chega, e aí sim o programa decide o que fazer com ele.",
+        "\"Escape ANSI é enfeite de cor\". As mesmas sequências posicionam cursor, apagam linha, rolam a tela e restauram o estado. Cor é uma parte pequena do dialeto, e a parte que menos quebra.",
+        "\"Se funciona no meu terminal, funciona em todos\". Variável `TERM` errada, `terminfo` incompleto e emulador sem suporte a uma sequência produzem telas quebradas que nenhum teste de unidade pega."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é mais estreita do que parece: o terminal é uma interface de compatibilidade, e quem escreve para ele precisa escolher entre usar o dialeto comum e exigir recursos que só alguns têm. A decisão é a mesma de qualquer dependência, com o agravante de que a documentação do que cada emulador suporta está espalhada por tabelas de `terminfo`."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/7/7e/TTY_Xterm_demonstration.png",
+      "alt": "Janela do xterm mostrando o comando cat interrompido com Ctrl-Z e o shell devolvendo o prompt, com o trabalho em segundo plano listado",
+      "caption": "O `^Z` na tela não é texto digitado: é o eco da disciplina de linha avisando que o processo foi suspenso e o shell voltou ao comando.",
+      "credit": "ScumCoder, demonstração de tty no xterm, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:TTY_Xterm_demonstration.png"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: um tty de brinquedo em setenta linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco implementa duas funções. `lineDiscipline` recebe um vetor de bytes e devolve quatro coisas: o que o programa leria, o que apareceria na tela, a lista de sinais levantados e se a entrada acabou. `renderScreen` recebe um texto com escapes e devolve as linhas desenhadas, os códigos de cor vistos e a posição final do cursor."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo caso mais simples e vá complicando. Mande `ls` e Enter e confira que o entregue e o eco são iguais. Depois digite `lx`, apague com DEL e escreva `s`: o entregue vira `ls`, mas o eco carrega `\\b \\b`, porque a tela precisa apagar o que já foi desenhado. Em seguida troque o Enter por Ctrl-C e veja a linha desaparecer e o sinal aparecer."
+    },
+    {
+      "type": "paragraph",
+      "text": "Na tela, teste `ola\\rvoce` e repare que o resultado é `voce`, não `ola\\nvoce`: o carriage return volta o cursor para a coluna zero sem descer linha, e a escrita seguinte sobrescreve. Depois use `\\x1b[2J` seguido de `\\x1b[1;1H` para limpar e voltar ao topo, e `\\x1b[1;31m` para ver o código 31 entrar na lista sem que o texto perca uma letra."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que fica deste bloco não é a API de `termios`, é o modelo mental. Toda vez que um programa interativo se comportar de forma estranha em um pipe, em um container ou dentro de um agente que captura a saída, a pergunta é a mesma: quem está do outro lado do arquivo, e ele acha que é um terminal? Responder isso resolve uma classe inteira de problemas que parecem de rede e são de tty."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "teletipo",
+          "text": "Máquina de escrever ligada por fio que imprimia o que o outro lado mandava. Deu ao Unix o nome e o desenho do terminal."
+        },
+        {
+          "term": "RS-232",
+          "text": "Padrão elétrico dos anos 1960 para ligar dois equipamentos em série. Define tensão e pinos, não o significado dos bytes."
+        },
+        {
+          "term": "disciplina de linha",
+          "text": "Camada do kernel que edita a linha, ecoa, interpreta controle e transforma Ctrl-C em sinal antes de entregar os bytes."
+        },
+        {
+          "term": "pseudoterminal",
+          "text": "Par master/slave que dá a um programa um terminal de mentira. É o que permite ssh, tmux e terminal dentro de terminal."
+        },
+        {
+          "term": "sequência de escape",
+          "text": "Sequência começando por ESC que o terminal interpreta como comando de tela, em vez de imprimir. Nasceu com o VT100."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Teletype Corporation",
+          "years": "1904-1990",
+          "role": "Fabricante do teletipo",
+          "text": "Produziu o Model 33 e transformou o teletipo em equipamento de massa. A empresa nasceu de uma fusão de fabricantes de telegrafia e foi comprada pela AT&T em 1930."
+        },
+        {
+          "name": "Digital Equipment Corporation",
+          "years": "1957-1998",
+          "role": "Fabricante do VT100",
+          "text": "Fez o terminal de vídeo que virou referência de mercado em 1978 e cujas sequências de escape o ANSI padronizou no ano seguinte."
+        },
+        {
+          "name": "Bell Labs",
+          "years": "1925-",
+          "role": "Berço do Unix",
+          "text": "O grupo de Murray Hill escreveu o Unix em cima de um PDP e colocou a disciplina de linha no kernel, separando o programa do equipamento."
+        },
+        {
+          "name": "ANSI X3.64",
+          "years": "1979",
+          "role": "Norma do dialeto",
+          "text": "Padronizou as sequências de controle de terminal, permitindo que um programa desenhasse em qualquer equipamento que falasse o mesmo conjunto."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Você NÃO SABE NADA sobre o terminal",
+      "youtubeId": "up0im04clS8"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "O `tty` não é um resto de 1970 que ninguém teve coragem de apagar: é o contrato que faz teclado, eco, sinal e tela funcionarem juntos em qualquer programa interativo. Quando algo interativo falha em um pipe, em um container ou dentro de um agente, a primeira pergunta é se ele está falando com um terminal ou com um cano."
+    }
+  ],
+  "path-e-ambiente": [
+    {
+      "type": "lede",
+      "text": "Você digita `gcc` e o compilador roda. Nenhum arquivo de configuração diz ao shell onde ele está: existe uma variável de ambiente com uma lista de diretórios, e o shell testa um por um até achar um arquivo executável. Essa busca de quinze linhas de código é a origem de metade dos erros de ambiente que parecem misteriosos, do `command not found` à versão errada do Python. Este bloco mostra a busca por dentro."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: comando era caminho completo ou cópia dentro de `/bin`",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: uma lista de diretórios por processo, herdada pelo ambiente",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O mecanismo: `fork`, `execve` e a busca da esquerda para a direita",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "O custo: sombreamento silencioso e ambiente que ninguém inspeciona",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: de `/bin` fixo à lista de diretórios"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos primeiros shells do Unix, o conjunto de comandos era fixo. O programa vivia em `/bin` ou em `/usr/bin`, e o shell sabia onde procurar porque os diretórios estavam cravados no código. Se você escrevesse um programa novo, ou copiava o binário para dentro de `/bin` ou digitava o caminho completo todas as vezes."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nenhuma das duas opções escala. Copiar exige permissão de administrador e mistura o que veio do sistema com o que você escreveu. Digitar o caminho completo é lento e propenso a erro. A saída foi transformar a política em dado: uma variável chamada `PATH`, com diretórios separados por dois-pontos, que o shell consulta em ordem."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [shell](https://pt.wikipedia.org/wiki/Shell_(computa%C3%A7%C3%A3o)) do Unix já trazia essa lista nos anos 1970, e o [Bash](https://pt.wikipedia.org/wiki/Bash) herdou o formato sem mudar nada. A norma [POSIX](https://pt.wikipedia.org/wiki/POSIX) fixou o comportamento em 1988: os diretórios são testados na ordem em que aparecem e o primeiro executável encontrado vence. É por isso que a ordem nunca é detalhe."
+    },
+    {
+      "type": "paragraph",
+      "text": "Com a lista no ambiente, instalar deixou de exigir root. Você cria `~/bin`, põe no `PATH` e o shell passa a achar os seus programas. O mesmo mecanismo permite que cada projeto tenha a sua versão de uma ferramenta, e é a base de tudo que veremos na etapa 4 sobre gerenciadores de versão e ambientes virtuais."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: `execve`, `environ` e a busca da esquerda para a direita"
+    },
+    {
+      "type": "paragraph",
+      "text": "A confusão mais comum é achar que o kernel procura o programa no `PATH`. Ele não procura: a chamada de sistema [execve](https://man7.org/linux/man-pages/man2/execve.2.html) recebe um caminho pronto, mais `argv` e `envp`, e troca o programa do processo. Quem varre a lista é o shell, ou a função de biblioteca `execvp` quando o programa chamador prefere delegar."
+    },
+    {
+      "type": "paragraph",
+      "text": "O ambiente chega ao processo como um vetor de strings no formato `CHAVE=valor`, o famoso `environ`. Ele é herdado: o que o seu shell tem, o programa que ele executa recebe. E é aqui que `export` importa: uma variável comum do shell não entra no vetor, então o filho não a vê. `export PATH=...` publica a variável para todos os filhos."
+    },
+    {
+      "type": "paragraph",
+      "text": "A busca é literal. O shell quebra o `PATH` em segmentos pelo dois-pontos, junta cada segmento com o nome do comando e testa se existe e se tem bit de execução. O primeiro que passa vence, e os outros nunca são olhados. Quando dois diretórios têm o mesmo nome de programa, o que vem antes produz um sombreamento: o segundo continua lá, invisível para a busca normal."
+    },
+    {
+      "type": "paragraph",
+      "text": "De onde vem o `PATH` do seu shell? De um arquivo de inicialização lido na abertura da sessão. Um shell de login lê `/etc/profile` e `~/.profile`; um shell interativo comum lê `~/.bashrc` ou `~/.zshrc`. A distinção entre login e interativo é a razão de metade dos ambientes que funcionam no terminal e falham em um serviço, porque serviço não lê nenhum dos dois."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/05/Shebang.png",
+      "alt": "Editor mostrando um script cuja primeira linha é #!/bin/bash, com a linha destacada por uma anotação",
+      "caption": "O `#!` é lido pelo kernel no `execve` e aponta o interpretador por caminho absoluto. Script não passa pela busca do `PATH` para achar o próprio interpretador.",
+      "credit": "Bge83, linha shebang em um script, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Shebang.png"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1971",
+          "title": "O primeiro shell do Unix já escolhe programas",
+          "text": "O shell de Thompson lê comandos de um arquivo ou do terminal e executa o programa indicado, ainda com um conjunto fixo de diretórios onde procurar."
+        },
+        {
+          "year": "1979",
+          "title": "O Bourne shell populariza o `PATH`",
+          "text": "O shell que acompanha o Unix da sétima versão traz a lista de diretórios em variável de ambiente, e a ideia se espalha por todos os sistemas derivados."
+        },
+        {
+          "year": "1988",
+          "title": "A POSIX fixa a ordem da busca",
+          "text": "A norma escreve o que era prática: segmentos separados por dois-pontos, testados da esquerda para a direita, com o primeiro executável vencendo."
+        },
+        {
+          "year": "1991",
+          "title": "O Linux nasce com a mesma regra",
+          "text": "As distribuições que vieram depois herdaram o formato sem alteração, e o `/usr/local/bin` virou o lugar convencional do que o administrador instala."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: resolver um comando à mão"
+    },
+    {
+      "type": "paragraph",
+      "text": "O jeito mais rápido de entender a busca é fazê-la na mão. O código abaixo é o núcleo do playground: uma função que recebe a string do `PATH`, um sistema de arquivos de brinquedo e o nome do comando, e devolve o caminho escolhido junto com a lista de tentativas. Nada de mágica, só a regra escrita em JavaScript."
+    },
+    {
+      "type": "code",
+      "language": "js",
+      "code": "// PATH do sistema: /bin vence /usr/bin\nresolveCommand('/bin:/usr/bin', ARQUIVOS, 'ls')\n// { encontrado: true, caminho: '/bin/ls', tentativas: ['/bin/ls'] }\n\n// o mesmo PATH com /usr/local/bin na frente: a versão local sombreia\nresolveCommand('/usr/local/bin:/usr/bin:/bin', ARQUIVOS, 'ls').caminho\n// '/usr/local/bin/ls'\n\n// o que o which -a mostra: as três cópias vivas\nwhichAll('/usr/local/bin:/usr/bin:/bin', ARQUIVOS, 'ls')\n// ['/usr/local/bin/ls', '/usr/bin/ls', '/bin/ls']\n\n// execve leva argv e envp, e o PATH do ambiente decide a busca\nexecve('gcc', ['-v'], { PATH: '/usr/bin:/usr/local/bin' }, ARQUIVOS).caminho\n// '/usr/bin/gcc' (12.3), não o 13.2 do /usr/local/bin"
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare no terceiro caso: `whichAll` devolve as três cópias de `ls`, e a que o shell usa é a primeira. Esse é o diagnóstico que faltava quando `ls` insiste em mostrar um comportamento estranho porque alguém instalou uma versão nova em `/usr/local/bin` e esqueceu de rodar `hash -r` para limpar o cache de caminhos do shell."
+    },
+    {
+      "type": "paragraph",
+      "text": "O quarto caso é o que mais aparece em relato de bug. O `PATH` do ambiente passado ao `execve` não é necessariamente o que você vê no terminal: um serviço, um container ou um script com `env -i` trazem outro. O playground deixa isso explícito porque o ambiente é parâmetro, e não estado global escondido."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: shims, serviços e containers"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação real é o gerenciador de versões. `pyenv`, `nvm` e `asdf` não substituem o binário do sistema: eles põem um diretório de shims na frente do `PATH`. O shim recebe a chamada, descobre qual versão o projeto pede e executa o binário certo. Quando o `python3` muda de versão ao entrar numa pasta, o que mudou foi o `PATH`."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda aplicação é o serviço. Um processo iniciado pelo [systemd](https://pt.wikipedia.org/wiki/Systemd) não abre shell, não lê `~/.bashrc` e recebe um ambiente mínimo. É por isso que `node`, `ruby` ou um binário em `~/.local/bin` funcionam no terminal e somem no serviço. A correção é declarar o `Environment=` ou o `PATH` completo na unidade, não reaproveitar o seu shell."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira aplicação é o container. A imagem declara o seu próprio `PATH`, e o que você tem na máquina host não entra. Isso é bom: o ambiente passa a ser parte do artefato. Também é a origem de imagens que funcionam porque o `PATH` inclui `/root/.local/bin` por acidente, e quebram quando alguém troca o usuário padrão."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta aplicação é a reprodutibilidade. `env -i` limpa tudo e mostra o que o programa realmente precisa. Rodar o comando com o ambiente vazio é o teste mais honesto que existe para descobrir dependência implícita de `PATH`, de `LANG` ou de uma variável que ninguém declarou em lugar nenhum."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro crenças sobre o PATH"
+    },
+    {
+      "type": "paragraph",
+      "text": "O `PATH` tem fama de configuração simples, e é justamente por isso que as crenças erradas sobrevivem. As quatro abaixo aparecem em documentação de projeto, em resposta de fórum e em sugestão de IA."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"O PATH é do sistema\". Ele é de cada processo. Alterar `~/.bashrc` não muda o ambiente de um serviço já rodando, e um `export` no terminal não alcança quem foi iniciado antes dele.",
+        "\"O `which` é a fonte da verdade\". `which` é um programa externo, que pode não existir ou responder diferente. `command -v` e `type` são builtins do shell e respondem pelo que o shell realmente vai executar.",
+        "\"Exportar e atribuir é a mesma coisa\". `PATH=...` muda a variável do shell; `export PATH=...` publica no vetor `environ`. Sem export, o filho nasce com o `PATH` antigo e o erro aparece longe da causa.",
+        "\"A ordem do PATH é cosmética\". A ordem é a política. Quem vem primeiro vence, e um diretório inseguro no começo da lista transforma um comando comum em execução de código plantado."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é operacional: quando um comando não é encontrado ou roda a versão errada, a sequência de diagnóstico é sempre a mesma. `type -a`, `command -v`, `echo $PATH`, e então a pergunta sobre qual ambiente aquele processo herdou. Quatro comandos resolvem o que parecia problema de instalação."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: um resolvedor de comandos em sessenta linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa três funções. `resolveCommand` faz a busca e devolve o caminho vencedor com a lista de tentativas; `whichAll` devolve todas as cópias, na ordem em que o shell as veria; `execve` monta `argv` e `envp`, procura no `PATH` do ambiente e devolve o código de saída 127 quando não encontra."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo caso de `/bin` antes de `/usr/bin` e confira que as tentativas param no primeiro acerto. Depois inverta a ordem e veja o sombreamento aparecer. Em seguida teste `/usr/bin/python3` sem bit de execução: ele é pulado, e a busca continua até achar a cópia executável em outro diretório."
+    },
+    {
+      "type": "paragraph",
+      "text": "O caso do segmento vazio é o mais instrutivo. `PATH=/bin::/usr/bin` tem três segmentos, e o do meio significa o diretório atual. É uma conveniência histórica e um risco de segurança: qualquer arquivo chamado `ls` na pasta onde você está passa a ser executado quando você digita `ls`."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que fica é o hábito: antes de reinstalar, antes de culpar a distribuição e antes de aceitar a resposta de uma IA sobre flags e caminhos, olhe o ambiente que o processo recebeu. O `PATH` é a menor peça de configuração do sistema e a que mais vezes explica o comportamento errado."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "PATH",
+          "text": "Lista de diretórios separados por dois-pontos onde o shell procura o executável, da esquerda para a direita."
+        },
+        {
+          "term": "environ",
+          "text": "Vetor de strings `CHAVE=valor` que o processo recebe do pai. Só o que foi exportado entra nele."
+        },
+        {
+          "term": "execve",
+          "text": "Chamada de sistema que troca o programa do processo. Recebe caminho pronto, `argv` e `envp`, e não procura nada."
+        },
+        {
+          "term": "sombreamento",
+          "text": "Efeito de duas cópias do mesmo comando em diretórios diferentes: a que vem antes no PATH esconde a outra."
+        },
+        {
+          "term": "arquivo de inicialização",
+          "text": "Script que o shell lê ao abrir a sessão, como `~/.bashrc` ou `~/.zshrc`, e de onde sai o PATH do terminal."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Stephen Bourne",
+          "years": "1944-",
+          "role": "Autor do shell com PATH",
+          "text": "Escreveu o shell do Unix da sétima versão, que trouxe a lista de diretórios em variável de ambiente e o formato que o POSIX depois fixou."
+        },
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Autor do primeiro shell",
+          "text": "O shell original do Unix executava comandos a partir de um conjunto fixo de diretórios, e é dele que vem a ideia de tratar comandos como arquivos."
+        },
+        {
+          "name": "POSIX",
+          "years": "1988",
+          "role": "Norma do comportamento",
+          "text": "Escreveu o que era prática: a ordem da busca, o separador de dois-pontos e o significado do primeiro executável encontrado."
+        },
+        {
+          "name": "GNU Coreutils",
+          "years": "2002-",
+          "role": "Conjunto dos comandos básicos",
+          "text": "Unificou `ls`, `cp`, `cat` e companhia em um pacote único, o que tornou o PATH o ponto único de discórdia entre distribuições."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "$PATH - Entenda como funciona um dos melhores Hacks do Linux",
+      "youtubeId": "xTc9KNZm4t8"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "O `PATH` é uma política em forma de dado, lida da esquerda para a direita, por processo e não por sistema. Antes de reinstalar um programa ou de aceitar uma explicação pronta, peça ao ambiente que se apresente: `type -a`, `command -v` e `echo $PATH` respondem mais rápido do que qualquer tentativa de adivinhação."
+    }
+  ],
+  "editor-de-texto": [
+    {
+      "type": "lede",
+      "text": "O editor é a ferramenta em que você passa mais horas e a que menos se estuda. A história dele é curta e cheia de decisões que ainda aparecem no seu teclado: o `ed` foi feito para papel, o `vi` foi feito para um terminal sem setas, a IDE juntou compilador e depurador, e o LSP separou de novo o que edita texto do que entende linguagem. Entender essa separação é o que permite avaliar um editor de 2026."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: editar sem ver o texto e sem saber o que a linguagem aceita",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: modos para o teclado e um protocolo para a linguagem",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que ficou: buffer, modo normal, servidor de linguagem e diagnóstico",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "O custo: duas camadas que precisam ser configuradas e mantidas em sincronia",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do papel do teletipo à tela sem setas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro [editor de texto](https://pt.wikipedia.org/wiki/Editor_de_texto) do Unix foi o `ed`, escrito por Ken Thompson em 1971. Ele não desenhava nada: você mandava comandos como `12p` para imprimir a linha 12 e `s/antigo/novo/` para trocar texto. O modelo era endereço mais comando, porque o dispositivo era um teletipo que imprimia em papel."
+    },
+    {
+      "type": "paragraph",
+      "text": "O `ed` não era ruim, era coerente com o hardware. O problema apareceu quando o terminal de vídeo chegou: agora existia uma tela, e não fazia sentido continuar falando em número de linha. Em 1976, Bill Joy escreveu o `vi` no terminal ADM-3A, que não tinha teclas de seta. As setas eram desenhadas nas teclas `h`, `j`, `k` e `l`, e daí vem o mapeamento que assombra iniciantes até hoje."
+    },
+    {
+      "type": "paragraph",
+      "text": "A decisão mais importante do [vi](https://pt.wikipedia.org/wiki/Vi) não foi o `hjkl`, foi o modo. Como o terminal não tinha como distinguir digitar texto de dar comando, o editor criou um estado: no modo normal as teclas são comandos, no modo de inserção elas viram texto. O teclado deixa de ser um teclado e passa a ser uma interface com estados."
+    },
+    {
+      "type": "paragraph",
+      "text": "No mesmo ano, no MIT, o [GNU Emacs](https://pt.wikipedia.org/wiki/GNU_Emacs) tomou o caminho oposto: em vez de modos, um interpretador de Lisp embutido, que permite reescrever o editor enquanto ele roda. As duas escolas dividiram os programadores por décadas, e as duas sobreviveram porque resolveram problemas diferentes, um com composição de comandos e o outro com extensibilidade."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: buffer, servidor de linguagem e a conversa JSON-RPC"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo editor trabalha sobre um buffer: uma sequência de caracteres com um cursor e um histórico de mudanças. O que muda de um editor para outro é o que ele sabe sobre o conteúdo. Um editor de texto sabe onde estão as palavras; um editor de código precisa saber onde começam as funções, quais nomes existem e onde cada símbolo foi declarado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [IDE](https://pt.wikipedia.org/wiki/Ambiente_de_desenvolvimento_integrado) resolveu isso embutindo o compilador. Ela indexa o projeto, compila em segundo plano, conhece o modelo de classes e oferece navegação e refatoração. O preço é que cada linguagem precisa de um plugin próprio, e cada editor precisa reimplementar a mesma análise para cada linguagem que quer suportar."
+    },
+    {
+      "type": "paragraph",
+      "text": "O LSP mudou a divisão do trabalho em 2016. Em vez de cada editor entender cada linguagem, o editor fala um protocolo e o servidor de linguagem faz a análise. A conversa é JSON-RPC sobre um fluxo de bytes, com cada mensagem emoldurada por um `Content-Length`, porque o fluxo não tem fronteira natural entre uma mensagem e a seguinte."
+    },
+    {
+      "type": "paragraph",
+      "text": "O cliente pede e o servidor responde: `textDocument/definition` devolve onde o símbolo foi declarado, `textDocument/diagnostic` devolve a lista de problemas, `textDocument/completion` devolve as sugestões. As capacidades são negociadas no `initialize`, e é por isso que o mesmo servidor atende editor de terminal, editor gráfico e agente de IA sem saber a diferença."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/f1/GNU_Emacs_editing_C_code.png",
+      "alt": "Janela do GNU Emacs editando um arquivo de código C, com numeração de linhas, realce de sintaxe e o cursor no meio do texto",
+      "caption": "O Emacs escolheu a extensibilidade: o editor é um interpretador de Lisp com um editor dentro, e a interface é reescrita em tempo de execução.",
+      "credit": "StereoFolic, GNU Emacs editando código C, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:GNU_Emacs_editing_C_code.png"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1971",
+          "title": "O `ed` trata o texto como linhas",
+          "text": "Ken Thompson escreve um editor de linha para o teletipo do Unix: comandos com endereço, sem tela e sem cursor, coerente com o papel que saía da máquina."
+        },
+        {
+          "year": "1976",
+          "title": "O `vi` inventa o modo e o Emacs a extensão",
+          "text": "Bill Joy desenha um editor modal para um terminal sem setas, e o MIT aposta em um editor que é um interpretador de Lisp, com duas filosofias opostas."
+        },
+        {
+          "year": "1983",
+          "title": "A IDE junta as peças em um programa só",
+          "text": "O Turbo Pascal mostra que compilador, editor e depurador podem viver na mesma janela, e a ideia de ambiente integrado passa a definir o mercado de desenvolvimento."
+        },
+        {
+          "year": "2016",
+          "title": "O LSP separa editor de linguagem",
+          "text": "A Microsoft publica o protocolo que permite a qualquer editor conversar com qualquer servidor de linguagem, e a análise semântica deixa de ser exclusividade da IDE."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: mandar uma requisição e ler a resposta"
+    },
+    {
+      "type": "paragraph",
+      "text": "O jeito mais direto de entender o LSP é ver a mensagem. O código abaixo é o núcleo do playground: a moldura com `Content-Length`, a leitura de mensagens coladas no mesmo buffer e um servidor mínimo que responde `initialize`, definição e diagnóstico. Tudo em JavaScript, sem editor de verdade no meio."
+    },
+    {
+      "type": "code",
+      "language": "js",
+      "code": "// a moldura: tamanho em bytes, linha em branco, corpo JSON\nframe({ id: 1, method: 'initialize' })\n// 'Content-Length: 35\\r\\n\\r\\n{\"id\":1,\"method\":\"initialize\"}'\n\n// duas mensagens coladas no mesmo buffer viram dois objetos\nunframe(frame({ id: 1 }) + frame({ id: 2 })).mensagens.length\n// 2\n\n// pedir a definição de 'soma' na linha 5, coluna 10\nservir({ id: 2, method: 'textDocument/definition',\n         params: { uri: 'main.c', position: { line: 5, character: 10 } } }, DOCS)\n// { result: { uri: 'main.c', range: { start: { line: 0, character: 4 } } } }\n\n// o documento tem uma variável declarada e nunca usada\ndiagnosticos('int sobra = 1;\\nreturn 0;\\n')[0].regra\n// 'variavel-nao-usada'"
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare no primeiro caso: o número que vai no cabeçalho é o tamanho do corpo em bytes, não a quantidade de caracteres do objeto. Quem erra isso vê o servidor travar na primeira mensagem com acento, porque `ã` ocupa dois bytes em UTF-8 e a conta não fecha."
+    },
+    {
+      "type": "paragraph",
+      "text": "O caso da definição mostra o que o editor ganha. Ele não sabe analisar C: ele sabe mandar uma posição e desenhar a resposta. Quem entende de C é o servidor, que pode ser escrito em qualquer linguagem, mantido por outra equipe e atualizado sem tocar no editor."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde isto se encaixa e para que serve em 2026"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira consequência é a economia de trabalho. Um servidor de linguagem atende todos os editores, e um editor atende todos os servidores. Isso explica por que um editor de terminal leve consegue hoje a mesma navegação que uma IDE pesada tinha em 2010, e por que a IDE respondeu investindo em depurador, profiler e gestão de projeto."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda consequência é o agente de 2026. Um agente edita texto muito rápido e erra de um jeito específico: inventa nome de função, troca a assinatura e esquece o chamador. Ele precisa do LSP para saber onde estão os símbolos, de teste para saber se o comportamento mudou e de diff revisado por gente para saber se a mudança era a que você pediu."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira consequência é o lugar do editor na revisão. Quando o agente propõe um diff, quem lê é você, e o editor é o instrumento da leitura. Um diff revisado em 30 segundos com os testes rodando vale mais que um diff aceito em dois segundos e descoberto em produção uma semana depois."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta consequência é histórica e vale como critério: as duas camadas continuam separadas porque separar funcionou. O mesmo movimento que o LSP fez com a análise de linguagem já tinha acontecido com o terminal e com o `PATH`, e a lição é sempre a mesma: quando uma responsabilidade vira protocolo, ela para de ser reimplementada em cada programa."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Cursor_keys--ADM-3A.svg/1280px-Cursor_keys--ADM-3A.svg.png",
+      "alt": "Diagrama das teclas de seta do terminal ADM-3A, com as letras H, J, K e L e as setas impressas nas mesmas teclas",
+      "caption": "As setas do ADM-3A ficavam nas teclas `H`, `J`, `K` e `L`. O `vi` herdou o mapa, e por isso o movimento não usa as setas até hoje.",
+      "credit": "Engicoder, teclas de cursor do ADM-3A, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Cursor_keys--ADM-3A.svg"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre editores"
+    },
+    {
+      "type": "paragraph",
+      "text": "A conversa sobre editores é cheia de preferência disfarçada de fato. As quatro frases abaixo aparecem em thread, em vídeo e em resposta de IA, e cada uma esconde uma confusão que custa tempo."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"O `vi` é difícil porque é antigo\". Ele é difícil porque é modal: o mesmo teclado muda de função conforme o estado. Quem aprende o estado aprende o editor, e a idade não tem nada a ver com isso.",
+        "\"IDE é só um editor gordo\". O que define a IDE é a integração com compilador, depurador e modelo de projeto. Um editor leve com LSP cobre parte disso; o depurador e o modelo continuam sendo trabalho de outra camada.",
+        "\"LSP é coisa do VS Code\". O protocolo é aberto e publicado, e hoje é falado por editores de terminal, por IDEs de outras empresas e por agentes. Tratar como recurso de um produto fecha a porta para entender a separação.",
+        "\"O agente dispensa revisão porque escreve rápido\". Velocidade não substitui verificação. Sem teste e sem leitura do diff, o erro só muda de lugar: sai do teclado e entra no repositório."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é a mesma dos outros blocos da bancada: entender a camada embaixo muda a forma de usar a camada de cima. Quem sabe o que o LSP faz escolhe editor por critério, e quem não sabe escolhe por hábito e chama isso de gosto."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: um cliente LSP em setenta linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa seis funções. `frame` e `unframe` cuidam da moldura, `palavraEm` e `definicao` acham o símbolo sob o cursor, `diagnosticos` aplica duas regras simples e `servir` despacha os métodos como um servidor de verdade, incluindo o erro `-32601` para o que não conhece."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pela moldura. Monte uma mensagem, confira o `Content-Length` e cole duas mensagens no mesmo buffer para ver `unframe` devolver dois objetos e um resto vazio. Depois deixe uma mensagem pela metade e confira que o resto é exatamente o que faltou ler."
+    },
+    {
+      "type": "paragraph",
+      "text": "No servidor, peça a definição de `soma` na linha 5 e veja a resposta apontar para a linha 0, coluna 4. Troque a posição para uma palavra que não é declarada e a resposta vira `null`, que é como o protocolo diz que não achou. Por fim, rode o diagnóstico num arquivo com variável não usada e veja a regra aparecer com linha e coluna."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que fica é o modelo de duas camadas. Toda vez que um editor parecer mágico, a pergunta é: isso é edição de texto ou análise de linguagem? A resposta diz onde procurar o problema, se no buffer, no servidor, na configuração do projeto ou no agente que escreveu o código."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "buffer",
+          "text": "Sequência de caracteres com cursor e histórico de mudanças sobre a qual todo editor trabalha."
+        },
+        {
+          "term": "modo",
+          "text": "Estado do editor que redefine o significado das teclas, como normal e inserção no `vi`."
+        },
+        {
+          "term": "LSP",
+          "text": "Protocolo aberto de 2016 que permite a qualquer editor conversar com qualquer servidor de linguagem."
+        },
+        {
+          "term": "JSON-RPC",
+          "text": "Formato de chamada remota usado pelo LSP: um objeto com método, parâmetros e identificador."
+        },
+        {
+          "term": "diagnóstico",
+          "text": "Lista de problemas que o servidor devolve para o editor marcar no texto, com linha e coluna."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Autor do `ed`",
+          "text": "Escreveu o editor de linha do Unix em 1971, com endereço de linha e comandos de uma letra, adequado ao teletipo que imprimia em papel."
+        },
+        {
+          "name": "Bill Joy",
+          "years": "1954-",
+          "role": "Autor do `vi`",
+          "text": "Escreveu o editor modal em 1976 para um terminal sem setas e depois fundou a Sun, levando o `vi` para dentro de todo sistema Unix."
+        },
+        {
+          "name": "Richard Stallman",
+          "years": "1953-",
+          "role": "Idealizador do Emacs",
+          "text": "Começou o GNU Emacs em 1984 sobre a ideia de um editor extensível em Lisp, que o usuário reescreve enquanto trabalha."
+        },
+        {
+          "name": "Microsoft",
+          "years": "1975-",
+          "role": "Publicou o LSP em 2016",
+          "text": "Abriu o protocolo que separou editor e servidor de linguagem, e o publicou para que outros editores pudessem falar a mesma língua."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "VIM (Amado ou Odiado?) // Dicionário do Programador",
+      "youtubeId": "e6i4gA5S5Cw"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "Editar texto e entender linguagem são camadas diferentes, e a história do editor é a história de separá-las. O `vi` separou teclado de texto com modos, a IDE juntou tudo em um programa, e o LSP devolveu a separação como protocolo. Em 2026, quem escreve código com agente precisa das duas camadas e de uma terceira: teste e diff revisado."
+    }
+  ],
+  "man-e-documentacao": [
+    {
+      "type": "lede",
+      "text": "Todo programa instalado no seu sistema trouxe a própria documentação, e quase ninguém a lê. A página de manual está ali desde 1971, dividida em seções que separam comando, chamada de sistema e biblioteca, com as flags e os códigos de saída escritos por quem implementou. Este bloco ensina a abrir a página certa, a ler o que ela garante e a usar esse texto para conferir o que uma IA responde."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: a explicação vivia na cabeça de quem já tinha sofrido",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: o programa instala a própria página, com formato e seções fixos",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que ficou: seções numeradas, `info`, `--help` e códigos de saída",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "O custo: páginas que envelhecem junto com a versão instalada",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: de 1971 ao manual que envelhece com o sistema"
+    },
+    {
+      "type": "paragraph",
+      "text": "O comando `man` nasceu em 1971, no mesmo período em que o Unix ganhava forma. A ideia era simples: cada programa traz a sua página, escrita em [troff](https://pt.wikipedia.org/wiki/Troff), e um comando único procura e formata essa página na tela. A documentação deixou de ser um favor de quem sabia e passou a ser parte do programa."
+    },
+    {
+      "type": "paragraph",
+      "text": "O formato resistiu porque é previsível. Toda [página de manual](https://pt.wikipedia.org/wiki/Man_(Unix)) começa com `NAME` e `SYNOPSIS`, segue com `DESCRIPTION`, `OPTIONS` e fecha com `EXIT STATUS`, `SEE ALSO` e `BUGS`. Quem lê uma sabe onde procurar em todas, e é essa previsibilidade que faz o manual valer mais que um blog."
+    },
+    {
+      "type": "paragraph",
+      "text": "O manual impresso do Unix da sétima versão, de 1979, ficou famoso porque cabia em dois volumes e documentava o sistema inteiro. Quando os manuais passaram desse tamanho, o projeto [GNU](https://pt.wikipedia.org/wiki/GNU) criou o `info`, com nós e links, e a convenção do `--help` para a resposta curta que cabe em uma tela."
+    },
+    {
+      "type": "paragraph",
+      "text": "O outro ramo da documentação canônica são as [RFCs](https://pt.wikipedia.org/wiki/Request_for_Comments), que existem desde 1969 para descrever protocolos da internet. Uma RFC não é tutorial: é a especificação que os implementadores leram. Quando a dúvida é sobre o que um protocolo garante, a RFC é a fonte primária e o blog é interpretação."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: seções, nós e códigos de saída"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira coisa a entender é que o manual é dividido em seções numeradas, e o número aparece entre parênteses no nome da página. A seção 1 traz comandos, a 2 traz chamadas de sistema, a 3 traz funções de biblioteca, a 5 traz formatos de arquivo e a 8 traz administração do sistema. `printf(1)` é o comando do shell; `printf(3)` é a função da biblioteca C."
+    },
+    {
+      "type": "paragraph",
+      "text": "Na prática, `man 3 printf` e `man 1 printf` mostram documentos diferentes, com flags diferentes, e é comum alguém concluir que uma flag não existe porque leu a seção errada. O `man` escolhe a primeira seção que encontra, e é por isso que a [seção do manual](https://pt.wikipedia.org/wiki/Man_(Unix)) explícita no comando é o primeiro hábito a adquirir."
+    },
+    {
+      "type": "paragraph",
+      "text": "Cada página é escrita em `troff`, com macros que viram negrito e recuo. O `info` resolveu o problema de manuais longos trocando a página por uma árvore de nós navegável, e o `--help` virou a saída curta que o próprio programa imprime, sem depender de arquivo instalado. São três formatos com propósitos distintos, e confundi-los é a origem de metade das buscas inúteis."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [código de saída](https://pt.wikipedia.org/wiki/Man_(Unix)) é outra parte que quase ninguém lê e que script nenhum pode ignorar: 0 é sucesso, 1 é falha genérica, 2 é uso incorreto, 126 é arquivo sem permissão de execução, 127 é comando não encontrado e 130 é interrupção por Ctrl-C. A seção `EXIT STATUS` diz quais desses o programa realmente usa."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/1/14/Version_7_UNIX_SIMH_PDP11_Bourne_Shell_Manual.png",
+      "alt": "Janela de terminal com a página de manual SH(1) do UNIX Programmer's Manual, mostrando NAME, SYNOPSIS e o começo de DESCRIPTION",
+      "caption": "A página `SH(1)` do manual do Unix da sétima versão, com o formato que as páginas usam até hoje: nome, sinopse, descrição e opções.",
+      "credit": "Huihermit, manual do shell Bourne no Version 7 UNIX, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Version_7_UNIX_SIMH_PDP11_Bourne_Shell_Manual.png"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1969",
+          "title": "A primeira RFC inaugura a fonte primária",
+          "text": "A série de documentos que descreve os protocolos da internet começa antes do Unix ficar conhecido, e estabelece o hábito de citar a especificação em vez do resumo."
+        },
+        {
+          "year": "1971",
+          "title": "O comando `man` junta as páginas",
+          "text": "O Unix ganha um comando único para procurar e formatar a documentação de cada programa, e a página passa a ser parte do que se instala junto com o binário."
+        },
+        {
+          "year": "1979",
+          "title": "O manual da sétima versão cabe em dois volumes",
+          "text": "O UNIX Programmer's Manual documenta o sistema inteiro e vira referência de formato, com seções numeradas e estrutura fixa que sobrevive até hoje."
+        },
+        {
+          "year": "1985",
+          "title": "O projeto GNU cria o `info`",
+          "text": "Manuais que passaram do tamanho de uma página ganham uma árvore de nós navegável, e o `--help` se consolida como a resposta curta impressa pelo próprio programa."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: ler uma página como quem lê um contrato"
+    },
+    {
+      "type": "paragraph",
+      "text": "O código abaixo é o núcleo do playground: um leitor que separa as seções, extrai as opções documentadas e compara as flags citadas em uma resposta com as que a página realmente traz. A função `auditarResposta` é a peça que transforma leitura em verificação."
+    },
+    {
+      "type": "code",
+      "language": "js",
+      "code": "// a seção NAME como campo, sem parsing manual\nsecoes(MAN).NAME\n// 'ls - list directory contents'\n\n// -alh vira três flags e --color=WHEN perde o valor\nopcoes(MAN).join(' ')\n// '-a -l -h --color --all --human-readable'\n\n// auditoria de uma resposta com flag inventada\nauditarResposta('use ls -l --fast', MAN)\n// { inventados: ['--fast'], conferidos: 1, ok: false }\n\n// a seção 2 é a das chamadas de sistema, não a dos comandos\nsecaoNumero(2)\n// 'chamadas de sistema'"
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare no segundo caso: `-alh` é uma forma compacta de escrever três flags, e `--color=WHEN` carrega um valor que não faz parte do nome. Quem procura a string literal `-alh` na página não encontra nada, e é assim que uma flag real acaba tratada como inexistente."
+    },
+    {
+      "type": "paragraph",
+      "text": "O quarto caso é o que mais aparece em pergunta de fórum: alguém leu a seção errada e concluiu que a função não existe. Separar `1`, `2` e `3` no modelo do playground é o mesmo que obrigar a leitura a declarar de qual manual está falando."
+    },
+    {
+      "type": "paragraph",
+      "text": "Vale conhecer o índice do manual, que quase ninguém usa. `man -k` e `apropos` procuram a palavra na descrição curta de todas as páginas, e `man -f` e `whatis` respondem o que uma página é. É a diferença entre procurar por nome de comando, quando você já sabe qual é, e procurar por assunto, quando você só sabe o que quer fazer."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: auditar resposta de IA com a página local"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é a conferência de flag. Uma IA responde rápido e com confiança, e a página local responde devagar e com precisão. Antes de colar o comando sugerido no terminal, procure cada flag na página: se não estiver lá, ou a flag é nova demais para o seu sistema, ou ela não existe."
+    },
+    {
+      "type": "paragraph",
+      "text": "Documentado não é o mesmo que verdadeiro, e essa distinção importa. A página descreve a intenção de quem escreveu o programa, e pode estar errada, incompleta ou desatualizada dentro do próprio pacote. Quando a página e o comportamento divergem, o próximo passo é o código ou o relatório de bug, e a divergência em si já é informação: ela mostra onde a interface não é o que promete."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda aplicação é a conferência de versão. A página que você tem é a da versão instalada, e isso é uma vantagem, não um defeito: um tutorial de 2021 pode descrever uma flag que a sua versão ainda não tem. A pergunta certa não é se a flag existe no mundo, é se ela existe no binário que você vai executar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira aplicação é a leitura da fonte primária quando a página não basta. Para comportamento de protocolo, a RFC; para chamada de sistema, a seção 2; para detalhe de implementação, o código. Documentação é o primeiro lugar, não o último, e saber descer um nível é o que separa quem depura de quem chuta."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta aplicação é escrever a página que falta. Um script sem `--help` e sem página de manual é um script que só o autor sabe usar. O mesmo formato que você aprendeu a ler serve para escrever: `NAME` curto, `SYNOPSIS` com a invocação, `OPTIONS` com o efeito de cada flag e `EXIT STATUS` com o que o chamador pode esperar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre documentação"
+    },
+    {
+      "type": "paragraph",
+      "text": "A documentação é a parte do sistema que todo mundo usa e ninguém atualiza, e isso produz quatro frases que soam práticas e custam caro."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"O `man` é velho e não tem o que eu preciso\". A página é da versão instalada e cobre flags, arquivos e códigos de saída. Quando falta, falta profundidade, e o próximo passo é a RFC ou o código, não o blog.",
+        "\"Toda distribuição tem a mesma página\". A página acompanha o pacote. Uma flag documentada no site oficial pode não existir na sua versão, e o contrário acontece com recursos removidos.",
+        "\"A IA sabe as flags de cor\". Modelo de linguagem aprendeu texto, não a sua instalação. Flag inventada é o erro mais comum, e a conferência custa um `man` e uma busca dentro da página.",
+        "\"Código de saída é detalhe\". Script que decide com `&&` depende do código. Tratar 126 como 127 muda a mensagem de erro e esconde a causa real, que era permissão e não ausência."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é de método: a página local é a fonte mais barata que existe, e a única que já está na versão certa. Usar a IA para resumir a página é razoável, usar a IA no lugar da página é trocar a fonte pela interpretação de quem nunca viu o seu sistema."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: um leitor de manual em setenta linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa seis funções. `secoes` corta a página nas linhas de título em maiúsculas, `opcoes` extrai e normaliza as flags documentadas, `auditarResposta` compara uma resposta com a página e separa o que é invenção, e as três tabelas respondem por seção, por página e por código de saída."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece por `secoes(MAN).NAME` e confira que o corpo vem aparado. Depois olhe `opcoes(MAN)` e repare na ordem: primeiro as flags do `SYNOPSIS` expandidas, depois as formas longas do `OPTIONS`. A ordem não é alfabética, é a ordem em que a página apresenta as coisas."
+    },
+    {
+      "type": "paragraph",
+      "text": "No auditor, teste uma resposta só com flag documentada e veja `ok` verdadeiro. Acrescente uma flag inventada e veja `inventados` crescer. É o mesmo movimento que você faz à mão antes de rodar um comando sugerido por alguém que não conhece a sua máquina."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que fica é o hábito de conferir antes de executar. A página de manual é a menor distância entre a dúvida e a resposta verificável, e aprender a lê-la transforma a IA de oráculo em estagiário: útil, rápido e sempre precisando de conferência."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "página de manual",
+          "text": "Documento instalado junto com o programa, com formato fixo, que descreve flags, arquivos e códigos de saída."
+        },
+        {
+          "term": "troff",
+          "text": "Sistema de formatação em que as páginas de manual são escritas, com macros que viram negrito, recuo e seções."
+        },
+        {
+          "term": "seção do manual",
+          "text": "Número entre parênteses que indica o tipo de página: 1 comando, 2 chamada de sistema, 3 função de biblioteca."
+        },
+        {
+          "term": "código de saída",
+          "text": "Número que o programa devolve ao terminar: 0 sucesso, 1 falha, 126 sem permissão, 127 não encontrado."
+        },
+        {
+          "term": "RFC",
+          "text": "Documento numerado que especifica protocolos da internet desde 1969 e serve de fonte primária para implementadores."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Criou o comando `man`",
+          "text": "Escreveu o utilitário que juntou as páginas do Unix em um comando só e ajudou a definir o formato que os manuais usam até hoje."
+        },
+        {
+          "name": "AT&T Bell Labs",
+          "years": "1925-",
+          "role": "Casa do manual do Unix",
+          "text": "Publicou o UNIX Programmer's Manual, cujo volume da sétima versão virou referência de formato e de organização por seções."
+        },
+        {
+          "name": "Projeto GNU",
+          "years": "1984-",
+          "role": "Criou o `info`",
+          "text": "Trouxe a árvore de nós navegável para manuais longos e consolidou o `--help` como resposta curta impressa pelo próprio programa."
+        },
+        {
+          "name": "IETF",
+          "years": "1986-",
+          "role": "Cuida das RFCs",
+          "text": "Mantém a série de documentos que descreve os protocolos da internet e que continua sendo a fonte primária para quem implementa."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Certificação Linux Essentials - Obter ajuda no sistema com man, help, apropos, whatis, info",
+      "youtubeId": "Ze1E__PL4JI"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "A página de manual é a documentação da sua versão, escrita por quem fez o programa, e custa um comando para abrir. Use-a antes da busca na internet e antes da IA, e use-a depois das duas para conferir. Quem lê a fonte primária erra menos, e erra com a versão certa na mão."
+    }
+  ],
+  "gcc-e-o-compilador": [
+    {
+      "type": "lede",
+      "text": "Você digita `gcc -Wall -Wextra -O2 prog.c -o prog` e recebe um executável. No meio do caminho quatro programas pegaram o seu texto e o transformaram, cada um cobrando um pedágio próprio. Saber quem é quem explica de onde vem cada erro, por que `-c` deixa um `.o` para trás e por que uma flag a mais muda o que o depurador consegue ver."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: um compilador que ninguém podia consertar",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: driver, pré-processador, cc1, as e ld",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: as flags que pagam o aluguel",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: antes do ligador, do make e do gdb",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: de 1952 a 1999, o compilador que a comunidade podia consertar"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa que mereceu o nome de compilador foi escrito por [Grace Hopper](https://pt.wikipedia.org/wiki/Grace_Hopper) em 1952: o A-0 lia uma notação matemática e cuspia código de máquina. A ideia demorou vinte anos para virar rotina, porque compilar custava caro e cada máquina tinha o seu dialeto. Quando o [C](https://pt.wikipedia.org/wiki/C_(linguagem_de_programa%C3%A7%C3%A3o)) nasceu, em 1973, ele nasceu junto com o compilador: [Dennis Ritchie](https://pt.wikipedia.org/wiki/Dennis_Ritchie) escreveu os dois ao mesmo tempo, e a linguagem ficou do tamanho que aquele compilador conseguia traduzir."
+    },
+    {
+      "type": "paragraph",
+      "text": "O passo seguinte foi separar o que era da linguagem do que era da máquina. Em 1979, o pcc de Stephen Johnson levou uma descrição de máquina para dentro do compilador, e o C passou a chegar a arquiteturas que ninguém em Murray Hill tinha visto. Mesmo assim, o compilador continuava sendo um binário do fornecedor: se ele gerasse código errado numa expressão com `unsigned`, você abria um chamado e esperava."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1987 [Richard Stallman](https://pt.wikipedia.org/wiki/Richard_Stallman) publicou o GCC 1.0 dentro do projeto GNU. A diferença não era técnica: era de posse. O compilador vinha com o código, se compilava sozinho e podia ser consertado por quem achasse o defeito. Aquele detalhe virou o alicerce do resto do sistema livre, porque sem um compilador livre nenhuma outra ferramenta livre se sustenta."
+    },
+    {
+      "type": "paragraph",
+      "text": "O comando que você usa hoje não é aquele programa: é um driver, um despachante que lê a linha de comando e chama os quatro programas de verdade na ordem certa. Em 1997 o projeto rachou no EGCS, em 1999 as duas árvores se juntaram de novo, e com os front ends de C++, Fortran, Java e Ada o nome mudou para GNU Compiler Collection. O `gcc` continuou sendo o mesmo despachante."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: quatro programas, um comando"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira coisa que o driver faz é separar flags de arquivos e decidir onde a corrente para. `gcc -v prog.c -o prog` imprime os comandos que ele mesmo vai executar: o `cc1` sobre o arquivo, o `as` sobre o assembly, o `collect2` no fim. Nada ali compila: o driver só monta argumentos e chama quem sabe fazer."
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro estágio é o [pré-processador](https://pt.wikipedia.org/wiki/Pr%C3%A9-processador). Ele não entende C: entende linhas que começam com `#`. Cada `#include` é substituído pelo texto do arquivo inteiro, cada `#define` é substituído pelo corpo da macro, e o `#if` decide o que sobra. O que sai é uma única unidade de tradução, um arquivo só com o seu `.c` e todas as declarações que ele usa. `gcc -E` para aqui."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo estágio é o `cc1`, o compilador de C propriamente dito. Ele lê a unidade de tradução, monta a árvore sintática, confere tipos, gera uma representação intermediária, otimiza e desce até o assembly da arquitetura. `gcc -S` para aqui e deixa um `.s` legível. Nos livros esse estágio aparece como dois, análise e síntese; no GCC moderno ele cabe num binário só, e o `gcc -E` continua mostrando o mesmo estágio, com o pré-processador rodando dentro do `cc1`."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Compilerphasen.gif/500px-Compilerphasen.gif",
+      "alt": "Diagrama das fases de um compilador, com a análise à esquerda e a síntese à direita",
+      "caption": "O diagrama clássico das fases: à esquerda a análise (léxica, sintática, semântica), à direita a síntese (código intermediário, otimização, geração). Os rótulos estão em alemão porque o desenho vem de um livro alemão; a forma é a mesma que o `cc1` percorre.",
+      "credit": "Humbrie, fases de um compilador, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Compilerphasen.gif"
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro estágio é o `as`, o montador. Ele traduz cada instrução de assembly para bytes e escreve um [arquivo objeto](https://pt.wikipedia.org/wiki/Arquivo_objeto): um `.o` com código, dados e uma tabela de símbolos onde `T` é o que ele define e `U` é o que ele chama e não define. `gcc -c` para aqui, e é por isso que um projeto com cem arquivos compila em paralelo: cada `.o` é independente."
+    },
+    {
+      "type": "paragraph",
+      "text": "O quarto estágio é o [ligador](https://pt.wikipedia.org/wiki/Ligador), chamado pelo `collect2` com uma lista de objetos e bibliotecas. Ele junta os `.o`, resolve cada `U` contra algum `T` ou contra a libc, acrescenta os arquivos de partida do C (`crt1.o`, `crti.o`) e escreve o executável ELF com o carregador dinâmico no cabeçalho. É aqui que nasce o `undefined reference`, muito depois de o código ter passado por todos os outros três sem uma reclamação."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1952",
+          "title": "A-0, o primeiro compilador",
+          "text": "Grace Hopper publica um programa que traduz notação matemática para código de máquina, e a palavra compilador passa a significar alguma coisa."
+        },
+        {
+          "year": "1973",
+          "title": "C e o compilador de C nascem juntos",
+          "text": "Ritchie escreve a linguagem e o compilador para o PDP-11 ao mesmo tempo, o que mantém o C pequeno o bastante para ser reimplementado."
+        },
+        {
+          "year": "1987",
+          "title": "GCC 1.0, compilador livre e auto-hospedado",
+          "text": "Stallman publica um compilador que compila a si mesmo e vem com o código, devolvendo ao usuário o direito de consertar o próprio tradutor."
+        },
+        {
+          "year": "1999",
+          "title": "EGCS vira GCC, e o nome vira coleção",
+          "text": "As duas árvores se juntam depois de dois anos de racha, e o projeto passa a se chamar GNU Compiler Collection por causa dos front ends novos."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: as flags que pagam o aluguel"
+    },
+    {
+      "type": "paragraph",
+      "text": "`-E`, `-S` e `-c` são a mesma pergunta feita em três profundidades: até onde eu quero ir? Para ver o que o pré-processador fez, `gcc -E prog.c | less`. Para ler o assembly, `gcc -S prog.c`. Para parar no objeto, `gcc -c prog.c`. Para guardar tudo de uma vez, `gcc --save-temps prog.c`, que deixa `prog.i`, `prog.s` e `prog.o` ao lado do fonte, e é a forma mais rápida de descobrir o que uma flag fez."
+    },
+    {
+      "type": "paragraph",
+      "text": "O código abaixo é a menor unidade de tradução que ainda ensina alguma coisa: uma macro, uma função e uma chamada. Compile com `gcc -E` e você vê a macro desaparecer; compile com `-S` e você vê a função virar quatro instruções; compile com `-c` e sobra um `.o` com dois símbolos definidos e um pedido de `printf`."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n#define DOBRO(x) ((x) * 2)\n\nint dobro(int x) {\n    return x * 2;\n}\n\nint main(void) {\n    printf(\"%d %d\\n\", DOBRO(4), dobro(4));\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "As flags de aviso são a parte que mais muda a vida. `-Wall` não quer dizer todos os avisos, quer dizer o conjunto que o GCC considera seguro para todo mundo; `-Wextra` acrescenta os que pegam código legítimo de vez em quando. O exemplo abaixo é real, e mostra o aviso que mais aparece em código de aluno: comparar `int` com `unsigned int` dentro de um `for`."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\nint main(void) {\n    int total = 0;\n    unsigned int n = 3;\n    for (int i = 0; i < n; i++) {\n        total += i;\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}\n"
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "$ gcc -Wall -Wextra -std=c11 aviso.c -o aviso\naviso.c: In function ‘main’:\naviso.c:6:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]\n    6 |     for (int i = 0; i < n; i++) {\n      |                       ^\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rodando esse arquivo com `-Wall -Wextra`, o GCC devolve três linhas e uma seta. A linha aponta a coluna onde o tipo começa a divergir, e a tag entre colchetes é o nome do aviso, que é o que você usa para procurar a página dele na documentação."
+    },
+    {
+      "type": "paragraph",
+      "text": "`-g` acrescenta informação de depuração (o formato DWARF, com nomes de variáveis e números de linha) e não muda o código gerado. `-O0` desliga otimização, `-O1` faz o básico, `-O2` é o padrão de quem distribui software e `-O3` troca tamanho por velocidade em laços. A combinação que você quer enquanto depura é `-O0 -g`; a que você quer medindo é `-O2 -g`, e a segunda vai te mostrar variáveis que o otimizador apagou."
+    },
+    {
+      "type": "paragraph",
+      "text": "`-Werror` transforma aviso em erro e é ótimo no seu projeto e péssimo no projeto dos outros, porque cada versão nova do compilador ganha avisos novos. `-std=c11` fixa o dialeto, `-I` acrescenta diretório de cabeçalhos, `-L` acrescenta diretório de bibliotecas e `-l` pede uma biblioteca pelo nome. `-Wl,` passa o resto direto para o ligador, que é como se escreve `-Wl,-rpath` sem sair do driver."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: antes do ligador, do make e do gdb"
+    },
+    {
+      "type": "paragraph",
+      "text": "O próximo bloco abre o quarto estágio por dentro: símbolos, relocação, o que o ELF guarda e o que o carregador faz com ele. Este bloco para de propósito na porta do ligador, porque o assunto de lá é o formato do arquivo, e o de cá é quem produz cada arquivo. O `as` também tem bloco próprio, e a diferença entre montar e compilar fica clara quando você olha o `.s` que o `cc1` deixou."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda aplicação é compilar em partes. `gcc -c` por arquivo mais um `make` que só reconstrói o que mudou é o que faz um projeto de mil arquivos recompilar em vinte segundos. Sem `-c` não existe compilação incremental: o driver refaria tudo do zero a cada mudança de vírgula."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira aplicação é a depuração. `-g` gera a tabela que o gdb usa para traduzir endereço em linha e em nome de variável. Sem `-g`, o gdb mostra endereços e desmonta o assembly; com `-g` e `-O0`, ele mostra exatamente a linha que você escreveu, o que é a diferença entre depurar e adivinhar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta aplicação é a reprodutibilidade. O mesmo `-O2` em versões diferentes do GCC pode gerar código diferente, e o mesmo programa pode passar num teste e falhar no servidor por causa disso. Fixar a versão do compilador no CI, ou pelo menos registrar a saída de `gcc --version` no relatório de build, é o mínimo para descobrir depois o que mudou. `__STDC_VERSION__` responde no código qual dialeto foi aceito."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre compilar"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quase todo mal-entendido com o GCC cabe numa destas quatro frases, e as quatro custam horas de depuração quando ninguém as desmonta."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"O `-O2` apagou a minha variável\". Ele não apagou, ele guardou o valor num registrador e não teve mais onde te mostrar. Para ver o valor, compile com `-O0 -g` ou marque a variável como `volatile`, que é a promessa de que ela muda fora do fluxo do programa.",
+        "\"`undefined reference` é erro de sintaxe\". Não é: o compilador aceitou todos os arquivos e o ligador é que não achou o símbolo. Confira se o `.o` foi passado na linha, se a biblioteca vem depois de quem usa e se a função não ficou `static` sem querer.",
+        "\"`-Wall` mostra todos os avisos\". Mostra um conjunto conservador escolhido para não incomodar. `-Wextra`, `-Wshadow` e `-Wconversion` pegam coisas que o `-Wall` deixa passar de propósito.",
+        "\"O Ubuntu tem um GCC só\". O `gcc` do PATH costuma ser um link para `gcc-13` ou `gcc-14`, e o sistema pode ter quatro versões instaladas. `gcc --version` e `readlink -f $(which gcc)` respondem qual delas está atendendo."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é de método: quando o compilador reclamar, primeiro identifique o estágio pela forma da mensagem, depois escolha a flag de parada que isola o arquivo, e só então mexa no código. A ordem inversa, mexer no código antes de saber quem reclamou, é a que produz as tardes perdidas."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o driver em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa seis funções. `parseGccArgs` separa flags, decide até onde a corrente vai e calcula o nome do arquivo de saída, do mesmo jeito que o driver de verdade. `parseDiagnostic` lê uma linha de erro e devolve arquivo, linha, coluna, gravidade e, o mais importante, qual dos quatro programas reclamou."
+    },
+    {
+      "type": "paragraph",
+      "text": "`preprocessar` mostra o primeiro estágio numa versão honesta: tira as diretivas, guarda os nomes dos `#include` e das macros e devolve o texto que sobra. `simbolos` imita o `nm`: encontra as funções definidas e as chamadas que não estão definidas ali, que são os `T` e os `U` do arquivo objeto."
+    },
+    {
+      "type": "paragraph",
+      "text": "`ligar` é o quarto estágio em vinte linhas: junta os `T` de todos os objetos, desconta a libc, que entra sempre, e cobra cada `U`. O que sobrar é exatamente a lista que o `ld` imprimiria. `pipeline` amarra tudo e devolve os artefatos de cada estágio, parando onde as flags mandarem."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece por `parseGccArgs(['-c', 'prog.c'])` e confira que o plano tem três estágios e saída `prog.o`. Depois rode `pipeline` com um `main.c` que chama uma função que não existe e veja o `ld` cobrar o símbolo. Termine com `parseDiagnostic` sobre uma mensagem de erro de verdade e repare que a mesma frase muda de dono conforme o estágio."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "driver",
+          "text": "O programa `gcc` propriamente dito. Ele não compila: lê a linha de comando, escolhe quais dos quatro programas rodar e repassa os argumentos."
+        },
+        {
+          "term": "pré-processador",
+          "text": "Primeiro estágio, o que entende linhas com `#`. Expande `#include` e `#define` e entrega uma única unidade de tradução para o compilador."
+        },
+        {
+          "term": "unidade de tradução",
+          "text": "O `.c` somado a todos os cabeçalhos que ele inclui, já sem diretivas. É a entrada do `cc1` e a unidade que o compilador enxerga de uma vez."
+        },
+        {
+          "term": "arquivo objeto",
+          "text": "O `.o` que o montador escreve: código, dados e uma tabela de símbolos com o que ele define (`T`) e o que ele deve (`U`)."
+        },
+        {
+          "term": "ligador",
+          "text": "O `ld`, chamado pelo `collect2`. Junta objetos, resolve símbolos, acrescenta os arquivos de partida do C e a libc, e escreve o ELF executável."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Grace Hopper",
+          "years": "1906-1992",
+          "role": "Primeiro compilador da história",
+          "text": "Escreveu o A-0 em 1952, que traduzia notação matemática para código de máquina. A palavra compilador nasceu com ela, e a ideia de que o programador não precisa escrever o que a máquina entende."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Criador do C e do primeiro compilador de C",
+          "text": "Escreveu a linguagem e o compilador para o PDP-11 em 1973, um dependendo do outro. O C ficou com as construções que aquele compilador conseguia traduzir bem."
+        },
+        {
+          "name": "Richard Stallman",
+          "years": "n. 1953",
+          "role": "Autor do GCC 1.0",
+          "text": "Publicou o compilador em 1987 com o código junto, auto-hospedado, dentro do projeto GNU. A ideia central não era a técnica, era o direito de consertar."
+        },
+        {
+          "name": "Alfred Aho",
+          "years": "n. 1941",
+          "role": "Deu nome às fases do compilador",
+          "text": "Coescreveu o livro que separou análise e síntese em fases com nome, em 1986. É a divisão que o `cc1` executa por dentro, mesmo que hoje tudo caiba num binário."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Como funciona um compilador: seguindo uma linha de código até virar bytes",
+      "youtubeId": "1TUr7uHCrbw"
+    },
+    {
+      "type": "callout",
+      "title": "A conta que fecha",
+      "text": "Um comando, quatro programas: `cc1 -E` (ou o `cpp` clássico), `cc1`, `as` e `ld`. Quando o erro aparecer, leia a forma da mensagem antes do conteúdo: `arquivo:linha:coluna` é o `cc1`, `as: Error` é o montador, `undefined reference` é o ligador. Essa ordem de leitura economiza mais tempo do que qualquer flag nova."
+    }
+  ],
+  "mini-shell-em-c": [
+    {
+      "type": "lede",
+      "text": "Todo comando que você digita passa por um programa que lê a linha, decide o que roda ali dentro, cria um filho para o resto e espera ele terminar. Esse programa é o shell, e ele cabe em pouco mais de cem linhas de C. Escrever o seu é o projeto que fecha a bancada: fork, exec, wait, pipe e descritor de arquivo deixam de ser palavras e viram o desenho de `ls | wc -l`."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: programas que não sabiam conversar",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: laço, parser, builtin, fork e exec",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: o par fork e exec em vinte linhas",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: o programa que inicia programas",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: de 1969 a 1989, o programa que virou a interface"
+    },
+    {
+      "type": "paragraph",
+      "text": "O Unix nasceu em 1969 e, com ele, uma ideia simples: o sistema é um conjunto de programas pequenos, cada um fazendo uma coisa. Para essa ideia funcionar era preciso um programa que chamasse os outros. O primeiro foi o [shell](https://pt.wikipedia.org/wiki/Shell_(computa%C3%A7%C3%A3o)) de Ken Thompson, que no Unix da sexta edição, em 1975, já fazia o essencial: lia uma linha, separava palavras, criava um processo filho e esperava."
+    },
+    {
+      "type": "paragraph",
+      "text": "O salto veio com o [pipe](https://pt.wikipedia.org/wiki/Encadeamento_(Unix)), em 1973. Doug McIlroy tinha a ideia de ligar a saída de um programa na entrada de outro desde 1964, e a implementação no Unix foi de Ken Thompson. Com o `|` na sintaxe, encadear deixou de exigir arquivo intermediário e virou uma frase: `ls | wc -l`."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1979 o Unix da sétima edição trouxe o shell de Stephen Bourne, o `sh`, com variáveis, funções e o código de saída em `$?`. É o ancestral direto do que você usa: o POSIX padronizou esse shell, e o [bash](https://pt.wikipedia.org/wiki/Bash) de Brian Fox, de 1989, é uma reimplementação livre que acrescentou histórico, edição de linha e `[[ ]]`."
+    },
+    {
+      "type": "paragraph",
+      "text": "A peça que faz tudo funcionar é o par [fork](https://pt.wikipedia.org/wiki/Fork) e exec. O `fork` copia o processo inteiro, incluindo a memória e os descritores abertos; o `exec` joga fora a imagem copiada e coloca outra no lugar. O shell é o pai que continua vivo depois do `exec` do filho, e é por isso que ele consegue ler o próximo comando."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o laço, o parser e quem roda onde"
+    },
+    {
+      "type": "paragraph",
+      "text": "O shell é um REPL: read, eval, print, loop. Lê uma linha com `getline`, avalia chamando os outros estágios, imprime o que o comando imprimiu e volta a ler. Quando o `read` devolve fim de arquivo (Ctrl-D no terminal), o laço acaba. O laço inteiro do programa deste bloco tem quinze linhas."
+    },
+    {
+      "type": "paragraph",
+      "text": "O parser é a parte chata e a que mais quebra. Ele precisa respeitar aspas, porque `echo \"a b\"` tem dois argumentos e `echo a b` tem três; precisa reconhecer `|` fora de aspas; e precisa separar o `>` do nome do arquivo, porque o redirecionamento não é argumento do programa, é instrução para o shell. O truque do C é tokenizar no lugar: trocar os espaços por `\\0` e guardar ponteiros para dentro da própria linha."
+    },
+    {
+      "type": "paragraph",
+      "text": "Alguns comandos não podem ser filhos. `cd` é o exemplo perfeito: o `chdir` muda o diretório do processo que o chama, e um filho que muda de diretório morre com ele. O mesmo vale para `exit`, `export`, `umask` e `jobs`. Esses são os builtins, comandos que rodam no processo do shell porque o efeito precisa sobreviver ao comando."
+    },
+    {
+      "type": "paragraph",
+      "text": "Para o resto, o shell cria um filho com `fork` e chama `execvp` nele. O `execvp` procura o programa no PATH, monta o `argv` e substitui a imagem do processo; se der certo, ele não volta nunca. Se falhar, volta com -1 e o shell precisa imprimir o motivo com `perror` e sair com 127, que é o código de comando não encontrado."
+    },
+    {
+      "type": "paragraph",
+      "text": "O pai espera com `waitpid`. Ele espera o filho terminar, colhe o código de saída e guarda em `$?`. Enquanto o pai não colhe, o filho que já morreu fica como zumbi na tabela de processos, ocupando uma entrada. Num shell de brinquedo isso não aparece; num servidor que esquece o `waitpid`, aparece como vazamento."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1969",
+          "title": "Unix começa, e o shell vem junto",
+          "text": "Ken Thompson e Dennis Ritchie começam o sistema em Murray Hill e precisam de um programa que chame os outros, porque tudo é programa pequeno."
+        },
+        {
+          "year": "1973",
+          "title": "O pipe entra na sintaxe",
+          "text": "McIlroy tinha a ideia desde 1964 e Thompson a implementa no Unix: a saída de um programa passa a poder ser a entrada de outro, sem arquivo no meio."
+        },
+        {
+          "year": "1979",
+          "title": "O sh de Bourne e o código de saída",
+          "text": "A sétima edição do Unix traz variáveis, funções e `$?`, e o shell passa a ser uma linguagem, não só um lançador de programas."
+        },
+        {
+          "year": "1989",
+          "title": "Bash 1.0, o shell livre",
+          "text": "Brian Fox publica a reimplementação do sh para o projeto GNU, com histórico, edição de linha e as extensões que hoje todo mundo digita sem pensar."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o par fork e exec em vinte linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes do shell inteiro, o núcleo. O programa abaixo faz exatamente o que o shell faz com um comando externo: cria o filho, e no filho chama `execlp` para virar outro programa. O pai espera e traduz o `status` bruto em código de saída com `WEXITSTATUS`."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/C_Shell_running_on_SUA.png/500px-C_Shell_running_on_SUA.png",
+      "alt": "Janela do C Shell com o comando `ps -ef | head -13` e a tabela de processos com PID e PPID",
+      "caption": "Um shell de verdade em 2010, num subsistema de Unix: o comando digitado é `ps -ef | head -13`, um pipe que corta a tabela de processos nas primeiras linhas. É o desenho do bloco inteiro numa linha de terminal.",
+      "credit": "Microsoft, sessão do C Shell no SUA com a tabela de processos, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:C_Shell_running_on_SUA.png"
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <sys/wait.h>\n#include <unistd.h>\n\nint main(void) {\n    pid_t pid = fork();\n    if (pid == 0) {\n        execlp(\"ls\", \"ls\", \"-1\", (char *)NULL);\n        perror(\"ls\");\n        _exit(127);\n    }\n    int status = 0;\n    waitpid(pid, &status, 0);\n    if (WIFEXITED(status)) {\n        printf(\"filho saiu com %d\\n\", WEXITSTATUS(status));\n    }\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Compile com `gcc -Wall -Wextra -std=c11 filho.c -o filho`. O `#define _POSIX_C_SOURCE 200809L` não é enfeite: com `-std=c11` puro, o `fork` e o `execlp` não são declarados, porque são POSIX e não C. Sem a macro, o compilador reclama de declaração implícita, e a declaração implícita é o aviso que mais esconde bug de ponteiro."
+    },
+    {
+      "type": "paragraph",
+      "text": "O `_exit` depois do `perror` também é escolha: `exit` roda os handlers registrados com `atexit` e descarrega buffers herdados do pai. Num filho que acabou de falhar no `exec`, isso pode duplicar a saída que o pai já tinha no buffer. `_exit` termina na hora, sem cerimônia."
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode `./filho` e depois `strace -f -e trace=clone,execve,wait4 ./filho` se quiser ver as três chamadas. Ver `clone` (o fork no Linux moderno), `execve` e `wait4` na mesma execução é o que transforma a explicação em memória."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o programa que inicia programas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este é o projeto que fecha a bancada porque ele usa tudo o que veio antes. O terminal e o PATH explicam por que `ls` funciona sem você dizer `/bin/ls`. O processo explica por que o shell continua vivo. O sistema de arquivos explica o `>` e o `|`. E o código de saída explica por que `make` para no primeiro erro."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda razão é o depurador. Um shell é o programa perfeito para aprender `gdb`: ele tem laço, tem `fork` e tem filho. `set follow-fork-mode child` no gdb faz o depurador seguir o filho em vez do pai, e é assim que se descobre que o `execvp` estava recebendo um `argv` com ponteiro para memória já liberada."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o `strace`. Quase todo bug de shell é uma chamada de sistema com argumento errado: `dup2` no descritor errado, `open` sem `O_CREAT`, `waitpid` no pid errado. O `strace` mostra a chamada e o retorno, e o erro aparece na linha antes de você abrir o código."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é a comparação com o shell de verdade. Depois de escrever o seu, rode `bash -c 'ls | wc -l'` e compare: o bash tem `job control`, tem expansão de glob, tem `$?` e tem `set -e`. Cada diferença é um bloco de estudo, e nenhuma delas muda o desenho do laço."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro armadilhas de quem escreve shell"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todas as quatro aparecem no primeiro dia de quem tenta, e todas as quatro custam mais tempo do que o programa inteiro levou para ser escrito."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Rodar `cd` no filho. O `chdir` funciona, e o filho muda de diretório de verdade; o problema é que ele morre logo depois. O diretório do shell não mudou, e o comando seguinte roda no lugar antigo. `cd` é builtin.",
+        "Deixar o pipe aberto. Se o pai não fechar a ponta de escrita, o `wc` nunca vê fim de arquivo e o `waitpid` trava para sempre. Regra prática: feche tudo o que você não vai usar, nos dois lados, logo depois do `fork`.",
+        "Achar que o `execvp` volta. Ele só volta quando falha, e quando falha o filho continua vivo com a imagem do shell. Sem `perror` e sem `_exit(127)`, você vê o prompt aparecer duas vezes e não entende por quê.",
+        "Ignorar o `SIGINT`. Um Ctrl-C manda o sinal para o grupo de processos inteiro, e o shell de brinquedo morre junto com o filho. O shell de verdade ignora o sinal no pai e deixa o filho receber."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é de disciplina: cada descritor aberto precisa de um dono, cada filho precisa de um `waitpid`, e cada falha precisa de uma mensagem. O shell é pequeno, mas não perdoa descuido de recurso."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o shell inteiro, em cento e cinquenta linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo é completo e compila com `gcc -Wall -Wextra -std=c11 mini.c -o msh`, sem um aviso. Ele tem quatro partes: `tokenizar` corta a linha em comandos e argumentos, `builtin` trata `cd` e `exit`, `redirecionar` aplica o `>`, e `executar` monta a corrente de pipes e colhe os filhos."
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare na ordem das operações dentro do filho: primeiro `dup2` da entrada, depois `dup2` da saída, depois o redirecionamento, e só então o `execvp`. Cada `dup2` sobrescreve um descritor padrão, e a ordem importa quando o mesmo processo tem pipe e `>` ao mesmo tempo."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <fcntl.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/wait.h>\n#include <unistd.h>\n\n#define MAX_ARGS 16\n#define MAX_CMDS 4\n\ntypedef struct {\n    char *argv[MAX_ARGS];\n    char *saida;\n} comando;\n\n/* Quebra a linha em comandos e argumentos, no lugar: a linha vira uma\n   sequencia de strings terminadas em NUL, e argv aponta para dentro dela. */\nstatic int tokenizar(char *linha, comando *cmds) {\n    int n = 0, argc = 0;\n    char *p = strchr(linha, '\\n');\n    if (p != NULL) *p = '\\0';\n    p = linha;\n    cmds[0].argv[0] = NULL;\n    cmds[0].saida = NULL;\n    for (;;) {\n        while (*p == ' ' || *p == '\\t') p++;\n        if (*p == '\\0') break;\n        if (*p == '|') {\n            cmds[n].argv[argc] = NULL;\n            if (++n >= MAX_CMDS) return -1;\n            cmds[n].argv[0] = NULL;\n            cmds[n].saida = NULL;\n            argc = 0;\n            p++;\n            continue;\n        }\n        if (*p == '>') {\n            p++;\n            while (*p == ' ') p++;\n            cmds[n].saida = p;\n            while (*p != '\\0' && *p != ' ' && *p != '|') p++;\n            if (*p != '\\0') *p++ = '\\0';\n            continue;\n        }\n        char aspas = (*p == '\"' || *p == '\\'') ? *p++ : 0;\n        cmds[n].argv[argc++] = p;\n        while (*p != '\\0' && (aspas ? *p != aspas : (*p != ' ' && *p != '|' && *p != '>'))) p++;\n        if (*p != '\\0') *p++ = '\\0';\n        if (argc >= MAX_ARGS - 1) return -1;\n    }\n    cmds[n].argv[argc] = NULL;\n    return n + 1;\n}\n\n/* Builtins rodam no proprio shell: um cd no filho mudaria o diretorio do\n   filho e morreria com ele. Devolve -1 quando o comando nao e builtin. */\nstatic int builtin(comando *c) {\n    if (strcmp(c->argv[0], \"cd\") == 0) {\n        const char *destino = c->argv[1] != NULL ? c->argv[1] : getenv(\"HOME\");\n        if (chdir(destino) != 0) {\n            perror(\"cd\");\n            return 1;\n        }\n        return 0;\n    }\n    if (strcmp(c->argv[0], \"exit\") == 0) {\n        return c->argv[1] != NULL ? atoi(c->argv[1]) : 0;\n    }\n    return -1;\n}\n\nstatic void redirecionar(comando *c) {\n    if (c->saida == NULL) return;\n    int fd = open(c->saida, O_WRONLY | O_CREAT | O_TRUNC, 0644);\n    if (fd < 0) {\n        perror(c->saida);\n        _exit(1);\n    }\n    dup2(fd, STDOUT_FILENO);\n    close(fd);\n}\n\nstatic int executar(comando *cmds, int n, int *codigo) {\n    int anterior = -1;\n    pid_t ultimo = -1;\n    for (int i = 0; i < n; i++) {\n        int atual[2] = {-1, -1};\n        if (i < n - 1 && pipe(atual) != 0) {\n            perror(\"pipe\");\n            return 1;\n        }\n        pid_t pid = fork();\n        if (pid < 0) {\n            perror(\"fork\");\n            return 1;\n        }\n        if (pid == 0) {\n            if (anterior >= 0) {\n                dup2(anterior, STDIN_FILENO);\n                close(anterior);\n            }\n            if (i < n - 1) {\n                close(atual[0]);\n                dup2(atual[1], STDOUT_FILENO);\n                close(atual[1]);\n            }\n            redirecionar(&cmds[i]);\n            execvp(cmds[i].argv[0], cmds[i].argv);\n            perror(cmds[i].argv[0]);\n            _exit(127);\n        }\n        if (anterior >= 0) close(anterior);\n        if (i < n - 1) {\n            close(atual[1]);\n            anterior = atual[0];\n        }\n        ultimo = pid;\n    }\n    int status = 0;\n    for (int i = 0; i < n; i++) {\n        pid_t colhido = waitpid(-1, &status, 0);\n        if (colhido == ultimo && WIFEXITED(status)) *codigo = WEXITSTATUS(status);\n    }\n    return 0;\n}\n\nint main(void) {\n    char *linha = NULL;\n    size_t tamanho = 0;\n    int codigo = 0;\n    for (;;) {\n        printf(\"msh> \");\n        fflush(stdout);\n        if (getline(&linha, &tamanho, stdin) < 0) break;\n        comando cmds[MAX_CMDS];\n        int n = tokenizar(linha, cmds);\n        if (n <= 0 || cmds[0].argv[0] == NULL) continue;\n        int saida = builtin(&cmds[0]);\n        if (saida >= 0) {\n            codigo = saida;\n            if (strcmp(cmds[0].argv[0], \"exit\") == 0) break;\n            continue;\n        }\n        if (executar(cmds, n, &codigo) != 0) codigo = 1;\n    }\n    free(linha);\n    return codigo;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A sessão abaixo é a saída real do programa. Note que o `pwd` depois do `cd /usr` imprime `/usr`: isso só acontece porque o `cd` rodou no pai. Se ele tivesse rodado no filho, o `pwd` diria `/home/aluno` e o bug pareceria do `pwd`."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "$ ./msh\nmsh> echo ola mundo\nola mundo\nmsh> ls | wc -l\n2\nmsh> echo dentro > saida.txt\nmsh> cat saida.txt\ndentro\nmsh> cd /usr\nmsh> pwd\n/usr\nmsh> naoexiste\nnaoexiste: No such file or directory\nmsh> exit 3\n$ echo $?\n3\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground do bloco é a mesma arquitetura em JavaScript: `parseShellLine` faz o papel de `tokenizar`, `runMiniShell` faz o de `executar`, e o estado carrega um sistema de arquivos falso, um `cwd`, um `HOME` e uma tabela de processos com pid, comando e código. Rode `ls | wc -l` no playground e compare a saída com a do `msh` acima."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "REPL",
+          "text": "O laço read, eval, print, loop. O shell lê uma linha, avalia, imprime o resultado e volta a ler até o fim de arquivo."
+        },
+        {
+          "term": "builtin",
+          "text": "Comando que roda no processo do shell, como `cd` e `exit`. Existe porque o efeito precisa sobreviver ao comando, e um filho morre no fim."
+        },
+        {
+          "term": "fork",
+          "text": "Chamada que copia o processo: memória, descritores e tudo. O filho recebe 0, o pai recebe o pid do filho, e os dois continuam do mesmo ponto."
+        },
+        {
+          "term": "execvp",
+          "text": "Chamada que troca a imagem do processo por outro programa, procurando o nome no PATH. Se der certo não volta; se falhar, devolve -1."
+        },
+        {
+          "term": "waitpid",
+          "text": "Chamada com que o pai espera o filho terminar e colhe o código de saída. Sem ela, o filho morto fica como zumbi na tabela."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Ken Thompson",
+          "years": "n. 1943",
+          "role": "Escreveu o primeiro shell do Unix",
+          "text": "O sh da sexta edição, de 1975, já tinha o laço, o fork e o exec. É o desenho que todo shell posterior copiou, com mais sintaxe em volta."
+        },
+        {
+          "name": "Doug McIlroy",
+          "years": "n. 1932",
+          "role": "Teve a ideia do pipe",
+          "text": "Propôs ligar a saída de um programa na entrada de outro em 1964 e viu a ideia virar sintaxe no Unix em 1973, mudando o jeito de compor ferramentas."
+        },
+        {
+          "name": "Stephen Bourne",
+          "years": "n. 1944",
+          "role": "Autor do sh do Unix V7",
+          "text": "Trouxe variáveis, funções e o código de saída em `$?` em 1979. O POSIX padronizou esse shell, e é ele que o bash reimplementa."
+        },
+        {
+          "name": "Brian Fox",
+          "years": "n. 1959",
+          "role": "Autor do bash",
+          "text": "Publicou o Bourne Again Shell em 1989 para o projeto GNU, com histórico e edição de linha, e ele virou o shell padrão de quase toda distribuição Linux."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Sistemas Operacionais - Shell",
+      "youtubeId": "DXhoeLcXqY4"
+    },
+    {
+      "type": "callout",
+      "title": "O desenho de `ls | wc -l`",
+      "text": "Três processos e dois descritores: o shell cria um pipe, faz fork duas vezes, e cada filho troca uma ponta por 0 ou 1 com `dup2` antes do `exec`. O pai fecha as duas pontas e espera duas vezes. Se você consegue desenhar isso de memória, escreveu o shell de verdade."
     }
   ]
 }

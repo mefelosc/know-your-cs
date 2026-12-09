@@ -32,7 +32,7 @@ function doneState(ids: string[]): ProgressState {
   return { quizBest, selfCheck: {}, viewed };
 }
 
-describe('field layer (29 campos ativos, B23 da v3)', () => {
+describe('field layer (29 campos ativos, B25 da v3)', () => {
   // B0 entrega o esqueleto: alguns campos nascem pequenos e crescem na Fase B.
   // Exceção declarada (blueprint §6): o campo-mapa é UM bloco por definição.
   // `c-e-unix` saiu da lista em B22–B23, quando fechou os doze blocos de C.
@@ -48,7 +48,7 @@ describe('field layer (29 campos ativos, B23 da v3)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(flat.length).toBe(297);
+    expect(flat.length).toBe(303);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {
@@ -139,6 +139,17 @@ describe('field layer (29 campos ativos, B23 da v3)', () => {
     ]);
     expect(isFieldOpen(contar, counts, 'logica-e-informacao')).toBe(true);
     expect(isFieldOpen(contar, counts, 'mapa-do-predio')).toBe(false);
+  });
+
+  it('bancada cobre os onze blocos da bancada real, do terminal ao mini-shell', () => {
+    const ids = [
+      'terminal-e-shell', 'tty-e-historia-do-terminal', 'path-e-ambiente',
+      'editor-de-texto', 'man-e-documentacao', 'gcc-e-o-compilador',
+      'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind',
+      'instalacao-ambiente', 'mini-shell-em-c'
+    ];
+    expect(getField('bancada')!.blockIds).toEqual(ids);
+    expect(blockField('mini-shell-em-c')?.field.id).toBe('bancada');
   });
 
   it('C vem antes de Python: a bancada abre o Campo 10, não a rampa', () => {
