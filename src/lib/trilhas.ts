@@ -44,10 +44,11 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'industria', from: 7, to: 10, pt: { name: 'A indústria do cálculo', tagline: 'O projeto que não ficou pronto, o censo que virou empresa e quem calculava à mão.' }, en: { name: 'The computing industry', tagline: 'The project that was never finished, the census that became a company and the people who computed by hand.' } },
   ],
   'logica-e-informacao': [
-    { id: 'logica', from: 0, to: 2, pt: { name: 'Lógica', tagline: 'Proposições, conectivos e a álgebra que vira circuito.' }, en: { name: 'Logic', tagline: 'Propositions, connectives and the algebra that becomes a circuit.' } },
-    { id: 'representacao', from: 2, to: 5, pt: { name: 'Representação', tagline: 'Códigos, bits e compressão: como o mundo vira algo que a máquina guarda.' }, en: { name: 'Representation', tagline: 'Codes, bits and compression: how the world becomes something a machine stores.' } },
-    { id: 'integridade', from: 5, to: 6, pt: { name: 'Integridade', tagline: 'Paridade e checksum: o bit que denuncia o próprio erro.' }, en: { name: 'Integrity', tagline: 'Parity and checksum: the bit that reports its own error.' } },
-    { id: 'programa', from: 6, to: 8, pt: { name: 'Programa', tagline: 'Do código-fonte ao processo observável, e o pseudocódigo antes da sintaxe.' }, en: { name: 'Programs', tagline: 'From source code to observable process, and pseudocode before syntax.' } },
+    { id: 'logica', from: 0, to: 3, pt: { name: 'Lógica', tagline: 'Proposições, conectivos e a álgebra que vira relé: Shannon traduz a lógica em circuito.' }, en: { name: 'Logic', tagline: 'Propositions, connectives and the algebra that becomes a relay: Shannon translates logic into a circuit.' } },
+    { id: 'representacao', from: 3, to: 7, pt: { name: 'Representação', tagline: 'Códigos, Unicode, bits e o mundo amostrado: como tudo vira algo que a máquina guarda.' }, en: { name: 'Representation', tagline: 'Codes, Unicode, bits and a sampled world: how everything becomes something a machine stores.' } },
+    { id: 'compressao', from: 7, to: 8, pt: { name: 'Compressão', tagline: 'Corrida, frequência e entropia: o piso que nenhum codec atravessa.' }, en: { name: 'Compression', tagline: 'Runs, frequency and entropy: the floor no codec crosses.' } },
+    { id: 'integridade', from: 8, to: 9, pt: { name: 'Integridade', tagline: 'Paridade, checksum e CRC: o bit que denuncia o próprio erro.' }, en: { name: 'Integrity', tagline: 'Parity, checksum and CRC: the bit that reports its own error.' } },
+    { id: 'programa', from: 9, to: 11, pt: { name: 'Programa', tagline: 'Do código-fonte ao processo observável, e o pseudocódigo antes da sintaxe.' }, en: { name: 'Programs', tagline: 'From source code to observable process, and pseudocode before syntax.' } },
   ],
   c1: [
     { id: 'grandezas', from: 0, to: 3, pt: { name: 'Grandezas', tagline: 'Comparar, crescer e resolver: fração, potência e letra.' }, en: { name: 'Magnitudes', tagline: 'Compare, grow and solve: fraction, power and letter.' } },
@@ -61,7 +62,7 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'ferramentas', from: 15, to: 17, pt: { name: 'Álgebra linear e cálculo', tagline: 'Vetores, matrizes e derivadas: as ferramentas do aprendizado de máquina.' }, en: { name: 'Linear algebra and calculus', tagline: 'Vectors, matrices and derivatives: the tools of machine learning.' } },
   ],
   'mapa-do-predio': [
-    { id: 'mapa', from: 0, to: 1, pt: { name: 'O mapa', tagline: 'A máquina inteira numa passada: peças, caminho e vocabulário.' }, en: { name: 'The map', tagline: 'The whole machine in one pass: parts, path and vocabulary.' } },
+    { id: 'mapa', from: 0, to: 1, pt: { name: 'O mapa', tagline: 'Da tecla ao pixel numa passada: dez estações, o dono de cada uma e a promissória que cada Parte paga.' }, en: { name: 'The map', tagline: 'From keypress to pixel in one pass: ten stations, their owners and the IOU each Part pays.' } },
   ],
   'logica-digital': [
     { id: 'fisica', from: 0, to: 2, pt: { name: 'Transistor e sinal', tagline: 'O componente que torna a computação pequena e o contínuo que vira discreto.' }, en: { name: 'Transistor and signal', tagline: 'The component that makes computing small and the continuous that becomes discrete.' } },

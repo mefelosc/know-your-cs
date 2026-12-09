@@ -57,8 +57,8 @@ export interface FieldMeta {
  * B0 (esqueleto): 27 campos e os 250 blocos atuais, com id e corpo intactos.
  * `eletricidade-ao-chip`, `primeira-geracao`, `embarcados-iot`, `mobile` e
  * `computacao-quantica` nascem nos lotes seguintes; até lá `transistor-moore` e
- * `sinais-analogico-digital` ficam no topo de `logica-digital` e `anatomia-do-computador`
- * ocupa `mapa-do-predio` (vira `da-tecla-ao-pixel` em B10, com alias de progresso).
+ * `sinais-analogico-digital` ficam no topo de `logica-digital`; `da-tecla-ao-pixel`
+ * ocupa `mapa-do-predio` desde B10 (o antigo `anatomia-do-computador`).
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -139,15 +139,27 @@ export const FIELDS: FieldMeta[] = [
     papel: 'rampa',
     unlockAfter: ['contar-e-calcular'],
     icon: '🔀',
-    blockIds: ['proposicoes-e-conectivos', 'algebra-booleana', 'numeros-codigos', 'bits-bytes', 'compressao-intro', 'paridade-checksums', 'o-que-e-um-programa', 'pensamento-computacional'],
+    blockIds: [
+      'proposicoes-e-conectivos',
+      'algebra-booleana',
+      'shannon-rele-logica',
+      'numeros-codigos',
+      'unicode-e-texto',
+      'bits-bytes',
+      'bits-de-imagem-e-som',
+      'compressao-intro',
+      'paridade-checksums',
+      'o-que-e-um-programa',
+      'pensamento-computacional'
+    ],
     pt: {
       name: 'Campo 2 — Lógica e informação',
-      tagline: 'Boole e os códigos: como o mundo vira bit, e o bit vira programa.',
+      tagline: 'De Boole a Shannon, do bit ao UTF-8: como o mundo vira informação e a informação vira programa.',
       milestone: '1847 · Boole: a lógica vira cálculo'
     },
     en: {
       name: 'Field 2 — Logic and information',
-      tagline: 'Boole and the codes: how the world becomes a bit, and the bit becomes a program.',
+      tagline: 'From Boole to Shannon, from bit to UTF-8: how the world becomes information and information becomes a program.',
       milestone: '1847 · Boole: logic becomes calculation'
     },
     cover: {
@@ -190,15 +202,15 @@ export const FIELDS: FieldMeta[] = [
     papel: 'rampa',
     unlockAfter: ['logica-e-informacao'],
     icon: '🗺️',
-    blockIds: ['anatomia-do-computador'],
+    blockIds: ['da-tecla-ao-pixel'],
     pt: {
       name: 'Campo 4 — O mapa',
-      tagline: 'A máquina inteira numa passada: peças, caminho e vocabulário antes do porão.',
+      tagline: 'Da tecla ao pixel numa passada: dez estações, o dono de cada uma e as promissórias que as Partes 1 a 6 pagam.',
       milestone: 'Do teclado ao pixel: o prédio inteiro numa passada'
     },
     en: {
       name: 'Field 4 — The map',
-      tagline: 'The whole machine in one pass: parts, path and vocabulary before the basement.',
+      tagline: 'From keypress to pixel in one pass: ten stations, their owners and the IOUs Parts 1 to 6 pay.',
       milestone: 'From keyboard to pixel: the whole building in one pass'
     },
     cover: {

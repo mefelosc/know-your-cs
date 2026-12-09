@@ -5,6 +5,7 @@ import { resetReview } from './review';
 import { resetCelebratedFields } from './celebration';
 import { resetReviewUnlock } from './unlock';
 import { resetTourSeen } from './tour';
+import { migrateBlockKeys, migrateResourceKeys } from './aliases';
 import type { ProgressState } from './types';
 
 const KEY = 'kyc-progress-v2'; // v2: chaves por índice; mudou quando o embed saiu da lista de vídeos (v1 virou legado)
@@ -33,21 +34,29 @@ function withTries(base: ProgressState, tries: Tries): ProgressState {
   return base;
 }
 
+/**
+ * Migração da carga do `kyc-progress-v2`: ignora campos antigos
+ * (diagnosticBest, startedFromZero), mantém só o válido e move blocos
+ * renomeados na v3 (`aliases.ts`): quizBest/selfCheck/tries por id e viewed
+ * por `bloco#índice`. Exportada para o teste cobrir a carga sem navegador.
+ */
+export function migrateProgress(
+  parsed: Partial<ProgressState> & { tries?: Tries }
+): ProgressState {
+  const state: ProgressState = {
+    quizBest: migrateBlockKeys(parsed.quizBest ?? {}),
+    selfCheck: migrateBlockKeys(parsed.selfCheck ?? {}),
+    viewed: migrateResourceKeys(parsed.viewed ?? {})
+  };
+  return withTries(state, migrateBlockKeys(parsed.tries ?? {}));
+}
+
 function load(): ProgressState {
   if (!browser) return empty;
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return empty;
-    const parsed = JSON.parse(raw) as Partial<ProgressState> & { tries?: Tries };
-    // Migração silenciosa: ignora campos antigos (diagnosticBest, startedFromZero)
-    // e chaves de campo com prefixo F (era F0–F21, hoje C0–C21); mantém só o válido.
-    // (quizBest/selfCheck/viewed são por slug de bloco ou `bloco#índice` — estáveis.)
-    const state: ProgressState = {
-      quizBest: parsed.quizBest ?? {},
-      selfCheck: parsed.selfCheck ?? {},
-      viewed: parsed.viewed ?? {}
-    };
-    return withTries(state, parsed.tries ?? {});
+    return migrateProgress(JSON.parse(raw) as Partial<ProgressState> & { tries?: Tries });
   } catch {
     return empty;
   }

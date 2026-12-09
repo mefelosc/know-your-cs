@@ -2,6 +2,7 @@ import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
 import type { QuizQuestion } from './types';
 import { mulberry32, hashSeed } from './quiz';
+import { migrateBlockKeys } from './aliases';
 
 /**
  * Revisão espaçada leve (spec §2.2, sem backend).
@@ -31,7 +32,8 @@ export function migrateReview(raw: unknown): ReviewState {
       out[k] = { due: e.due, intervalDays: Math.floor(e.intervalDays) };
     }
   }
-  return out;
+  // Bloco renomeado na v3: a revisão agendada segue o id novo.
+  return migrateBlockKeys(out);
 }
 
 const KEY = 'kyc-review-v1';

@@ -1,6 +1,7 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
 import type { LevelId } from './curriculum';
+import { migrateBlockKeys, migrateBlockList, migrateResourceKeys } from './aliases';
 
 /**
  * Gamificação (spec §1): XP + níveis + badges + streak. Sem moedas, loja,
@@ -51,12 +52,16 @@ export function migrateGamification(raw: unknown): GamificationState {
     lastActiveDay: typeof p.lastActiveDay === 'string' ? p.lastActiveDay : '',
     badges: Array.isArray(p.badges) ? p.badges.filter((b) => typeof b === 'string') : [],
     blocksCompletedAt:
-      p.blocksCompletedAt ?? (p as unknown as { topicsCompletedAt?: Record<string, string> }).topicsCompletedAt ?? {},
-    quizAttempts: p.quizAttempts ?? {},
-    localesDone: p.localesDone ?? {},
-    cleanFirstTry: Array.isArray(p.cleanFirstTry) ? p.cleanFirstTry : [],
-    viewsAwarded: p.viewsAwarded ?? {},
-    selfcheckAwarded: p.selfcheckAwarded ?? {}
+      migrateBlockKeys(
+        p.blocksCompletedAt ??
+          (p as unknown as { topicsCompletedAt?: Record<string, string> }).topicsCompletedAt ??
+          {}
+      ),
+    quizAttempts: migrateBlockKeys(p.quizAttempts ?? {}),
+    localesDone: migrateBlockKeys(p.localesDone ?? {}),
+    cleanFirstTry: Array.isArray(p.cleanFirstTry) ? migrateBlockList(p.cleanFirstTry) : [],
+    viewsAwarded: migrateResourceKeys(p.viewsAwarded ?? {}),
+    selfcheckAwarded: migrateBlockKeys(p.selfcheckAwarded ?? {})
   };
 }
 

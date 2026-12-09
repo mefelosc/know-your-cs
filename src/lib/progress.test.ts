@@ -14,6 +14,7 @@ import {
   resetProgress,
   progress
 } from '$lib/progress';
+import { migrateProgress, triesOf } from '$lib/progress';
 import { celebratedFields } from '$lib/celebration';
 import { reviewUnlock } from '$lib/unlock';
 import type { ProgressState } from '$lib/types';
@@ -103,5 +104,36 @@ describe('block completion (no locks: order is suggestion)', () => {
     expect(get(progress)).toEqual({ quizBest: {}, selfCheck: {}, viewed: {} });
     expect(get(celebratedFields)).toEqual([]);
     expect(get(reviewUnlock)).toBe(false);
+  });
+
+  it('migra o progresso do bloco renomeado na v3 (anatomia -> da-tecla)', () => {
+    const legacy = {
+      quizBest: { 'anatomia-do-computador': 100 },
+      selfCheck: { 'anatomia-do-computador': 'yes' as const },
+      viewed: { 'anatomia-do-computador#0': true as const, 'anatomia-do-computador#1': true as const },
+      tries: { 'anatomia-do-computador': 3 }
+    };
+    const migrated = migrateProgress(legacy);
+    expect(migrated.quizBest).toEqual({ 'da-tecla-ao-pixel': 100 });
+    expect(migrated.selfCheck).toEqual({ 'da-tecla-ao-pixel': 'yes' });
+    expect(migrated.viewed).toEqual({ 'da-tecla-ao-pixel#0': true, 'da-tecla-ao-pixel#1': true });
+    expect(triesOf(migrated)).toEqual({ 'da-tecla-ao-pixel': 3 });
+    // o id novo já basta para concluir o bloco depois da migração
+    expect(isBlockDone(migrated, 'da-tecla-ao-pixel', 2)).toBe(true);
+    // idempotente: migrar de novo não muda nada
+    expect(migrateProgress(migrated)).toEqual(migrated);
+  });
+
+  it('migração não sobrescreve o id novo nem apaga o que já é canônico', () => {
+    const mixed = {
+      quizBest: { 'anatomia-do-computador': 40, 'da-tecla-ao-pixel': 100 },
+      selfCheck: {},
+      viewed: { 'anatomia-do-computador#0': true as const, 'da-tecla-ao-pixel#0': true as const },
+      tries: { 'anatomia-do-computador': 9 }
+    };
+    const migrated = migrateProgress(mixed);
+    expect(migrated.quizBest).toEqual({ 'da-tecla-ao-pixel': 100 });
+    expect(migrated.viewed).toEqual({ 'da-tecla-ao-pixel#0': true });
+    expect(triesOf(migrated)).toEqual({ 'da-tecla-ao-pixel': 9 });
   });
 });

@@ -27,7 +27,7 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('a Parte 0 da v3 é rampa: aprender (7), contar (10), lógica (8) e o mapa (1)', () => {
+  it('a Parte 0 da v3 é rampa: aprender (7), contar (10), lógica (11) e o mapa (1)', () => {
     const ids = (id: string) => langs.pt.find((a) => a.id === id)!.blocks.map((b) => b.id);
     expect(ids('aprender-a-aprender')).toEqual([
       'por-que-computar', 'como-estudar', 'estudar-com-ia', 'ingles-tecnico',
@@ -39,12 +39,14 @@ describe('curriculum integrity', () => {
       'jacquard-tear', 'babbage-lovelace', 'hollerith-tabulation', 'computadores-humanos'
     ]);
     expect(ids('logica-e-informacao')).toEqual([
-      'proposicoes-e-conectivos', 'algebra-booleana', 'numeros-codigos', 'bits-bytes',
-      'compressao-intro', 'paridade-checksums', 'o-que-e-um-programa', 'pensamento-computacional'
+      'proposicoes-e-conectivos', 'algebra-booleana', 'shannon-rele-logica',
+      'numeros-codigos', 'unicode-e-texto', 'bits-bytes', 'bits-de-imagem-e-som',
+      'compressao-intro', 'paridade-checksums', 'o-que-e-um-programa',
+      'pensamento-computacional'
     ]);
-    expect(ids('mapa-do-predio')).toEqual(['anatomia-do-computador']);
-    for (const id of ['c0', 'c4', 'c4b']) {
-      expect(langs.pt.some((a) => a.id === id), id).toBe(false);
+    expect(ids('mapa-do-predio')).toEqual(['da-tecla-ao-pixel']);
+    for (const id of ['c0', 'c4', 'c4b', 'anatomia-do-computador']) {
+      expect(langs.pt.some((a) => a.id === id) || langs.pt.some((a) => a.blocks.some((b) => b.id === id)), id).toBe(false);
     }
   });
 

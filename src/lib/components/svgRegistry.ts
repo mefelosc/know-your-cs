@@ -15,6 +15,7 @@ import OsiModel from './svg/OsiModel.svelte';
 import StackHeapDiagram from './svg/StackHeapDiagram.svelte';
 import DpTable from './svg/DpTable.svelte';
 import CpuRamIoFlow from './svg/CpuRamIoFlow.svelte';
+import DaTeclaAoPixel from './svg/DaTeclaAoPixel.svelte';
 import BinaryHexUtf8 from './svg/BinaryHexUtf8.svelte';
 import GitThreeAreas from './svg/GitThreeAreas.svelte';
 import BigOCurves from './svg/BigOCurves.svelte';
@@ -91,6 +92,7 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'stack-heap-diagram': StackHeapDiagram,
   'dp-table': DpTable,
   'cpu-ram-io-flow': CpuRamIoFlow,
+  'da-tecla-ao-pixel': DaTeclaAoPixel,
   'binary-hex-utf8': BinaryHexUtf8,
   'git-three-areas': GitThreeAreas,
   'big-o-curves': BigOCurves,
