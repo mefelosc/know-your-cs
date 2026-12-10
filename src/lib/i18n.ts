@@ -352,28 +352,6 @@ const dict = {
   v3_cpu_halted: { pt: 'parou (HALT)', en: 'halted (HALT)' },
   v3_cpu_running: { pt: 'rodando', en: 'running' },
   v3_cpu_first: { pt: 'início', en: 'start' },
-  v3_ai_kicker: { pt: 'Movimento 7 · laboratório com IA', en: 'Movement 7 · AI lab' },
-  v3_ai_goal: { pt: 'Objetivo socrático', en: 'Socratic goal' },
-  v3_ai_prompt: { pt: 'Prompt com o meu contexto', en: 'Prompt with my context' },
-  v3_ai_prompt_show: { pt: 'Ver o prompt montado', en: 'Show the assembled prompt' },
-  v3_ai_prompt_hide: { pt: 'Recolher prompt', en: 'Collapse prompt' },
-  v3_ai_copy: { pt: 'Copiar prompt com meu contexto', en: 'Copy prompt with my context' },
-  v3_ai_copied: { pt: 'Copiado!', en: 'Copied!' },
-  v3_ai_copy_failed: { pt: 'Não deu para copiar: selecione o texto e copie na mão.', en: 'Copy failed: select the text and copy it by hand.' },
-  v3_ai_context: { pt: 'Contexto enviado', en: 'Context sent' },
-  v3_ai_context_blocks: { pt: 'blocos concluídos', en: 'completed blocks' },
-  v3_ai_context_open: { pt: 'promissórias abertas', en: 'open IOUs' },
-  v3_ai_context_none: { pt: 'nenhum bloco concluído ainda', en: 'no completed block yet' },
-  v3_ai_pitfalls: { pt: 'Armadilhas', en: 'Pitfalls' },
-  v3_ai_verify: { pt: 'Como verificar a IA', en: 'How to check the AI' },
-  v3_ai_verify_hint: {
-    pt: 'Rode isto e confira a saída antes de aceitar a resposta.',
-    en: 'Run this and check the output before accepting the answer.'
-  },
-  v3_ai_legacy: {
-    pt: 'Bloco ainda sem laboratório próprio: o prompt usa a pergunta antiga com o seu progresso.',
-    en: 'This block has no lab of its own yet: the prompt uses the old question plus your progress.'
-  },
   v3_predecessor_title: { pt: 'Como era antes', en: 'How it was before' },
   v3_predecessor_before: { pt: 'Antes', en: 'Before' },
   v3_predecessor_pain: { pt: 'A dor', en: 'The pain' },

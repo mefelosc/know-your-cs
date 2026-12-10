@@ -32,7 +32,9 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   pilotos ficam as camadas de conteúdo/funcional, reestilizadas nessa paleta:
   backup JSON (`backup.ts`), Margem Viva (`marginalia.ts` + `MarginaliaPanel`,
   sincronizada com as etapas do verbete), lentes + Mapa Vivo como view
-  secundária de `/campos` (`mapLenses.ts` + `LiveFieldMap`), modos do `AiLab`,
+  secundária de `/campos` (`mapLenses.ts` + `LiveFieldMap`), prompt de IA em
+  uma linha copiável (`AiLab` enxuto — `aiLab.ts` e `LayerMap` removidos
+  em 2026-12-10 a pedido do dono; localização do bloco mora nos chips/Ficha),
   "Rodar no seu PC" do `RebuildHost` e o som tátil (`scrolly.ts`, só alimenta
   o Mapa Vivo). Os tokens `--f-*` desses componentes são mapeados para a
   paleta anterior no fim de `src/app.css` (compatibilidade, não um segundo
@@ -322,7 +324,8 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   `cpuSimRunner.ts`, 1 `regex` via `regexRunner.ts`). Contrato auditado na
   Fase E: todo `starterCode` carrega sem erro de sintaxe/crash e **falha**
   no estado inicial (nada de solução vazada); 2 `cpu-sim` sem starter usam
-  o exemplo da CPU. `AiLab.svelte` e `MathJustInTime.svelte` (matemática
+  o exemplo da CPU. `AiLab.svelte` (prompt de uma linha sobre o tema do bloco,
+  pra copiar pra IA do aluno) e `MathJustInTime.svelte` (matemática
   just-in-time) completam a prática guiada fora do quiz.
 - QuizPlayer emite `finish {score, correct, total, errors}`; caller calcula
   attempts/firstTime via stores.

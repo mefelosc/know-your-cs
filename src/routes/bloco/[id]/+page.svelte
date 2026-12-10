@@ -49,7 +49,6 @@
   import { openLightbox } from '$lib/lightbox';
   import { blockLedger, ledgerTotals } from '$lib/blackboxes';
   import { asOfStatus, kindLabel, layerLabel, layerName } from '$lib/layers';
-  import LayerMap from '$lib/components/LayerMap.svelte';
   import MathJustInTime from '$lib/components/MathJustInTime.svelte';
   import BlackBoxLedger from '$lib/components/BlackBoxLedger.svelte';
   import RebuildHost from '$lib/components/RebuildHost.svelte';
@@ -626,26 +625,7 @@
             <RebuildHost rebuild={v3Full.rebuild} blockId={block.id} locale={$locale} />
           {/if}
 
-          <AiLab
-            aiLab={v3Full?.aiLab ?? null}
-            explainPrompt={block.explainPrompt}
-            blockId={block.id}
-            blockTitle={block.title}
-            part={block.part}
-            locale={$locale}
-          />
-
-          {#if block.layer !== undefined}
-            <LayerMap
-              blockId={block.id}
-              layer={block.layer}
-              kind={block.kind}
-              era={block.era}
-              asOf={block.asOf}
-              requires={block.requires ?? []}
-              locale={$locale}
-            />
-          {/if}
+          <AiLab explainPrompt={block.explainPrompt} blockTitle={block.title} locale={$locale} />
 
           <!-- Separador de ritmo (C3): leitura → aprofundamento externo. -->
           <div class="flex items-center gap-3 px-1" aria-hidden="true">
