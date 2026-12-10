@@ -37,8 +37,14 @@ não prisão (o cadeado é só o de dependências abaixo).
   o Mapa Vivo). Os tokens `--f-*` desses componentes são mapeados para a
   paleta anterior no fim de `src/app.css` (compatibilidade, não um segundo
   design system). **Sem** scrollytelling obrigatório na home (`ScrollyHome`)
-  nem palco canvas no bloco (`BlockScrollyStage`) — removidos; o texto das
-  Partes e os 3 blocos-modelo vivem na home restaurada.
+  nem palco canvas no bloco (`BlockScrollyStage`) — removidos.
+- **Home final enxuta (2026-12-10, pedido do dono)**: hero → Próximo passo
+  (revisão vencida vira CTA condicional ali, sem cartão próprio) → índice
+  editorial das 7 Partes em linhas (número serifado, nome, descrição inteira,
+  totais; % só quando há progresso) → marquee de Visão geral como fecho.
+  Nada de Mesa de Estudo (XP/nível/streak já vivem no header), faixa de
+  Pilotos (blocos-modelo estavam bloqueados pra quem começa; a Margem Viva
+  deles vive nos próprios blocos) nem cartão Breve história duplicando o hero.
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
 ## Regras de conclusão (sem cadeado — não reintroduzir sem pedir)

@@ -8,7 +8,7 @@
   import { onDestroy, tick } from 'svelte';
   import Typewriter from '$lib/components/Typewriter.svelte';
   import FieldMarquee from '$lib/components/FieldMarquee.svelte';
-  import { gamification, levelForXp, todayLocal } from '$lib/gamification';
+  import { todayLocal } from '$lib/gamification';
   import { review, dueBlocks } from '$lib/review';
 
   let showStartModal = false;
@@ -17,7 +17,6 @@
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
-  $: firstId = allIds[0] ?? 'por-que-computar';
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: nextId = allIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
@@ -50,14 +49,12 @@
       ? ['fluência.', 'maestria.', 'autonomia.', 'certeza.', 'clareza.']
       : ['fluency.', 'mastery.', 'autonomy.', 'certainty.', 'clarity.'];
 
-  // Mesa de Estudo (piloto mantido): nível/XP/se streak e revisão vencida,
-  // com dados reais do progresso — o desenho é o da casa anterior.
-  $: lvl = levelForXp($gamification.xp);
-  $: lvlName = $locale === 'pt' ? lvl.pt : lvl.en;
+  // Revisão vencida: a única informação da antiga Mesa de Estudo que merecia
+  // a home — vira CTA dentro do cartão Próximo passo, só quando há o que revisar.
   $: dueIds = dueBlocks($review, todayLocal());
   $: dueTitle = dueIds[0] ? getBlock($locale, dueIds[0])?.block.title ?? dueIds[0] : '';
 
-  // Descrição das 7 Partes (texto do piloto Gemini, agora no cartão da Parte).
+  // Descrição das 7 Partes (texto do piloto Gemini, agora no índice editorial).
   const PART_DESC: { body: { pt: string; en: string }; second: { pt: string; en: string } }[] = [
     {
       body: { pt: 'Antes do computador: estudar, contar, representar informação e mapear o todo.', en: 'Before the computer: studying, counting, representing information and mapping the whole.' },
@@ -89,38 +86,6 @@
     }
   ];
   $: partDesc = PART_DESC.map((d) => ({ body: d.body[$locale], second: d.second[$locale] }));
-
-  // Pilotos interativos (mantidos): os 3 blocos-modelo ao vivo, com a linha
-  // de apresentação do piloto e a margem viva por trás das cortinas.
-  const MODEL_IDS = ['da-tecla-ao-pixel', 'ordenacao-algoritmos', 'so-processos'] as const;
-  const MODEL_LINES: Record<string, { pt: string; en: string }> = {
-    'da-tecla-ao-pixel': {
-      pt: 'A tecla que vira pixel em oito estações, com o palco interativo ligado.',
-      en: 'The keypress that becomes a pixel in eight stations, with the interactive stage on.'
-    },
-    'ordenacao-algoritmos': {
-      pt: 'A corrida entre algoritmos de ordenação, troca a troca, ao vivo.',
-      en: 'The race between sorting algorithms, swap by swap, live.'
-    },
-    'so-processos': {
-      pt: 'O processo por dentro: escalonador, fork e troca de contexto ao vivo.',
-      en: 'The process from the inside: scheduler, fork and context switch, live.'
-    }
-  };
-  $: modelBlocks = MODEL_IDS.map((mid) => {
-    const b = getBlock($locale, mid)?.block;
-    const pos = blockField(mid);
-    const field = pos?.field;
-    return {
-      id: mid,
-      title: b?.title ?? mid,
-      line: MODEL_LINES[mid]?.[$locale] ?? b?.why ?? '',
-      cover: b?.cover?.src ?? `/covers/blocks/${mid}.webp`,
-      fieldLabel: field
-        ? `${partLabel(field.part, $locale)} · ${$locale === 'pt' ? 'Campo' : 'Field'} ${fieldLabel(field, $locale).num} — ${fieldLabel(field, $locale).title}`
-        : ''
-    };
-  });
 
   // Vitrine (B3): cartaz editorial `/covers/blocks/home-hero.webp` (gerado na
   // etapa seguinte); enquanto ele não existe, `on:error` cai para a capa de
@@ -231,7 +196,7 @@
             {$t('how_it_works_short')}
           </button>
           <span class="mono text-[11px] uppercase tracking-[0.15em] opacity-70 tabular-nums">
-            {FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')} · {doneCount}/{allIds.length}
+            {FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')}{#if doneCount > 0} · {doneCount}/{allIds.length}{/if}
           </span>
         </div>
         {#if doneCount > 0 && nextField}
@@ -258,8 +223,20 @@
           {:else}
             <p class="font-semibold text-[15px] leading-snug mt-0.5">{$t('journey_complete')}</p>
           {/if}
+          {#if dueIds.length && dueIds[0]}
+            <p class="mt-1.5 text-xs text-stone-600 dark:text-stone-400">
+              {$locale === 'pt' ? 'Revisão de hoje:' : 'Due for review today:'}
+              <span class="font-semibold text-stone-800 dark:text-stone-200">{dueTitle}</span>
+              {#if dueIds.length > 1}<span class="tabular-nums"> (+{dueIds.length - 1})</span>{/if}
+            </p>
+          {/if}
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          {#if dueIds.length && dueIds[0]}
+            <a href={`/bloco/${dueIds[0]}`} class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-4 py-2.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors">
+              {$locale === 'pt' ? 'Revisar agora' : 'Review now'} →
+            </a>
+          {/if}
           {#if nextId && nextBlock && nextOpen}
             <a href={startHref} class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 transition-opacity">
               {$t('continue_cta')} →
@@ -274,117 +251,43 @@
     </div>
   </section>
 
-  <!-- MESA DE ESTUDO (piloto mantido): nível, ritmo e revisão do dia -->
-  <section class="mt-4" aria-label={$locale === 'pt' ? 'Mesa de estudo' : 'Study desk'}>
-    <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass px-4 py-3 sm:px-5">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div class="min-w-0 flex-1">
-          <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400 sm:text-[11px] sm:tracking-[0.2em]">
-            {$locale === 'pt' ? 'Mesa de estudo' : 'Study desk'}
-          </p>
-          <p class="mono mt-1 text-[12px] tabular-nums text-stone-700 dark:text-stone-300">
-            {doneCount}/{allIds.length} {$t('topics')} · ⚡{$gamification.xp} {$t('header_xp')} · {$t('header_level')} {lvl.level} · {lvlName} · 🔥{$gamification.streak} {$t('header_streak')} · {$locale === 'pt' ? 'Revisão pendente' : 'Review due'} {dueIds.length}
-          </p>
-          {#if dueIds.length && dueIds[0]}
-            <p class="mt-1 text-[12.5px] text-stone-600 dark:text-stone-400">
-              {$locale === 'pt' ? 'Voltou para revisar hoje:' : 'Back for review today:'} <span class="font-semibold text-stone-800 dark:text-stone-200">{dueTitle}</span>
-            </p>
-          {:else}
-            <p class="mt-1 text-[12.5px] text-stone-600 dark:text-stone-400">
-              {$locale === 'pt' ? 'Nenhuma revisão vencida hoje. Conclua um bloco e ele volta aqui em três dias.' : 'No review due today. Finish a block and it comes back here in three days.'}
-            </p>
-          {/if}
-        </div>
-        {#if dueIds.length && dueIds[0]}
-          <a href={`/bloco/${dueIds[0]}`} class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 transition-opacity shrink-0">
-            {$locale === 'pt' ? 'Revisar agora' : 'Review now'} →
-          </a>
-        {/if}
-      </div>
-    </div>
-  </section>
-
   <!-- MAPA DAS 7 PARTES (C2): clique → /campos já filtrado na Parte (hash #part-N). -->
-  <section class="mt-8" aria-label={$t('parts_map_title')}>
+  <section class="mt-12 sm:mt-16" aria-label={$t('parts_map_title')}>
     <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
-      <h2 class="font-bold text-lg sm:text-xl">{$t('parts_map_title')}</h2>
-      <p class="mono text-[11px] text-stone-600 dark:text-stone-400">0 → 6</p>
+      <h2 class="serif font-bold text-2xl sm:text-3xl">{$t('parts_map_title')}</h2>
+      <p class="mono text-[11px] text-stone-500 dark:text-stone-400">00 → 06</p>
     </div>
-    <p class="px-1 mt-1 text-[13px] text-stone-600 dark:text-stone-400">{$t('parts_map_hint')}</p>
-    <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+    <p class="px-1 mt-1.5 text-[13px] text-stone-600 dark:text-stone-400">{$t('parts_map_hint')}</p>
+    <div class="mt-4 border-t border-stone-200 dark:border-stone-800">
       {#each partStats as s (s.p)}
         <a
           href="/campos#part-{s.p}"
-          aria-label={`${partLabel(s.p, $locale)} · ${s.done}/${s.total} ${$t('topics')} · ${s.fieldsDone}/${s.fields} ${$t('parts_map_fields')}`}
-          class="group min-w-0 rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md {s.p === 6 ? 'col-span-2 sm:col-span-1' : ''}"
+          title={partDesc[s.p]?.second}
+          aria-label={`${partLabel(s.p, $locale)} · ${s.total} ${$t('topics')} · ${s.fields} ${$t('parts_map_fields')}${s.pct ? ` · ${s.pct}%` : ''}`}
+          class="group grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 sm:gap-x-6 border-b border-stone-200 dark:border-stone-800 px-1 py-4 sm:py-5 transition-colors hover:bg-stone-100/60 dark:hover:bg-white/5 hover:no-underline"
         >
-          <p class="mono flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.16em]">
-            <span class="font-bold text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Parte' : 'Part'} {s.p}</span>
-            <span class="tabular-nums text-stone-500 dark:text-stone-400">{s.pct}%</span>
-          </p>
-          <p class="mt-1.5 min-h-[2.1rem] text-[12.5px] font-semibold leading-tight line-clamp-2">{s.name}</p>
-          <p class="mt-1 text-[11px] leading-snug text-stone-600 dark:text-stone-400 line-clamp-3" title={partDesc[s.p]?.second}>{partDesc[s.p]?.body}</p>
-          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
-            <div class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: {s.pct}%"></div>
-          </div>
-          <p class="mono mt-2 text-[10px] leading-snug text-stone-600 dark:text-stone-400 tabular-nums">
-            {s.done}/{s.total} {$t('topics')} · {s.fieldsDone}/{s.fields} {$t('parts_map_fields')}
-          </p>
+          <span class="serif text-2xl sm:text-[2rem] font-bold leading-none tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{String(s.p).padStart(2, '0')}</span>
+          <span class="min-w-0">
+            <span class="block text-[15px] sm:text-base font-semibold leading-snug group-hover:underline underline-offset-4">{s.name}</span>
+            <span class="mt-1 block text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">{partDesc[s.p]?.body}</span>
+          </span>
+          <span class="mono whitespace-nowrap text-right text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+            <span class="hidden sm:inline">{s.fields} {$t('parts_map_fields')} · </span>{s.total} {$t('topics')}{#if s.pct} · <span class="font-semibold text-amber-700 dark:text-amber-200">{s.pct}%</span>{/if}
+            <span class="ml-1.5 font-semibold text-amber-700 dark:text-amber-200" aria-hidden="true">→</span>
+          </span>
         </a>
       {/each}
     </div>
   </section>
 
-  <!-- PILOTOS INTERATIVOS (mantidos): os 3 blocos-modelo ao vivo -->
-  <section class="mt-8" aria-label={$locale === 'pt' ? 'Blocos-modelo ao vivo' : 'Live model blocks'}>
-    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
-      <h2 class="font-bold text-lg sm:text-xl">{$locale === 'pt' ? 'Três blocos para ver o atlas funcionando' : 'Three blocks to see the atlas working'}</h2>
-      <p class="mono text-[11px] text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Pilotos interativos' : 'Interactive pilots'}</p>
-    </div>
-    <div class="mt-3 grid gap-3 sm:grid-cols-3">
-      {#each modelBlocks as mb (mb.id)}
-        <article class="min-w-0 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass shadow-sm">
-          <a href={`/bloco/${mb.id}`} class="block" aria-label={mb.title}>
-            <img src={mb.cover} alt="" loading="lazy" class="block w-full aspect-video object-cover" />
-          </a>
-          <div class="p-4">
-            <p class="mono text-[10px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-200">{mb.fieldLabel}</p>
-            <h3 class="mt-1.5 text-[15px] font-semibold leading-snug">{mb.title}</h3>
-            <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{mb.line}</p>
-            <a href={`/bloco/${mb.id}`} class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
-              {$locale === 'pt' ? 'Ver o bloco ao vivo' : 'See the live block'} →
-            </a>
-          </div>
-        </article>
-      {/each}
-    </div>
-  </section>
-
   <!-- VITRINE: os 32 campos em laço contínuo, capa + número + nome (pedido 2026-09-10) -->
-  <section class="mt-8" aria-label={$locale === 'pt' ? 'Visão geral' : 'Overview'}>
+  <section class="mt-12 sm:mt-16 mb-12 sm:mb-16" aria-label={$locale === 'pt' ? 'Visão geral' : 'Overview'}>
     <h2 class="font-bold text-lg sm:text-xl px-1">{$locale === 'pt' ? 'Visão geral' : 'Overview'}</h2>
     <div class="mt-3">
       <FieldMarquee />
     </div>
   </section>
 
-  <!-- Breve história (mantida do layout anterior) -->
-  <section class="mt-8 mb-10">
-    <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-4 sm:p-5">
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-2">{$t('brief_kicker')}</p>
-      <div class="grid gap-2 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-        <p>{$t('brief_p1')}</p>
-        <p>{$t('brief_p2')}</p>
-        <p>{$t('brief_p3')}</p>
-      </div>
-      <a
-        href={`/bloco/${firstId}`}
-        class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80"
-      >
-        {$t('first_lesson')}
-      </a>
-    </div>
-  </section>
 </div>
 
 {#if showStartModal}
