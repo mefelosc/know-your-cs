@@ -47,6 +47,76 @@
     stepIdx = 0;
     sqlResult = null;
     regexResult = null;
+    showLocal = false;
+    copiedLocal = false;
+  }
+
+  // "Rodar no seu PC": o mesmo código, fora do navegador, com o comando local.
+  let showLocal = false;
+  let copiedLocal = false;
+  const LOCAL_LABELS = {
+    pt: {
+      tab: 'Rodar no seu PC',
+      copy: 'Copiar comando',
+      copied: 'Copiado!',
+      saveCode: 'Salve o código acima num arquivo e rode no terminal:',
+      noneHint: 'Reconstrução no papel: exercite à mão e confira a saída esperada.'
+    },
+    en: {
+      tab: 'Run on your PC',
+      copy: 'Copy command',
+      copied: 'Copied!',
+      saveCode: 'Save the code above to a file and run it in the terminal:',
+      noneHint: 'Rebuild on paper: work it by hand and check the expected output.'
+    }
+  } as const;
+  $: localLabels = LOCAL_LABELS[locale];
+  $: slug = (blockId || 'reconstrucao').replace(/[^a-z0-9-_]+/gi, '-');
+  $: localCmd = ((): string => {
+    switch (rebuild.runtime) {
+      case 'pyodide':
+        return `python3 ${slug}.py`;
+      case 'c-wasm':
+        return `gcc -Wall -o ${slug} ${slug}.c && ./${slug}`;
+      case 'sql':
+        return `sqlite3 :memory: < ${slug}.sql`;
+      case 'regex':
+        return `grep -Eo '${code.trim() || '\\d+'}' arquivo.txt`;
+      case 'cpu-sim':
+        return `node cpu-sim.js ${slug}.asm`;
+      case 'none':
+        return '';
+      default:
+        return `node ${slug}.js`;
+    }
+  })();
+  $: localFile = ((): string => {
+    switch (rebuild.runtime) {
+      case 'pyodide':
+        return `${slug}.py`;
+      case 'c-wasm':
+        return `${slug}.c`;
+      case 'sql':
+        return `${slug}.sql`;
+      case 'regex':
+        return 'arquivo.txt';
+      case 'cpu-sim':
+        return `${slug}.asm`;
+      default:
+        return `${slug}.js`;
+    }
+  })();
+
+  async function copyLocalCmd() {
+    try {
+      await navigator.clipboard.writeText(localCmd);
+      copiedLocal = true;
+      setTimeout(() => {
+        copiedLocal = false;
+      }, 2000);
+    } catch {
+      copiedLocal = false;
+    }
   }
 
   let running = false;
@@ -244,7 +314,38 @@
     >
       {labels.reset}
     </button>
+    <button
+      type="button"
+      on:click={() => (showLocal = !showLocal)}
+      aria-expanded={showLocal}
+      aria-pressed={showLocal}
+      class="rounded-xl ring-1 ring-stone-300 dark:ring-stone-700 font-semibold text-sm px-4 py-2.5 hover:ring-stone-500 transition-colors"
+    >
+      <span aria-hidden="true">⌘</span> {localLabels.tab}
+    </button>
   </div>
+
+  {#if showLocal}
+    <div class="mt-3 rounded-2xl border border-stone-200 dark:border-stone-800 px-3.5 py-3">
+      {#if rebuild.runtime === 'none'}
+        <p class="text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{localLabels.noneHint}</p>
+      {:else}
+        <p class="text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+          {localLabels.saveCode} <span class="mono font-semibold text-stone-800 dark:text-stone-200">{localFile}</span>
+        </p>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <pre class="mono min-w-0 flex-1 overflow-x-auto rounded-xl bg-stone-950 text-stone-100 px-3 py-2 text-[12.5px] leading-relaxed whitespace-pre">{localCmd}</pre>
+          <button
+            type="button"
+            on:click={copyLocalCmd}
+            class="shrink-0 rounded-xl ring-1 ring-stone-300 dark:ring-stone-700 font-semibold text-[13px] px-3 py-2 hover:ring-stone-500 transition-colors"
+          >
+            {copiedLocal ? localLabels.copied : localLabels.copy}
+          </button>
+        </div>
+      {/if}
+    </div>
+  {/if}
 
   {#if run?.error}
     <p class="mt-3 rounded-xl border border-amber-500/50 bg-amber-50/60 dark:border-amber-400/30 dark:bg-amber-950/20 px-3 py-2 text-[13px] leading-relaxed text-amber-800 dark:text-amber-200">

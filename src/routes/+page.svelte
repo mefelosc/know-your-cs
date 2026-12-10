@@ -8,6 +8,9 @@
   import { onDestroy, tick } from 'svelte';
   import Typewriter from '$lib/components/Typewriter.svelte';
   import FieldMarquee from '$lib/components/FieldMarquee.svelte';
+  import ScrollyHome from '$lib/components/ScrollyHome.svelte';
+  import { gamification, levelForXp, todayLocal } from '$lib/gamification';
+  import { review, dueBlocks } from '$lib/review';
 
   let showStartModal = false;
   let modalEl: HTMLElement | null = null;
@@ -22,12 +25,34 @@
   $: nextPos = nextId ? blockField(nextId) : null;
   $: nextField = nextPos?.field;
   $: nextOpen = nextId ? isBlockOpen($progress, counts, nextId) : false;
-  $: startHref = nextId && nextOpen ? `/bloco/${nextId}` : '/campos';
+  $: startHref = doneCount === 0 ? '/bloco/por-que-computar' : nextId && nextOpen ? `/bloco/${nextId}` : '/campos';
   $: nextMeta = nextField && nextPos
     ? `${partLabel(nextField.part, $locale)} · ${$locale === 'pt' ? 'Campo' : 'Field'} ${fieldLabel(nextField, $locale).num} — ${fieldLabel(nextField, $locale).title} · ${nextPos.blockIdx + 1}/${nextField.blockIds.length}`
     : '';
 
-  // Mapa das 7 Partes (C2): progresso vivo por Parte — blocos e campos concluídos.
+  // Telemetria real: XP/nível/sequência da gamificação + revisão espaçada vencida hoje.
+  $: lvl = levelForXp($gamification.xp);
+  $: lvlName = $locale === 'pt' ? lvl.pt : lvl.en;
+  $: dueIds = dueBlocks($review, todayLocal());
+  $: dueCount = dueIds.length;
+  $: dueTitle = dueIds[0] ? getBlock($locale, dueIds[0])?.block.title ?? dueIds[0] : '';
+
+  const MODEL_IDS = ['da-tecla-ao-pixel', 'ordenacao-algoritmos', 'so-processos'] as const;
+  $: modelBlocks = MODEL_IDS.map((mid) => {
+    const entry = getBlock($locale, mid);
+    const b = entry?.block;
+    const pos = blockField(mid);
+    const field = pos?.field;
+    return {
+      id: mid,
+      title: b?.title ?? mid,
+      why: b?.why ?? '',
+      cover: b?.cover?.src ?? `/covers/blocks/${mid}.webp`,
+      fieldLabel: field ? `${partLabel(field.part, $locale)} · ${$locale === 'pt' ? 'Campo' : 'Field'} ${fieldLabel(field, $locale).num} — ${fieldLabel(field, $locale).title}` : ''
+    };
+  });
+
+  // Mapa das 7 Partes: progresso vivo por Parte — blocos e campos concluídos.
   $: partStats = [0, 1, 2, 3, 4, 5, 6].map((p) => {
     const fields = FIELDS.filter((f) => f.part === p);
     const ids = fields.flatMap((f) => f.blockIds);
@@ -47,23 +72,6 @@
     $locale === 'pt'
       ? ['fluência.', 'maestria.', 'autonomia.', 'certeza.', 'clareza.']
       : ['fluency.', 'mastery.', 'autonomy.', 'certainty.', 'clarity.'];
-
-  // Vitrine (B3): cartaz editorial `/covers/blocks/home-hero.webp` (gerado na
-  // etapa seguinte); enquanto ele não existe, `on:error` cai para a capa de
-  // `por-que-computar` (e, se essa falhar, esconde o <img> — hero limpo em pedra).
-  let heroFailed = false;
-  $: fallbackCover =
-    getBlock($locale, 'por-que-computar')?.block.cover?.src ??
-    getBlock($locale, 'historia-da-computacao')?.block.cover?.src;
-  $: heroCover = heroFailed ? fallbackCover : '/covers/blocks/home-hero.webp';
-
-  function onHeroError(e: Event) {
-    if (!heroFailed) {
-      heroFailed = true;
-      return;
-    }
-    (e.currentTarget as HTMLImageElement).style.display = 'none';
-  }
 
   async function openStartModal() {
     showStartModal = true;
@@ -109,120 +117,145 @@
 
 <svelte:window on:keydown={(e) => { if (e.key === 'Escape') closeStartModal(); }} />
 
-<!-- TESTE vitrine: billboard + fileira (reverte com git se não colar) -->
-<div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
-  <header class="pt-6 sm:pt-10">
-    <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[420px] sm:min-h-[480px] flex">
-      {#if heroCover}
-        <img
-          src={heroCover}
-          alt=""
-          aria-hidden="true"
-          on:error={onHeroError}
-          class="absolute inset-0 h-full w-full object-cover opacity-[0.62] transition-opacity duration-500"
-        />
-      {/if}
-      <div class="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/45 to-stone-950/55"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/70 to-stone-950/25"></div>
+<ScrollyHome
+  ctaHref={startHref}
+  ctaLabel={doneCount > 0 && nextBlock && nextOpen ? `${$t('continue_cta')} · ${nextBlock.title}` : undefined}
+  totalFields={FIELDS.length}
+  totalBlocks={allIds.length}
+/>
 
-      <div class="relative mt-auto w-full p-6 sm:p-10">
-        <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}</p>
-        <h1 class="serif text-4xl sm:text-6xl leading-[1.02] mt-2 font-bold max-w-5xl">
-          {$t('circuit_title_a')}<br />{$t('circuit_title_b')}
-          <Typewriter {words} />
-        </h1>
-        <p class="mt-3 text-sm sm:text-base opacity-80 leading-relaxed max-w-2xl">{$t('circuit_lede')}</p>
-        <div class="mt-5 flex flex-wrap items-center gap-3">
+<div class="max-w-[1080px] mx-auto px-6">
+  <!-- Título editorial (preservado do hero anterior) + Typewriter -->
+  <header class="pt-10 sm:pt-14">
+    <p class="mono text-[11px] uppercase tracking-[0.25em]" style="color: var(--f-muted);">{$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}</p>
+    <h2 class="serif text-3xl sm:text-5xl leading-[1.05] mt-2 font-bold max-w-4xl">
+      {$t('circuit_title_a')}<br />{$t('circuit_title_b')}
+      <Typewriter {words} />
+    </h2>
+    <p class="mt-3 text-sm sm:text-base leading-relaxed max-w-2xl" style="color: var(--f-muted);">{$t('circuit_lede')}</p>
+  </header>
+
+  <!-- RETOMADA + TELEMETRIA: faixa de retomada e telemetria real -->
+  <section class="mt-8" aria-label={doneCount > 0 ? $t('continue_where') : $t('next_step')}>
+    <div class="grid gap-6 md:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] items-stretch">
+      <div class="f-card">
+        <p class="f-eyebrow">{doneCount > 0 ? $t('continue_where') : $t('next_step')}</p>
+        {#if nextBlock && nextMeta}
+          <h3 class="f-display text-2xl sm:text-3xl font-bold leading-tight mt-1">{nextBlock.title}</h3>
+          <p class="mt-3 text-sm" style="color: var(--f-muted);">{nextMeta} · {doneCount}/{allIds.length} {$t('topics')}</p>
+        {:else}
+          <h3 class="f-display text-2xl sm:text-3xl font-bold leading-tight mt-1">{$t('journey_complete')}</h3>
+        {/if}
+        <div class="mt-5 flex flex-wrap gap-2.5">
           {#if nextId && nextBlock && nextOpen}
-            <a
-              href={startHref}
-              class="rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
-            >
-              {doneCount > 0 ? `${$t('continue_cta')} · ${nextBlock.title}` : $t('start_circuit')}
-            </a>
-          {:else}
-            <a
-              href="/campos"
-              class="rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
-            >
-              {$t('start_circuit')}
-            </a>
+            <a href={startHref} class="f-btn f-btn-primary">{$t('continue_cta')} →</a>
           {/if}
-          <button
-            bind:this={startTriggerEl}
-            type="button"
-            on:click={openStartModal}
-            class="rounded-xl border border-stone-50/40 font-bold text-sm px-6 py-3 hover:bg-stone-50/10 transition-colors cursor-pointer"
-          >
+          <a href="/campos" class="f-btn f-btn-secondary">{$t('see_plan')}</a>
+          <button bind:this={startTriggerEl} type="button" on:click={openStartModal} class="f-btn f-btn-secondary">
             {$t('how_it_works_short')}
           </button>
-          <span class="mono text-[11px] uppercase tracking-[0.15em] opacity-70 tabular-nums">
-            {FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')} · {doneCount}/{allIds.length}
-          </span>
         </div>
-        {#if doneCount > 0 && nextField}
-          <!-- Onde o aluno está: Parte + Campo do próximo passo (C2). -->
-          <p class="mono mt-3 text-[11px] uppercase tracking-[0.15em] text-amber-200/90 tabular-nums">
-            {partLabel(nextField.part, $locale)} · {$locale === 'pt' ? 'Campo' : 'Field'} {fieldLabel(nextField, $locale).num} — {fieldLabel(nextField, $locale).title}
-          </p>
+        <p class="mt-4 text-[12px] leading-relaxed" style="color: var(--f-muted);">{$t('parallel_note')}</p>
+      </div>
+
+      <div class="f-card flex flex-col">
+        <h3 class="f-display text-lg font-bold">{$locale === 'pt' ? 'Telemetria' : 'Telemetry'}</h3>
+        <dl class="mt-2 mb-5">
+          <div class="flex items-baseline justify-between gap-4 py-2.5 border-b" style="border-color: var(--f-border);">
+            <dt class="text-[13.5px]" style="color: var(--f-muted);">{$t('header_done_of')}</dt>
+            <dd class="mono text-[15px] font-semibold tabular-nums">{doneCount}/{allIds.length}</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-2.5 border-b" style="border-color: var(--f-border);">
+            <dt class="text-[13.5px]" style="color: var(--f-muted);">{$t('header_xp')}</dt>
+            <dd class="mono text-[15px] font-semibold tabular-nums">{$gamification.xp}</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-2.5 border-b" style="border-color: var(--f-border);">
+            <dt class="text-[13.5px]" style="color: var(--f-muted);">{$t('header_level')}</dt>
+            <dd class="mono text-[15px] font-semibold tabular-nums">{lvl.level} · {lvlName}</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-2.5 border-b" style="border-color: var(--f-border);">
+            <dt class="text-[13.5px]" style="color: var(--f-muted);">{$t('header_streak')}</dt>
+            <dd class="mono text-[15px] font-semibold tabular-nums">🔥 {$gamification.streak}</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-2.5">
+            <dt class="text-[13.5px]" style="color: var(--f-muted);">{$locale === 'pt' ? 'Revisão pendente' : 'Review due'}</dt>
+            <dd class="mono text-[15px] font-semibold tabular-nums">{dueCount}</dd>
+          </div>
+        </dl>
+        <div class="mt-auto flex flex-wrap gap-2.5">
+          {#if dueCount > 0 && dueIds[0]}
+            <a href={`/bloco/${dueIds[0]}`} class="f-btn f-btn-primary">{$locale === 'pt' ? 'Revisar agora' : 'Review now'} →</a>
+          {/if}
+          <a href="/campos" class="f-btn f-btn-secondary">{$t('see_plan')}</a>
+        </div>
+        {#if dueCount > 0 && dueTitle}
+          <p class="mt-3 text-[12px]" style="color: var(--f-muted);">{dueTitle}</p>
         {/if}
       </div>
     </div>
-  </header>
-
-  <!-- PRÓXIMO PASSO: o que fazer agora, com dados reais de progresso -->
-  <section class="mt-4" aria-label={doneCount > 0 ? $t('continue_where') : $t('next_step')}>
-    <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 px-4 py-3 sm:px-5">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div class="min-w-0 flex-1">
-          <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400 sm:text-[11px] sm:tracking-[0.2em]">
-            {doneCount > 0 ? $t('continue_where') : $t('next_step')}
-          </p>
-          {#if nextBlock && nextMeta}
-            <p class="font-semibold text-[15px] leading-snug mt-0.5 line-clamp-2">{nextBlock.title}</p>
-            <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">{nextMeta} · {doneCount}/{allIds.length} {$t('topics')}</p>
-          {:else}
-            <p class="font-semibold text-[15px] leading-snug mt-0.5">{$t('journey_complete')}</p>
-          {/if}
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          {#if nextId && nextBlock && nextOpen}
-            <a href={startHref} class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 transition-opacity">
-              {$t('continue_cta')} →
-            </a>
-          {/if}
-          <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-4 py-2.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors">
-            {$t('see_plan')}
-          </a>
-        </div>
-      </div>
-      <p class="mt-2 text-[11px] leading-relaxed text-stone-600 dark:text-stone-400">{$t('parallel_note')}</p>
-    </div>
   </section>
+</div>
 
-  <!-- MAPA DAS 7 PARTES (C2): clique → /campos já filtrado na Parte (hash #part-N). -->
-  <section class="mt-8" aria-label={$t('parts_map_title')}>
-    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
-      <h2 class="font-bold text-lg sm:text-xl">{$t('parts_map_title')}</h2>
-      <p class="mono text-[11px] text-stone-600 dark:text-stone-400">0 → 6</p>
+<!-- 3 BLOCOS-MODELO AO VIVO: faixa contrastada -->
+<section class="mt-16 py-16 sm:py-20" style="background: var(--f-dark-band); color: var(--f-dark-band-ink);" aria-label={$locale === 'pt' ? 'Blocos-modelo ao vivo' : 'Live model blocks'}>
+  <div class="max-w-[1080px] mx-auto px-6">
+    <p class="f-eyebrow">{$locale === 'pt' ? 'Blocos-modelo ao vivo' : 'Live model blocks'}</p>
+    <h2 class="f-display text-3xl sm:text-[2.75rem] font-bold leading-[1.12] max-w-2xl">
+      {$locale === 'pt' ? 'Três blocos para ver o atlas funcionando.' : 'Three blocks to see the atlas working.'}
+    </h2>
+    <p class="mt-3 text-[17px] leading-relaxed max-w-[62ch]" style="color: var(--f-dark-band-muted);">
+      {$locale === 'pt'
+        ? 'A tecla que vira pixel, a corrida entre algoritmos e o processo por dentro — cada um com o palco interativo ligado.'
+        : 'The keypress that becomes a pixel, the race between algorithms and the process from the inside — each with its interactive stage on.'}
+    </p>
+    <div class="mt-10 grid gap-5 lg:grid-cols-3">
+      {#each modelBlocks as mb (mb.id)}
+        <article class="rounded-[18px] overflow-hidden flex flex-col min-w-0" style="border: 1px solid var(--f-dark-band-border); background: rgb(255 255 255 / 0.045);">
+          <img src={mb.cover} alt="" loading="lazy" class="block w-full aspect-[16/9] object-cover bg-white/5" />
+          <div class="p-5 flex flex-col flex-1 min-w-0">
+            <p class="mono text-[11px] font-semibold uppercase tracking-[0.12em] m-0" style="color: var(--f-dark-band-muted);">{mb.fieldLabel}</p>
+            <h3 class="f-display text-xl font-bold leading-snug mt-2">{mb.title}</h3>
+            <p class="text-sm leading-relaxed mt-2.5 mb-5 line-clamp-3" style="color: var(--f-dark-band-muted);">{mb.why}</p>
+            <div class="mt-auto">
+              <a href={`/bloco/${mb.id}`} class="f-btn f-btn-primary">{$locale === 'pt' ? 'Ver o bloco ao vivo →' : 'See the live block →'}</a>
+            </div>
+          </div>
+        </article>
+      {/each}
     </div>
-    <p class="px-1 mt-1 text-[13px] text-stone-600 dark:text-stone-400">{$t('parts_map_hint')}</p>
-    <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+    <p class="mono tabular-nums text-[13.5px] mt-8 pt-5 border-t flex flex-wrap gap-x-7 gap-y-2" style="border-color: var(--f-dark-band-border);">
+      <span><strong>{FIELDS.length}</strong> {$locale === 'pt' ? 'campos' : 'fields'}</span>
+      <span><strong>{allIds.length}</strong> {$t('topics')}</span>
+      <span><strong>{allIds.length * 10}</strong> {$t('questions')}</span>
+      <span><strong>{doneCount}/{allIds.length}</strong> {$t('header_done_of')}</span>
+    </p>
+  </div>
+</section>
+
+<div class="max-w-[1080px] mx-auto px-6">
+  <!-- Resumo limpo das 7 Partes → /campos#part-N -->
+  <section class="mt-16" aria-label={$t('parts_map_title')}>
+    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <h2 class="f-display font-bold text-xl sm:text-2xl">{$t('parts_map_title')}</h2>
+      <p class="mono text-[11px]" style="color: var(--f-muted);">0 → 6</p>
+    </div>
+    <p class="mt-1.5 text-[13px]" style="color: var(--f-muted);">{$t('parts_map_hint')}</p>
+    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
       {#each partStats as s (s.p)}
         <a
           href="/campos#part-{s.p}"
           aria-label={`${partLabel(s.p, $locale)} · ${s.done}/${s.total} ${$t('topics')} · ${s.fieldsDone}/${s.fields} ${$t('parts_map_fields')}`}
-          class="group min-w-0 rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md {s.p === 6 ? 'col-span-2 sm:col-span-1' : ''}"
+          class="f-card group min-w-0 !p-4 transition-transform hover:-translate-y-0.5 {s.p === 6 ? 'col-span-2 sm:col-span-1' : ''}"
         >
           <p class="mono flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.16em]">
-            <span class="font-bold text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Parte' : 'Part'} {s.p}</span>
-            <span class="tabular-nums text-stone-500 dark:text-stone-400">{s.pct}%</span>
+            <span class="font-bold" style="color: var(--f-accent);">{$locale === 'pt' ? 'Parte' : 'Part'} {s.p}</span>
+            <span class="tabular-nums" style="color: var(--f-muted);">{s.pct}%</span>
           </p>
           <p class="mt-1.5 min-h-[2.1rem] text-[12.5px] font-semibold leading-tight line-clamp-2">{s.name}</p>
-          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
-            <div class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: {s.pct}%"></div>
+          <div class="mt-2 h-1.5 overflow-hidden rounded-full" style="background: var(--f-surface-alt); border: 1px solid var(--f-border);" aria-hidden="true">
+            <div class="h-full rounded-full transition-all duration-300" style="width: {s.pct}%; background: var(--f-accent);"></div>
           </div>
-          <p class="mono mt-2 text-[10px] leading-snug text-stone-600 dark:text-stone-400 tabular-nums">
+          <p class="mono mt-2 text-[10px] leading-snug tabular-nums" style="color: var(--f-muted);">
             {s.done}/{s.total} {$t('topics')} · {s.fieldsDone}/{s.fields} {$t('parts_map_fields')}
           </p>
         </a>
@@ -230,19 +263,19 @@
     </div>
   </section>
 
-  <!-- VITRINE: os 32 campos em laço contínuo, capa + número + nome (pedido 2026-09-10) -->
-  <section class="mt-8" aria-label={$locale === 'pt' ? 'Visão geral' : 'Overview'}>
-    <h2 class="font-bold text-lg sm:text-xl px-1">{$locale === 'pt' ? 'Visão geral' : 'Overview'}</h2>
+  <!-- Overview: os 32 campos em laço contínuo (preservado) -->
+  <section class="mt-12" aria-label={$locale === 'pt' ? 'Visão geral' : 'Overview'}>
+    <h2 class="f-display font-bold text-xl sm:text-2xl">{$locale === 'pt' ? 'Visão geral' : 'Overview'}</h2>
     <div class="mt-3">
       <FieldMarquee />
     </div>
   </section>
 
-  <!-- Breve história (mantida do layout anterior) -->
-  <section class="mt-8 mb-10">
-    <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-4 sm:p-5">
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-2">{$t('brief_kicker')}</p>
-      <div class="grid gap-2 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+  <!-- Breve história (mantida) -->
+  <section class="mt-12 mb-14">
+    <div class="f-card">
+      <p class="mono text-[11px] uppercase tracking-[0.2em] mb-2" style="color: var(--f-muted);">{$t('brief_kicker')}</p>
+      <div class="grid gap-2 text-sm leading-relaxed" style="color: var(--f-muted);">
         <p>{$t('brief_p1')}</p>
         <p>{$t('brief_p2')}</p>
         <p>{$t('brief_p3')}</p>
@@ -250,6 +283,7 @@
       <a
         href={`/bloco/${firstId}`}
         class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80"
+        style="color: var(--f-accent);"
       >
         {$t('first_lesson')}
       </a>
@@ -260,34 +294,36 @@
 {#if showStartModal}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="start-modal-title" tabindex="-1" on:keydown={onModalKey}>
     <button type="button" aria-label={$t('start_modal_back')} class="absolute inset-0 bg-black/50 cursor-default" on:click={closeStartModal}></button>
-    <div bind:this={modalEl} class="relative rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl p-6 sm:p-7 max-w-md">
+    <div bind:this={modalEl} class="relative rounded-3xl shadow-xl p-6 sm:p-7 max-w-md border" style="background: var(--f-surface); border-color: var(--f-border);">
       <h2 id="start-modal-title" class="serif text-xl font-bold">{$t('start_modal_title')}</h2>
-      <p class="text-sm text-stone-600 dark:text-stone-300 mt-2 leading-relaxed">{$t('start_modal_body')}</p>
+      <p class="text-sm mt-2 leading-relaxed" style="color: var(--f-muted);">{$t('start_modal_body')}</p>
       <div class="mt-4 grid gap-2.5 text-left">
         <div>
           <p class="font-semibold text-sm">{$t('how_1_t')}</p>
-          <p class="text-[13px] text-stone-600 dark:text-stone-300 leading-relaxed">{$t('how_1_d')}</p>
+          <p class="text-[13px] leading-relaxed" style="color: var(--f-muted);">{$t('how_1_d')}</p>
         </div>
         <div>
           <p class="font-semibold text-sm">{$t('how_2_t')}</p>
-          <p class="text-[13px] text-stone-600 dark:text-stone-300 leading-relaxed">{$t('how_2_d')}</p>
+          <p class="text-[13px] leading-relaxed" style="color: var(--f-muted);">{$t('how_2_d')}</p>
         </div>
         <div>
           <p class="font-semibold text-sm">{$t('how_3_t')}</p>
-          <p class="text-[13px] text-stone-600 dark:text-stone-300 leading-relaxed">{$t('how_3_d')}</p>
+          <p class="text-[13px] leading-relaxed" style="color: var(--f-muted);">{$t('how_3_d')}</p>
         </div>
       </div>
       <div class="mt-5 flex flex-wrap gap-2 justify-center">
         <a
           href={startHref}
-          class="inline-block rounded-lg bg-stone-950 text-stone-50 dark:bg-stone-50 dark:text-stone-950 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
+          class="inline-block rounded-full font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
+          style="background: var(--f-accent); color: #ffffff;"
         >
           {$t('start_modal_go')}
         </a>
         <button
           type="button"
           on:click={closeStartModal}
-          class="inline-block rounded-lg ring-1 ring-stone-900/15 dark:ring-white/15 font-semibold text-sm px-6 py-3 hover:opacity-80 transition-opacity cursor-pointer"
+          class="inline-block rounded-full font-semibold text-sm px-6 py-3 border hover:opacity-80 transition-opacity cursor-pointer"
+          style="border-color: var(--f-border); color: var(--f-ink);"
         >
           {$t('start_modal_back')}
         </button>

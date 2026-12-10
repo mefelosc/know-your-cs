@@ -30,8 +30,8 @@ const dict = {
   nav_faq: { pt: 'FAQ', en: 'FAQ' },
   how_1_t: { pt: '1. A base abre em paralelo', en: '1. The base opens in parallel' },
   how_1_d: {
-    pt: 'Campo 0 e Campo 1 abrem juntos; o Campo 2 espera a rampa fechar. As eletivas abrem todas ao concluir o Core.',
-    en: 'Fields 0 and 1 open together; Field 2 waits for the ramp to close. Electives all open once the Core is done.'
+    pt: 'Campo 0 — Aprender a aprender e Campo 3 — Matemática abrem juntos desde o início; os demais seguem as dependências do mapa.',
+    en: 'Field 0 — Learning how to learn and Field 3 — Mathematics open together from the start; the rest follow the map’s dependencies.'
   },
   how_2_t: { pt: '2. Recursos vistos, depois quiz', en: '2. Seen resources, then the quiz' },
   how_2_d: {
@@ -181,13 +181,13 @@ const dict = {
   start_modal_back: { pt: 'Fechar', en: 'Close' },
   how_it_works_short: { pt: 'Como funciona', en: 'How it works' },
   parallel_note: {
-    pt: 'Campo 0 e Campo 1 abrem juntos; as eletivas abrem em paralelo quando o Core fecha.',
-    en: 'Fields 0 and 1 open together; electives open in parallel once the Core closes.'
+    pt: 'Campo 0 — Aprender a aprender e Campo 3 — Matemática correm em paralelo desde o início.',
+    en: 'Field 0 — Learning how to learn and Field 3 — Mathematics run in parallel from the start.'
   },
   ladder_title: { pt: 'A escada, em três degraus', en: 'The ladder, in three steps' },
   ladder_note_intro: {
-    pt: 'Campo 0 e Campo 1 abrem juntos; a matemática corre em paralelo desde o dia 1.',
-    en: 'Fields 0 and 1 open together; mathematics runs in parallel from day one.'
+    pt: 'Campo 0 — Aprender a aprender e Campo 3 — Matemática abrem juntos; a matemática corre em paralelo desde o dia 1.',
+    en: 'Field 0 — Learning how to learn and Field 3 — Mathematics open together; mathematics runs in parallel from day one.'
   },
   ladder_note_core: {
     pt: 'Cada campo só abre com o anterior 100% concluído: um degrau sustenta o próximo.',
@@ -283,13 +283,13 @@ const dict = {
   tour_close: { pt: 'Fechar tour', en: 'Close tour' },
   tour_step1_t: { pt: 'O atlas bottom-up', en: 'The bottom-up atlas' },
   tour_step1_d: {
-    pt: 'A jornada vai de 0% a 100% em três camadas: o Alicerce (Campos 0 e 1), o Core obrigatório e as Eletivas livres, na ordem certa e sem atalhos. Seu progresso fica salvo neste navegador, sem cadastro.',
-    en: 'The journey runs from 0% to 100% in three layers: bedrock (Fields 0 and 1), the required Core and free electives, in the right order and with no shortcuts. Your progress is saved in this browser, no signup.'
+    pt: 'A jornada vai de 0% a 100% em três camadas: o Alicerce (Campo 0 — Aprender a aprender e Campo 3 — Matemática abrem juntos), o Core obrigatório e as Eletivas livres, na ordem certa e sem atalhos. Seu progresso fica salvo neste navegador, sem cadastro.',
+    en: 'The journey runs from 0% to 100% in three layers: bedrock (Field 0 — Learning how to learn and Field 3 — Mathematics open together), the required Core and free electives, in the right order and with no shortcuts. Your progress is saved in this browser, no signup.'
   },
   tour_step2_t: { pt: 'Ritmo paralelo e busca rápida', en: 'Parallel pace and quick search' },
   tour_step2_d: {
-    pt: 'Matemática (Campo 1) corre em paralelo com o Campo 0 desde o primeiro dia. E a busca Ctrl/Cmd+K encontra qualquer bloco, termo ou campo em segundos.',
-    en: 'Math (Field 1) runs in parallel with Field 0 from day one. And Ctrl/Cmd+K search finds any block, term or field in seconds.'
+    pt: 'Matemática (Campo 3) corre em paralelo com o Campo 0 — Aprender a aprender desde o primeiro dia. E a busca Ctrl/Cmd+K encontra qualquer bloco, termo ou campo em segundos.',
+    en: 'Mathematics (Field 3) runs in parallel with Field 0 — Learning how to learn from day one. And Ctrl/Cmd+K search finds any block, term or field in seconds.'
   },
   tour_step3_t: { pt: 'Como estudar um bloco', en: 'How to study a block' },
   tour_step3_d: {
@@ -493,7 +493,28 @@ const dict = {
   },
   parts_map_fields: { pt: 'campos', en: 'fields' },
   cover_enlarge: { pt: 'ampliar', en: 'enlarge' },
-  cover_diagram: { pt: 'Diagrama — exibido inteiro, sem corte', en: 'Diagram — shown whole, uncropped' }
+  cover_diagram: { pt: 'Diagrama — exibido inteiro, sem corte', en: 'Diagram — shown whole, uncropped' },
+  /* --- Shell enxuto (Spec A): menu ⚙, som tátil e backup --- */
+  menu_settings: { pt: 'Configurações', en: 'Settings' },
+  menu_theme_light: { pt: 'Claro', en: 'Light' },
+  menu_theme_dark: { pt: 'Escuro', en: 'Dark' },
+  menu_sound: { pt: 'Som tátil', en: 'Tactile sound' },
+  menu_sound_on: { pt: 'Ligado', en: 'On' },
+  menu_sound_off: { pt: 'Desligado', en: 'Off' },
+  menu_export: { pt: 'Exportar progresso (JSON)', en: 'Export progress (JSON)' },
+  menu_import: { pt: 'Importar progresso (JSON)', en: 'Import progress (JSON)' },
+  menu_tour: { pt: 'Tour rápido', en: 'Quick tour' },
+  menu_reset: { pt: 'Zerar progresso', en: 'Reset progress' },
+  menu_reset_confirm: { pt: 'Apagar tudo e recomeçar do zero?', en: 'Wipe everything and start over?' },
+  menu_reset_armed: { pt: 'Toque de novo para confirmar', en: 'Tap again to confirm' },
+  backup_exported: { pt: 'Backup exportado.', en: 'Backup exported.' },
+  backup_imported: { pt: 'Backup importado. Recarregando…', en: 'Backup imported. Reloading…' },
+  backup_failed: { pt: 'Não deu para concluir o backup.', en: 'Could not complete the backup.' },
+  header_progress_title: { pt: 'Seu progresso', en: 'Your progress' },
+  header_level: { pt: 'Nível', en: 'Level' },
+  header_xp: { pt: 'XP', en: 'XP' },
+  header_streak: { pt: 'Sequência', en: 'Streak' },
+  header_done_of: { pt: 'blocos concluídos', en: 'blocks done' }
 } as const;
 
 export type DictKey = keyof typeof dict;

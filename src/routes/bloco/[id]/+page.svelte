@@ -56,8 +56,11 @@
   import BlackBoxLedger from '$lib/components/BlackBoxLedger.svelte';
   import RebuildHost from '$lib/components/RebuildHost.svelte';
   import AiLab from '$lib/components/AiLab.svelte';
+  import BlockScrollyStage from '$lib/components/BlockScrollyStage.svelte';
 
   let tab: 'learn' | 'quiz' = 'learn';
+  // Modo de leitura da aba Estudar: palco interativo 50/50 (padrão) ou verbete clássico.
+  let studyMode: 'interactive' | 'classic' = 'interactive';
   let quizKey = 0;
   let showFieldDone = false;
   let mobileTocOpen = false;
@@ -104,6 +107,7 @@
   $: resetForTopic(id);
   function resetForTopic(_id: string) {
     tab = 'learn';
+    studyMode = 'interactive';
     quizKey += 1;
     showFieldDone = false;
     mobileTocOpen = false;
@@ -611,6 +615,20 @@
     </div>
 
     {#if tab === 'learn'}
+      <!-- Seletor de modo de leitura: palco interativo 50/50 × verbete clássico -->
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <div class="f-segmented" role="group" aria-label={$locale === 'pt' ? 'Modo de leitura' : 'Reading mode'}>
+          <button type="button" class="f-seg-btn" aria-pressed={studyMode === 'interactive'} on:click={() => (studyMode = 'interactive')}>
+            {$locale === 'pt' ? 'Modo Interativo (50/50)' : 'Interactive Mode (50/50)'}
+          </button>
+          <button type="button" class="f-seg-btn" aria-pressed={studyMode === 'classic'} on:click={() => (studyMode = 'classic')}>
+            {$locale === 'pt' ? 'Leitura Clássica' : 'Classic Reading'}
+          </button>
+        </div>
+        {#if studyMode === 'interactive'}
+          <span class="text-[12px]" style="color: var(--f-muted);">{$locale === 'pt' ? 'Role pelas etapas: o palco acompanha.' : 'Scroll through the steps: the stage follows.'}</span>
+        {/if}
+      </div>
       <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
         <!-- Coluna principal: verbete em etapas (ocupa a trilha inteira; a
              ficha do bloco fica colada no texto, sem vão).
@@ -703,30 +721,80 @@
             />
           {/if}
 
-          <!-- Trilho paralelo de matemática: quem chama (bloco comum) ou quem é
-               chamado (bloco de c1). O componente só aparece quando há vínculo. -->
-          <MathJustInTime blockId={block.id} locale={$locale} />
+          {#if studyMode === 'interactive'}
+            <!-- Antes → Dor → Invenção (predecessor v3), antes do palco -->
+            {#if v3Full?.predecessor}
+              <div class="rounded-3xl border p-5" style="border-color: var(--f-border); background: var(--f-surface);">
+                {#if v3Full.predecessor.era}
+                  <p class="mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--f-muted);">{v3Full.predecessor.era}</p>
+                {/if}
+                <div class="mt-2 grid gap-4 sm:grid-cols-3">
+                  <div class="min-w-0">
+                    <p class="mono text-[10px] font-bold uppercase tracking-[0.16em]" style="color: var(--f-accent);">{tt($locale, 'v3_predecessor_before')}</p>
+                    <p class="mt-1.5 text-[13.5px] leading-relaxed" style="color: var(--f-muted);">{v3Full.predecessor.before[$locale]}</p>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="mono text-[10px] font-bold uppercase tracking-[0.16em]" style="color: var(--f-accent);">{tt($locale, 'v3_predecessor_pain')}</p>
+                    <p class="mt-1.5 text-[13.5px] leading-relaxed" style="color: var(--f-muted);">{v3Full.predecessor.pain[$locale]}</p>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="mono text-[10px] font-bold uppercase tracking-[0.16em]" style="color: var(--f-accent);">{tt($locale, 'v3_predecessor_invention')}</p>
+                    <p class="mt-1.5 text-[13.5px] leading-relaxed" style="color: var(--f-ink);">{v3Full.predecessor.invention[$locale]}</p>
+                  </div>
+                </div>
+              </div>
+            {/if}
 
-          {#if ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0}
-            <div class="lg:hidden">
+            <!-- Palco 50/50: etapas à esquerda, cena viva à direita -->
+            <BlockScrollyStage
+              blockId={block.id}
+              locale={$locale}
+              content={orderedBlocks}
+              part={block.part ?? fpos?.field.part}
+              kind={block.kind}
+              title={block.title}
+              why={block.why}
+              requires={block.requires ?? []}
+            />
+
+            <!-- Âncoras do verbete no modo interativo: o índice lateral e o
+                 prerender precisam dos ids que no clássico vivem no ArticleBody. -->
+            {#each tocRaw as entry (entry.id)}
+              <span id={entry.id} class="sr-only" aria-hidden="true"></span>
+            {/each}
+
+            <!-- Abaixo do split: trilho de matemática, caderno e prática guiada seguem no fluxo -->
+            <MathJustInTime blockId={block.id} locale={$locale} />
+
+            {#if ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0}
               <BlackBoxLedger blockId={block.id} locale={$locale} variant="flow" />
-            </div>
-          {/if}
-
-          {#if topic?.content?.length}
-            {#key bodyKey}
-              <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede />
-            {/key}
-          {:else if topicErr || !bundle}
-            <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-600 dark:text-stone-400">
-              {topicErr}
-            </p>
+            {/if}
           {:else}
-            <div class="animate-pulse space-y-3" aria-hidden="true">
-              <div class="h-4 w-3/4 rounded bg-stone-200 dark:bg-stone-800"></div>
-              <div class="h-4 w-full rounded bg-stone-200 dark:bg-stone-800"></div>
-              <div class="h-4 w-5/6 rounded bg-stone-200 dark:bg-stone-800"></div>
-            </div>
+            <!-- Trilho paralelo de matemática: quem chama (bloco comum) ou quem é
+                 chamado (bloco de c1). O componente só aparece quando há vínculo. -->
+            <MathJustInTime blockId={block.id} locale={$locale} />
+
+            {#if ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0}
+              <div class="lg:hidden">
+                <BlackBoxLedger blockId={block.id} locale={$locale} variant="flow" />
+              </div>
+            {/if}
+
+            {#if topic?.content?.length}
+              {#key bodyKey}
+                <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede />
+              {/key}
+            {:else if topicErr || !bundle}
+              <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-600 dark:text-stone-400">
+                {topicErr}
+              </p>
+            {:else}
+              <div class="animate-pulse space-y-3" aria-hidden="true">
+                <div class="h-4 w-3/4 rounded bg-stone-200 dark:bg-stone-800"></div>
+                <div class="h-4 w-full rounded bg-stone-200 dark:bg-stone-800"></div>
+                <div class="h-4 w-5/6 rounded bg-stone-200 dark:bg-stone-800"></div>
+              </div>
+            {/if}
           {/if}
 
           <!-- Separador de ritmo (C3): o verbete termina, começa a prática guiada. -->

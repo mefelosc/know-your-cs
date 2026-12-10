@@ -1,0 +1,99 @@
+import { describe, it, expect } from 'vitest';
+import {
+  BACKUP_KEYS,
+  BACKUP_VERSION,
+  applyBackupEntries,
+  buildBackupPayload,
+  parseBackupPayload,
+  type BackupStorageLike
+} from '$lib/backup';
+
+/** Storage em memória: as funções puras aceitam qualquer StorageLike. */
+function memoryStorage(initial: Record<string, string> = {}) {
+  const data = { ...initial };
+  const storage: BackupStorageLike = {
+    getItem: (key) => (key in data ? data[key] : null),
+    setItem: (key, value) => {
+      data[key] = value;
+    }
+  };
+  return { storage, data };
+}
+
+describe('backup JSON', () => {
+  it('coleta só as chaves reais existentes, com versão e data', () => {
+    const { storage } = memoryStorage({
+      'kyc-progress-v2': JSON.stringify({ quizBest: { 'por-que-computar': 100 }, viewed: {} }),
+      'kyc-lang': 'en',
+      'chave-estrangeira': '{"segredo":true}'
+    });
+    const payload = buildBackupPayload(storage, '2026-12-10T12:00:00.000Z');
+    expect(payload.version).toBe(BACKUP_VERSION);
+    expect(payload.app).toBe('know-your-cs');
+    expect(payload.exportedAt).toBe('2026-12-10T12:00:00.000Z');
+    expect(Object.keys(payload.entries).sort()).toEqual(['kyc-lang', 'kyc-progress-v2']);
+    // JSON guardado volta como objeto; texto cru (idioma) volta cru.
+    expect(payload.entries['kyc-progress-v2']).toEqual({
+      quizBest: { 'por-que-computar': 100 },
+      viewed: {}
+    });
+    expect(payload.entries['kyc-lang']).toBe('en');
+  });
+
+  it('storage vazio gera entries vazias (nada inventado)', () => {
+    const { storage } = memoryStorage();
+    expect(buildBackupPayload(storage).entries).toEqual({});
+    expect(buildBackupPayload(null).entries).toEqual({});
+  });
+
+  it('round-trip: exportar e importar restaura as chaves', () => {
+    const src = memoryStorage({
+      'kyc-progress-v2': JSON.stringify({ quizBest: { a: 100 } }),
+      'kyc-theme': 'dark',
+      'kyc-celebrated-v1': JSON.stringify(['c5'])
+    });
+    const raw = JSON.stringify(buildBackupPayload(src.storage));
+    const parsed = parseBackupPayload(raw);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const dst = memoryStorage();
+    expect(applyBackupEntries(parsed.entries, dst.storage)).toBe(true);
+    expect(dst.data['kyc-progress-v2']).toBe(JSON.stringify({ quizBest: { a: 100 } }));
+    expect(dst.data['kyc-theme']).toBe('dark');
+    expect(dst.data['kyc-celebrated-v1']).toBe(JSON.stringify(['c5']));
+    for (const key of Object.keys(dst.data)) {
+      expect(BACKUP_KEYS).toContain(key as (typeof BACKUP_KEYS)[number]);
+    }
+  });
+
+  it('rejeita JSON inválido, não-objeto e versão errada', () => {
+    expect(parseBackupPayload('não é json').ok).toBe(false);
+    expect(parseBackupPayload('[1,2]').ok).toBe(false);
+    expect(parseBackupPayload('"texto"').ok).toBe(false);
+    const wrongVersion = JSON.stringify({ app: 'know-your-cs', version: 99, entries: {} });
+    const r = parseBackupPayload(wrongVersion);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatch(/versão/i);
+  });
+
+  it('rejeita entries ausente, app estrangeiro e chave não permitida', () => {
+    expect(parseBackupPayload(JSON.stringify({ version: 1 })).ok).toBe(false);
+    expect(
+      parseBackupPayload(JSON.stringify({ app: 'outro-app', version: 1, entries: {} })).ok
+    ).toBe(false);
+    const sneaky = JSON.stringify({
+      app: 'know-your-cs',
+      version: 1,
+      entries: { 'kyc-lang': 'pt', 'localStorage-injetado': 'x' }
+    });
+    const r = parseBackupPayload(sneaky);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatch(/não permitida/i);
+  });
+
+  it('aceita payload mínimo válido (version 1, entries vazio)', () => {
+    const r = parseBackupPayload(JSON.stringify({ version: 1, entries: {} }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.entries).toEqual({});
+  });
+});

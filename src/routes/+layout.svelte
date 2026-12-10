@@ -1,25 +1,31 @@
 <script lang="ts">
   import 'katex/dist/katex.min.css';
   import '../app.css';
-  import { locale, toggleLocale, t } from '$lib/i18n';
+  import { locale, toggleLocale, t, tt } from '$lib/i18n';
   import { theme, toggleTheme } from '$lib/theme';
-  import { resetProgress, progress, globalScore } from '$lib/progress';
+  import { resetProgress, progress, globalScore, isBlockDone } from '$lib/progress';
   import { orderedBlockIds, resourceCounts } from '$lib/curriculum';
-  import { gamification, badgeToast, dismissToast, BADGES } from '$lib/gamification';
+  import { gamification, badgeToast, dismissToast, BADGES, levelForXp } from '$lib/gamification';
   import { browser } from '$app/environment';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { onDestroy } from 'svelte';
-  import ProgressBar from '$lib/components/ProgressBar.svelte';
   import Lightbox from '$lib/components/Lightbox.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
   import TourGuide from '$lib/components/TourGuide.svelte';
   import { applyDevParam } from '$lib/unlock';
   import { openTour } from '$lib/tour';
+  import { soundEnabled, setSoundEnabled } from '$lib/scrolly';
+  import { exportBackupFile, importBackupFile } from '$lib/backup';
 
   $: counts = resourceCounts($locale);
   $: allIds = orderedBlockIds($locale);
   $: gScore = globalScore($progress, allIds, counts);
+  $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
+  $: totalCount = allIds.length;
+  $: lvl = levelForXp($gamification.xp);
+  $: lvlName = $locale === 'pt' ? lvl.pt : lvl.en;
+  $: headerTip = `${tt($locale, 'header_level')} ${lvl.level} · ${lvlName} — ${$gamification.xp} ${tt($locale, 'header_xp')} · ${$gamification.streak} ${tt($locale, 'header_streak')} · ${gScore}%`;
 
   // `?dev=1` / `?dev=0` em qualquer página liga/desliga o controle do dono.
   // (O estado inicial já vem do localStorage; aqui só sincronizamos a URL.)
@@ -44,68 +50,219 @@
       toastTimer = setTimeout(dismissToast, 5000);
     }
   });
+
+  // Menu ⚙ + confirmação em 2 cliques do reset + aviso do backup.
+  let menuOpen = false;
+  let menuWrapEl: HTMLElement | null = null;
+  let resetArmed = false;
+  let resetTimer: ReturnType<typeof setTimeout> | null = null;
+  let backupMsg = '';
+  let backupTimer: ReturnType<typeof setTimeout> | null = null;
+  let importInputEl: HTMLInputElement | null = null;
+
+  function showBackupMsg(msg: string) {
+    backupMsg = msg;
+    if (backupTimer) clearTimeout(backupTimer);
+    backupTimer = setTimeout(() => {
+      backupMsg = '';
+    }, 4500);
+  }
+
+  function closeMenu() {
+    menuOpen = false;
+    disarmReset();
+  }
+
+  function disarmReset() {
+    resetArmed = false;
+    if (resetTimer) {
+      clearTimeout(resetTimer);
+      resetTimer = null;
+    }
+  }
+
+  function onResetClick() {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetTimer = setTimeout(disarmReset, 4000);
+      return;
+    }
+    disarmReset();
+    menuOpen = false;
+    resetProgress();
+    goto('/');
+  }
+
+  function onExportClick() {
+    menuOpen = false;
+    showBackupMsg(exportBackupFile() ? tt($locale, 'backup_exported') : tt($locale, 'backup_failed'));
+  }
+
+  function onImportButton() {
+    menuOpen = false;
+    importInputEl?.click();
+  }
+
+  async function onImportFile(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const result = await importBackupFile(file);
+    if (result.ok) {
+      showBackupMsg(tt($locale, 'backup_imported'));
+      setTimeout(() => {
+        if (browser) window.location.reload();
+      }, 700);
+    } else {
+      showBackupMsg(result.error);
+    }
+  }
+
+  function onWindowClick(e: MouseEvent) {
+    if (!menuOpen || !menuWrapEl) return;
+    if (!menuWrapEl.contains(e.target as Node)) closeMenu();
+  }
+
+  function onWindowKey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && menuOpen) closeMenu();
+  }
+
   onDestroy(() => {
     stopToastWatch();
     if (toastTimer) clearTimeout(toastTimer);
+    if (resetTimer) clearTimeout(resetTimer);
+    if (backupTimer) clearTimeout(backupTimer);
   });
 </script>
 
-<div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
+<svelte:window on:click={onWindowClick} on:keydown={onWindowKey} />
+
+<div class="min-h-screen flex flex-col" style="background: var(--f-bg); color: var(--f-ink);">
   <a
     href="#conteudo"
-    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:bg-stone-100 dark:focus:text-stone-900"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
+    style="background: var(--f-ink); color: var(--f-bg);"
   >{$t('skip_to_content')}</a>
-  <header class="border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
-    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
-      <a href="/" class="flex items-center gap-2" title="Know Your CS — Atlas da Computação">
-        <svg viewBox="0 0 32 32" class="w-8 h-8" aria-hidden="true">
-          <rect width="32" height="32" rx="8" class="fill-stone-900 dark:fill-stone-100" />
-          <path d="M16 5 L18.5 13.5 L27 16 L18.5 18.5 L16 27 L13.5 18.5 L5 16 L13.5 13.5 Z" class="fill-stone-50 dark:fill-stone-950" />
-          <circle cx="16" cy="16" r="2.2" class="fill-stone-900 dark:fill-stone-100" />
-        </svg>
-        <span class="font-bold tracking-tight text-[15px]">KYCS</span>
+  <header
+    class="sticky top-0 z-40 border-b backdrop-blur-xl"
+    style="height: var(--f-header-h); background: var(--f-header-bg); border-color: var(--f-border);"
+  >
+    <div class="h-full w-full max-w-[1240px] mx-auto px-3 sm:px-5 flex items-center gap-2 sm:gap-4">
+      <a
+        href="/"
+        class="f-display font-bold text-[15px] sm:text-[16px] whitespace-nowrap shrink-0 hover:no-underline"
+        style="color: var(--f-ink);"
+        title="Know Your CS — Atlas da Computação"
+      >Know Your CS</a>
+      <nav class="flex items-center gap-1 mr-auto shrink-0" aria-label="Know Your CS">
+        <a
+          href="/campos"
+          aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined}
+          class="text-[13.5px] font-medium px-2 sm:px-2.5 py-1.5 rounded-lg whitespace-nowrap hover:no-underline"
+          style="color: var(--f-ink);"
+        >{$t('nav_path')}</a>
+        <a
+          href="/faq"
+          aria-current={$page.url.pathname === '/faq' ? 'page' : undefined}
+          class="hidden sm:inline-block text-[13.5px] font-medium px-2.5 py-1.5 rounded-lg whitespace-nowrap hover:no-underline"
+          style="color: var(--f-ink);"
+        >{$t('nav_faq')}</a>
+      </nav>
+
+      <SearchPalette />
+
+      <a
+        href="/campos"
+        class="group relative mono tabular-nums text-[12px] sm:text-[13px] font-medium px-1.5 sm:px-2 py-1.5 rounded-lg whitespace-nowrap shrink-0 hover:no-underline"
+        style="color: var(--f-ink);"
+        title={headerTip}
+        aria-label={headerTip}
+      >
+        {doneCount}/{totalCount}
+        <span
+          class="pointer-events-none absolute right-0 top-[calc(100%+8px)] z-50 min-w-[180px] rounded-xl border px-3 py-2.5 text-left opacity-0 shadow-xl transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+          style="background: var(--f-surface); border-color: var(--f-border); color: var(--f-muted); font-family: var(--f-font-sans); font-size: 12px; line-height: 1.6;"
+          role="tooltip"
+        >
+          <strong style="color: var(--f-ink);">{tt($locale, 'header_level')} {lvl.level} · {lvlName}</strong><br />
+          {$gamification.xp} {tt($locale, 'header_xp')} · 🔥 {$gamification.streak} {tt($locale, 'header_streak')}<br />
+          {doneCount}/{totalCount} {tt($locale, 'header_done_of')}
+        </span>
       </a>
-      <span class="mono hidden md:inline text-[11px] text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'jornada' : 'journey'}</span>
-      {#if $gamification.streak > 0}
-        <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title={$t('streak_title')}><span aria-hidden="true">🔥</span><span>{$gamification.streak}</span></span>
-      {/if}
-      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title="XP"><span aria-hidden="true">⚡</span><span>{$gamification.xp}</span></span>
-      <span class="flex-1 min-w-[100px]"><ProgressBar value={gScore} /></span>
-      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]">{gScore}%</span>
-      <nav class="ml-auto flex items-center gap-1 text-sm">
-        <SearchPalette />
-        <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
-        <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
+
+      <div class="relative" bind:this={menuWrapEl}>
         <button
           type="button"
-          on:click={openTour}
-          data-tour-trigger
-          class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors"
-          title={$t('tour_open')}
-          aria-label={$t('tour_open')}
-        >
-          <span class="mono grid place-items-center w-5 h-5 rounded-full border border-stone-300 dark:border-stone-700 text-[11px] font-bold" aria-hidden="true">?</span>
-          <span class="hidden sm:inline text-sm">{$t('tour_button')}</span>
-        </button>
-        <button
-          on:click={toggleTheme}
-          class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
-          title={$t('theme')}
-          aria-label={$t('theme')}
-        >{$theme === 'light' ? '◐' : '◑'}</button>
-        <button
-          on:click={toggleLocale}
-          class="mono ml-1 px-2.5 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-xs font-bold hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
-          title={$t('language')}
-          aria-label={$t('language')}
-        >{$locale === 'pt' ? 'BR' : 'EN'}</button>
-        <button
-          on:click={() => { if (confirm($locale === 'pt' ? 'Apagar tudo e recomeçar do zero?' : 'Wipe everything and start over?')) { resetProgress(); goto('/'); } }}
-          title={$t('reset')}
-          aria-label={$t('reset')}
-          class="mono w-9 h-9 rounded-md text-stone-600 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
-        >↺</button>
-      </nav>
+          on:click={() => {
+            menuOpen = !menuOpen;
+            if (!menuOpen) disarmReset();
+          }}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          aria-label={$t('menu_settings')}
+          title={$t('menu_settings')}
+          class="grid place-items-center w-[34px] h-[34px] rounded-full border text-[15px] leading-none"
+          style="background: var(--f-surface-alt); border-color: var(--f-border); color: var(--f-ink);"
+        >⚙</button>
+        {#if menuOpen}
+          <div
+            role="menu"
+            aria-label={$t('menu_settings')}
+            class="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[252px] rounded-2xl border p-1.5 shadow-2xl"
+            style="background: var(--f-surface); border-color: var(--f-border); box-shadow: var(--f-panel-shadow);"
+          >
+            <button type="button" role="menuitem" on:click={toggleTheme} class="flex w-full items-center justify-between gap-4 rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)]" style="color: var(--f-ink);">
+              <span>{$t('theme')}</span>
+              <span class="mono text-[11.5px]" style="color: var(--f-muted);">{$theme === 'light' ? $t('menu_theme_light') : $t('menu_theme_dark')}</span>
+            </button>
+            <button type="button" role="menuitem" on:click={toggleLocale} class="flex w-full items-center justify-between gap-4 rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)]" style="color: var(--f-ink);">
+              <span>{$t('language')}</span>
+              <span class="mono text-[11.5px]" style="color: var(--f-muted);">{$locale === 'pt' ? 'PT' : 'EN'}</span>
+            </button>
+            <button type="button" role="menuitem" on:click={() => setSoundEnabled(!$soundEnabled)} class="flex w-full items-center justify-between gap-4 rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)]" style="color: var(--f-ink);">
+              <span>{$t('menu_sound')}</span>
+              <span class="mono text-[11.5px]" style="color: var(--f-muted);">{$soundEnabled ? $t('menu_sound_on') : $t('menu_sound_off')}</span>
+            </button>
+            <a href="/faq" role="menuitem" on:click={closeMenu} class="sm:hidden flex w-full items-center rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)] hover:no-underline" style="color: var(--f-ink);">
+              {$t('nav_faq')}
+            </a>
+            <div class="my-1.5 h-px mx-1" style="background: var(--f-border);" aria-hidden="true"></div>
+            <button type="button" role="menuitem" on:click={onExportClick} class="flex w-full items-center rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)]" style="color: var(--f-ink);">
+              {$t('menu_export')}
+            </button>
+            <button type="button" role="menuitem" on:click={onImportButton} class="flex w-full items-center rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)]" style="color: var(--f-ink);">
+              {$t('menu_import')}
+            </button>
+            <input bind:this={importInputEl} type="file" accept="application/json,.json" class="sr-only" aria-hidden="true" tabindex="-1" on:change={onImportFile} />
+            <button
+              type="button"
+              role="menuitem"
+              on:click={() => {
+                closeMenu();
+                openTour();
+              }}
+              class="flex w-full items-center rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)]"
+              style="color: var(--f-ink);"
+            >
+              {$t('menu_tour')}
+            </button>
+            <div class="my-1.5 h-px mx-1" style="background: var(--f-border);" aria-hidden="true"></div>
+            <button
+              type="button"
+              role="menuitem"
+              on:click={onResetClick}
+              class="flex w-full flex-col items-start rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)]"
+              style="color: {resetArmed ? 'var(--f-red, #d70015)' : 'var(--f-ink)'};"
+            >
+              <span>{resetArmed ? tt($locale, 'menu_reset_confirm') : $t('menu_reset')}</span>
+              {#if resetArmed}
+                <span class="text-[11.5px]" style="color: var(--f-muted);">{tt($locale, 'menu_reset_armed')}</span>
+              {/if}
+            </button>
+          </div>
+        {/if}
+      </div>
     </div>
   </header>
 
@@ -116,6 +273,12 @@
   <TourGuide />
   <Lightbox />
 
+  {#if backupMsg}
+    <div class="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 max-w-[calc(100vw-2rem)] rounded-full px-4 py-2.5 text-[13px] font-medium shadow-xl" role="status" style="background: var(--f-ink); color: var(--f-bg);">
+      {backupMsg}
+    </div>
+  {/if}
+
   {#if $badgeToast.length}
     <div class="fixed bottom-4 right-4 z-40 grid gap-2 max-w-[280px]" role="status">
       {#each $badgeToast as id}
@@ -123,9 +286,10 @@
         {#if b}
           <button
             on:click={dismissToast}
-            class="toast-in text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-900 glass px-4 py-3 shadow-lg"
+            class="toast-in text-left rounded-2xl border glass px-4 py-3 shadow-lg"
+            style="border-color: var(--f-border);"
           >
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
+            <p class="mono text-[11px] uppercase tracking-[0.2em]" style="color: var(--f-muted);">
               {$locale === 'pt' ? '🏆 Conquista desbloqueada' : '🏆 Achievement unlocked'}
             </p>
             <p class="font-semibold text-sm mt-0.5">{b.emoji} {$locale === 'pt' ? b.pt : b.en}</p>
@@ -136,8 +300,8 @@
   {/if}
 
   {#if $page.url.pathname !== '/'}
-  <footer class="border-t border-stone-200 dark:border-stone-800 mt-16">
-    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-600 dark:text-stone-400">
+  <footer class="border-t mt-16" style="border-color: var(--f-border);">
+    <div class="max-w-[1240px] mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs" style="color: var(--f-muted);">
       <p>{$t('footer_note')}</p>
       <p class="mono tabular-nums">Know Your CS · v0.2.0 · MIT (local)</p>
     </div>

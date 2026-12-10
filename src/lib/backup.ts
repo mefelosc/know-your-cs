@@ -1,0 +1,188 @@
+import { browser } from '$app/environment';
+
+/**
+ * Backup JSON do progresso local (sem backend).
+ *
+ * Formato (version 1):
+ *   { app: 'know-your-cs', version: 1, exportedAt: ISOstring,
+ *     entries: { [chave permitida]: valor } }
+ *
+ * Só as seis chaves reais do app viajam — nada de álbum de chaves genéricas.
+ * Valores que já são JSON guardado (progresso, gamificação…) voltam como
+ * objeto/array; valores crus (`kyc-lang`/`kyc-theme` guardam texto puro)
+ * voltam crus na string, para a importação restaurar exatamente o que saiu.
+ */
+
+export const BACKUP_VERSION = 1;
+export const BACKUP_APP = 'know-your-cs';
+
+export const BACKUP_KEYS = [
+  'kyc-progress-v2',
+  'kyc-gamification-v1',
+  'kyc-review-v1',
+  'kyc-celebrated-v1',
+  'kyc-lang',
+  'kyc-theme'
+] as const;
+
+export type BackupKey = (typeof BACKUP_KEYS)[number];
+
+export interface BackupPayload {
+  app: typeof BACKUP_APP;
+  version: typeof BACKUP_VERSION;
+  exportedAt: string;
+  entries: Partial<Record<BackupKey, unknown>>;
+}
+
+export type BackupParseResult =
+  | { ok: true; payload: BackupPayload; entries: BackupPayload['entries'] }
+  | { ok: false; error: string };
+
+export interface BackupStorageLike {
+  getItem(key: string): string | null;
+  setItem?(key: string, value: string): void;
+}
+
+function defaultStorage(): BackupStorageLike | null {
+  if (!browser || typeof localStorage === 'undefined') return null;
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function decodeStored(raw: string): unknown {
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return raw;
+  }
+}
+
+/** Coleta somente as chaves permitidas que existem no storage. Puro/testável. */
+export function buildBackupPayload(
+  storage: BackupStorageLike | null = defaultStorage(),
+  exportedAt: string = new Date().toISOString()
+): BackupPayload {
+  const entries: Partial<Record<BackupKey, unknown>> = {};
+  if (storage) {
+    for (const key of BACKUP_KEYS) {
+      let raw: string | null = null;
+      try {
+        raw = storage.getItem(key);
+      } catch {
+        raw = null;
+      }
+      if (raw !== null) entries[key] = decodeStored(raw);
+    }
+  }
+  return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt, entries };
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/**
+ * Valida o texto de um backup: JSON válido, objeto, `version: 1` e chaves
+ * de `entries` todas dentro da lista permitida. Nunca lança.
+ */
+export function parseBackupPayload(rawText: string): BackupParseResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText) as unknown;
+  } catch {
+    return { ok: false, error: 'Arquivo não é um JSON válido.' };
+  }
+  if (!isPlainObject(parsed)) {
+    return { ok: false, error: 'Backup inválido: esperado um objeto JSON.' };
+  }
+  if (parsed.app !== undefined && parsed.app !== BACKUP_APP) {
+    return { ok: false, error: 'Backup inválido: este arquivo não é do Know Your CS.' };
+  }
+  if (parsed.version !== BACKUP_VERSION) {
+    return { ok: false, error: `Versão de backup não suportada (esperado ${BACKUP_VERSION}).` };
+  }
+  if (!isPlainObject(parsed.entries)) {
+    return { ok: false, error: 'Backup inválido: campo "entries" ausente ou inválido.' };
+  }
+  const allowed = new Set<string>(BACKUP_KEYS);
+  const entries: Partial<Record<BackupKey, unknown>> = {};
+  for (const [key, value] of Object.entries(parsed.entries)) {
+    if (!allowed.has(key)) {
+      return { ok: false, error: `Chave não permitida no backup: ${key}.` };
+    }
+    entries[key as BackupKey] = value;
+  }
+  const payload: BackupPayload = {
+    app: BACKUP_APP,
+    version: BACKUP_VERSION,
+    exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : '',
+    entries
+  };
+  return { ok: true, payload, entries };
+}
+
+/** Grava as entradas validadas no storage (string crua fica crua; objeto vira JSON). */
+export function applyBackupEntries(
+  entries: BackupPayload['entries'],
+  storage: BackupStorageLike | null = defaultStorage()
+): boolean {
+  if (!storage || typeof storage.setItem !== 'function') return false;
+  try {
+    for (const key of BACKUP_KEYS) {
+      const value = entries[key];
+      if (value === undefined) continue;
+      storage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Baixa o backup atual como arquivo `.json`. No-op fora do navegador. */
+export function exportBackupFile(
+  storage: BackupStorageLike | null = defaultStorage()
+): boolean {
+  if (!browser || typeof document === 'undefined') return false;
+  try {
+    const payload = buildBackupPayload(storage);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const day = payload.exportedAt.slice(0, 10) || 'backup';
+    a.href = url;
+    a.download = `know-your-cs-backup-${day}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Lê um arquivo de backup, valida e grava as chaves no localStorage.
+ * Quem chama recarrega a página para as stores relerem o que foi restaurado.
+ */
+export async function importBackupFile(
+  file: File | Blob,
+  storage: BackupStorageLike | null = defaultStorage()
+): Promise<BackupParseResult> {
+  let text: string;
+  try {
+    text = await file.text();
+  } catch {
+    return { ok: false, error: 'Não foi possível ler o arquivo.' };
+  }
+  const result = parseBackupPayload(text);
+  if (!result.ok) return result;
+  if (!applyBackupEntries(result.entries, storage)) {
+    return { ok: false, error: 'Não foi possível gravar o backup neste navegador.' };
+  }
+  return result;
+}

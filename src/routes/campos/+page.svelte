@@ -19,6 +19,7 @@
   import { browser } from '$app/environment';
   import { dragscroll } from '$lib/dragscroll';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
+  import LiveFieldMap from '$lib/components/LiveFieldMap.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import { activeSegment } from '$lib/chain';
   import { LEVELS } from '$lib/curriculum';
@@ -40,6 +41,8 @@
   // Filtro de foco: quem chega vê 32 campos e não sabe por onde começar.
   // "Disponíveis agora" = abertos e ainda não concluídos; "Concluídos" = porta fechada.
   let filter: FieldFilter = 'all';
+  // Mapa Vivo (padrão) × Galeria das 7 Partes: os dois leem o mesmo filtro de status.
+  let viewMode: 'map' | 'gallery' = 'map';
   // Parte (0–6) é a divisão narrativa da v3 e mora no próprio campo (FieldMeta.part):
   // assim o filtro cobre os 32 campos inteiros, mesmo os blocos que ainda não têm
   // `part` no sidecar v3.
@@ -79,12 +82,14 @@
   $: filterCounts = {
     all: FIELDS.length,
     open: filterFieldsByStatus(FIELDS, 'open', $progress, counts, $unlockAll).length,
-    done: filterFieldsByStatus(FIELDS, 'done', $progress, counts, $unlockAll).length
+    done: filterFieldsByStatus(FIELDS, 'done', $progress, counts, $unlockAll).length,
+    locked: filterFieldsByStatus(FIELDS, 'locked', $progress, counts, $unlockAll).length
   };
   $: filters = [
     { id: 'all' as const, label: $t('filter_all'), n: filterCounts.all },
     { id: 'open' as const, label: $t('filter_open'), n: filterCounts.open },
-    { id: 'done' as const, label: $t('filter_done'), n: filterCounts.done }
+    { id: 'done' as const, label: $t('filter_done'), n: filterCounts.done },
+    { id: 'locked' as const, label: $locale === 'pt' ? 'Bloqueados' : 'Locked', n: filterCounts.locked }
   ];
 
   // Explicador dos três degraus: nomes vêm de LEVELS; a regra de cada degrau
@@ -208,7 +213,11 @@
     const m = /^#part-(\d)$/.exec(window.location.hash);
     if (m) {
       const p = Number(m[1]);
-      if (partsPresent.includes(p)) part = p;
+      if (partsPresent.includes(p)) {
+        part = p;
+        // Link da home ("ver a Parte N"): abre já na galeria filtrada nela.
+        viewMode = 'gallery';
+      }
     }
     syncChain();
     // Nasce posicionada no campo atual ("sua vez"); recalcula no resize e
@@ -238,42 +247,34 @@
   <title>Jornada · Know Your CS</title>
 </svelte:head>
 
-<div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 flex flex-col min-h-[calc(100dvh-100px)]">
-  <!-- VITRINE: o campo atual em cartaz, como capa de série. flex-1 = o pulmão:
-       absorve a sobra em tela alta, encosta no min-h em tela baixa. -->
-  <header class="pt-2 flex-1 flex flex-col min-h-[150px] sm:min-h-[170px]">
-    <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 flex-1 flex">
-      {#if heroCover}
-        <img
-          src={heroCover}
-          alt=""
-          aria-hidden="true"
-          class="absolute inset-0 h-full w-full object-cover opacity-[0.62]"
-        />
-      {/if}
-      <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
+<div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 flex flex-col">
+  <!-- Faixa editorial limpa (Apple/NYT): foco no próximo passo e entrega imediata para o Mapa Vivo -->
+  <header class="pt-3">
+    <div
+      class="rounded-2xl border p-4 sm:p-5"
+      style="background: var(--f-surface); border-color: var(--f-border); color: var(--f-ink);"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="min-w-0 max-w-2xl">
+          <p class="mono text-[11px] uppercase tracking-[0.14em] tabular-nums" style="color: var(--f-muted);">
+            {$locale === 'pt' ? 'Jornada' : 'Journey'} · {$locale === 'pt' ? 'Campo' : 'Field'}
+            {heroIdx + 1}/{FIELDS.length} · {doneFields}/{FIELDS.length}
+            {$locale === 'pt' ? 'campos' : 'fields'} · {doneAll}/{allIds.length} {$t('topics')}
+          </p>
+          <h1 class="f-display text-xl sm:text-2xl leading-[1.15] mt-1 font-bold tracking-tight" style="color: var(--f-ink);">
+            {heroMeta.name}
+          </h1>
+          <p class="hidden sm:block mt-1 text-[13.5px] leading-relaxed line-clamp-2" style="color: var(--f-muted);">
+            {heroMeta.tagline}
+          </p>
+        </div>
 
-      <div class="relative mt-auto w-full p-4 sm:p-5">
-        <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
-          {$locale === 'pt' ? 'Jornada' : 'Journey'} · {$locale === 'pt' ? 'Campo' : 'Field'}
-          {heroIdx + 1}/{FIELDS.length} · {doneFields}/{FIELDS.length}
-          {$locale === 'pt' ? 'campos' : 'fields'} · {doneAll}/{allIds.length} {$t('topics')}
-        </p>
-        <h1 class="serif text-2xl leading-[1.02] mt-2 font-bold max-w-3xl">
-          {heroMeta.name}
-        </h1>
-        <p class="hidden sm:block mt-1 text-sm opacity-80 leading-relaxed max-w-2xl line-clamp-2">
-          {heroMeta.tagline}
-        </p>
-        <p class="mono mt-2 text-[10px] uppercase tracking-[0.18em] opacity-70">
-          {doneAll > 0 ? $t('continue_where') : $t('next_step')}
-        </p>
-        <div class="mt-1.5 flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
           {#if nextId && heroBlock && nextOpen}
             <a
               href="/bloco/{nextId}"
-              class="rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-4 py-2 hover:opacity-90 transition-opacity"
+              class="rounded-full font-semibold text-[13.5px] px-4 py-2 hover:no-underline transition-opacity hover:opacity-90"
+              style="background: var(--f-accent); color: #ffffff;"
             >
               ▶ {doneAll > 0 ? ($locale === 'pt' ? 'Continuar' : 'Continue') : ($locale === 'pt' ? 'Começar' : 'Start')}
               · {heroBlock.title}
@@ -281,38 +282,84 @@
           {/if}
           <a
             href="/campo/{heroField.id}"
-            class="rounded-xl border border-stone-50/40 font-bold text-sm px-4 py-2 hover:bg-stone-50/10 transition-colors"
+            class="rounded-full border font-semibold text-[13.5px] px-4 py-2 hover:no-underline transition-colors"
+            style="border-color: var(--f-border-strong); color: var(--f-ink); background: var(--f-surface-alt);"
           >
             {heroBd.done === heroBd.total && heroBd.total > 0
               ? ($locale === 'pt' ? 'Revisar campo →' : 'Review field →')
               : ($locale === 'pt' ? 'Ver campo →' : 'Open field →')}
           </a>
-          <span class="mono text-[11px] uppercase tracking-[0.15em] opacity-70 tabular-nums">
-            {heroBd.done}/{heroBd.total} · {heroPct}%{#if heroBd.partial > 0}{' · '}◐ {heroBd.partial}{:else if heroBd.total > 0 && heroBd.full === heroBd.total}{' · '}✓ {$t('mastered_label')}{/if}
-          </span>
         </div>
-        <div class="mt-3 flex items-center gap-1.5" aria-hidden="true">
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-1 flex-1 min-w-[200px]" aria-hidden="true">
           {#each FIELDS as s}
             {@const bd = breakdowns.get(s.id) ?? { full: 0, partial: 0, done: 0, total: 0 }}
             {@const isNext = nextField?.id === s.id}
             <span
               title={s[$locale].name}
-              class="h-1.5 flex-1 rounded-full {bd.done === bd.total && bd.total > 0
+              class="h-1.5 flex-1 rounded-full"
+              style="background: {bd.done === bd.total && bd.total > 0
                 ? bd.partial > 0
-                  ? 'bg-amber-300'
-                  : 'bg-stone-50'
+                  ? '#d97706'
+                  : 'var(--f-green)'
                 : isNext
-                  ? 'bg-stone-50/50 animate-soft-pulse'
-                  : 'bg-stone-50/20'}"
+                  ? 'var(--f-accent)'
+                  : 'var(--f-border)'};"
             ></span>
           {/each}
         </div>
+        <span class="mono text-[11px] tabular-nums shrink-0" style="color: var(--f-muted);">
+          {doneAll > 0 ? $t('continue_where') : $t('next_step')} · {heroBd.done}/{heroBd.total} · {heroPct}%{#if heroBd.partial > 0}{' · '}◐ {heroBd.partial}{:else if heroBd.total > 0 && heroBd.full === heroBd.total}{' · '}✓ {$t('mastered_label')}{/if}
+        </span>
       </div>
     </div>
   </header>
 
   <div class="mt-2 mb-1"><ReviewUnlock /></div>
 
+  <!-- MAPA VIVO × GALERIA: o grafo real dos 32 campos (canvas pan/zoom/flyTo)
+       ou a galeria de cartões das 7 Partes. Mesmo filtro de status nos dois. -->
+  <section class="mt-3" aria-label={$locale === 'pt' ? 'Mapa Vivo da Jornada' : 'Live Journey Map'}>
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <h2 class="f-display font-bold text-lg sm:text-xl">{$locale === 'pt' ? 'Mapa da Jornada' : 'Journey Map'}</h2>
+      <div class="f-segmented" role="group" aria-label={$locale === 'pt' ? 'Modo de exibição' : 'Display mode'}>
+        <button type="button" class="f-seg-btn" aria-pressed={viewMode === 'map'} on:click={() => (viewMode = 'map')}>
+          {$locale === 'pt' ? 'Mapa Vivo (Interativo)' : 'Live Map (Interactive)'}
+        </button>
+        <button type="button" class="f-seg-btn" aria-pressed={viewMode === 'gallery'} on:click={() => (viewMode = 'gallery')}>
+          {$locale === 'pt' ? 'Galeria das 7 Partes' : 'Gallery of the 7 Parts'}
+        </button>
+      </div>
+    </div>
+    {#if viewMode === 'map'}
+      <div class="mt-2 flex flex-wrap items-center gap-1.5 px-1" role="group" aria-label={$t('filter_label')}>
+        {#each filters as f (f.id)}
+          <button
+            type="button"
+            aria-pressed={filter === f.id}
+            on:click={() => (filter = f.id)}
+            class="mono rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors {filter === f.id
+              ? 'border-stone-900 bg-stone-900 text-stone-50 dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+              : 'border-stone-300 text-stone-700 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300'}"
+          >
+            {f.label} <span class="tabular-nums opacity-70">{f.n}</span>
+          </button>
+        {/each}
+      </div>
+      <div class="mt-3">
+        <LiveFieldMap statusFilter={filter} />
+      </div>
+      <!-- Âncoras das Partes: os links da home (/campos#part-N) precisam do id
+           mesmo com a galeria recolhida; no mount o hash troca para a galeria. -->
+      {#each partsPresent as pn (pn)}
+        <span id="part-{pn}" class="sr-only" aria-hidden="true"></span>
+      {/each}
+    {/if}
+  </section>
+
+  {#if viewMode === 'gallery'}
   <!-- A ESCADA, EM TRÊS DEGRAUS: o mapa antes do catálogo. Nomes de LEVELS
        (dinâmicos se a ordem dos campos mudar), regra curta em cada degrau. -->
   <section class="mt-2 rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2.5" aria-label={$t('ladder_title')}>
@@ -625,5 +672,6 @@
     </section>
   {:else}
     <div class="mb-2"></div>
+  {/if}
   {/if}
 </div>
