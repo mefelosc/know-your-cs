@@ -183,9 +183,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/aprender-a-aprender.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: mesa de estudo com luminária acesa, livros abertos com diagramas e cartões sobre a mesa, fundo escuro', en: 'Editorial illustration: a study desk with a lit lamp, open books with diagrams and cards on the desk, dark background' },
-      caption: { pt: 'Antes da máquina: método, leitura e o hábito de voltar ao caderno.', en: 'Before the machine: method, reading and the habit of returning to the notebook.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Sala de leitura de biblioteca universitária em preto e branco, com estudantes em mesas de estudo e estantes ao fundo', en: 'Black and white university library reading room, with students at study tables and shelves in the background' },
+      caption: { pt: 'Antes da máquina: a sala de leitura, as estantes e o hábito de estudar um bloco por vez.', en: 'Before the machine: the reading room, the shelves and the habit of studying one block at a time.' },
+      credit: 'Frank R. Snyder / Miami University Libraries, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Alumni_Library_reading_room_1919_(3191360365).jpg'
     }
   },
   {
@@ -220,9 +221,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/contar-e-calcular.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: ábaco de contas e engrenagens douradas dividindo fundo claro e escuro', en: 'Editorial illustration: an abacus and golden gears across a split light-and-dark background' },
-      caption: { pt: 'Contar é mais velho que o computador: o ábaco e a engrenagem já calculavam antes de existir silício.', en: 'Counting is older than the computer: the abacus and the gear were already calculating before silicon existed.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Motor de diferenças de Charles Babbage em vitrine de museu, com colunas de engrenagens de latão', en: 'Charles Babbage Difference Engine in a museum glass case, with columns of brass gears' },
+      caption: { pt: 'Contar antes do computador: a máquina de diferenças transformava tabela em cálculo mecânico.', en: 'Counting before the computer: the Difference Engine turned tables into mechanical calculation.' },
+      credit: 'User:geni, CC BY-SA 4.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Babbage_Difference_Engine.jpg'
     }
   },
   {
@@ -258,9 +260,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/logica-e-informacao.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: onda senoidal analógica transformando-se em onda quadrada digital, com símbolos de portas lógicas abaixo', en: 'Editorial illustration: an analog sine wave turning into a digital square wave, with logic-gate symbols below' },
-      caption: { pt: 'A informação nasce quando o contínuo vira degrau: dois níveis bastam para dizer sim ou não.', en: 'Information is born when the continuous becomes a step: two levels suffice to say yes or no.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Máquina tabuladora de Hollerith em madeira, com fileiras de mostradores circulares amarelos', en: 'Wooden Hollerith tabulating machine, with rows of yellow circular dials' },
+      caption: { pt: 'O furo no cartão virou número na máquina: informação contada em colunas e mostradores.', en: 'The hole in the card became a number in the machine: information counted in columns and dials.' },
+      credit: 'Erik Pitti, CC BY 2.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:The_Hollerith_census_tabulator_(2585340347).jpg'
     }
   },
   {
@@ -283,9 +286,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c1.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: poliedros sobre uma grade de desenho técnico com curvas e eixos', en: 'Editorial illustration: polyhedra over an engineering grid with curves and axes' },
-      caption: { pt: 'A matemática é a língua franca do campo inteiro: geometria, álgebra e prova antes do algoritmo.', en: 'Mathematics is the lingua franca of the whole field: geometry, algebra and proof before the algorithm.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Tabuleiro de Galton de madeira com pinos e esferas formando a curva normal', en: 'Wooden Galton board with pegs and beads forming the normal curve' },
+      caption: { pt: 'A matemática do acaso: esferas desviando de pinos desenham a curva normal sozinhas.', en: 'The mathematics of chance: beads bouncing off pegs draw the normal curve on their own.' },
+      credit: 'Rodrigo.Arg, CC BY-SA 4.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Galton_box.jpg'
     }
   },
   {
@@ -309,9 +313,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/mapa-do-predio.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: corte arquitetônico de um prédio de vários andares com elevadores e máquinas visíveis', en: 'Editorial illustration: an architectural cutaway of a multi-storey building with lifts and machinery visible' },
-      caption: { pt: 'O computador é um prédio: cada andar — do silício ao programa — sustenta o de cima.', en: 'The computer is a building: each floor — from silicon to program — holds up the one above.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Interior de um computador com placa-mãe, cabos coloridos, memória e fonte visíveis', en: 'Computer interior with motherboard, colored cables, memory and power supply visible' },
+      caption: { pt: 'O prédio inteiro numa passada: cada peça da placa sustenta a próxima camada.', en: 'The whole building in one pass: each part of the board supports the next layer.' },
+      credit: 'Kurt Kaiser, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Computer_motherboard_11.jpg'
     }
   },
   {
@@ -344,9 +349,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/eletricidade-ao-chip.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: válvulas e bobinas à esquerda ligando-se por trilhas a um wafer de silício polido à direita', en: 'Editorial illustration: vacuum tubes and coils on the left wired by traces to a polished silicon wafer on the right' },
-      caption: { pt: 'Do elétron ao chip: a eletricidade aprende a obedecer a portas lógicas.', en: 'From electron to chip: electricity learns to obey logic gates.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Cristal único de silício em formato de ogiva em exposição de museu, ao lado de células solares', en: 'Single-crystal silicon boule shaped like a bullet on museum display, beside solar cells' },
+      caption: { pt: 'Do cristal ao chip: o silício puro vira a matéria prima de todos os transistores.', en: 'From crystal to chip: pure silicon becomes the raw material of every transistor.' },
+      credit: 'Sebastian Wallroth, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Single-crystal_silicon_boule.jpg'
     }
   },
   {
@@ -369,9 +375,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/logica-digital.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: forma de onda sobre fileiras de blocos-portas em uma plataforma escura', en: 'Editorial illustration: a waveform over rows of gate blocks on a dark platform' },
-      caption: { pt: 'Portas que decidem: NAND e NOR bastam para construir qualquer lógica.', en: 'Gates that decide: NAND and NOR suffice to build any logic.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Micrografia da pastilha de um processador Pentium II, com blocos de memória à esquerda e lógica à direita', en: 'Micrograph of a Pentium II processor die, with memory blocks on the left and logic on the right' },
+      caption: { pt: 'Portas minúsculas em milhões: a lógica digital mora nesta pastilha de silício.', en: 'Tiny gates in the millions: digital logic lives on this silicon die.' },
+      credit: 'Martijn Boer, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Intel-pentium-ii-dixon-die-shot-high-resolution-stitched.jpg'
     }
   },
   {
@@ -408,9 +415,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/programa-armazenado.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: blocos cúbicos de máquina ligados por trilhas âmbar como barramentos', en: 'Editorial illustration: cubic machine blocks joined by amber traces like buses' },
-      caption: { pt: 'A virada de 1945: o programa também mora na memória, ao lado dos dados.', en: 'The 1945 turning point: the program also lives in memory, beside the data.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Foto em preto e branco do ENIAC em 1946, sala cheia de válvulas com a operadora nos interruptores', en: 'Black and white photo of ENIAC in 1946, a room full of vacuum tubes with the operator at the switches' },
+      caption: { pt: 'Programar era configurar a máquina: a sala inteira de válvulas antes do programa armazenado.', en: 'Programming meant setting up the machine: the whole room of tubes before the stored program.' },
+      credit: 'U.S. Army photo, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Classic_shot_of_the_ENIAC_(full_resolution).jpg'
     }
   },
   {
@@ -442,9 +450,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/assembly-montador.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: formas geométricas entrando num cubo montador e saindo como fileiras de código binário', en: 'Editorial illustration: geometric shapes entering an assembler cube and leaving as rows of binary code' },
-      caption: { pt: 'O montador traduz intenção em instrução: do mnemônico ao bit.', en: 'The assembler translates intent into instruction: from mnemonic to bit.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Micrografia da pastilha do processador RISC II, com a matriz de memória e os blocos de controle', en: 'Micrograph of the RISC II processor die, with the memory array and control blocks' },
+      caption: { pt: 'A arquitetura simples e numerosa de Berkeley: o molde que o assembly RISC-V herdou.', en: 'Berkeley simple and many design: the mold that RISC-V assembly inherited.' },
+      credit: 'David Patterson, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:RISC-II_Blue_die_shot.jpg'
     }
   },
   {
@@ -475,9 +484,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/primeira-geracao.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: máquina central com fitas de papel perfurado enroladas em rolos dos dois lados', en: 'Editorial illustration: a central machine with punched paper tapes coiling on reels at both sides' },
-      caption: { pt: 'A primeira geração trocou a fiação à mão pela linguagem: a fórmula virou programa.', en: 'The first generation traded hand-wiring for language: the formula became a program.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Unidades de fita magnética de um IBM System 360 em museu, com rolos azuis e vermelhos', en: 'IBM System 360 magnetic tape units in a museum, with blue and red reels' },
+      caption: { pt: 'A primeira geração trocou a fiação à mão pela linguagem: a fórmula virou programa em fita.', en: 'The first generation traded hand wiring for language: the formula became a program on tape.' },
+      credit: 'Erik Pitti, CC BY 2.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:IBM_System_360_tape_drives.jpg'
     }
   },
   {
@@ -513,9 +523,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c-e-unix.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: grade de painéis e cartões com indicadores e uma linha de tendência sobre fundo claro', en: 'Editorial illustration: a grid of panels and cards with indicators and a trend line on a light background' },
-      caption: { pt: 'C e Unix nasceram juntos: a linguagem que portou o sistema, o sistema que ensinou a linguagem.', en: 'C and Unix were born together: the language that ported the system, the system that taught the language.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Vista aérea do complexo oval do Bell Labs em Holmdel, com prédio central, lagos e estacionamentos', en: 'Aerial view of the oval Bell Labs complex in Holmdel, with the central building, lakes and parking lots' },
+      caption: { pt: 'C e Unix nasceram aqui: o laboratório oval onde a linguagem portou o sistema.', en: 'C and Unix were born here: the oval laboratory where the language ported the system.' },
+      credit: 'MBisanz, CC BY-SA 2.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Bell_Labs_Holmdel.jpg'
     }
   },
   {
@@ -550,9 +561,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/bancada.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: bancada escura vista de cima com engrenagens, eixos articulados e uma régua de medição', en: 'Editorial illustration: a dark workbench seen from above with gears, linkages and a measuring ruler' },
-      caption: { pt: 'A bancada é onde o sistema deixa de ser abstração: terminal, compilador e editor lado a lado.', en: 'The workbench is where the system stops being abstraction: terminal, compiler and editor side by side.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Bancada de eletrônica com osciloscópio, multímetro e fonte de bancada ligados por cabos', en: 'Electronics workbench with oscilloscope, multimeter and bench power supply connected by cables' },
+      caption: { pt: 'A bancada real: terminal, osciloscópio e cabos lado a lado, onde o sistema deixa de ser abstração.', en: 'The real workbench: terminal, oscilloscope and cables side by side, where the system stops being abstraction.' },
+      credit: 'Radarvector, CC BY-SA 4.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Keysight_InfiniiVision_DSOX_4024A_and_digital_multimeter_and_power_supply_in_laboratory_use.jpg'
     }
   },
   {
@@ -585,9 +597,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/controle-versao.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: linhas de ramificação com nós-gema âmbar e cinzentos sobre fundo escuro', en: 'Editorial illustration: branching lines with amber and grey gem nodes on a dark background' },
-      caption: { pt: 'Versionar é lembrar o caminho: cada ramo, um futuro que ainda pode ser escolhido.', en: 'Versioning is remembering the path: each branch, a future that can still be chosen.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Corredor de arquivos deslizantes em metal bege guardando caixas e documentos em um arquivo público', en: 'Corridor of beige metal sliding archive shelves holding boxes and documents in a public archive' },
+      caption: { pt: 'Versionar é lembrar o caminho: o arquivo guarda cada estado para voltar quando precisar.', en: 'Versioning is remembering the path: the archive keeps every state to return to when needed.' },
+      credit: 'USFWS Mountain Prairie, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:National_Fish_and_Aquatic_Conservation_Archives_(51338132292).jpg'
     }
   },
   {
@@ -610,9 +623,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c2.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: plataforma plana com órbitas circulares acima de uma grade de células', en: 'Editorial illustration: a flat platform with circular orbits above a grid of cells' },
-      caption: { pt: 'De C a Python: a mesma máquina, outra distância do ferro — o interpretador entra em cena.', en: 'From C to Python: the same machine, a different distance from the metal — the interpreter enters the stage.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Monitor em ambiente escuro exibindo linhas de código coloridas em fonte pequena', en: 'Monitor in a dark room displaying colorful lines of code in small type' },
+      caption: { pt: 'De C a Python: a mesma máquina, outra distância do ferro, com o interpretador na tela.', en: 'From C to Python: the same machine, a different distance from the metal, with the interpreter on screen.' },
+      credit: 'Markus Spiske, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Code_on_computer_monitor_(Unsplash).jpg'
     }
   },
   {
@@ -635,9 +649,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c3.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: árvore de nós com gráfico de barras e escada de quadrados sobre fundo escuro', en: 'Editorial illustration: a tree of nodes with a bar chart and a staircase of squares on a dark background' },
-      caption: { pt: 'Algoritmos e estruturas de dados: receita, custo e a forma certa de guardar os ingredientes.', en: 'Algorithms and data structures: recipe, cost, and the right shape to store the ingredients.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Fragmento de papiro antigo com texto grego e um diagrama geométrico, preservado em museu', en: 'Ancient papyrus fragment with Greek text and a geometric diagram, preserved in a museum' },
+      caption: { pt: 'Algoritmos e estruturas: o algoritmo de Euclides em papiro, dois milênios antes do código.', en: 'Algorithms and data structures: the Euclidean algorithm on papyrus, two millennia before code.' },
+      credit: 'Ancient papyrus, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:P._Oxy._I_29.jpg'
     }
   },
   {
@@ -660,9 +675,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c5.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: cartões orbitando um núcleo central sobre fundo claro', en: 'Editorial illustration: cards orbiting a central core on a light background' },
-      caption: { pt: 'O sistema operacional é o núcleo ao redor do qual os processos orbitam — e disputam.', en: 'The operating system is the core around which processes orbit — and compete.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Minicomputador PDP-11 em museu, com grandes unidades de disco, painéis de controle e terminal', en: 'PDP-11 minicomputer in a museum, with large disk units, control panels and a terminal' },
+      caption: { pt: 'O sistema operacional mora no ferro: processo, memória e arquivo começam nesta máquina.', en: 'The operating system lives in the metal: process, memory and file start on this machine.' },
+      credit: 'Loz Pycock, CC BY-SA 2.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Pdp-11-at-tnmoc.jpg'
     }
   },
   {
@@ -685,9 +701,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c6.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: pilhas de servidores dos dois lados ligadas por anéis orbitais a um losango central', en: 'Editorial illustration: stacks of servers on both sides linked by orbital rings to a central diamond' },
-      caption: { pt: 'Rede é acordo sobre o fio: protocolos para máquinas que nunca se viram cara a cara.', en: 'A network is an agreement about the wire: protocols for machines that never meet face to face.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Feixes de cabos de fibra óptica amarelos saindo de conectores pretos enfileirados em equipamento', en: 'Bundles of yellow optical fiber cables leaving black connectors lined up in equipment' },
+      caption: { pt: 'Rede é acordo sobre o fio: a luz nestes cabos carrega os pacotes entre continentes.', en: 'A network is an agreement about the wire: light in these cables carries packets between continents.' },
+      credit: 'Syced, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Fujikura_optic_fiber_at_Science_Museum.jpg'
     }
   },
   {
@@ -710,9 +727,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c7.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: árvore de blocos e pilhas de discos com uma medalha ao lado, sobre fundo escuro', en: 'Editorial illustration: a tree of blocks and stacks of disks with a rosette medal beside it, dark background' },
-      caption: { pt: 'Banco de dados é a árvore certa para guardar — e a pergunta certa para achar.', en: 'A database is the right tree for storing — and the right question for finding.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Gaveta aberta de catálogo de fichas de biblioteca com cartões catalográficos em ordem', en: 'Open library card catalog drawer with catalog cards in order' },
+      caption: { pt: 'Banco de dados antes do banco: milhões de fichas ordenadas para achar pelo nome.', en: 'A database before databases: millions of ordered cards to find by name.' },
+      credit: 'TBurmeister (WMF), CC BY-SA 4.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Card_catalog_at_the_Indiana_State_Library_-_interior_view_of_catalog_cards.jpg'
     }
   },
   {
@@ -748,9 +766,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c10.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: fita transportadora de símbolos sob um funil, com círculos orbitais sobre fundo claro', en: 'Editorial illustration: a conveyor tape of symbols under a funnel, with orbital circles on a light background' },
-      caption: { pt: 'Teoria é perguntar o que uma máquina qualquer pode — e o que nenhuma pode.', en: 'Theory asks what any machine can do — and what no machine can.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Modelo físico de máquina de Turing em museu, com fita perfurada, mostradores e lâmpadas', en: 'Physical Turing machine model in a museum, with punched tape, dials and lamps' },
+      caption: { pt: 'Teoria é perguntar o limite: uma fita e regras simples definem tudo que é computável.', en: 'Theory asks about the limit: one tape and simple rules define everything that is computable.' },
+      credit: 'GabrielF, CC BY-SA 3.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Model_of_a_Turing_machine.jpg'
     }
   },
   {
@@ -773,9 +792,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c8.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: feixe de luz atravessando um prisma e se dividindo em nós e blocos sobre fundo escuro', en: 'Editorial illustration: a beam of light crossing a prism and splitting into nodes and blocks on a dark background' },
-      caption: { pt: 'Compiladores separam o que a linguagem mistura: ler, analisar, traduzir, gerar.', en: 'Compilers separate what language mixes together: read, analyse, translate, generate.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Cartão perfurado com programa FORTRAN, com fileiras de furos e caracteres impressos', en: 'Punched card with a FORTRAN program, with rows of holes and printed characters' },
+      caption: { pt: 'Compiladores leem posição: cada coluna tinha significado fixo no cartão perfurado.', en: 'Compilers read position: each column had fixed meaning on the punched card.' },
+      credit: 'Tangopaso, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Punch_card_with_Fortran_-_20091211.jpg'
     }
   },
   {
@@ -798,9 +818,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c12.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: círculos concêntricos com mira sobre fundo claro, como um escudo-alvo', en: 'Editorial illustration: concentric circles with a sight on a light background, like a target shield' },
-      caption: { pt: 'Segurança é desconfiar por desenho: criptografia, fronteiras e o adversário sempre no modelo.', en: 'Security is designed distrust: cryptography, boundaries and the adversary always in the model.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Máquina Enigma em estojo de madeira no museu da NSA, com rotores, teclado e painel de lâmpadas', en: 'Enigma machine in a wooden case at the NSA museum, with rotors, keyboard and lamp panel' },
+      caption: { pt: 'Segurança é corrida, não chegada: a cifra que parecia inquebrável virou lição permanente.', en: 'Security is a race, not a finish line: the cipher that looked unbreakable became a permanent lesson.' },
+      credit: 'Dave Ley, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Enigma_nsa.jpg'
     }
   },
   {
@@ -823,9 +844,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c9.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: hexágono central com nós ligados em rede sobre fundo escuro', en: 'Editorial illustration: a central hexagon with nodes connected in a network on a dark background' },
-      caption: { pt: 'Engenharia de software é o hexágono que liga pessoas, processo e código sem quebrar.', en: 'Software engineering is the hexagon that holds people, process and code together.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Sala de controle com parede de telas exibindo mapas e dados de monitoramento em tempo real', en: 'Control room with a wall of screens showing real time maps and monitoring data' },
+      caption: { pt: 'Engenharia de software em operação: quem observa a produção inteira numa parede de telas.', en: 'Software engineering in operation: watching the whole production on a wall of screens.' },
+      credit: 'UrusHyby, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Real-time_bus_tracking_control_room_in_Lebanon.jpg'
     }
   },
   {
@@ -848,9 +870,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c14.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: árvore hierárquica de blocos ligada por seta circular a uma pilha de cartões', en: 'Editorial illustration: a hierarchy tree of blocks linked by a circular arrow to a stack of cards' },
-      caption: { pt: 'A web é uma conversa em camadas: pedido, resposta, e a próxima pergunta.', en: 'The web is a layered conversation: request, answer, and the next question.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Computador NeXT de Tim Berners-Lee no CERN, com monitor, teclado, papéis e um livro sobre a mesa', en: 'Tim Berners-Lee NeXT computer at CERN, with monitor, keyboard, papers and a book on the desk' },
+      caption: { pt: 'A web nasceu como contrato entre cliente e servidor: esta mesa serviu a primeira página.', en: 'The web was born as a client server contract: this desk served the first page.' },
+      credit: 'Robert Scoble, CC BY 2.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Tim_Berners-Lee%27s_computer_at_CERN.jpg'
     }
   },
   {
@@ -873,9 +896,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c11.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: cinco nós em pentágono ligados por linhas e arcos tracejados sobre fundo escuro', en: 'Editorial illustration: five nodes in a pentagon joined by lines and dashed arcs on a dark background' },
-      caption: { pt: 'Distribuído é concordar sem relógio comum: nós que só trocam mensagens e mesmo assim decidem juntos.', en: 'Distributed is agreeing without a shared clock: nodes that only exchange messages and still decide together.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Sala ampla e iluminada com fileiras de gabinetes do supercomputador ILLIAC IV', en: 'Wide bright room with rows of ILLIAC IV supercomputer cabinets' },
+      caption: { pt: 'Distribuído é coordenar sem relógio comum: 64 processadores ligados em paralelo em 1972.', en: 'Distributed means coordinating without a shared clock: 64 processors wired in parallel in 1972.' },
+      credit: 'NASA Ames Research Center, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:ILLIAC_IV_Quadrant_with_processing_unit_extended_(ARC-1972-A72-4298).jpg'
     }
   },
   {
@@ -898,9 +922,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c16.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: pilha de lajes sobrepostas com uma laje âmbar no topo e blocos ao lado, fundo claro', en: 'Editorial illustration: a stack of slabs with an amber slab on top and blocks beside it, light background' },
-      caption: { pt: 'Nuvem é a pilha que abstrai o ferro: máquinas sobre máquinas, cobradas por hora.', en: 'Cloud is the stack that abstracts the metal: machines upon machines, billed by the hour.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Terminal portuário de contêineres com guindastes altos e pilhas de contêineres coloridos', en: 'Container port terminal with tall cranes and stacks of colored containers' },
+      caption: { pt: 'Nuvem é a pilha que abstrai o ferro: caixa padrão sobre caixa padrão, cobradas por hora.', en: 'Cloud is the stack that abstracts the metal: standard box upon standard box, billed by the hour.' },
+      credit: 'H. Zell, CC BY-SA 3.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Container-Terminal_Bremerhaven_02.jpg'
     }
   },
   {
@@ -923,9 +948,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/embarcados-iot.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: chip microcontrolador central ligado a ícones de sensor, engrenagem e sinal sem fio', en: 'Editorial illustration: a central microcontroller chip wired to sensor, gear and wireless icons' },
-      caption: { pt: 'Embarcado é o computador que trabalha sem teclado: sensor dentro, decisão fora.', en: 'Embedded is the computer that works without a keyboard: sensor in, decision out.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Placa Arduino em macro com o chip ATmega ao centro, pinos e trilhas ao redor', en: 'Arduino board macro with the ATmega chip in the center, pins and traces around it' },
+      caption: { pt: 'Embarcado é o computador sem teclado: um chip com pinos para conversar com o mundo físico.', en: 'Embedded is the computer without a keyboard: a chip with pins to talk to the physical world.' },
+      credit: 'DustyDingo, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Arduino_avr_atmega8-1.jpg'
     }
   },
   {
@@ -948,9 +974,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c13.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: rede neural em camadas com nó superior em losango sobre fundo escuro', en: 'Editorial illustration: a layered neural network with a diamond node on top on a dark background' },
-      caption: { pt: 'IA é a pirâmide que aprende pesos: camadas sobre camadas até o padrão emergir.', en: 'AI is the pyramid that learns weights: layer upon layer until the pattern emerges.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Painel do Perceptron Mark I de 1958, com a grade de fotocélulas e potenciômetros de ajuste', en: 'Panel of the 1958 Mark I Perceptron, with the photocell grid and adjustment potentiometers' },
+      caption: { pt: 'IA é a pirâmide que aprende pesos: a máquina de 1958 que ajustava pesos a partir de exemplos.', en: 'AI is the pyramid that learns weights: the 1958 machine that adjusted weights from examples.' },
+      credit: 'National Museum of the U.S. Navy, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:330-PSA-80-60_(USN_710739)_(20897323365).jpg'
     }
   },
   {
@@ -973,9 +1000,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c18.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: grade de núcleos em âmbar e cinza sob uma onda senoidal, sobre fundo claro', en: 'Editorial illustration: a grid of cores in amber and grey under a sine wave, on a light background' },
-      caption: { pt: 'A GPU troca profundidade por largura: milhares de núcleos fazendo a mesma conta pequena.', en: 'The GPU trades depth for width: thousands of cores doing the same small calculation.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Micrografia da pastilha de uma GPU ATI, com matrizes azuis densas e trilhas douradas', en: 'Micrograph of an ATI GPU die, with dense blue arrays and golden traces' },
+      caption: { pt: 'A GPU troca profundidade por largura: milhões de unidades fazendo a mesma conta pequena.', en: 'The GPU trades depth for width: millions of units doing the same small calculation.' },
+      credit: 'Martijn Boer, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:ATI_RV670_die_shot_-_27808928717.jpg'
     }
   },
   {
@@ -998,9 +1026,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c17.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: triângulo em perspectiva preenchido por uma grade de pixels, com vértices marcados', en: 'Editorial illustration: a perspective triangle filled with a pixel grid, its vertices marked' },
-      caption: { pt: 'Gráficos são geometria decidida rápido: vértices, pixels e luz a sessenta quadros por segundo.', en: 'Graphics is geometry decided fast: vertices, pixels and light at sixty frames per second.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Painel de monitores de fósforo da réplica do EDSAC, com mostradores circulares etiquetados', en: 'Phosphor monitor panel of the EDSAC replica, with labeled circular displays' },
+      caption: { pt: 'Gráficos são geometria decidida rápido: o pixel final nasceu nestes tubos de raios catódicos.', en: 'Graphics is geometry decided fast: the final pixel was born on these cathode ray tubes.' },
+      credit: 'BadgersCP, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:EDSAC_replica_monitors_TNMOC-CP.jpg'
     }
   },
   {
@@ -1023,9 +1052,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/mobile.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: tela de smartphone sobre pedestal com arcos de sinal e ícones de interface', en: 'Editorial illustration: a smartphone screen on a pedestal with signal arcs and interface icons' },
-      caption: { pt: 'Mobile é o computador que cabe no bolso — e a rede que ele carrega junto.', en: 'Mobile is the computer that fits in a pocket — and the network it carries along.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Smartphone inclinado exibindo o horário na tela, com fundo escuro desfocado', en: 'Tilted smartphone showing the time on screen, with a blurred dark background' },
+      caption: { pt: 'Mobile é o computador que cabe no bolso, e a rede que ele carrega junto.', en: 'Mobile is the computer that fits in a pocket, and the network it carries along.' },
+      credit: 'Skitterphoto, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Smartphone_display_screen.jpg'
     }
   },
   {
@@ -1048,9 +1078,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/computacao-quantica.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: esfera de Bloch com vetor apontado e ondas de interferência acima e abaixo', en: 'Editorial illustration: a Bloch sphere with a pointing vector and interference waves above and below' },
-      caption: { pt: 'Quântica é geometria da probabilidade: o qubit mora numa esfera, não numa moeda.', en: 'Quantum is the geometry of probability: the qubit lives on a sphere, not on a coin.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Refrigerador de diluição dourado de um computador quântico, com cabos e estágios suspensos', en: 'Golden dilution refrigerator of a quantum computer, with suspended cables and stages' },
+      caption: { pt: 'Quântica é geometria da probabilidade: o qubit mora no frio próximo do zero absoluto.', en: 'Quantum is the geometry of probability: the qubit lives in cold near absolute zero.' },
+      credit: 'Daderot, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Dilution_refrigerator_at_BBN_Technologies,_2009.jpg'
     }
   },
   {
@@ -1074,9 +1105,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c15.webp',
       fit: 'cover',
-      alt: { pt: 'Ilustração editorial: arco entre dois pilares guardado por um losango luminoso no topo, sobre fundo escuro', en: 'Editorial illustration: an arch between two pillars watched by a glowing diamond on top, dark background' },
-      caption: { pt: 'O fechamento é um arco, não um ponto final: o atlas termina onde a sua prática começa.', en: 'Closing is an arch, not a full stop: the atlas ends where your practice begins.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+      alt: { pt: 'Vista aérea da ponte Golden Gate estendendo-se sobre a baía de São Francisco', en: 'Aerial view of the Golden Gate Bridge stretching across San Francisco Bay' },
+      caption: { pt: 'O fechamento é uma travessia, não um ponto final: o atlas termina onde a prática começa.', en: 'Closing is a crossing, not a full stop: the atlas ends where your practice begins.' },
+      credit: 'Daniel L. Lu, CC BY-SA 4.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Aerial_view_of_Golden_Gate_Bridge_from_southwest_dllu.jpg'
     }
   }
 ];
