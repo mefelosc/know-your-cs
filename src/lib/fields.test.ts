@@ -36,10 +36,11 @@ function doneState(ids: string[]): ProgressState {
 
 describe('field layer (32 campos ativos, B25 da v3)', () => {
   // B0 entrega o esqueleto: alguns campos nascem pequenos e crescem na Fase B.
-  // Exceção declarada (blueprint §6): o campo-mapa é UM bloco por definição.
+  // Exceção declarada (blueprint §6): o campo-mapa nasceu com UM bloco e ganhou
+  // os oito panorâmicos no Formato X (blocos 388); o mínimo dele é 9.
   // `c-e-unix` saiu da lista em B22–B23, quando fechou os doze blocos de C.
-  const MIN_BLOCKS: Record<string, number> = { 'mapa-do-predio': 1 };
-  it('cada campo tem o mínimo declarado de blocos (campo-mapa é 1, o resto 3)', () => {
+  const MIN_BLOCKS: Record<string, number> = { 'mapa-do-predio': 9 };
+  it('cada campo tem o mínimo declarado de blocos (campo-mapa é 9, o resto 3)', () => {
     const min = (id: string) => MIN_BLOCKS[id] ?? 3;
     FIELDS.forEach((s) => {
       expect(s.blockIds.length, s.id).toBeGreaterThanOrEqual(min(s.id));
@@ -50,7 +51,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(flat.length).toBe(380);
+    expect(flat.length).toBe(388);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {
@@ -67,23 +68,23 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       'primeira-geracao',
       'c-e-unix',
       'bancada',
+      'controle-versao',
       'c2',
       'c3',
-      'c10',
-      'c8',
       'c5',
-      'controle-versao',
       'c6',
       'c7',
+      'c10',
+      'c8',
       'c12',
       'c9',
       'c14',
       'c11',
       'c16',
+      'embarcados-iot',
       'c13',
       'c18',
       'c17',
-      'embarcados-iot',
       'mobile',
       'computacao-quantica',
       'c15'
@@ -182,46 +183,72 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       'primeira-geracao': ['assembly-montador'],
       'c-e-unix': ['primeira-geracao'],
       bancada: ['c-e-unix'],
+      'controle-versao': ['bancada'],
       c2: ['bancada'],
       c3: ['c2'],
+      c5: ['c3'],
+      c6: ['c5', 'controle-versao'],
+      c7: ['c5'],
       c10: ['c3'],
-      c8: ['c10'],
-      c5: ['c8'],
-      'controle-versao': ['c5'],
-      c6: ['controle-versao'],
-      c7: ['c6'],
-      c12: ['c7'],
-      c9: ['c12'],
-      c14: ['c9'],
-      c11: ['c14'],
-      c16: ['c11'],
-      c13: ['c16'],
-      c18: ['c16'],
+      c8: ['c10', 'c5'],
+      c12: ['c6'],
+      c9: ['c6', 'c7', 'controle-versao'],
+      c14: ['c6', 'c2'],
+      c11: ['c5', 'c7', 'c14'],
+      c16: ['c11', 'c9'],
+      'embarcados-iot': ['c5'],
+      c13: ['c3', 'c12'],
+      c18: ['c13'],
       c17: ['c18'],
-      'embarcados-iot': ['c16'],
-      mobile: ['c14'],
-      'computacao-quantica': ['c16'],
-      c15: ['c16']
+      mobile: ['c14', 'c5'],
+      'computacao-quantica': ['c18', 'c10'],
+      c15: ['c16', 'computacao-quantica', 'c13']
     };
     for (const f of FIELDS) expect(f.unlockAfter, f.id).toEqual(ladder[f.id]);
   });
 
-  it('as eletivas abrem em paralelo ao fechar o campo anterior da cadeia', () => {
+  it('o DAG destrava em paralelo: SO abre Redes/Bancos/Embarcados; IA não espera a nuvem', () => {
     expect(isFieldOpen(blank, counts, 'c13')).toBe(false);
     expect(isFieldOpen(blank, counts, 'c15')).toBe(false);
+    expect(isFieldOpen(blank, counts, 'controle-versao')).toBe(false);
+    // fechar Algoritmos (c3) abre SO e Teoria, mas não Compiladores (precisa dos dois)
+    const c3done = doneState(getField('c3')!.blockIds);
+    expect(isFieldOpen(c3done, counts, 'c5')).toBe(true);
+    expect(isFieldOpen(c3done, counts, 'c10')).toBe(true);
+    expect(isFieldOpen(c3done, counts, 'c8')).toBe(false);
+    expect(isFieldOpen(c3done, counts, 'c13')).toBe(false);
+    // fechar o SO abre Bancos e Embarcados na hora; Redes ainda espera o Git
+    const c5done = doneState([...getField('c3')!.blockIds, ...getField('c5')!.blockIds]);
+    expect(isFieldOpen(c5done, counts, 'c7')).toBe(true);
+    expect(isFieldOpen(c5done, counts, 'embarcados-iot')).toBe(true);
+    expect(isFieldOpen(c5done, counts, 'c6')).toBe(false);
+    expect(isFieldOpen(c5done, counts, 'mobile')).toBe(false);
+    // Git + SO abrem Redes; Bancada abre Git e Python em paralelo
+    const gitdone = doneState(getField('controle-versao')!.blockIds);
+    expect(isFieldOpen(gitdone, counts, 'c6')).toBe(false);
+    const soGit = doneState([
+      ...getField('c3')!.blockIds, ...getField('c5')!.blockIds, ...getField('controle-versao')!.blockIds
+    ]);
+    expect(isFieldOpen(soGit, counts, 'c6')).toBe(true);
+    const bancadaDone = doneState(getField('bancada')!.blockIds);
+    expect(isFieldOpen(bancadaDone, counts, 'controle-versao')).toBe(true);
+    expect(isFieldOpen(bancadaDone, counts, 'c2')).toBe(true);
+    // Distribuídos convergem SO + Bancos + Web; Cloud espera Distribuídos e Engenharia
+    const c11done = doneState(getField('c11')!.blockIds);
+    expect(isFieldOpen(c11done, counts, 'c16')).toBe(false);
+    // Mobile abre com Web + SO, sem GPU nem nuvem
+    const webSo = doneState([
+      ...getField('c3')!.blockIds, ...getField('c5')!.blockIds, ...getField('c14')!.blockIds
+    ]);
+    expect(isFieldOpen(webSo, counts, 'mobile')).toBe(true);
+    // o Fechamento espera Cloud, Quântica e IA — fechar só a Cloud não basta
     const c16 = doneState(getField('c16')!.blockIds);
-    for (const id of ['c13', 'c18', 'c15', 'embarcados-iot', 'computacao-quantica']) {
-      expect(isFieldOpen(c16, counts, id), id).toBe(true);
+    for (const id of ['c15', 'mobile', 'c13', 'embarcados-iot']) {
+      expect(isFieldOpen(c16, counts, id), id).toBe(false);
     }
-    // mobile é a exceção da Parte 6: abre com a Web (c14), não com a nuvem (c16)
-    expect(isFieldOpen(c16, counts, 'mobile')).toBe(false);
-    expect(
-      isFieldOpen(doneState(getField('c14')!.blockIds), counts, 'mobile')
-    ).toBe(true);
-    const c11 = doneState(getField('c11')!.blockIds);
-    for (const id of ['c13', 'c18', 'c15', 'embarcados-iot', 'mobile', 'computacao-quantica']) {
-      expect(isFieldOpen(c11, counts, id), id).toBe(false);
-    }
+    // IA abre com Algoritmos + Segurança, sem depender de Cloud/Distribuídos
+    const iaPortas = doneState([...getField('c3')!.blockIds, ...getField('c12')!.blockIds]);
+    expect(isFieldOpen(iaPortas, counts, 'c13')).toBe(true);
     // A escada não destrava por vizinhança linear: c1 não abre programação.
     expect(isFieldOpen(doneState(getField('c1')!.blockIds), counts, 'c2')).toBe(false);
   });
@@ -248,7 +275,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       }
     }
     expect(fieldLabel(getField('embarcados-iot')!, 'pt')).toEqual({
-      num: '28',
+      num: '25',
       title: 'Embarcados e IoT'
     });
     expect(fieldLabel(getField('mobile')!, 'en')).toEqual({ num: '29', title: 'Mobile' });
@@ -260,7 +287,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     expect(blockField('microcontrolador')?.field.id).toBe('embarcados-iot');
     expect(blockField('projeto-mobile')?.field.id).toBe('mobile');
     expect(blockField('quantica-em-2026')?.field.id).toBe('computacao-quantica');
-    expect(blockNeighbors('projeto-embarcado').nextId).toBe('mobile-plataformas');
+    expect(blockNeighbors('projeto-embarcado').nextId).toBe('ia-ml');
     expect(blockNeighbors('quantica-em-2026').nextId).toBe('projeto-final');
   });
 
@@ -284,8 +311,10 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     expect(unlockDependencies('c-e-unix').map((f) => f.id)).toEqual(['primeira-geracao']);
     expect(unlockDependencies('bancada').map((f) => f.id)).toEqual(['c-e-unix']);
     expect(unlockDependencies('c2').map((f) => f.id)).toEqual(['bancada']);
+    expect(unlockDependencies('controle-versao').map((f) => f.id)).toEqual(['bancada']);
+    expect(unlockDependencies('c5').map((f) => f.id)).toEqual(['c3']);
     expect(unlockDependencies('c10').map((f) => f.id)).toEqual(['c3']);
-    expect(unlockDependencies('c8').map((f) => f.id)).toEqual(['c10']);
+    expect(unlockDependencies('c8').map((f) => f.id)).toEqual(['c10', 'c5']);
     expect(unlockDependencies('nope')).toEqual([]);
     for (const f of FIELDS) {
       expect(f.unlockAfter, f.id).toBeDefined();
@@ -312,10 +341,10 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       blockIdx: getField('logica-e-informacao')!.blockIds.indexOf('bits-bytes')
     });
     expect(blockField('sockets-pratica')).toMatchObject({
-      fieldIdx: 18,
+      fieldIdx: 16,
       blockIdx: getField('c6')!.blockIds.indexOf('sockets-pratica')
     });
-    expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 26, blockIdx: 2 });
+    expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 27, blockIdx: 2 });
     expect(blockField('unix-e-o-c')).toMatchObject({ fieldIdx: 10, blockIdx: 0 });
     expect(blockField('c-ponteiros-memoria')).toMatchObject({ fieldIdx: 10, blockIdx: 1 });
     expect(blockField('c-em-2026')).toMatchObject({ fieldIdx: 10, blockIdx: 11 });
@@ -351,7 +380,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
 
   it('fieldLabel separa número e nome nos dois idiomas (número vem do nome, não do id)', () => {
     expect(fieldLabel(getField('c1')!, 'pt')).toEqual({ num: '3', title: 'Matemática' });
-    expect(fieldLabel(getField('c2')!, 'pt')).toEqual({ num: '12', title: 'Do C ao Python' });
+    expect(fieldLabel(getField('c2')!, 'pt')).toEqual({ num: '13', title: 'Do C ao Python' });
     expect(fieldLabel(getField('primeira-geracao')!, 'pt')).toEqual({
       num: '9',
       title: 'A primeira geração'
@@ -360,15 +389,15 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       num: '7',
       title: 'O computador de programa armazenado'
     });
-    expect(fieldLabel(getField('c3')!, 'pt')).toEqual({ num: '13', title: 'Algoritmos e estruturas' });
-    expect(fieldLabel(getField('c10')!, 'pt')).toEqual({ num: '14', title: 'Teoria' });
-    expect(fieldLabel(getField('c8')!, 'pt')).toEqual({ num: '15', title: 'Linguagens e compiladores' });
-    expect(fieldLabel(getField('c6')!, 'pt')).toEqual({ num: '18', title: 'Redes' });
-    expect(fieldLabel(getField('c7')!, 'pt')).toEqual({ num: '19', title: 'Bancos de dados' });
+    expect(fieldLabel(getField('c3')!, 'pt')).toEqual({ num: '14', title: 'Algoritmos e estruturas' });
+    expect(fieldLabel(getField('c10')!, 'pt')).toEqual({ num: '18', title: 'Teoria' });
+    expect(fieldLabel(getField('c8')!, 'pt')).toEqual({ num: '19', title: 'Linguagens e compiladores' });
+    expect(fieldLabel(getField('c6')!, 'pt')).toEqual({ num: '16', title: 'Redes' });
+    expect(fieldLabel(getField('c7')!, 'pt')).toEqual({ num: '17', title: 'Bancos de dados' });
     expect(fieldLabel(getField('c14')!, 'pt')).toEqual({ num: '22', title: 'Web' });
     expect(fieldLabel(getField('c14')!, 'en')).toEqual({ num: '22', title: 'Web' });
-    expect(fieldLabel(getField('c18')!, 'pt')).toEqual({ num: '26', title: 'GPU e paralelismo' });
-    expect(fieldLabel(getField('c17')!, 'pt')).toEqual({ num: '27', title: 'Gráficos e interação' });
+    expect(fieldLabel(getField('c18')!, 'pt')).toEqual({ num: '27', title: 'GPU e paralelismo' });
+    expect(fieldLabel(getField('c17')!, 'pt')).toEqual({ num: '28', title: 'Gráficos e interação' });
     expect(fieldLabel(getField('c15')!, 'pt')).toEqual({ num: '31', title: 'Fechamento' });
     expect(fieldLabel(getField('c15')!, 'en')).toEqual({ num: '31', title: 'Closing' });
 

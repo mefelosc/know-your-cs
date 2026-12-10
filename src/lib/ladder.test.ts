@@ -65,12 +65,16 @@ describe('fieldGraphLinks', () => {
     expect(fieldGraphLinks('contar-e-calcular').parallelFromStart).toBe(false);
 
     const security = fieldGraphLinks('c12');
-    expect(security.unlocksFields.map((f) => f.id)).toEqual(['c9']);
+    expect(security.unlocksFields.map((f) => f.id)).toEqual(['c13']);
     const engine = fieldGraphLinks('c9');
-    expect(engine.unlocksFields.map((f) => f.id)).toEqual(['c14']);
+    expect(engine.unlocksFields.map((f) => f.id)).toEqual(['c16']);
+    const so = fieldGraphLinks('c5');
+    expect(so.unlocksFields.map((f) => f.id)).toEqual(
+      expect.arrayContaining(['c6', 'c7', 'c8', 'c11', 'embarcados-iot', 'mobile'])
+    );
     const cloud = fieldGraphLinks('c16');
     expect(cloud.unlocksFields.map((f) => f.id)).toEqual(
-      expect.arrayContaining(['c13', 'c18', 'c15'])
+      expect.arrayContaining(['c15'])
     );
     // Eletivas não destravam umas às outras.
     expect(security.unlocksFields.some((f) => f.id === 'c12')).toBe(false);

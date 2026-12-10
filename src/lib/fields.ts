@@ -144,6 +144,14 @@ export interface FieldMeta {
  * `c15`, que vira Campo 31 — Fechamento. `embarcados-tempo-real` quita
  * `tempo-real-escalonador` e `portas-quanticas` quita `porta-quantica`,
  * zerando as promissórias planejadas do livro-razão.
+ *
+ * Formato X (2026-12-09): o Campo 4 — O mapa cresce de um para nove blocos com os
+ * oito panorâmicos (`panorama-hardware` a `panorama-ia-fronteira`, 380 → 388 blocos),
+ * e os 32 campos se reordenam em DAG paralelo real: `controle-versao` sobe para
+ * Campo 12 (paralelo ao Python, Campo 13) e `c5` (Sistemas operacionais) para
+ * Campo 15, antes de Teoria (18), Linguagens (19), Redes (16) e Bancos (17);
+ * `embarcados-iot` abre direto após o SO (Campo 25) e `mobile` logo após Web + SO
+ * (Campo 29). `unlockAfter` deixa de ser a fila única linear de 25 campos.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -287,7 +295,7 @@ export const FIELDS: FieldMeta[] = [
     papel: 'rampa',
     unlockAfter: ['logica-e-informacao'],
     icon: '🗺️',
-    blockIds: ['da-tecla-ao-pixel'],
+    blockIds: ['da-tecla-ao-pixel', 'panorama-hardware', 'panorama-linguagens', 'panorama-so', 'panorama-bancada-git', 'panorama-algoritmos', 'panorama-redes-bancos', 'panorama-seguranca-web', 'panorama-ia-fronteira'],
     pt: {
       name: 'Campo 4 — O mapa',
       tagline: 'Da tecla ao pixel numa passada: dez estações, o dono de cada uma e as promissórias que as Partes 1 a 6 pagam.',
@@ -548,6 +556,41 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
+    id: 'controle-versao',
+    part: 4,
+    level: 'core',
+    unlockAfter: ['bancada'],
+    icon: '🌿',
+    blockIds: [
+      'diff-e-patch',
+      'rcs-cvs-svn',
+      'bitkeeper-e-o-precedente',
+      'git-essencial',
+      'mini-git',
+      'git-em-equipe',
+      'git-bisect-e-historico',
+      'comunidade-oss',
+      'primeiro-repositorio'
+    ],
+    pt: {
+      name: 'Campo 12 — Controle de versão',
+      tagline: 'diff/patch → RCS → SVN → Git: o histórico como grafo, do diff ao mini-Git.',
+      milestone: '2005 · Git: o histórico vira grafo'
+    },
+    en: {
+      name: 'Field 12 — Version control',
+      tagline: 'diff/patch → RCS → SVN → Git: history as a graph, from diff to mini-Git.',
+      milestone: '2005 · Git: history becomes a graph'
+    },
+    cover: {
+      src: '/covers/fields/controle-versao.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: linhas de ramificação com nós-gema âmbar e cinzentos sobre fundo escuro', en: 'Editorial illustration: branching lines with amber and grey gem nodes on a dark background' },
+      caption: { pt: 'Versionar é lembrar o caminho: cada ramo, um futuro que ainda pode ser escolhido.', en: 'Versioning is remembering the path: each branch, a future that can still be chosen.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+    }
+  },
+  {
     id: 'c2',
     part: 2,
     level: 'intro',
@@ -555,12 +598,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '💡',
     blockIds: ['python-basico', 'interpretador-por-dentro', 'controle-de-fluxo', 'strings-e-texto', 'funcoes', 'estruturas-essenciais', 'tipos-memoria', 'orientacao-objetos', 'iteradores-e-geradores', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'regex', 'projeto-python'],
     pt: {
-      name: 'Campo 12 — Do C ao Python',
+      name: 'Campo 13 — Do C ao Python',
       tagline: 'CPython é um programa em C: interpretador, bytecode e objetos sem mágica.',
       milestone: '1991 · Python: legível como pseudocódigo'
     },
     en: {
-      name: 'Field 12 — From C to Python',
+      name: 'Field 13 — From C to Python',
       tagline: 'CPython is a C program: interpreter, bytecode and objects without magic.',
       milestone: '1991 · Python: readable as pseudocode'
     },
@@ -580,12 +623,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🧩',
     blockIds: ['estruturas-lineares', 'pilhas-filas-deques', 'recursao', 'busca-binaria-divisao', 'two-pointers', 'hash-dinamica', 'analise-amortizada', 'ordenacao-algoritmos', 'arvores-binarias-bst', 'heaps-prioridade', 'arvores-avancadas', 'algoritmos-strings', 'grafos-travessia', 'union-find', 'grafos-avancados', 'dp-greedy', 'backtracking-e-poda', 'fluxo-np-pratica', 'benchmark-e-perfil', 'algoritmos-em-c'],
     pt: {
-      name: 'Campo 13 — Algoritmos e estruturas',
+      name: 'Campo 14 — Algoritmos e estruturas',
       tagline: 'Em C primeiro, depois em Python: hash, heap e grafo do zero.',
       milestone: '1968 · Dijkstra: caminhos mais curtos'
     },
     en: {
-      name: 'Field 13 — Algorithms and data structures',
+      name: 'Field 14 — Algorithms and data structures',
       tagline: 'In C first, then in Python: hash table, heap and graph from scratch.',
       milestone: '1968 · Dijkstra: shortest paths'
     },
@@ -594,6 +637,81 @@ export const FIELDS: FieldMeta[] = [
       fit: 'cover',
       alt: { pt: 'Ilustração editorial: árvore de nós com gráfico de barras e escada de quadrados sobre fundo escuro', en: 'Editorial illustration: a tree of nodes with a bar chart and a staircase of squares on a dark background' },
       caption: { pt: 'Algoritmos e estruturas de dados: receita, custo e a forma certa de guardar os ingredientes.', en: 'Algorithms and data structures: recipe, cost, and the right shape to store the ingredients.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+    }
+  },
+  {
+    id: 'c5',
+    part: 4,
+    level: 'core',
+    unlockAfter: ['c3'],
+    icon: '⚙️',
+    blockIds: ['so-processos', 'chamadas-sistema', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'permissoes-e-usuarios', 'escalonador-de-brinquedo', 'drivers-modulos', 'sistemas-arquivos', 'linux-admin'],
+    pt: {
+      name: 'Campo 15 — Sistemas operacionais',
+      tagline: 'Lote, tempo compartilhado, Unix, Linux: processo, memória, arquivo.',
+      milestone: '1969 · Unix: quase tudo é arquivo'
+    },
+    en: {
+      name: 'Field 15 — Operating systems',
+      tagline: 'Batch, time-sharing, Unix, Linux: process, memory, file.',
+      milestone: '1969 · Unix: almost everything is a file'
+    },
+    cover: {
+      src: '/covers/fields/c5.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: cartões orbitando um núcleo central sobre fundo claro', en: 'Editorial illustration: cards orbiting a central core on a light background' },
+      caption: { pt: 'O sistema operacional é o núcleo ao redor do qual os processos orbitam — e disputam.', en: 'The operating system is the core around which processes orbit — and compete.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+    }
+  },
+  {
+    id: 'c6',
+    part: 4,
+    level: 'core',
+    unlockAfter: ['c5', 'controle-versao'],
+    icon: '🌐',
+    blockIds: ['modelos-osi', 'telegrafo-arpanet', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'quic-e-http3', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
+    pt: {
+      name: 'Campo 16 — Redes',
+      tagline: 'Telégrafo, ARPANET, TCP/IP, DNS, HTTP, TLS: o caminho do pacote.',
+      milestone: '1983 · TCP/IP: a internet liga'
+    },
+    en: {
+      name: 'Field 16 — Networks',
+      tagline: 'Telegraph, ARPANET, TCP/IP, DNS, HTTP, TLS: the packet’s path.',
+      milestone: '1983 · TCP/IP: the internet switches on'
+    },
+    cover: {
+      src: '/covers/fields/c6.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: pilhas de servidores dos dois lados ligadas por anéis orbitais a um losango central', en: 'Editorial illustration: stacks of servers on both sides linked by orbital rings to a central diamond' },
+      caption: { pt: 'Rede é acordo sobre o fio: protocolos para máquinas que nunca se viram cara a cara.', en: 'A network is an agreement about the wire: protocols for machines that never meet face to face.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+    }
+  },
+  {
+    id: 'c7',
+    part: 4,
+    level: 'core',
+    unlockAfter: ['c5'],
+    icon: '🗄️',
+    blockIds: ['arquivos-e-registros', 'modelagem', 'normalizacao', 'sql-basico', 'sql-avancado', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'mvcc-e-isolamento', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'new-sql-distribuido', 'engenharia-dados', 'consultas-em-sql'],
+    pt: {
+      name: 'Campo 17 — Bancos de dados',
+      tagline: 'Arquivo, Codd 1970, SQL, NoSQL: log, B-tree e transação.',
+      milestone: '1970 · Codd: o modelo relacional'
+    },
+    en: {
+      name: 'Field 17 — Databases',
+      tagline: 'File, Codd 1970, SQL, NoSQL: log, B-tree and transaction.',
+      milestone: '1970 · Codd: the relational model'
+    },
+    cover: {
+      src: '/covers/fields/c7.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: árvore de blocos e pilhas de discos com uma medalha ao lado, sobre fundo escuro', en: 'Editorial illustration: a tree of blocks and stacks of disks with a rosette medal beside it, dark background' },
+      caption: { pt: 'Banco de dados é a árvore certa para guardar — e a pergunta certa para achar.', en: 'A database is the right tree for storing — and the right question for finding.' },
       credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
@@ -618,12 +736,12 @@ export const FIELDS: FieldMeta[] = [
       'teoria-da-informacao'
     ],
     pt: {
-      name: 'Campo 14 — Teoria',
+      name: 'Campo 18 — Teoria',
       tagline: 'Autômatos, Turing, computabilidade, P vs NP: os limites da máquina.',
       milestone: '1936 · Turing: o que dá para decidir'
     },
     en: {
-      name: 'Field 14 — Theory',
+      name: 'Field 18 — Theory',
       tagline: 'Automata, Turing, computability, P vs NP: the limits of the machine.',
       milestone: '1936 · Turing: what can be decided'
     },
@@ -639,16 +757,16 @@ export const FIELDS: FieldMeta[] = [
     id: 'c8',
     part: 3,
     level: 'core',
-    unlockAfter: ['c10'],
+    unlockAfter: ['c10', 'c5'],
     icon: '🔤',
     blockIds: ['sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'otimizacao-de-compilador', 'sistemas-tipos', 'genericidade-traits', 'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros', 'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl', 'verificacao-de-tipos-pratica', 'interpretador-proprio'],
     pt: {
-      name: 'Campo 15 — Linguagens e compiladores',
+      name: 'Campo 19 — Linguagens e compiladores',
       tagline: 'Parsing, tipos, paradigmas e VM: um compilador de verdade, pequeno.',
       milestone: '1958 · Lisp: código é dado'
     },
     en: {
-      name: 'Field 15 — Languages and compilers',
+      name: 'Field 19 — Languages and compilers',
       tagline: 'Parsing, types, paradigms and VM: a real compiler, small.',
       milestone: '1958 · Lisp: code is data'
     },
@@ -661,120 +779,10 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c5',
-    part: 4,
-    level: 'core',
-    unlockAfter: ['c8'],
-    icon: '⚙️',
-    blockIds: ['so-processos', 'chamadas-sistema', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'permissoes-e-usuarios', 'escalonador-de-brinquedo', 'drivers-modulos', 'sistemas-arquivos', 'linux-admin'],
-    pt: {
-      name: 'Campo 16 — Sistemas operacionais',
-      tagline: 'Lote, tempo compartilhado, Unix, Linux: processo, memória, arquivo.',
-      milestone: '1969 · Unix: quase tudo é arquivo'
-    },
-    en: {
-      name: 'Field 16 — Operating systems',
-      tagline: 'Batch, time-sharing, Unix, Linux: process, memory, file.',
-      milestone: '1969 · Unix: almost everything is a file'
-    },
-    cover: {
-      src: '/covers/fields/c5.webp',
-      fit: 'cover',
-      alt: { pt: 'Ilustração editorial: cartões orbitando um núcleo central sobre fundo claro', en: 'Editorial illustration: cards orbiting a central core on a light background' },
-      caption: { pt: 'O sistema operacional é o núcleo ao redor do qual os processos orbitam — e disputam.', en: 'The operating system is the core around which processes orbit — and compete.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
-    }
-  },
-  {
-    id: 'controle-versao',
-    part: 4,
-    level: 'core',
-    unlockAfter: ['c5'],
-    icon: '🌿',
-    blockIds: [
-      'diff-e-patch',
-      'rcs-cvs-svn',
-      'bitkeeper-e-o-precedente',
-      'git-essencial',
-      'mini-git',
-      'git-em-equipe',
-      'git-bisect-e-historico',
-      'comunidade-oss',
-      'primeiro-repositorio'
-    ],
-    pt: {
-      name: 'Campo 17 — Controle de versão',
-      tagline: 'diff/patch → RCS → SVN → Git: o histórico como grafo, do diff ao mini-Git.',
-      milestone: '2005 · Git: o histórico vira grafo'
-    },
-    en: {
-      name: 'Field 17 — Version control',
-      tagline: 'diff/patch → RCS → SVN → Git: history as a graph, from diff to mini-Git.',
-      milestone: '2005 · Git: history becomes a graph'
-    },
-    cover: {
-      src: '/covers/fields/controle-versao.webp',
-      fit: 'cover',
-      alt: { pt: 'Ilustração editorial: linhas de ramificação com nós-gema âmbar e cinzentos sobre fundo escuro', en: 'Editorial illustration: branching lines with amber and grey gem nodes on a dark background' },
-      caption: { pt: 'Versionar é lembrar o caminho: cada ramo, um futuro que ainda pode ser escolhido.', en: 'Versioning is remembering the path: each branch, a future that can still be chosen.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
-    }
-  },
-  {
-    id: 'c6',
-    part: 4,
-    level: 'core',
-    unlockAfter: ['controle-versao'],
-    icon: '🌐',
-    blockIds: ['modelos-osi', 'telegrafo-arpanet', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'quic-e-http3', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
-    pt: {
-      name: 'Campo 18 — Redes',
-      tagline: 'Telégrafo, ARPANET, TCP/IP, DNS, HTTP, TLS: o caminho do pacote.',
-      milestone: '1983 · TCP/IP: a internet liga'
-    },
-    en: {
-      name: 'Field 18 — Networks',
-      tagline: 'Telegraph, ARPANET, TCP/IP, DNS, HTTP, TLS: the packet’s path.',
-      milestone: '1983 · TCP/IP: the internet switches on'
-    },
-    cover: {
-      src: '/covers/fields/c6.webp',
-      fit: 'cover',
-      alt: { pt: 'Ilustração editorial: pilhas de servidores dos dois lados ligadas por anéis orbitais a um losango central', en: 'Editorial illustration: stacks of servers on both sides linked by orbital rings to a central diamond' },
-      caption: { pt: 'Rede é acordo sobre o fio: protocolos para máquinas que nunca se viram cara a cara.', en: 'A network is an agreement about the wire: protocols for machines that never meet face to face.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
-    }
-  },
-  {
-    id: 'c7',
-    part: 4,
-    level: 'core',
-    unlockAfter: ['c6'],
-    icon: '🗄️',
-    blockIds: ['arquivos-e-registros', 'modelagem', 'normalizacao', 'sql-basico', 'sql-avancado', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'mvcc-e-isolamento', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'new-sql-distribuido', 'engenharia-dados', 'consultas-em-sql'],
-    pt: {
-      name: 'Campo 19 — Bancos de dados',
-      tagline: 'Arquivo, Codd 1970, SQL, NoSQL: log, B-tree e transação.',
-      milestone: '1970 · Codd: o modelo relacional'
-    },
-    en: {
-      name: 'Field 19 — Databases',
-      tagline: 'File, Codd 1970, SQL, NoSQL: log, B-tree and transaction.',
-      milestone: '1970 · Codd: the relational model'
-    },
-    cover: {
-      src: '/covers/fields/c7.webp',
-      fit: 'cover',
-      alt: { pt: 'Ilustração editorial: árvore de blocos e pilhas de discos com uma medalha ao lado, sobre fundo escuro', en: 'Editorial illustration: a tree of blocks and stacks of disks with a rosette medal beside it, dark background' },
-      caption: { pt: 'Banco de dados é a árvore certa para guardar — e a pergunta certa para achar.', en: 'A database is the right tree for storing — and the right question for finding.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
-    }
-  },
-  {
     id: 'c12',
     part: 4,
     level: 'core',
-    unlockAfter: ['c7'],
+    unlockAfter: ['c6'],
     icon: '🔒',
     blockIds: ['cesar-enigma', 'seguranca', 'cripto-simetrica', 'chave-publica-rsa', 'pki-tls', 'auth-oauth', 'owasp-top10', 'seguranca-software', 'seguranca-redes', 'seguranca-de-ia', 'resposta-incidentes', 'pentest-red-team', 'privacidade-lgpd'],
     pt: {
@@ -799,7 +807,7 @@ export const FIELDS: FieldMeta[] = [
     id: 'c9',
     part: 5,
     level: 'avancado',
-    unlockAfter: ['c12'],
+    unlockAfter: ['c6', 'c7', 'controle-versao'],
     icon: '🧰',
     blockIds: ['crise-do-software-1968', 'clean-code', 'refatoracao-legado', 'design-patterns', 'testes-avancados', 'testes-de-contrato', 'arquitetura-software', 'adr-e-documentacao', 'code-review-com-ia', 'apis-web', 'caching-estrategias', 'mensageria-eventos', 'system-design', 'cicd-deploy', 'observabilidade-sre', 'monorepo-e-build', 'desenvolvimento-com-agentes'],
     pt: {
@@ -824,7 +832,7 @@ export const FIELDS: FieldMeta[] = [
     id: 'c14',
     part: 5,
     level: 'avancado',
-    unlockAfter: ['c9'],
+    unlockAfter: ['c6', 'c2'],
     icon: '🚀',
     blockIds: ['hipertexto-berners-lee', 'html-css', 'javascript-e-a-web', 'javascript-dom', 'bundlers-e-build', 'react-spa', 'api-rest', 'autenticacao-web', 'acessibilidade-web', 'webassembly', 'publicar-web', 'web-performance'],
     pt: {
@@ -849,7 +857,7 @@ export const FIELDS: FieldMeta[] = [
     id: 'c11',
     part: 5,
     level: 'avancado',
-    unlockAfter: ['c14'],
+    unlockAfter: ['c5', 'c7', 'c14'],
     icon: '🕸️',
     blockIds: ['distribuidos', 'relogios-distribuidos', 'relogios-logicos', 'replicacao-consistencia', 'sharding-particionamento', 'consistencia-cap', 'consenso-raft', 'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka', 'tolerancia-falhas', 'observabilidade-distribuida', 'chaos-resiliencia', 'capstone-distribuido'],
     pt: {
@@ -874,7 +882,7 @@ export const FIELDS: FieldMeta[] = [
     id: 'c16',
     part: 5,
     level: 'avancado',
-    unlockAfter: ['c11'],
+    unlockAfter: ['c11', 'c9'],
     icon: '☁️',
     blockIds: ['cp40-virtualizacao', 'chroot-e-jails', 'namespaces-e-cgroups', 'virtualizacao-containers', 'docker-compose', 'dockerfile-por-dentro', 'containers-producao', 'kubernetes-basico', 'cloud-aws', 'terraform-iac', 'serverless', 'nuvem-multi-regiao', 'finops-e-custos', 'capstone-plataforma'],
     pt: {
@@ -896,19 +904,44 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
+    id: 'embarcados-iot',
+    part: 6,
+    level: 'avancado',
+    unlockAfter: ['c5'],
+    icon: '🤖',
+    blockIds: ['microcontrolador', 'gpio-e-sensores', 'embarcados-tempo-real', 'firmware-e-bootloader', 'protocolos-iot', 'energia-e-consumo', 'depuracao-embarcada', 'projeto-embarcado'],
+    pt: {
+      name: 'Campo 25 — Embarcados e IoT',
+      tagline: 'Microcontrolador, tempo real, GPIO: código que encontra o mundo físico.',
+      milestone: '1971 · TMS1000: a CPU que mora no chip'
+    },
+    en: {
+      name: 'Field 25 — Embedded and IoT',
+      tagline: 'Microcontroller, real time, GPIO: code that meets the physical world.',
+      milestone: '1971 · TMS1000: the CPU that lives on the chip'
+    },
+    cover: {
+      src: '/covers/fields/embarcados-iot.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: chip microcontrolador central ligado a ícones de sensor, engrenagem e sinal sem fio', en: 'Editorial illustration: a central microcontroller chip wired to sensor, gear and wireless icons' },
+      caption: { pt: 'Embarcado é o computador que trabalha sem teclado: sensor dentro, decisão fora.', en: 'Embedded is the computer that works without a keyboard: sensor in, decision out.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
+    }
+  },
+  {
     id: 'c13',
     part: 6,
     level: 'avancado',
-    unlockAfter: ['c16'],
+    unlockAfter: ['c3', 'c12'],
     icon: '🧠',
     blockIds: ['ia-ml', 'perceptron-e-invernos', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'deep-learning', 'otimizacao-ml', 'visao-cnn', 'nlp-embeddings', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-alinhamento', 'difusao-e-multimodal', 'interpretabilidade', 'evals-e-benchmarks', 'rag-avaliacao-llm', 'agentes-seguranca-mlops', 'mlops-e-deploy', 'mini-gpt'],
     pt: {
-      name: 'Campo 25 — IA',
+      name: 'Campo 26 — IA',
       tagline: 'Perceptron, invernos, backprop, transformer, agentes: a rede do zero ao mini-GPT.',
       milestone: '2012 · AlexNet: o verão profundo'
     },
     en: {
-      name: 'Field 25 — AI',
+      name: 'Field 26 — AI',
       tagline: 'Perceptron, winters, backprop, transformer, agents: the net from scratch to mini-GPT.',
       milestone: '2012 · AlexNet: the deep summer'
     },
@@ -924,16 +957,16 @@ export const FIELDS: FieldMeta[] = [
     id: 'c18',
     part: 6,
     level: 'avancado',
-    unlockAfter: ['c16'],
+    unlockAfter: ['c13'],
     icon: '⚡',
     blockIds: ['arquitetura-gpu', 'gpu-vs-cpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm', 'webgpu-kernels'],
     pt: {
-      name: 'Campo 26 — GPU e paralelismo',
+      name: 'Campo 27 — GPU e paralelismo',
       tagline: 'SIMT, memória, kernels: por que a GPU é rápida e onde ela trava.',
       milestone: '2006 · CUDA: a GPU deixa de ser só vídeo'
     },
     en: {
-      name: 'Field 26 — GPU and parallelism',
+      name: 'Field 27 — GPU and parallelism',
       tagline: 'SIMT, memory, kernels: why the GPU is fast and where it stalls.',
       milestone: '2006 · CUDA: the GPU stops being just video'
     },
@@ -953,12 +986,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🎨',
     blockIds: ['graficos-rasterizacao', 'graficos-pipeline-3d', 'iluminacao-texturas', 'ray-tracing', 'shaders-webgl', 'animacao-interpolacao', 'hci-e-usabilidade', 'realidade-virtual-e-ar'],
     pt: {
-      name: 'Campo 27 — Gráficos e interação',
+      name: 'Campo 28 — Gráficos e interação',
       tagline: 'Rasterização, pipeline, luz, ray tracing: o pixel final e quem o usa.',
       milestone: '1963 · Sketchpad: desenhar virou interação'
     },
     en: {
-      name: 'Field 27 — Graphics and interaction',
+      name: 'Field 28 — Graphics and interaction',
       tagline: 'Rasterization, pipeline, light, ray tracing: the final pixel and who uses it.',
       milestone: '1963 · Sketchpad: drawing became interaction'
     },
@@ -971,35 +1004,10 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'embarcados-iot',
-    part: 6,
-    level: 'avancado',
-    unlockAfter: ['c16'],
-    icon: '🤖',
-    blockIds: ['microcontrolador', 'gpio-e-sensores', 'embarcados-tempo-real', 'firmware-e-bootloader', 'protocolos-iot', 'energia-e-consumo', 'depuracao-embarcada', 'projeto-embarcado'],
-    pt: {
-      name: 'Campo 28 — Embarcados e IoT',
-      tagline: 'Microcontrolador, tempo real, GPIO: código que encontra o mundo físico.',
-      milestone: '1971 · TMS1000: a CPU que mora no chip'
-    },
-    en: {
-      name: 'Field 28 — Embedded and IoT',
-      tagline: 'Microcontroller, real time, GPIO: code that meets the physical world.',
-      milestone: '1971 · TMS1000: the CPU that lives on the chip'
-    },
-    cover: {
-      src: '/covers/fields/embarcados-iot.webp',
-      fit: 'cover',
-      alt: { pt: 'Ilustração editorial: chip microcontrolador central ligado a ícones de sensor, engrenagem e sinal sem fio', en: 'Editorial illustration: a central microcontroller chip wired to sensor, gear and wireless icons' },
-      caption: { pt: 'Embarcado é o computador que trabalha sem teclado: sensor dentro, decisão fora.', en: 'Embedded is the computer that works without a keyboard: sensor in, decision out.' },
-      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
-    }
-  },
-  {
     id: 'mobile',
     part: 6,
     level: 'avancado',
-    unlockAfter: ['c14'],
+    unlockAfter: ['c14', 'c5'],
     icon: '📱',
     blockIds: ['mobile-plataformas', 'android-e-ios-por-dentro', 'ui-mobile-e-ciclo-de-vida', 'offline-e-sincronizacao', 'lojas-e-distribuicao', 'testes-em-mobile', 'projeto-mobile'],
     pt: {
@@ -1024,7 +1032,7 @@ export const FIELDS: FieldMeta[] = [
     id: 'computacao-quantica',
     part: 6,
     level: 'avancado',
-    unlockAfter: ['c16'],
+    unlockAfter: ['c18', 'c10'],
     icon: '⚛️',
     blockIds: ['qubit-e-superposicao', 'portas-quanticas', 'emaranhamento', 'algoritmos-quanticos', 'decoerencia-e-erros', 'quantica-em-2026'],
     pt: {
@@ -1050,7 +1058,7 @@ export const FIELDS: FieldMeta[] = [
     part: 6,
     level: 'avancado',
     papel: 'final',
-    unlockAfter: ['c16'],
+    unlockAfter: ['c16', 'computacao-quantica', 'c13'],
     icon: '🎓',
     blockIds: ['projeto-final', 'portfolio-github', 'comunicacao-tecnica', 'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior', 'open-source-e-carreira', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {

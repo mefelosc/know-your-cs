@@ -258,8 +258,8 @@ describe('chain', () => {
     expect(trilhas[3].blockIds).toEqual([
       'cicd-deploy', 'observabilidade-sre', 'monorepo-e-build', 'desenvolvimento-com-agentes'
     ]);
-    // a Web continua atrás da engenharia inteira
-    expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c9']);
+    // a Web abre com Redes e Python, em paralelo à engenharia
+    expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c6', 'c2']);
   });
 
   it('c14 continua a Parte 5 com doze blocos em três estações, de Berners-Lee ao desempenho', () => {
@@ -275,8 +275,8 @@ describe('chain', () => {
     expect(trilhas[1].blockIds).toEqual(['react-spa', 'api-rest', 'autenticacao-web', 'acessibilidade-web']);
     // o fecho junta a segunda máquina do navegador, a publicação e a métrica
     expect(trilhas[2].blockIds).toEqual(['webassembly', 'publicar-web', 'web-performance']);
-    // os distribuídos continuam logo depois da Web inteira
-    expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c14']);
+    // os distribuídos convergem SO, Bancos e Web
+    expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c5', 'c7', 'c14']);
   });
 
   it('c11 fecha a sequência com catorze blocos em quatro estações, da falha parcial ao capstone', () => {
@@ -293,8 +293,8 @@ describe('chain', () => {
     expect(trilhas[3].blockIds).toEqual([
       'tolerancia-falhas', 'observabilidade-distribuida', 'chaos-resiliencia', 'capstone-distribuido'
     ]);
-    // a nuvem continua atrás dos distribuídos inteiros
-    expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11']);
+    // a nuvem espera Distribuídos e Engenharia
+    expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11', 'c9']);
   });
 
   it('c16 fecha a Parte 5 com catorze blocos em quatro estações, do CP-40 à plataforma', () => {
@@ -311,10 +311,10 @@ describe('chain', () => {
     expect(trilhas[2].blockIds).toEqual(['kubernetes-basico', 'cloud-aws', 'terraform-iac', 'serverless']);
     // a escala fecha com a fatura lida como arquitetura e a plataforma interna
     expect(trilhas[3].blockIds).toEqual(['nuvem-multi-regiao', 'finops-e-custos', 'capstone-plataforma']);
-    // a Parte 6 inteira continua atrás da nuvem
-    expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c16']);
-    expect(FIELDS.find((x) => x.id === 'c18')!.unlockAfter).toEqual(['c16']);
-    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16']);
+    // IA abre com Algoritmos+Segurança; GPU atrás da IA; Fechamento converge os três
+    expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c3', 'c12']);
+    expect(FIELDS.find((x) => x.id === 'c18')!.unlockAfter).toEqual(['c13']);
+    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16', 'computacao-quantica', 'c13']);
   });
 
   it('embarcados-iot costura oito blocos em quatro estações, do chip ao projeto', () => {
@@ -326,8 +326,8 @@ describe('chain', () => {
     expect(trilhas[0].blockIds).toEqual(['microcontrolador', 'gpio-e-sensores']);
     expect(trilhas[1].blockIds).toEqual(['embarcados-tempo-real', 'firmware-e-bootloader']);
     expect(trilhas[3].blockIds).toEqual(['depuracao-embarcada', 'projeto-embarcado']);
-    // o campo continua atrás da nuvem, como as demais eletivas da Parte 6
-    expect(field.unlockAfter).toEqual(['c16']);
+    // o campo abre direto após o SO, sem esperar redes, bancos ou nuvem
+    expect(field.unlockAfter).toEqual(['c5']);
   });
 
   it('mobile costura sete blocos em quatro estações, do aparelho à entrega', () => {
@@ -339,8 +339,8 @@ describe('chain', () => {
     expect(trilhas[0].blockIds).toEqual(['mobile-plataformas', 'android-e-ios-por-dentro']);
     expect(trilhas[2].blockIds).toEqual(['lojas-e-distribuicao']);
     expect(trilhas[3].blockIds).toEqual(['testes-em-mobile', 'projeto-mobile']);
-    // mobile é a eletiva que abre com a Web, não com a nuvem
-    expect(field.unlockAfter).toEqual(['c14']);
+    // mobile abre com Web + SO, sem exigir GPU, gráficos ou nuvem
+    expect(field.unlockAfter).toEqual(['c14', 'c5']);
   });
 
   it('computacao-quantica costura seis blocos em três estações, do qubit a 2026', () => {
@@ -351,9 +351,9 @@ describe('chain', () => {
     expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
     expect(trilhas[0].blockIds).toEqual(['qubit-e-superposicao', 'portas-quanticas']);
     expect(trilhas[2].blockIds).toEqual(['decoerencia-e-erros', 'quantica-em-2026']);
-    // o Fechamento continua atrás da nuvem e depois da quântica no trilho
-    expect(field.unlockAfter).toEqual(['c16']);
-    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16']);
+    // a quântica abre com GPU + Teoria; o Fechamento converge Cloud, Quântica e IA
+    expect(field.unlockAfter).toEqual(['c18', 'c10']);
+    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16', 'computacao-quantica', 'c13']);
   });
 
   it('os níveis costuram os 32 campos sem buraco nem repetição', () => {

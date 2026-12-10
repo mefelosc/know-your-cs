@@ -63,6 +63,8 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
   ],
   'mapa-do-predio': [
     { id: 'mapa', from: 0, to: 1, pt: { name: 'O mapa', tagline: 'Da tecla ao pixel numa passada: dez estações, o dono de cada uma e a promissória que cada Parte paga.' }, en: { name: 'The map', tagline: 'From keypress to pixel in one pass: ten stations, their owners and the IOU each Part pays.' } },
+    { id: 'maquina-so', from: 1, to: 5, pt: { name: 'Máquina e sistema', tagline: 'Do interruptor à CPU, à tradução em linguagens, ao kernel árbitro e à bancada com Git: os panoramas que abrem cada porta.' }, en: { name: 'Machine and system', tagline: 'From switch to CPU, to translation into languages, to the referee kernel and the bench with Git: the panoramas that open each door.' } },
+    { id: 'dados-fronteira', from: 5, to: 9, pt: { name: 'Dados e fronteira', tagline: 'Algoritmos no tamanho certo, redes e bancos, a porta vigiada da web aberta e a fronteira onde a regra é aprendida.' }, en: { name: 'Data and frontier', tagline: 'Algorithms at the right size, networks and databases, the guarded door of the open web and the frontier where the rule is learned.' } },
   ],
   'eletricidade-ao-chip': [
     { id: 'circuito', from: 0, to: 3, pt: { name: 'Circuito e chave', tagline: 'Banda proibida, lei de Ohm e o interruptor que se comanda por eletricidade.' }, en: { name: 'Circuit and switch', tagline: 'Band gap, Ohm law and the switch commanded by electricity.' } },

@@ -29,11 +29,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'O que é o Know Your CS?', en: 'What is Know Your CS?' },
     a: {
       pt: [
-        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **32 campos** e **380 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs, gráficos, embarcados, mobile e computação quântica.',
+        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **32 campos** e **388 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs, gráficos, embarcados, mobile e computação quântica.',
         'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
-        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **32 fields** and **380 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs, graphics, embedded systems, mobile and quantum computing.',
+        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **32 fields** and **388 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs, graphics, embedded systems, mobile and quantum computing.',
         'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
@@ -85,11 +85,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Preciso saber programar (ou matemática) antes de começar?', en: 'Do I need to know programming or math before starting?' },
     a: {
       pt: [
-        'Não. A jornada começa numa rampa pré-código: mapa, representação, aritmética, máquina, programa como conceito, terminal, lógica, Git básico e pesquisa. O primeiro bloco é [Por que computar](/bloco/por-que-computar); o C entra no [Campo 10](/campo/c-e-unix), a bancada no [Campo 11](/campo/bancada) e Python, depuração e testes no [Campo 12](/campo/c2).',
+        'Não. A jornada começa numa rampa pré-código: mapa, representação, aritmética, máquina, programa como conceito, terminal, lógica, Git básico e pesquisa. O primeiro bloco é [Por que computar](/bloco/por-que-computar); o C entra no [Campo 10](/campo/c-e-unix), a bancada no [Campo 11](/campo/bancada) e Python, depuração e testes no [Campo 13](/campo/c2).',
         'A matemática do Campo 3 pode correr em paralelo desde o início. Ela sustenta algoritmos e teoria, mas não é porteira para entender um primeiro programa.'
       ],
       en: [
-        'No. The journey starts with a pre-code ramp: map, representation, arithmetic, machine, program as a concept, terminal, logic, basic Git and research. The first block is [Why compute](/bloco/por-que-computar); C enters [Field 10](/campo/c-e-unix), the workbench [Field 11](/campo/bancada) and Python, debugging and tests [Field 12](/campo/c2).',
+        'No. The journey starts with a pre-code ramp: map, representation, arithmetic, machine, program as a concept, terminal, logic, basic Git and research. The first block is [Why compute](/bloco/por-que-computar); C enters [Field 10](/campo/c-e-unix), the workbench [Field 11](/campo/bancada) and Python, debugging and tests [Field 13](/campo/c2).',
         'Field 3 mathematics may run in parallel from the start. It underpins algorithms and theory, but it is not the gate for understanding a first program.'
       ]
     }
@@ -155,11 +155,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **380 blocos**, cerca de **652 mil palavras** em português (≈ 54 horas só de leitura), **3.800 questões** de quiz e **2.258 recursos** recomendados (897 vídeos, 839 websites, 522 livros).',
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **388 blocos**, cerca de **661 mil palavras** em português (≈ 55 horas só de leitura), **3.880 questões** de quiz e **2.298 recursos** recomendados (913 vídeos, 855 websites, 530 livros).',
         'Traduzindo: no ritmo de um bloco por dia, dá pouco mais de um ano. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
-        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **380 blocks**, roughly **652 thousand words** in Portuguese (≈ 54 hours of reading alone), **3,800 quiz questions** and **2,258 recommended resources** (897 videos, 839 websites, 522 books).',
+        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **388 blocks**, roughly **661 thousand words** in Portuguese (≈ 55 hours of reading alone), **3,880 quiz questions** and **2,298 recommended resources** (913 videos, 855 websites, 530 books).',
         'In plain terms: at one block per day, just over a year. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
       ]
     }

@@ -43,11 +43,11 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('contagem de recursos é simétrica pt/en em todo bloco (Fase E: 0/380)', () => {
+  it('contagem de recursos é simétrica pt/en em todo bloco (Fase E: 0/388)', () => {
     const byId = (areas: Area[]) => new Map(areas.flatMap((a) => a.blocks).map((b) => [b.id, b] as const));
     const ptById = byId(langs.pt);
     const enById = byId(langs.en);
-    expect(ptById.size).toBe(380);
+    expect(ptById.size).toBe(388);
     for (const [id, ptBlock] of ptById) {
       const enBlock = enById.get(id)!;
       expect(enBlock.videos.length, `${id} videos`).toBe(ptBlock.videos.length);
@@ -56,7 +56,7 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('a Parte 0 da v3 é rampa: aprender (7), contar (10), lógica (11) e o mapa (1)', () => {
+  it('a Parte 0 da v3 é rampa: aprender (7), contar (10), lógica (11) e o mapa (9 panorâmicos)', () => {
     const ids = (id: string) => langs.pt.find((a) => a.id === id)!.blocks.map((b) => b.id);
     expect(ids('aprender-a-aprender')).toEqual([
       'por-que-computar', 'como-estudar', 'estudar-com-ia', 'ingles-tecnico',
@@ -73,10 +73,52 @@ describe('curriculum integrity', () => {
       'compressao-intro', 'paridade-checksums', 'o-que-e-um-programa',
       'pensamento-computacional'
     ]);
-    expect(ids('mapa-do-predio')).toEqual(['da-tecla-ao-pixel']);
+    expect(ids('mapa-do-predio')).toEqual(['da-tecla-ao-pixel', 'panorama-hardware', 'panorama-linguagens', 'panorama-so',
+      'panorama-bancada-git', 'panorama-algoritmos', 'panorama-redes-bancos',
+      'panorama-seguranca-web', 'panorama-ia-fronteira']);
     for (const id of ['c0', 'c4', 'c4b', 'anatomia-do-computador']) {
       expect(langs.pt.some((a) => a.id === id) || langs.pt.some((a) => a.blocks.some((b) => b.id === id)), id).toBe(false);
     }
+  });
+
+  it('o mapa cresce para nove blocos: da tecla ao pixel e os oito panorâmicos em cadeia causal (Formato X)', () => {
+    const f = langs.pt.find((a) => a.id === 'mapa-do-predio')!;
+    const ids = [
+      'da-tecla-ao-pixel', 'panorama-hardware', 'panorama-linguagens', 'panorama-so',
+      'panorama-bancada-git', 'panorama-algoritmos', 'panorama-redes-bancos',
+      'panorama-seguranca-web', 'panorama-ia-fronteira'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'mapa-do-predio')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a cadeia causal dos panoramas: cada um pousa nos anteriores que nomeia
+    expect(pc('panorama-hardware')).toEqual(['da-tecla-ao-pixel']);
+    expect(pc('panorama-linguagens')).toEqual(['panorama-hardware']);
+    expect(pc('panorama-so')).toEqual(['panorama-linguagens']);
+    expect(pc('panorama-bancada-git')).toEqual(['panorama-so']);
+    expect(pc('panorama-algoritmos')).toEqual(['panorama-linguagens', 'panorama-bancada-git']);
+    expect(pc('panorama-redes-bancos')).toEqual(['panorama-so', 'panorama-algoritmos']);
+    expect(pc('panorama-seguranca-web')).toEqual(['panorama-redes-bancos', 'panorama-bancada-git']);
+    expect(pc('panorama-ia-fronteira')).toEqual(['panorama-seguranca-web', 'panorama-algoritmos']);
+    for (const id of ids.slice(1)) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe('ideia');
+      expect(block.part, id).toBe(0);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.rebuild, id).toBeUndefined();
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      expect(block.quiz.length, id).toBe(10);
+      expect(block.videos.length, id).toBeGreaterThanOrEqual(1);
+      expect(block.readings.length, id).toBeGreaterThanOrEqual(1);
+      expect(block.books.length, id).toBeGreaterThanOrEqual(1);
+      expect(block.cover?.src, id).toMatch(/^https:\/\/thumb\.wikimedia\.org\//);
+    }
+    // as trilhas cobrem [0, 9) sem buraco: mapa, máquina+SO, dados+fronteira
+    expect(FIELDS.find((x) => x.id === 'mapa-do-predio')!.blockIds).toEqual(ids);
   });
 
   it('C2 é o campo de Python depois de C e da bancada (15 blocos, memória antes de arquivos)', () => {
@@ -106,8 +148,8 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'testes-mutuacao')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'design-patterns-avancado')).toBe(false);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
-    // a crise abre o campo a partir do SQL distribuido e o codigo limpo pousa nela
-    expect(pc('crise-do-software-1968')).toEqual(['new-sql-distribuido']);
+    // a crise abre o campo a partir do projeto Python e do primeiro repositório
+    expect(pc('crise-do-software-1968')).toEqual(['projeto-python', 'primeiro-repositorio']);
     expect(pc('clean-code')).toEqual(['crise-do-software-1968', 'git-em-equipe', 'testes-design']);
     expect(pc('refatoracao-legado')).toEqual(['clean-code', 'testes-design']);
     expect(pc('design-patterns')).toEqual(['refatoracao-legado', 'clean-code', 'orientacao-objetos']);
@@ -174,9 +216,9 @@ describe('curriculum integrity', () => {
     expect(f.blocks.find((b) => b.id === 'monorepo-e-build')!.era).toBeUndefined();
     // a ordem plana do campo e a mesma dos dados: cobriu [0, 17) sem buraco
     expect(FIELDS.find((x) => x.id === 'c9')!.blockIds).toEqual(ids);
-    // a Parte 5 abre aqui: seguranca inteira antes, Web so depois de engenharia
-    expect(FIELDS.find((x) => x.id === 'c9')!.unlockAfter).toEqual(['c12']);
-    expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c9']);
+    // a Parte 5 abre aqui: Redes, Bancos e Git antes; a Web corre em paralelo
+    expect(FIELDS.find((x) => x.id === 'c9')!.unlockAfter).toEqual(['c6', 'c7', 'controle-versao']);
+    expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c6', 'c2']);
   });
 
   it('C10 is the 12-block theory field, from finite state to entropy (B31)', () => {
@@ -229,7 +271,7 @@ describe('curriculum integrity', () => {
     // a ordem plana do campo é a mesma dos dados: sem buraco e sem bloco fora
     expect(FIELDS.find((x) => x.id === 'c10')!.blockIds).toEqual(ids);
     // o campo seguinte continua atrás de Teoria inteira
-    expect(FIELDS.find((x) => x.id === 'c8')!.unlockAfter).toEqual(['c10']);
+    expect(FIELDS.find((x) => x.id === 'c8')!.unlockAfter).toEqual(['c10', 'c5']);
   });
 
   it('c8 fecha a Parte 3 em dezessete blocos, do parsing ao interpretador próprio (B32)', () => {
@@ -295,8 +337,8 @@ describe('curriculum integrity', () => {
     }
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 17) sem buraco
     expect(FIELDS.find((x) => x.id === 'c8')!.blockIds).toEqual(ids);
-    // c5 continua atrás do campo inteiro, e a Parte 3 fecha aqui
-    expect(FIELDS.find((x) => x.id === 'c5')!.unlockAfter).toEqual(['c8']);
+    // o SO (c5) abre direto de Algoritmos, antes de Compiladores — a Parte 3 não fecha a Parte 4
+    expect(FIELDS.find((x) => x.id === 'c5')!.unlockAfter).toEqual(['c3']);
   });
 
   it('c5 abre a Parte 4 em dezoito blocos, do processo ao plantão (B33)', () => {
@@ -312,7 +354,7 @@ describe('curriculum integrity', () => {
     expect(langs.en.find((a) => a.id === 'c5')!.blocks.map((b) => b.id)).toEqual(ids);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
     // o campo abre pagando a memória do C e fecha no projeto que mede quem espera
-    expect(pc('so-processos')).toEqual(['garbage-collection', 'arquitetura', 'pilhas-filas-deques']);
+    expect(pc('so-processos')).toEqual(['arquitetura', 'pilhas-filas-deques']);
     expect(pc('copy-on-write-fork')).toEqual(['chamadas-sistema', 'so-processos']);
     expect(pc('permissoes-e-usuarios')).toEqual(['deadlock-livelock']);
     expect(pc('escalonador-de-brinquedo')).toEqual(['permissoes-e-usuarios']);
@@ -362,8 +404,8 @@ describe('curriculum integrity', () => {
     expect(f.blocks.find((b) => b.id === 'sistemas-arquivos')!.blackBoxesPaid).toEqual(['sistema-arquivos-vfs']);
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 18) sem buraco
     expect(FIELDS.find((x) => x.id === 'c5')!.blockIds).toEqual(ids);
-    // controle-versão continua atrás do sistema operacional inteiro
-    expect(FIELDS.find((x) => x.id === 'controle-versao')!.unlockAfter).toEqual(['c5']);
+    // o Git abre direto da bancada, em paralelo ao Python — antes do SO
+    expect(FIELDS.find((x) => x.id === 'controle-versao')!.unlockAfter).toEqual(['bancada']);
   });
 
   it('controle-versao cresce de quatro para nove blocos, do diff ao mini-Git (B34)', () => {
@@ -375,13 +417,13 @@ describe('curriculum integrity', () => {
     expect(f.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'controle-versao')!.blocks.map((b) => b.id)).toEqual(ids);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
-    // a cadeia do campo entra pelo diff, paga o sistema de arquivos e só então chega ao Git
-    expect(pc('diff-e-patch')).toEqual(['sistemas-arquivos']);
+    // a cadeia do campo entra pelo diff, pago pelo shell da bancada, e só então chega ao Git
+    expect(pc('diff-e-patch')).toEqual(['terminal-e-shell']);
     expect(pc('rcs-cvs-svn')).toEqual(['diff-e-patch']);
     expect(pc('bitkeeper-e-o-precedente')).toEqual(['rcs-cvs-svn']);
     expect(pc('git-essencial')).toEqual(['bitkeeper-e-o-precedente', 'terminal-e-shell']);
     expect(pc('mini-git')).toEqual(['git-essencial']);
-    expect(pc('git-em-equipe')).toEqual(['mini-git', 'ferramentas-dsl', 'teoria-da-informacao']);
+    expect(pc('git-em-equipe')).toEqual(['mini-git', 'git-essencial', 'rcs-cvs-svn']);
     expect(pc('git-bisect-e-historico')).toEqual(['git-em-equipe']);
     expect(pc('comunidade-oss')).toEqual([
       'git-bisect-e-historico', 'ingles-tecnico', 'terminal-e-shell'
@@ -438,8 +480,8 @@ describe('curriculum integrity', () => {
     ]);
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 9) sem buraco
     expect(FIELDS.find((x) => x.id === 'controle-versao')!.blockIds).toEqual(ids);
-    // Redes continua atrás do controle de versão inteiro
-    expect(FIELDS.find((x) => x.id === 'c6')!.unlockAfter).toEqual(['controle-versao']);
+    // Redes abre com o SO e o Git — nenhum dos dois espera o outro terminar
+    expect(FIELDS.find((x) => x.id === 'c6')!.unlockAfter).toEqual(['c5', 'controle-versao']);
   });
 
   it('C11 abre os distribuídos em quatorze blocos, da falha parcial ao capstone (reformed 2026-12-09)', () => {
@@ -516,9 +558,9 @@ describe('curriculum integrity', () => {
     expect((raft.content ?? []).some((b) => b.type === 'interactive' && b.id === 'raft-consensus-sim')).toBe(true);
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 14) sem buraco
     expect(FIELDS.find((x) => x.id === 'c11')!.blockIds).toEqual(ids);
-    // a Web inteira antes, e a nuvem só depois dos distribuídos
-    expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c14']);
-    expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11']);
+    // SO, Bancos e Web convergem antes; a nuvem espera Distribuídos e Engenharia
+    expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c5', 'c7', 'c14']);
+    expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11', 'c9']);
   });
 
   it('C12 fecha a Parte 4 em treze blocos, de César a LGPD (reformed 2026-12-09)', () => {
@@ -534,8 +576,8 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'forense-incidentes')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'seguranca-pratica')).toBe(false);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
-    // a corrida entre cifra e quebra abre o campo e a modelagem de ameaça pousa nela
-    expect(pc('cesar-enigma')).toEqual(['engenharia-dados']);
+    // a corrida entre cifra e quebra abre o campo da aritmética modular e da rede HTTP
+    expect(pc('cesar-enigma')).toEqual(['teoria-numeros', 'redes-http']);
     expect(pc('seguranca')).toEqual(['cesar-enigma', 'redes-http']);
     // a chave se divide em duas: a simétrica ensina o cofre, RSA separa público e privado
     expect(pc('cripto-simetrica')).toEqual(['seguranca']);
@@ -569,10 +611,12 @@ describe('curriculum integrity', () => {
     expect(f.blocks.find((b) => b.id === 'cesar-enigma')!.era).toBe('1918');
     expect(f.blocks.find((b) => b.id === 'chave-publica-rsa')!.era).toBe('1977');
     expect(f.blocks.find((b) => b.id === 'auth-oauth')!.era).toBeUndefined();
-    // a matemática entra no trilho just-in-time e nunca em requires
+    // a matemática entra no trilho just-in-time; a única exceção é a cifra clássica,
+    // que pede a aritmética modular de teoria-numeros como pré-requisito real
     expect(f.blocks.find((b) => b.id === 'chave-publica-rsa')!.mathJustInTime).toEqual(['teoria-numeros']);
     const c1ids = new Set(langs.pt.find((a) => a.id === 'c1')!.blocks.map((b) => b.id));
     for (const b of f.blocks) {
+      if (b.id === 'cesar-enigma') continue;
       for (const r of b.requires ?? []) expect(c1ids.has(r), `${b.id} requires ${r}`).toBe(false);
       for (const m of b.mathJustInTime ?? []) expect(c1ids.has(m), `${b.id}: ${m}`).toBe(true);
     }
@@ -580,8 +624,8 @@ describe('curriculum integrity', () => {
     expect(f.blocks.find((b) => b.id === 'pki-tls')!.blackBoxesPaid).toEqual(['criptografia-chave-publica']);
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 13) sem buraco
     expect(FIELDS.find((x) => x.id === 'c12')!.blockIds).toEqual(ids);
-    // a Parte 5 (engenharia) só abre com o campo de segurança inteiro
-    expect(FIELDS.find((x) => x.id === 'c9')!.unlockAfter).toEqual(['c12']);
+    // a engenharia (c9) abre com Redes, Bancos e Git — a segurança corre em paralelo
+    expect(FIELDS.find((x) => x.id === 'c9')!.unlockAfter).toEqual(['c6', 'c7', 'controle-versao']);
   });
 
   it('C14 abre a Web em doze blocos, de Berners-Lee ao desempenho (reformed 2026-12-09)', () => {
@@ -598,8 +642,8 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'hci-ux')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'docker-compose')).toBe(true);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
-    // a proposta de 1989 abre o campo a partir do agente com prova
-    expect(pc('hipertexto-berners-lee')).toEqual(['desenvolvimento-com-agentes']);
+    // a proposta de 1989 abre o campo a partir da rede HTTP que ela nomeia
+    expect(pc('hipertexto-berners-lee')).toEqual(['redes-http']);
     expect(pc('html-css')).toEqual(['hipertexto-berners-lee']);
     // o JavaScript de 1995 tem bloco próprio entre a página e o DOM vivo
     expect(pc('javascript-e-a-web')).toEqual(['html-css']);
@@ -654,9 +698,9 @@ describe('curriculum integrity', () => {
     expect(f.blocks.find((b) => b.id === 'bundlers-e-build')!.era).toBeUndefined();
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 12) sem buraco
     expect(FIELDS.find((x) => x.id === 'c14')!.blockIds).toEqual(ids);
-    // a engenharia inteira antes, os distribuídos só depois da Web
-    expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c9']);
-    expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c14']);
+    // a Web abre com Redes e Python; os distribuídos convergem SO, Bancos e Web
+    expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c6', 'c2']);
+    expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c5', 'c7', 'c14']);
   });
 
   it('C18 fecha em dez blocos: da arquitetura ao WebGPU, com a promissoria da memoria paga (v3 2026-12-09)', () => {
@@ -720,7 +764,7 @@ describe('curriculum integrity', () => {
     expect(c18.blocks.find((b) => b.id === 'arquitetura-gpu')!.blackBoxesPaid).toEqual(['gpu-paralelismo']);
     expect(c18.blocks.find((b) => b.id === 'memoria-gpu-otimizacao')!.blackBoxesPaid).toEqual(['gpu-memoria']);
     expect(FIELDS.find((x) => x.id === 'c18')!.blockIds).toEqual(ids);
-    expect(FIELDS.find((x) => x.id === 'c18')!.unlockAfter).toEqual(['c16']);
+    expect(FIELDS.find((x) => x.id === 'c18')!.unlockAfter).toEqual(['c13']);
   });
 
   it('C17 fecha em oito blocos: do pixel ao visor, com a algebra sob demanda (v3 2026-12-09)', () => {
@@ -839,7 +883,7 @@ describe('curriculum integrity', () => {
       'tempo-real-escalonador'
     ]);
     expect(FIELDS.find((x) => x.id === 'embarcados-iot')!.blockIds).toEqual(ids);
-    expect(FIELDS.find((x) => x.id === 'embarcados-iot')!.unlockAfter).toEqual(['c16']);
+    expect(FIELDS.find((x) => x.id === 'embarcados-iot')!.unlockAfter).toEqual(['c5']);
   });
 
   it('Mobile abre em sete blocos: do aparelho por dentro ao projeto offline-first (Parte 6)', () => {
@@ -852,7 +896,7 @@ describe('curriculum integrity', () => {
     expect(langs.en.find((a) => a.id === 'mobile')!.blocks.map((b) => b.id)).toEqual(ids);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
     // o campo entra pela usabilidade (c17) e desce plataforma, ciclo, offline, loja e teste
-    expect(pc('mobile-plataformas')).toEqual(['hci-e-usabilidade']);
+    expect(pc('mobile-plataformas')).toEqual(['acessibilidade-web', 'so-processos']);
     expect(pc('android-e-ios-por-dentro')).toEqual(['mobile-plataformas']);
     expect(pc('ui-mobile-e-ciclo-de-vida')).toEqual(['android-e-ios-por-dentro']);
     expect(pc('offline-e-sincronizacao')).toEqual(['ui-mobile-e-ciclo-de-vida']);
@@ -889,7 +933,7 @@ describe('curriculum integrity', () => {
       expect(block.era, id).toBeUndefined();
     }
     expect(FIELDS.find((x) => x.id === 'mobile')!.blockIds).toEqual(ids);
-    expect(FIELDS.find((x) => x.id === 'mobile')!.unlockAfter).toEqual(['c14']);
+    expect(FIELDS.find((x) => x.id === 'mobile')!.unlockAfter).toEqual(['c14', 'c5']);
   });
 
   it('Computacao quantica fecha em seis blocos: do qubit ao panorama de 2026, com a promissoria da porta paga (Parte 6)', () => {
@@ -943,7 +987,7 @@ describe('curriculum integrity', () => {
       'porta-quantica'
     ]);
     expect(FIELDS.find((x) => x.id === 'computacao-quantica')!.blockIds).toEqual(ids);
-    expect(FIELDS.find((x) => x.id === 'computacao-quantica')!.unlockAfter).toEqual(['c16']);
+    expect(FIELDS.find((x) => x.id === 'computacao-quantica')!.unlockAfter).toEqual(['c18', 'c10']);
   });
 
   it('C15 fecha em nove blocos: do projeto final ao futuro sem hype (v3 2026-12-09)', () => {
@@ -1004,7 +1048,7 @@ describe('curriculum integrity', () => {
       expect(block.depth, id).toBeLessThanOrEqual(4);
     }
     expect(FIELDS.find((x) => x.id === 'c15')!.blockIds).toEqual(ids);
-    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16']);
+    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16', 'computacao-quantica', 'c13']);
   });
 
   it('C16 fecha a Parte 5 em catorze blocos, do CP-40 à plataforma interna (reformed 2026-12-09)', () => {
@@ -1083,8 +1127,8 @@ describe('curriculum integrity', () => {
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 14) sem buraco
     expect(FIELDS.find((x) => x.id === 'c16')!.blockIds).toEqual(ids);
     // o campo continua atrás dos distribuídos inteiros e a Parte 6 só abre depois dele
-    expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11']);
-    expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c16']);
+    expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11', 'c9']);
+    expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c3', 'c12']);
   });
 
   it('c13 fecha a Parte 6 em vinte blocos, do perceptron ao mini-GPT (reformed 2026-12-09)', () => {
@@ -1100,7 +1144,7 @@ describe('curriculum integrity', () => {
     expect(langs.en.find((a) => a.id === 'c13')!.blocks.map((b) => b.id)).toEqual(ids);
     const pc = (id: string) => c13.blocks.find((b) => b.id === id)!.requires ?? [];
     // a espinha do campo: o perceptron entra cedo, os novos blocos costuram a geração e o projeto fecha
-    expect(pc('ia-ml')).toEqual(['finops-e-custos', 'python-basico']);
+    expect(pc('ia-ml')).toEqual(['calculo-otimizacao', 'estruturas-lineares', 'python-basico']);
     expect(pc('perceptron-e-invernos')).toEqual(['ia-ml']);
     expect(pc('features-avaliacao')).toEqual(['perceptron-e-invernos', 'ia-ml', 'python-basico']);
     expect(pc('regressao-regularizacao')).toEqual(['features-avaliacao']);
@@ -1175,7 +1219,7 @@ describe('curriculum integrity', () => {
     expect(c13.blocks.find((b) => b.id === 'deep-learning')!.blackBoxesOpened).toEqual(['gpu-paralelismo']);
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 20) sem buraco
     expect(FIELDS.find((x) => x.id === 'c13')!.blockIds).toEqual(ids);
-    expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c16']);
+    expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c3', 'c12']);
   });
 
   it('C1 is the 17-block math ramp (reformed 2026-09-26, cost before tools in 7A)', () => {
@@ -1551,7 +1595,7 @@ describe('curriculum integrity', () => {
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 14) sem buraco
     expect(FIELDS.find((x) => x.id === 'c6')!.blockIds).toEqual(ids);
     // bancos continua atrás da rede inteira
-    expect(FIELDS.find((x) => x.id === 'c7')!.unlockAfter).toEqual(['c6']);
+    expect(FIELDS.find((x) => x.id === 'c7')!.unlockAfter).toEqual(['c5']);
   });
 
   it('c7 cresce de doze para dezesseis blocos, do arquivo ao motor de consultas (P4c/P4d)', () => {
@@ -1566,7 +1610,7 @@ describe('curriculum integrity', () => {
     expect(langs.en.find((a) => a.id === 'c7')!.blocks.map((b) => b.id)).toEqual(ids);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
     // o campo abre no arquivo de largura fixa e fecha no motor que executa o SELECT
-    expect(pc('arquivos-e-registros')).toEqual(['modelos-osi']);
+    expect(pc('arquivos-e-registros')).toEqual(['sistemas-arquivos']);
     expect(pc('modelagem')).toEqual(['arquivos-e-registros', 'estruturas-essenciais', 'sistemas-arquivos']);
     expect(pc('indices-otimizacao')).toEqual(['armazenamento-indices']);
     expect(pc('mvcc-e-isolamento')).toEqual(['transacoes-acid']);
@@ -1632,8 +1676,8 @@ describe('curriculum integrity', () => {
     expect(f.blocks.find((b) => b.id === 'indices-otimizacao')!.mathJustInTime).toEqual(['big-o']);
     // a ordem plana do campo é a mesma dos dados: cobriu [0, 16) sem buraco
     expect(FIELDS.find((x) => x.id === 'c7')!.blockIds).toEqual(ids);
-    // segurança continua atrás do banco inteiro
-    expect(FIELDS.find((x) => x.id === 'c12')!.unlockAfter).toEqual(['c7']);
+    // a segurança (c12) abre com Redes, em paralelo aos Bancos
+    expect(FIELDS.find((x) => x.id === 'c12')!.unlockAfter).toEqual(['c6']);
   });
 
   it('keyTerms blocks have the documented schema and are not empty', () => {
