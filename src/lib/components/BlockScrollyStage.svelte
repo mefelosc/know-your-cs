@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, createEventDispatcher } from 'svelte';
   import type { Locale } from '$lib/i18n';
+  import type { BlockMarginalia } from '$lib/marginalia';
   import type { ContentBlock, OverviewItem } from '$lib/types';
   import {
     setupHiDPICanvas,
@@ -20,6 +21,17 @@
   export let title: string = '';
   export let why: string = '';
   export let requires: string[] = [];
+  /** Margem Viva do bloco (3 pilotos); os chips §N sincronizam com o painel. */
+  export let marginalia: BlockMarginalia | null = null;
+  /** Marcador aceso vindo do painel (`§1`..`§3`) ou de hover nos chips. */
+  export let activeMarker: string | null = null;
+  /** Passo para o qual rolar quando o painel pede (`null` = sem pedido). */
+  export let jumpToIndex: number | null = null;
+
+  const dispatch = createEventDispatcher<{
+    markerHover: { marker: string | null; stepIndex: number | null };
+    markerSelect: { marker: string; stepIndex: number };
+  }>();
 
   interface StageStep {
     title: string;
@@ -82,6 +94,8 @@
   }
 
   $: steps = buildSteps(content, locale);
+  // Nota da margem por passo (referência direta às props: o template só lê o mapa).
+  $: stepNotes = steps.map((_, i) => marginalia?.notes.find((n) => n.stepIndex === i) ?? null);
   $: sceneKind =
     blockId === 'da-tecla-ao-pixel'
       ? 'hardware'
@@ -175,7 +189,7 @@
     weight = 600
   ) {
     g.fillStyle = color;
-    g.font = `${weight} ${size}px "Inter", system-ui, sans-serif`;
+    g.font = `${weight} ${size}px "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif`;
     g.textAlign = align;
     g.textBaseline = 'middle';
     g.fillText(text, x, y);
@@ -192,7 +206,7 @@
     weight = 600
   ) {
     g.fillStyle = color;
-    g.font = `${weight} ${size}px "JetBrains Mono", ui-monospace, monospace`;
+    g.font = `${weight} ${size}px "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace`;
     g.textAlign = align;
     g.textBaseline = 'middle';
     g.fillText(text, x, y);
@@ -1481,6 +1495,32 @@
   let choreo: ScrollChoreographer | null = null;
   let handle: ReturnType<typeof setupHiDPICanvas> | null = null;
   let frameNo = 0;
+  let lastJump: number | null = null;
+
+  // Pedido de salto vindo da Margem Viva: rola o passo correspondente.
+  // (`lastJump` evita re-rolar a cada frame; o pai zera e reaplica p/ repetir o clique.)
+  $: if (jumpToIndex === null) {
+    if (lastJump !== null) lastJump = null;
+  } else if (jumpToIndex !== lastJump) {
+    lastJump = jumpToIndex;
+    choreo?.jumpToStep(jumpToIndex);
+  }
+
+  function chipHover(i: number) {
+    const note = stepNotes[i];
+    dispatch('markerHover', { marker: note?.marker ?? null, stepIndex: note ? i : null });
+  }
+
+  function chipLeave() {
+    dispatch('markerHover', { marker: null, stepIndex: null });
+  }
+
+  function chipSelect(i: number) {
+    const note = stepNotes[i];
+    if (!note) return;
+    dispatch('markerSelect', { marker: note.marker, stepIndex: i });
+    choreo?.jumpToStep(i);
+  }
 
   function draw(frame: { progress: number; activeStep: number; stepProgress: number; time: number; dt: number }) {
     const g = handle?.ctx;
@@ -1490,6 +1530,19 @@
     frameNo += 1;
     if (frameNo % 60 === 0) palette = readPalette();
     g.clearRect(0, 0, w, h);
+    // Micro-grade milimetrada discreta atrás da cena (papel pautado, sem ruído).
+    g.strokeStyle = withAlpha(palette.border, 0.45);
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let gx = 24; gx < w; gx += 24) {
+      g.moveTo(gx, 0);
+      g.lineTo(gx, h);
+    }
+    for (let gy = 24; gy < h; gy += 24) {
+      g.moveTo(0, gy);
+      g.lineTo(w, gy);
+    }
+    g.stroke();
     const fs = clamp(w / 62, 9, 13);
     const step = steps[clamp(frame.activeStep, 0, Math.max(0, steps.length - 1))];
     if (sceneKind === 'hardware') {
@@ -1536,7 +1589,11 @@
       trackEl,
       stepSelector: '[data-step-card]',
       onFrame: (f) => {
-        if (f.activeStep !== activeIdx) activeIdx = f.activeStep;
+        if (f.activeStep !== activeIdx) {
+          activeIdx = f.activeStep;
+          const note = marginalia?.notes.find((n) => n.stepIndex === f.activeStep) ?? null;
+          dispatch('markerHover', { marker: note?.marker ?? null, stepIndex: note ? f.activeStep : null });
+        }
         draw(f);
       }
     });
@@ -1551,7 +1608,7 @@
   });
 </script>
 
-<div class="grid gap-6 lg:grid-cols-2 items-start">
+<div class="grid gap-8 lg:grid-cols-[minmax(0,44fr)_minmax(0,56fr)] items-start stage-wide">
   <div bind:this={trackEl} class="flex flex-col gap-4 min-w-0">
     {#each steps as step, i (i)}
       <section
@@ -1560,7 +1617,25 @@
         data-active={i === activeIdx ? 'true' : 'false'}
         aria-current={i === activeIdx ? 'true' : undefined}
       >
-        <span class="step-num">{L.stepWord} {String(i + 1).padStart(2, '0')}</span>
+        <div class="step-head">
+          <span class="step-num">{L.stepWord} {String(i + 1).padStart(2, '0')}</span>
+          {#if stepNotes[i]}
+            <button
+              type="button"
+              class="marker-chip"
+              data-marker={stepNotes[i].marker}
+              data-kind={stepNotes[i].kind}
+              data-active={activeMarker === stepNotes[i].marker ? 'true' : 'false'}
+              aria-pressed={activeMarker === stepNotes[i].marker}
+              title={stepNotes[i].title}
+              on:mouseenter={() => chipHover(i)}
+              on:mouseleave={chipLeave}
+              on:focus={() => chipHover(i)}
+              on:blur={chipLeave}
+              on:click={() => chipSelect(i)}
+            >{stepNotes[i].marker}</button>
+          {/if}
+        </div>
         <h3>{step.title}</h3>
         {#if step.paragraphs[0]}
           <p class="line-clamp-3">{step.paragraphs[0]}</p>
@@ -1605,7 +1680,7 @@
   </div>
 
   <div class="min-w-0">
-    <div class="f-stage-sticky">
+    <div class="f-stage-sticky stage-sticky">
       <canvas bind:this={canvasEl} aria-label={title} class="w-full"></canvas>
 
       {#if sceneKind === 'hardware'}
@@ -1668,48 +1743,92 @@
 </div>
 
 <style>
+  .stage-sticky {
+    top: 76px;
+    max-height: calc(100vh - 96px);
+    max-height: calc(100svh - 96px);
+  }
+  .stage-sticky canvas {
+    height: min(380px, calc(100svh - 270px));
+    min-height: 190px;
+  }
+  @media (max-width: 1023px) {
+    .stage-sticky {
+      position: static;
+      max-height: none;
+    }
+  }
   .step-card {
-    border: 1px solid var(--f-border);
-    border-radius: 16px;
-    padding: 22px 20px;
-    background: var(--f-surface);
+    border: 1px solid var(--f-border, #d2d2d7);
+    border-left: 3px solid var(--f-border, #d2d2d7);
+    border-radius: 14px;
+    padding: 20px 22px;
+    background: var(--f-surface, #ffffff);
     opacity: 0.55;
     transition: opacity 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     min-width: 0;
   }
   .step-card[data-active='true'] {
     opacity: 1;
-    border-color: var(--f-accent);
-    box-shadow: var(--f-card-shadow);
+    border-left-color: var(--f-accent, #0066cc);
+    box-shadow: var(--f-card-shadow, 0 2px 16px rgb(29 29 31 / 0.06));
+  }
+  .step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .marker-chip {
+    font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--f-margin-border, #bcdccf);
+    background: var(--f-margin-soft, #e6f4ef);
+    color: var(--f-margin, #1a7f64);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .marker-chip:hover,
+  .marker-chip[data-active='true'] {
+    transform: translateY(-2px);
+    border-color: var(--f-margin, #1a7f64);
   }
   .step-card h3 {
-    font-family: var(--f-font-display);
+    font-family: var(--f-font-display, 'Bricolage Grotesque', sans-serif);
     font-size: 19px;
+    font-weight: 700;
     line-height: 1.25;
     margin: 0 0 8px;
-    color: var(--f-ink);
+    color: var(--f-ink, #1d1d1f);
   }
   .step-card p {
     margin: 0;
-    font-size: 14.5px;
+    font-size: 16px;
     line-height: 1.65;
-    color: var(--f-muted);
+    color: var(--f-muted, #6e6e73);
   }
   .step-card[data-active='true'] p {
-    color: var(--f-ink);
+    color: var(--f-ink, #1d1d1f);
   }
   .step-num {
-    font-family: var(--f-font-mono);
+    font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.12em;
-    color: var(--f-accent);
-    display: block;
-    margin-bottom: 8px;
+    color: var(--f-accent, #0066cc);
   }
   @media (prefers-reduced-motion: reduce) {
-    .step-card {
+    .step-card,
+    .marker-chip {
       transition: none;
+    }
+    .marker-chip:hover,
+    .marker-chip[data-active='true'] {
+      transform: none;
     }
   }
 </style>

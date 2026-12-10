@@ -25,6 +25,7 @@
   $: totalCount = allIds.length;
   $: lvl = levelForXp($gamification.xp);
   $: lvlName = $locale === 'pt' ? lvl.pt : lvl.en;
+  $: isJornada = $page.url.pathname.startsWith('/campo') || $page.url.pathname === '/campos';
   $: headerTip = `${tt($locale, 'header_level')} ${lvl.level} · ${lvlName} — ${$gamification.xp} ${tt($locale, 'header_xp')} · ${$gamification.streak} ${tt($locale, 'header_streak')} · ${gScore}%`;
 
   // `?dev=1` / `?dev=0` em qualquer página liga/desliga o controle do dono.
@@ -148,26 +149,27 @@
     class="sticky top-0 z-40 border-b backdrop-blur-xl"
     style="height: var(--f-header-h); background: var(--f-header-bg); border-color: var(--f-border);"
   >
-    <div class="h-full w-full max-w-[1240px] mx-auto px-3 sm:px-5 flex items-center gap-2 sm:gap-4">
+    <div class="h-full w-full max-w-[1240px] mx-auto px-3 sm:px-5 flex items-center gap-2 sm:gap-3">
       <a
         href="/"
-        class="f-display font-bold text-[15px] sm:text-[16px] whitespace-nowrap shrink-0 hover:no-underline"
+        class="flex items-center gap-2 whitespace-nowrap shrink-0 hover:no-underline"
         style="color: var(--f-ink);"
         title="Know Your CS — Atlas da Computação"
-      >Know Your CS</a>
-      <nav class="flex items-center gap-1 mr-auto shrink-0" aria-label="Know Your CS">
+        aria-label="Know Your CS"
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 16V4" /><path d="M4 10h6" /><path d="M9.5 10 15 4.5" /><path d="M10 10l5.5 6" />
+          <path d="M2.5 17.5h15" stroke-width="1.2" opacity="0.55" />
+        </svg>
+        <span class="f-display font-bold tracking-tight text-[15px] sm:text-[16px]">Know Your CS</span>
+      </a>
+      <nav class="flex items-center mr-auto shrink-0 self-stretch" aria-label="Know Your CS">
         <a
           href="/campos"
-          aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined}
-          class="text-[13.5px] font-medium px-2 sm:px-2.5 py-1.5 rounded-lg whitespace-nowrap hover:no-underline"
-          style="color: var(--f-ink);"
+          aria-current={isJornada ? 'page' : undefined}
+          class="relative inline-flex h-full items-center px-2 sm:px-2.5 text-[13.5px] font-medium whitespace-nowrap hover:no-underline"
+          style="color: var(--f-ink); border-bottom: {isJornada ? '2px solid var(--f-accent)' : '2px solid transparent'};"
         >{$t('nav_path')}</a>
-        <a
-          href="/faq"
-          aria-current={$page.url.pathname === '/faq' ? 'page' : undefined}
-          class="hidden sm:inline-block text-[13.5px] font-medium px-2.5 py-1.5 rounded-lg whitespace-nowrap hover:no-underline"
-          style="color: var(--f-ink);"
-        >{$t('nav_faq')}</a>
       </nav>
 
       <SearchPalette />
@@ -209,7 +211,7 @@
           <div
             role="menu"
             aria-label={$t('menu_settings')}
-            class="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[252px] rounded-2xl border p-1.5 shadow-2xl"
+            class="f-drawer-in absolute right-0 top-[calc(100%+8px)] z-50 min-w-[252px] rounded-2xl border p-1.5 shadow-2xl"
             style="background: var(--f-surface); border-color: var(--f-border); box-shadow: var(--f-panel-shadow);"
           >
             <button type="button" role="menuitem" on:click={toggleTheme} class="flex w-full items-center justify-between gap-4 rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)]" style="color: var(--f-ink);">
@@ -224,7 +226,7 @@
               <span>{$t('menu_sound')}</span>
               <span class="mono text-[11.5px]" style="color: var(--f-muted);">{$soundEnabled ? $t('menu_sound_on') : $t('menu_sound_off')}</span>
             </button>
-            <a href="/faq" role="menuitem" on:click={closeMenu} class="sm:hidden flex w-full items-center rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)] hover:no-underline" style="color: var(--f-ink);">
+            <a href="/faq" role="menuitem" on:click={closeMenu} class="flex w-full items-center rounded-[9px] px-2.5 py-2 text-left text-[13.5px] font-medium hover:[background:var(--f-surface-alt)] hover:no-underline" style="color: var(--f-ink);">
               {$t('nav_faq')}
             </a>
             <div class="my-1.5 h-px mx-1" style="background: var(--f-border);" aria-hidden="true"></div>
@@ -299,12 +301,10 @@
     </div>
   {/if}
 
-  {#if $page.url.pathname !== '/'}
-  <footer class="border-t mt-16" style="border-color: var(--f-border);">
-    <div class="max-w-[1240px] mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs" style="color: var(--f-muted);">
-      <p>{$t('footer_note')}</p>
-      <p class="mono tabular-nums">Know Your CS · v0.2.0 · MIT (local)</p>
+  <footer class="border-t mt-10" style="border-color: var(--f-border);">
+    <div class="max-w-[1240px] mx-auto px-4 py-3 flex flex-wrap gap-x-4 gap-y-1 items-center justify-between text-[11.5px] leading-tight" style="color: var(--f-muted);">
+      <p class="m-0">{$t('footer_note')} · <a href="/faq" class="hover:no-underline hover:opacity-80" style="color: var(--f-muted);">{$t('nav_faq')}</a></p>
+      <p class="mono tabular-nums m-0">Know Your CS · v0.2.0 · MIT (local)</p>
     </div>
   </footer>
-  {/if}
 </div>

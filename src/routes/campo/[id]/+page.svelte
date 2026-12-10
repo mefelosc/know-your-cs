@@ -90,7 +90,7 @@
   </div>
 {:else if field}
 
-  <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
+  <div class="max-w-[1180px] mx-auto px-4" style="background: var(--f-bg, #ffffff); color: var(--f-ink, #1d1d1f); font-family: var(--f-font-sans, 'DM Sans', system-ui, sans-serif);">
     {#if !open}
       <div class="mt-10 rounded-2xl border-2 border-dashed border-stone-300 dark:border-stone-700 p-8 sm:p-12 text-center">
         <p class="text-4xl">🔒</p>
@@ -138,27 +138,25 @@
       <a href="/campos" class="inline-block mt-1 text-[13px] text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
 
       <!-- BRIEFING DO CAMPO: capa como fundo do título (billboard, como na home) -->
-      <header class="mt-2">
-        <div class="relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[140px] sm:min-h-[260px] flex">
+      <header class="mt-3">
+        <div>
           <img
             src={field.cover.src}
             alt={field.cover.alt[$locale]}
-            style={coverContain ? undefined : `object-position: {field.cover.pos ?? '50% 50%'}`}
-            class="absolute inset-0 h-full w-full {coverContain
-              ? 'object-contain p-5 opacity-90 sm:p-8'
-              : 'object-cover opacity-[0.62] transition-opacity duration-500'}"
+            style="border: 1px solid var(--f-border, #d2d2d7); {coverContain ? '' : `object-position: {field.cover.pos ?? '50% 50%'};`}"
+            class="block w-full rounded-2xl {coverContain
+              ? 'max-h-[340px] object-contain p-5 sm:p-8'
+              : 'aspect-video max-h-[340px] object-cover'}"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
-          <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
 
-          <div class="relative mt-auto w-full p-4 sm:p-6">
+          <div class="mt-5 w-full">
             <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
               {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {bd.done}/{bd.total} · {pct}%{#if bd.partial > 0}{' · '}◐ {bd.partial}{/if}{#if bd.total > 0 && bd.full === bd.total}{' · '}✓ {tt($locale, 'mastered_label')}{/if}
             </p>
             <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-1.5">
               {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
             </p>
-            <h1 class="serif text-2xl sm:text-4xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
+            <h1 class="serif text-3xl sm:text-[2.6rem] mt-1 font-bold tracking-tight leading-[1.08]" style="font-family: var(--f-font-display, 'Bricolage Grotesque', sans-serif); color: var(--f-ink, #1d1d1f);">{lbl.title}</h1>
             <p class="hidden sm:block text-sm opacity-80 mt-1 max-w-2xl leading-relaxed line-clamp-2">{field[$locale].tagline}</p>
             <p class="hidden sm:block mono text-[11px] opacity-60 mt-1 tabular-nums">{field[$locale].milestone}</p>
             <div class="mt-2 max-w-md"><ProgressBar value={pct} /></div>
@@ -177,7 +175,8 @@
               })}
             aria-label="{field.cover.alt[$locale]}, {$t('cover_enlarge')}"
             title={coverContain ? $t('cover_diagram') : $t('cover_enlarge')}
-            class="mono absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1.5 text-[11px] text-white backdrop-blur transition-opacity hover:bg-black/75"
+            class="mono mt-3 inline-block rounded-full px-3 py-1.5 text-[11px] transition-opacity hover:opacity-80"
+            style="border: 1px solid var(--f-border, #d2d2d7); color: var(--f-muted, #6e6e73); background: var(--f-surface, #ffffff);"
           >
             ⤢ {$t('cover_enlarge')}
           </button>
@@ -198,7 +197,7 @@
 
       <!-- ESCADA DESTE CAMPO: a ordem antes dos cartões. Vem depois de →
            trilhas em ordem → destrava a seguir. Tudo derivado de FIELDS. -->
-      <section class="mt-3 rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2.5" aria-label={$t('ladder_field_title')}>
+      <section class="mt-5 rounded-2xl px-5 py-4" style="border: 1px solid var(--f-border, #d2d2d7); background: var(--f-surface, #ffffff);" aria-label={$t('ladder_field_title')}>
         <div class="flex items-baseline justify-between gap-2">
           <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{$t('ladder_field_title')}</p>
           <a href="/campos" class="mono shrink-0 text-[11px] text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">{$t('ladder_all_fields')} →</a>
@@ -265,7 +264,7 @@
       <FieldChain items={trilhas} {firstTodo} fieldDone={bd.done} fieldTotal={bd.total} fieldPartial={bd.partial} />
 
       {#if bd.done === bd.total && bd.total > 0}
-        <div class="mt-4 rounded-2xl border-2 {bd.partial > 0 ? 'border-amber-500/60' : 'border-stone-900 dark:border-stone-100'} p-5 text-center">
+        <div class="mt-4 rounded-2xl p-5 text-center" style="border: 2px solid var(--f-border-strong, #a1a1a6); background: var(--f-surface, #ffffff);">
           {#if bd.partial > 0}
             <p class="font-bold text-amber-700 dark:text-amber-200">◐ {$t('field_complete_partial')} {bd.partial} {$t('partial_blocks')}</p>
             <p class="mt-1 text-xs text-stone-600 dark:text-stone-400">{field[$locale].name} · {bd.done}/{bd.total} · 100%</p>

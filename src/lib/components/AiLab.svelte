@@ -18,7 +18,8 @@
     aiLabVerifyCommand,
     buildAiLabPrompt,
     completedBlocks,
-    spoilerBoxes
+    spoilerBoxes,
+    type AiLabMode
   } from '$lib/aiLab';
 
   export let aiLab: BlockAiLab | null = null;
@@ -27,6 +28,7 @@
   export let blockTitle: string = '';
   export let part: number | undefined = undefined;
   export let locale: Locale = 'pt';
+  export let mode: AiLabMode = 'socratic';
 
   $: counts = resourceCounts(locale);
   $: catalog = { blocks: getOrderedBlocks(locale).map((entry) => entry.block), counts };
@@ -48,7 +50,8 @@
     locale,
     done: doneTitles,
     openBoxes,
-    part
+    part,
+    mode
   });
 
   let copied = false;
@@ -119,13 +122,18 @@
     verify: tt(locale, 'v3_ai_verify'),
     verifyHint: tt(locale, 'v3_ai_verify_hint'),
     legacy: tt(locale, 'v3_ai_legacy'),
-    legacyQ: tt(locale, 'v3_show_legacy_prompt')
+    legacyQ: tt(locale, 'v3_show_legacy_prompt'),
+    modeSocratic: locale === 'pt' ? 'Tutor Socrático' : 'Socratic tutor',
+    modeProof: locale === 'pt' ? 'Juiz de Provas' : 'Proof judge',
+    modeCounter: locale === 'pt' ? 'Contraexemplos' : 'Counterexamples',
+    modeGroup: locale === 'pt' ? 'Modo do laboratório com IA' : 'AI lab mode'
   };
 </script>
 
 <section
   id="ai-lab"
-  class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6"
+  class="scroll-mt-28 rounded-3xl shadow-sm p-5 sm:p-6"
+  style="background: var(--f-surface, #ffffff); border: 1px solid var(--f-border, #d2d2d7); color: var(--f-ink, #1d1d1f);"
   aria-labelledby="ai-lab-title-{blockId}"
 >
   <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{labels.kicker}</p>
@@ -141,6 +149,30 @@
       <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{explainPrompt}</p>
     </details>
   {/if}
+
+  <div class="ai-modes mt-4" role="group" aria-label={labels.modeGroup}>
+    <button
+      type="button"
+      class="ai-mode-btn"
+      data-mode="socratic"
+      aria-pressed={mode === 'socratic'}
+      on:click={() => (mode = 'socratic')}
+    >{labels.modeSocratic}</button>
+    <button
+      type="button"
+      class="ai-mode-btn"
+      data-mode="proof_judge"
+      aria-pressed={mode === 'proof_judge'}
+      on:click={() => (mode = 'proof_judge')}
+    >{labels.modeProof}</button>
+    <button
+      type="button"
+      class="ai-mode-btn"
+      data-mode="counterexample"
+      aria-pressed={mode === 'counterexample'}
+      on:click={() => (mode = 'counterexample')}
+    >{labels.modeCounter}</button>
+  </div>
 
   <div class="mono mt-3 flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-[0.12em]">
     <span class="rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-2.5 py-1 text-stone-700 dark:text-stone-300">
@@ -180,7 +212,7 @@
 
   {#if pitfalls.length}
     <div class="mt-4">
-      <p class="mono text-[10px] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">⚠ {labels.pitfalls}</p>
+      <p class="mono text-[10px] uppercase tracking-[0.18em]" style="color: var(--f-red, #b42318);">⚠ {labels.pitfalls}</p>
       <ul class="mt-1.5 space-y-1 text-[13px] leading-relaxed text-stone-700 dark:text-stone-300">
         {#each pitfalls as pitfall, index (index)}
           <li class="flex gap-2">
@@ -200,3 +232,48 @@
     </div>
   {/if}
 </section>
+
+<style>
+  .ai-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--f-surface-alt, #f5f5f7);
+    border: 1px solid var(--f-border, #d2d2d7);
+    width: fit-content;
+    max-width: 100%;
+  }
+  .ai-mode-btn {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--f-muted, #6e6e73);
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .ai-mode-btn[aria-pressed='true'][data-mode='socratic'] {
+    background: var(--f-accent-soft, #e8f1fc);
+    border-color: var(--f-accent, #0066cc);
+    color: var(--f-accent, #0066cc);
+  }
+  .ai-mode-btn[aria-pressed='true'][data-mode='proof_judge'] {
+    background: var(--f-formal-soft, #eceaf7);
+    border-color: var(--f-formal, #5b4bc4);
+    color: var(--f-formal, #5b4bc4);
+  }
+  .ai-mode-btn[aria-pressed='true'][data-mode='counterexample'] {
+    background: var(--f-margin-soft, #e6f4ef);
+    border-color: var(--f-margin, #1a7f64);
+    color: var(--f-margin, #1a7f64);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-mode-btn {
+      transition: none;
+    }
+  }
+</style>

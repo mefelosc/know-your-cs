@@ -15,9 +15,19 @@
   import { filterFieldsByStatus, type FieldFilter } from '$lib/ladder';
   import { unlockAll } from '$lib/unlock';
   import { setupHiDPICanvas, createSound, clamp, easeInOut, soundEnabled as soundEnabledFlag } from '$lib/scrolly';
+  import {
+    MATH_FIELD_ID,
+    fieldCategory,
+    isHighlightedInLens,
+    mathLinksForField,
+    type MapLens
+  } from '$lib/mapLenses';
+  import { getField } from '$lib/fields';
 
   /** Filtro de status compartilhado com a galeria da página (/campos). */
   export let statusFilter: FieldFilter = 'all';
+  /** Lente ativa da prancha (Tudo | Tronco | Ramos | Matemática). */
+  export let lens: MapLens = 'all';
 
   $: L = {
     hint: $locale === 'pt' ? 'Arraste para mover · roda para ampliar · clique num campo' : 'Drag to pan · scroll to zoom · click a field',
@@ -35,7 +45,13 @@
     open: tt($locale, 'field_status_open'),
     progressWord: tt($locale, 'field_status_progress'),
     locked: tt($locale, 'locked'),
-    mapLabel: $locale === 'pt' ? 'Mapa vivo dos 32 campos' : 'Live map of the 32 fields'
+    mapLabel: $locale === 'pt' ? 'Mapa vivo dos 32 campos' : 'Live map of the 32 fields',
+    mathTitle: $locale === 'pt' ? 'Matemática Just-in-Time (via Campo 3)' : 'Just-in-Time Mathematics (via Field 3)',
+    mathLegend:
+      $locale === 'pt'
+        ? 'Matemática just-in-time: o Campo 3 alimenta 8 campos'
+        : 'Just-in-time mathematics: Field 3 feeds 8 fields',
+    mathFrom: $locale === 'pt' ? 'Matemática cobra aqui' : 'Mathematics at work here'
   };
 
   interface MapNode {
@@ -92,8 +108,10 @@
     (n.field.unlockAfter ?? []).map((fromId) => ({ fromId, toId: n.field.id }))
   );
 
-  let selectedId = '';
+  // Gaveta FECHADA por padrão: só abre quando o aluno clica num campo.
+  let selectedId: string | null = null;
   $: selected = selectedId ? nodeById.get(selectedId) : undefined;
+  $: selectedMathLinks = selectedId ? mathLinksForField(selectedId) : [];
   $: selectedField = selected?.field;
   $: selectedDeps = selectedField ? unlockDependencies(selectedField.id) : [];
   $: selectedOpens = selectedField
@@ -190,9 +208,11 @@
     border: string;
     surface: string;
     track: string;
+    sys: string;
+    formal: string;
   }
 
-  let palette: Palette = { ink: '#1d1d1f', muted: '#6e6e73', accent: '#0066cc', border: '#d2d2d7', surface: '#ffffff', track: '#f5f5f7' };
+  let palette: Palette = { ink: '#111318', muted: '#555b66', accent: '#1d4ed8', border: 'rgba(17,19,24,0.09)', surface: '#ffffff', track: '#efece6', sys: '#0369a1', formal: '#6d28d9' };
 
   function readPalette(): Palette {
     if (typeof window === 'undefined' || !document?.documentElement) return palette;
@@ -205,7 +225,9 @@
         accent: getv('--f-accent') || palette.accent,
         border: getv('--f-border') || palette.border,
         surface: getv('--f-surface') || palette.surface,
-        track: getv('--f-surface-alt') || palette.track
+        track: getv('--f-surface-alt') || palette.track,
+        sys: getv('--f-sys') || palette.sys,
+        formal: getv('--f-formal') || palette.formal
       };
     } catch {
       return palette;
@@ -250,19 +272,38 @@
     const x = node.x - NODE_W / 2;
     const y = node.y - NODE_H / 2;
     const isSel = node.field.id === selectedId;
+    const highlighted = isHighlightedInLens(node.field.id, lens);
+    const category = fieldCategory(node.field.id);
     c.save();
-    if (!node.visible) c.globalAlpha = 0.16;
+    let alpha = node.visible ? 1 : 0.16;
+    if (lens !== 'all' && !highlighted) alpha *= 0.25;
+    c.globalAlpha = alpha;
+    const lensStroke =
+      lens === 'math'
+        ? palette.formal
+        : lens === 'trunk' && category === 'trunk'
+          ? palette.sys
+          : lens === 'branches' && category === 'branches'
+            ? palette.sys
+            : null;
     const stroke = isSel
       ? palette.accent
-      : node.isDone
-        ? palette.accent
-        : node.isOpen
-          ? palette.ink
-          : palette.muted;
+      : lens !== 'all' && highlighted && lensStroke
+        ? lensStroke
+        : node.isDone
+          ? palette.accent
+          : node.isOpen
+            ? palette.ink
+            : palette.muted;
     if (!node.isOpen && !node.isDone) c.setLineDash([6, 4]);
     rr(c, x, y, NODE_W, NODE_H, 12);
     c.fillStyle = palette.surface;
+    c.shadowColor = 'rgba(17, 19, 24, 0.12)';
+    c.shadowBlur = 10;
+    c.shadowOffsetY = 3;
     c.fill();
+    c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
     c.strokeStyle = stroke;
     c.lineWidth = isSel ? 2.5 : 1.5;
     c.stroke();
@@ -270,7 +311,7 @@
 
     // selo de status
     const badge = node.isDone ? '✓' : !node.isOpen ? '🔒' : node.done > 0 ? '◐' : '';
-    c.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
+    c.font = '600 11px "IBM Plex Mono", ui-monospace, monospace';
     c.textBaseline = 'middle';
     if (badge) {
       c.fillStyle = node.isDone ? palette.accent : palette.muted;
@@ -279,16 +320,16 @@
     }
 
     c.fillStyle = palette.muted;
-    c.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
+    c.font = '600 10px "IBM Plex Mono", ui-monospace, monospace';
     c.textAlign = 'left';
     c.fillText(`${$locale === 'pt' ? 'CAMPO' : 'FIELD'} ${node.num}`, x + 12, y + 15);
 
     c.fillStyle = palette.ink;
-    c.font = '700 13px "Plus Jakarta Sans", "Inter", sans-serif';
+    c.font = '700 13px "DM Sans", system-ui, sans-serif';
     c.fillText(truncate(c, node.title, NODE_W - 24), x + 12, y + 34);
 
     c.fillStyle = palette.muted;
-    c.font = '500 11px "JetBrains Mono", ui-monospace, monospace';
+    c.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
     c.fillText(`${node.field.icon} ${node.done}/${node.total}`, x + 12, y + 52);
 
     // barra de progresso
@@ -355,6 +396,41 @@
     c.restore();
   }
 
+  /** Arcos tracejados c1 → destinos just-in-time, com pulsos violeta. */
+  function drawMathArcs(c: CanvasRenderingContext2D, now: number) {
+    if (lens !== 'math') return;
+    const from = nodeById.get(MATH_FIELD_ID);
+    if (!from) return;
+    const p0: [number, number] = [from.x, from.y];
+    for (const link of mathLinksForField(MATH_FIELD_ID)) {
+      const toNode = nodeById.get(link.to);
+      if (!toNode) continue;
+      const p3: [number, number] = [toNode.x, toNode.y];
+      const lift = 130 + Math.abs(p3[0] - p0[0]) * 0.22;
+      const p1: [number, number] = [p0[0] + (p3[0] - p0[0]) * 0.3, Math.min(p0[1], p3[1]) - lift];
+      const p2: [number, number] = [p0[0] + (p3[0] - p0[0]) * 0.7, Math.min(p0[1], p3[1]) - lift];
+      c.save();
+      c.beginPath();
+      c.moveTo(p0[0], p0[1]);
+      c.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]);
+      c.strokeStyle = withAlpha(palette.formal, 0.75);
+      c.lineWidth = 1.8;
+      c.setLineDash([8, 6]);
+      c.lineDashOffset = reducedMotion() ? 0 : -now * 28;
+      c.stroke();
+      c.setLineDash([]);
+      if (!reducedMotion()) {
+        const t = (now * 0.22 + Math.abs(p3[0] - p0[0]) * 0.0004) % 1;
+        const [px, py] = cubicPoint(p0, p1, p2, p3, t);
+        c.beginPath();
+        c.arc(px, py, 4 / Math.max(0.4, cam.scale), 0, Math.PI * 2);
+        c.fillStyle = palette.formal;
+        c.fill();
+      }
+      c.restore();
+    }
+  }
+
   function draw(nowMs: number) {
     const c = handle?.ctx;
     const w = handle?.width ?? 0;
@@ -376,13 +452,29 @@
       palette = readPalette();
     }
     c.clearRect(0, 0, w, h);
+    // grade milimetrada discreta (espaço de tela, 24px)
+    c.save();
+    c.strokeStyle = palette.border;
+    c.globalAlpha = 0.55;
+    c.lineWidth = 1;
+    c.beginPath();
+    for (let gx = 0; gx <= w; gx += 24) {
+      c.moveTo(gx + 0.5, 0);
+      c.lineTo(gx + 0.5, h);
+    }
+    for (let gy = 0; gy <= h; gy += 24) {
+      c.moveTo(0, gy + 0.5);
+      c.lineTo(w, gy + 0.5);
+    }
+    c.stroke();
+    c.restore();
     c.save();
     c.translate(w / 2, h / 2);
     c.scale(cam.scale, cam.scale);
     c.translate(-cam.x, -cam.y);
 
     // rótulos das 7 colunas (Partes)
-    c.font = '700 12px "JetBrains Mono", ui-monospace, monospace';
+    c.font = '700 12px "IBM Plex Mono", ui-monospace, monospace';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     for (let part = 0; part < 7; part++) {
@@ -396,6 +488,7 @@
       if (!from || !to) return;
       drawEdge(c, from, to, now, !from.visible || !to.visible);
     });
+    drawMathArcs(c, now);
     nodes.forEach((n) => drawCard(c, n, now));
     c.restore();
   }
@@ -497,10 +590,7 @@
       palette = readPalette();
     });
     fitView(false);
-    // abre já no campo atual do aluno (primeiro não concluído aberto)
-    const current =
-      nodes.find((n) => n.isOpen && !n.isDone) ?? nodes[0];
-    if (current) selectedId = current.field.id;
+    // Gaveta fechada por padrão: selectedId segue null até o clique.
 
     let stopped = false;
     const frame = (now: number) => {
@@ -518,10 +608,10 @@
   });
 </script>
 
-<div bind:this={wrapEl} class="relative rounded-[18px] border overflow-hidden" style="background: var(--f-surface-alt); border-color: var(--f-border);">
+<div bind:this={wrapEl} class="live-map-frame relative rounded-[20px] border overflow-hidden" style="background: var(--f-surface-alt); border-color: var(--f-border);">
   <canvas
     bind:this={canvasEl}
-    class="block w-full h-[520px] md:h-[600px] cursor-grab active:cursor-grabbing touch-none"
+    class="block w-full h-full cursor-grab active:cursor-grabbing touch-none"
     tabindex="0"
     aria-label={L.mapLabel}
     on:pointerdown={onPointerDown}
@@ -546,9 +636,15 @@
     {L.hint}
   </p>
 
+  {#if lens === 'math'}
+    <p class="absolute right-3 bottom-3 mono text-[11px] px-2.5 py-1.5 rounded-full border pointer-events-none" style="background: var(--f-formal-soft); border-color: var(--f-formal-border); color: var(--f-formal);">
+      ─ ╌ {L.mathLegend}
+    </p>
+  {/if}
+
   {#if selectedField && selected}
     <aside
-      class="absolute right-3 top-3 bottom-3 w-[320px] max-w-[calc(100%-24px)] rounded-[18px] border shadow-2xl overflow-y-auto"
+      class="f-drawer-in absolute right-3 top-3 bottom-3 w-[320px] max-w-[calc(100%-24px)] rounded-[18px] border shadow-2xl overflow-y-auto"
       style="background: var(--f-surface); border-color: var(--f-border); box-shadow: var(--f-panel-shadow);"
       aria-label={selectedField[$locale].name}
     >
@@ -559,7 +655,7 @@
           class="absolute right-2.5 top-2.5 grid place-items-center w-8 h-8 rounded-full border text-sm"
           style="background: var(--f-surface); border-color: var(--f-border); color: var(--f-ink);"
           aria-label={L.close}
-          on:click={() => (selectedId = '')}
+          on:click={() => (selectedId = null)}
         >✕</button>
         <span class="mono absolute left-2.5 bottom-2.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em]" style="background: var(--f-surface); color: var(--f-ink); border: 1px solid var(--f-border);">
           {selectedStatus}
@@ -579,6 +675,34 @@
         <div class="mt-1.5 h-1.5 rounded-full overflow-hidden" style="background: var(--f-surface-alt); border: 1px solid var(--f-border);" aria-hidden="true">
           <div class="h-full rounded-full transition-all duration-300" style="width: {selectedPct}%; background: var(--f-accent);"></div>
         </div>
+
+        {#if selectedMathLinks.length}
+          <div class="mt-5 rounded-2xl border p-3.5" style="background: var(--f-formal-soft); border-color: var(--f-formal-border);">
+            <p class="mono text-[10px] uppercase tracking-[0.16em] font-bold" style="color: var(--f-formal);">{L.mathTitle}</p>
+            {#each selectedMathLinks as link (link.to)}
+              {@const dest = getField(link.to)}
+              {@const isMathSelf = selectedId === MATH_FIELD_ID}
+              <p class="mt-2 text-[12.5px] leading-relaxed" style="color: var(--f-ink);">
+                {#if isMathSelf && dest}
+                  <button
+                    type="button"
+                    on:click={() => flyTo(link.to)}
+                    class="font-semibold underline underline-offset-2 hover:opacity-80"
+                    style="color: var(--f-formal);"
+                  >{dest[$locale].name} →</button>
+                  {' '}{link[$locale]}
+                {:else}
+                  {link[$locale]}
+                {/if}
+              </p>
+            {/each}
+            {#if selectedId !== MATH_FIELD_ID}
+              <a href="/campo/{MATH_FIELD_ID}" class="inline-block mt-2.5 text-[12.5px] font-semibold underline underline-offset-4" style="color: var(--f-formal);">
+                {$locale === 'pt' ? 'Abrir o Campo 3 — Matemática →' : 'Open Field 3 — Mathematics →'}
+              </a>
+            {/if}
+          </div>
+        {/if}
 
         <div class="mt-5">
           <p class="mono text-[10px] uppercase tracking-[0.16em]" style="color: var(--f-muted);">{L.prereq}</p>
@@ -620,3 +744,14 @@
     </aside>
   {/if}
 </div>
+
+<style>
+  .live-map-frame {
+    height: clamp(540px, calc(100dvh - 210px), 920px);
+  }
+  @media (max-width: 767px) {
+    .live-map-frame {
+      height: 540px;
+    }
+  }
+</style>

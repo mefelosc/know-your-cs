@@ -126,9 +126,11 @@
 
   let trackEl: HTMLElement | null = null;
   let canvasEl: HTMLCanvasElement | null = null;
-  let cardEls: HTMLElement[] = [];
+  let barEl: HTMLElement | null = null;
   let railEls: HTMLButtonElement[] = [];
   let activeStep = 0;
+  $: padStep = String(activeStep).padStart(2, '0');
+  $: activePart = PARTS[activeStep];
 
   interface Palette {
     ink: string;
@@ -141,12 +143,12 @@
 
   function readPalette(): Palette {
     const fallback: Palette = {
-      ink: '#1d1d1f',
-      muted: '#6e6e73',
-      accent: '#0066cc',
-      strong: '#1d1d1f',
-      border: '#d2d2d7',
-      surface: '#f5f5f7'
+      ink: '#111318',
+      muted: '#555b66',
+      accent: '#1d4ed8',
+      strong: '#111318',
+      border: 'rgba(17,19,24,0.09)',
+      surface: '#efece6'
     };
     if (typeof window === 'undefined' || !document?.documentElement) return fallback;
     try {
@@ -176,7 +178,7 @@
     weight = 600
   ) {
     g.fillStyle = color;
-    g.font = `${weight} ${size}px "JetBrains Mono", ui-monospace, monospace`;
+    g.font = `${weight} ${size}px "IBM Plex Mono", ui-monospace, monospace`;
     g.textAlign = align;
     g.textBaseline = 'middle';
     g.fillText(text, x, y);
@@ -517,13 +519,6 @@
     return clamp(Math.min(fadeIn, fadeOut), 0, 1);
   }
 
-  function cardWeight(p: number, i: number): number {
-    const [start, end] = BANDS[i];
-    const fadeIn = i === 0 ? 1 : smoothstep(start - 0.015, start + 0.035, p);
-    const fadeOut = i === 6 ? 1 : 1 - smoothstep(end - 0.015, end + 0.035, p);
-    return clamp(Math.min(fadeIn, fadeOut) * 1.15, 0, 1);
-  }
-
   function draw(progress: number, time: number) {
     const g = handle?.ctx;
     const w = handle?.width ?? 0;
@@ -532,7 +527,8 @@
     frameNo += 1;
     if (frameNo % 60 === 0) palette = readPalette();
     g.clearRect(0, 0, w, h);
-    const cx = w > 760 ? w * 0.63 : w * 0.5;
+    if (barEl) barEl.style.width = `${(clamp(progress, 0, 1) * 100).toFixed(2)}%`;
+    const cx = w * 0.5;
     const cy = h * 0.52;
     const R = clamp(Math.min(w, h) * 0.17, 90, 210);
     DRAWERS.forEach((drawFn, i) => {
@@ -545,12 +541,6 @@
       g.restore();
     });
     PARTS.forEach((_, i) => {
-      const card = cardEls[i];
-      if (!card) return;
-      const cw = cardWeight(progress, i);
-      card.style.opacity = cw.toFixed(3);
-      card.style.transform = `translateY(${((1 - cw) * 18).toFixed(1)}px)`;
-      card.style.pointerEvents = cw > 0.55 ? 'auto' : 'none';
       const rail = railEls[i];
       if (rail) rail.dataset.active = i === activeStep ? 'true' : 'false';
     });
@@ -593,52 +583,55 @@
 
 <section bind:this={trackEl} class="home-track" aria-label={$locale === 'pt' ? 'A jornada em sete camadas' : 'The journey in seven layers'}>
   <div class="home-stage">
-    <canvas bind:this={canvasEl} class="home-canvas" aria-hidden="true"></canvas>
+    <div class="home-grid">
+      <div class="home-narrative">
+        <p class="f-eyebrow">{L.eyebrow}</p>
+        <h1>{L.title}</h1>
+        <p class="home-intro-sub">{L.intro}</p>
+        <div class="home-top-actions">
+          <button type="button" class="f-btn f-btn-primary" on:click={exploreDown}>{L.explore}</button>
+          <a class="f-btn f-btn-secondary" href={ctaHref}>{ctaText}</a>
+        </div>
 
-    <div class="home-top-intro">
-      <p class="f-eyebrow">{L.eyebrow}</p>
-      <h1>{L.title}</h1>
-      <p class="home-intro-sub">{L.intro}</p>
-      <div class="home-top-actions">
-        <button type="button" class="f-btn f-btn-primary" on:click={exploreDown}>{L.explore}</button>
-        <a class="f-btn f-btn-secondary" href={ctaHref}>{ctaText}</a>
+        <div class="home-part-block" aria-live="polite">
+          {#key activeStep}
+            <div class="f-reveal">
+              <p class="f-eyebrow home-part-kicker">{L.partWord} {activeStep} — {activePart.title[$locale]}</p>
+              <p class="home-part-body">
+                {activePart.body[$locale]}
+                <span class="home-part-second">{activePart.second[$locale]}</span>
+              </p>
+              <a class="home-part-link" href={`/campos#part-${activeStep}`}>{L.explorePart}</a>
+            </div>
+          {/key}
+        </div>
+
+        <nav class="home-rail" aria-label={$locale === 'pt' ? 'Partes da jornada' : 'Journey parts'}>
+          {#each PARTS as part, i (i)}
+            <button
+              bind:this={railEls[i]}
+              type="button"
+              class="home-rail-btn"
+              data-active={i === activeStep ? 'true' : 'false'}
+              aria-label={`${L.railLabel} ${i} — ${part.title[$locale]}`}
+              aria-current={i === activeStep ? 'true' : undefined}
+              on:click={() => choreo?.jumpToStep(i)}
+            >{String(i).padStart(2, '0')}</button>
+          {/each}
+        </nav>
+        <div class="home-progress" aria-hidden="true">
+          <div bind:this={barEl} class="home-progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="home-instrument" aria-hidden="true">
+        <p class="home-instrument-label mono">
+          {$locale === 'pt' ? 'CAMADA' : 'LAYER'} {padStep} // {activePart.title[$locale].toUpperCase()}
+        </p>
+        <canvas bind:this={canvasEl} class="home-canvas"></canvas>
+        <p class="home-instrument-foot mono">ESCALE NO SCROLL ↓</p>
       </div>
     </div>
-
-    <nav class="home-rail" aria-label={$locale === 'pt' ? 'Partes da jornada' : 'Journey parts'}>
-      {#each PARTS as part, i (i)}
-        <button
-          bind:this={railEls[i]}
-          type="button"
-          class="home-rail-btn"
-          data-active={i === activeStep ? 'true' : 'false'}
-          aria-label={`${L.railLabel} ${i} — ${part.title[$locale]}`}
-          aria-current={i === activeStep ? 'true' : undefined}
-          on:click={() => choreo?.jumpToStep(i)}
-        >P{i}</button>
-      {/each}
-    </nav>
-
-    <div class="home-card-stack" aria-live="off">
-      {#each PARTS as part, i (i)}
-        <article
-          bind:this={cardEls[i]}
-          class="home-part-card"
-          style="opacity: {i === 0 ? 1 : 0};"
-          aria-hidden={i === activeStep ? undefined : 'true'}
-        >
-          <p class="f-eyebrow">{L.partWord} {i}</p>
-          <h2>{part.title[$locale]}</h2>
-          <p>
-            {part.body[$locale]}
-            <span class="home-part-second">{part.second[$locale]}</span>
-          </p>
-          <a class="home-part-link" href={`/campos#part-${i}`}>{L.explorePart}</a>
-        </article>
-      {/each}
-    </div>
-
-    <button type="button" class="home-scroll-cue" on:click={exploreDown}>{L.cue}</button>
 
     <div class="home-steps" aria-hidden="true">
       {#each PARTS as _, i (i)}
@@ -659,15 +652,161 @@
     top: 0;
     height: 100vh;
     height: 100svh;
-    min-height: 540px;
+    min-height: 560px;
     overflow: hidden;
   }
-  .home-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 44%) minmax(0, 56%);
+    gap: clamp(20px, 3.5vw, 48px);
+    align-items: center;
     height: 100%;
+    width: min(1320px, 100%);
+    margin-inline: auto;
+    padding: calc(var(--f-header-h) + 18px) 28px 24px;
+  }
+  .home-narrative {
+    min-width: 0;
+    max-width: 520px;
+  }
+  .home-narrative h1 {
+    font-family: var(--f-font-display);
+    font-size: clamp(34px, 4.6vw, 60px);
+    line-height: 1.04;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--f-ink);
+    margin: 0;
+  }
+  .home-intro-sub {
+    margin: 16px 0 0;
+    font-size: clamp(14px, 1.5vw, 17px);
+    line-height: 1.55;
+    color: var(--f-muted);
+    max-width: 46ch;
+  }
+  .home-top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .home-part-block {
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid var(--f-border);
+    min-height: 128px;
+  }
+  .home-part-kicker {
+    margin-bottom: 8px;
+  }
+  .home-part-body {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--f-muted);
+    max-width: 52ch;
+  }
+  .home-part-second {
+    color: var(--f-ink);
+  }
+  .home-part-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--f-accent);
+  }
+  .home-rail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 24px;
+  }
+  .home-rail-btn {
+    min-width: 38px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 980px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: var(--f-font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--f-muted);
+    cursor: pointer;
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+  .home-rail-btn:hover {
+    color: var(--f-ink);
+    border-color: var(--f-border);
+  }
+  .home-rail-btn:active {
+    transform: scale(0.985);
+  }
+  .home-rail-btn[data-active='true'] {
+    background: var(--f-accent);
+    border-color: var(--f-accent);
+    color: var(--f-accent-ink, #ffffff);
+  }
+  .home-progress {
+    height: 2px;
+    margin-top: 14px;
+    background: var(--f-border);
+    overflow: hidden;
+  }
+  .home-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--f-accent);
+  }
+  .home-instrument {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: min(62vh, 620px);
+    min-height: 380px;
+    border: 1px solid var(--f-border-strong);
+    border-radius: 20px;
+    background:
+      linear-gradient(var(--f-border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--f-border) 1px, transparent 1px),
+      var(--f-surface);
+    background-size: 24px 24px;
+    overflow: hidden;
+  }
+  .home-instrument-label {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    z-index: 2;
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--f-muted);
+    pointer-events: none;
+  }
+  .home-canvas {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
     display: block;
+  }
+  .home-instrument-foot {
+    margin: 0;
+    padding: 10px 16px;
+    border-top: 1px solid var(--f-border);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--f-muted);
+    pointer-events: none;
   }
   .home-steps {
     position: absolute;
@@ -677,188 +816,44 @@
   .home-step {
     height: calc(100% / 7);
   }
-  .home-top-intro {
-    position: absolute;
-    top: calc(var(--f-header-h) + 20px);
-    left: 24px;
-    max-width: 500px;
-    z-index: 6;
-    pointer-events: none;
-  }
-  .home-top-intro h1 {
-    font-family: var(--f-font-display);
-    font-size: clamp(30px, 4.4vw, 52px);
-    line-height: 1.06;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--f-ink);
-    margin: 0;
-  }
-  .home-top-intro p {
-    margin: 14px 0 0;
-    font-size: clamp(14px, 1.6vw, 17px);
-    line-height: 1.55;
-    color: var(--f-muted);
-    max-width: 46ch;
-  }
-  .home-top-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
-    pointer-events: auto;
-  }
-  .home-rail {
-    position: absolute;
-    right: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 6;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .home-rail-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 980px;
-    border: 1px solid var(--f-border);
-    background: color-mix(in srgb, var(--f-surface) 82%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    font-family: var(--f-font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--f-muted);
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  }
-  .home-rail-btn:hover {
-    color: var(--f-ink);
-    border-color: var(--f-border-strong);
-  }
-  .home-rail-btn[data-active='true'] {
-    background: var(--f-accent);
-    border-color: var(--f-accent);
-    color: #ffffff;
-  }
-  .home-card-stack {
-    position: absolute;
-    left: 24px;
-    bottom: 24px;
-    z-index: 6;
-    width: min(440px, calc(100% - 48px));
-    height: 266px;
-  }
-  .home-part-card {
-    position: absolute;
-    inset: 0;
-    padding: 22px 24px;
-    border-radius: 18px;
-    border: 1px solid var(--f-border);
-    background: color-mix(in srgb, var(--f-surface) 88%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: var(--f-card-shadow);
-    overflow: hidden;
-    will-change: opacity, transform;
-  }
-  .home-part-card h2 {
-    font-family: var(--f-font-display);
-    font-size: clamp(21px, 2.6vw, 27px);
-    line-height: 1.15;
-    margin: 0 0 8px;
-    color: var(--f-ink);
-  }
-  .home-part-card p {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--f-muted);
-  }
-  .home-part-card .home-part-link {
-    display: inline-block;
-    margin-top: 12px;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--f-accent);
-  }
-  .home-scroll-cue {
-    position: absolute;
-    right: 24px;
-    bottom: 24px;
-    z-index: 6;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--f-muted);
-    padding: 9px 14px;
-    border-radius: 980px;
-    border: 1px solid var(--f-border);
-    background: color-mix(in srgb, var(--f-surface) 85%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    cursor: pointer;
-  }
-  .home-scroll-cue:hover {
-    color: var(--f-accent);
-    border-color: var(--f-accent);
-  }
   @media (max-width: 960px) {
     .home-track {
       height: 500vh;
     }
-    .home-stage {
-      min-height: 480px;
+    .home-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 16px;
+      padding-top: calc(var(--f-header-h) + 12px);
     }
-  }
-  @media (max-width: 720px) {
-    .home-top-intro {
-      left: 18px;
-      right: 18px;
+    .home-narrative {
       max-width: none;
     }
     .home-intro-sub {
       display: none;
     }
-    .home-card-stack {
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      width: auto;
-      height: 242px;
+    .home-part-block {
+      margin-top: 16px;
+      padding-top: 14px;
+      min-height: 0;
     }
     .home-part-second {
       display: none;
     }
-    .home-part-card p {
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .home-part-card {
-      padding: 18px 20px;
-    }
     .home-rail {
-      right: 12px;
-      top: auto;
-      transform: none;
-      bottom: calc(12px + 242px + 10px);
-      flex-direction: row;
+      margin-top: 12px;
     }
-    .home-rail-btn {
-      width: 32px;
-      height: 32px;
-      font-size: 10px;
-    }
-    .home-scroll-cue {
-      display: none;
+    .home-instrument {
+      height: auto;
+      min-height: 300px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .home-rail-btn {
       transition: none;
+    }
+    .home-rail-btn:active {
+      transform: none;
     }
   }
 </style>

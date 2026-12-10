@@ -91,6 +91,26 @@ describe('backup JSON', () => {
     if (!r.ok) expect(r.error).toMatch(/não permitida/i);
   });
 
+  it('a margem viva viaja no backup (kyc-marginalia-v1)', () => {
+    expect(BACKUP_KEYS).toContain('kyc-marginalia-v1');
+    const src = memoryStorage({
+      'kyc-marginalia-v1': JSON.stringify({ 'so-processos': { proofDone: true, expDone: false } }),
+      'kyc-progress-v2': JSON.stringify({ quizBest: { 'so-processos': 100 }, viewed: {} })
+    });
+    const payload = buildBackupPayload(src.storage, '2026-12-10T12:00:00.000Z');
+    expect(payload.entries['kyc-marginalia-v1']).toEqual({
+      'so-processos': { proofDone: true, expDone: false }
+    });
+    const parsed = parseBackupPayload(JSON.stringify(payload));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const dst = memoryStorage();
+    expect(applyBackupEntries(parsed.entries, dst.storage)).toBe(true);
+    expect(dst.data['kyc-marginalia-v1']).toBe(
+      JSON.stringify({ 'so-processos': { proofDone: true, expDone: false } })
+    );
+  });
+
   it('aceita payload mínimo válido (version 1, entries vazio)', () => {
     const r = parseBackupPayload(JSON.stringify({ version: 1, entries: {} }));
     expect(r.ok).toBe(true);

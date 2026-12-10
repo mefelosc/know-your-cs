@@ -34,6 +34,24 @@ export interface LabCatalog {
 /** Papel da IA por Parte da Jornada (docs/metodologia-v3.md §3, "Contrato com a IA"). */
 export type AiRole = 'tutor' | 'reviewer' | 'colleague';
 
+/**
+ * Modo de trabalho do laboratório (Spec 2): o padrão `socratic` preserva
+ * byte a byte o prompt histórico; os outros dois trocam o pedido por um
+ * papel exigente — juiz de provas ou gerador de contraexemplos.
+ */
+export type AiLabMode = 'socratic' | 'proof_judge' | 'counterexample';
+
+const MODE_LINES: Record<Exclude<AiLabMode, 'socratic'>, { pt: string; en: string }> = {
+  proof_judge: {
+    pt: 'Modo Juiz de Provas: seja exigente e formal. Cobrá-me o caso base, o passo indutivo, o invariante de laço ou a redução formal que sustenta cada afirmação — e NÃO entregue a prova pronta: aponte o furo e devolva-me a caneta.',
+    en: 'Proof-judge mode: be demanding and formal. Require from me the base case, the inductive step, the loop invariant or the formal reduction behind each claim — and do NOT hand me the finished proof: point out the hole and give the pen back to me.'
+  },
+  counterexample: {
+    pt: 'Modo Gerador de Contraexemplos: tente quebrar o código ingênuo. Construa a menor entrada adversária possível — casos de borda de memória/cache, entrada quase ordenada ou intercalação concorrente — e mostre exatamente onde a resposta ingênua falha.',
+    en: 'Counterexample-generator mode: try to break the naive code. Build the smallest adversarial input you can — memory/cache edge cases, nearly sorted input or a concurrent interleaving — and show exactly where the naive answer fails.'
+  }
+};
+
 export function aiRoleForPart(part: number | undefined): AiRole {
   if (part === undefined) return 'tutor';
   if (part <= 2) return 'tutor';
@@ -116,6 +134,8 @@ export interface AiLabInput {
   openBoxes: string[];
   /** Parte da Jornada (0–6), decide o papel da IA. */
   part?: number;
+  /** Modo do laboratório; omitido = `socratic` (comportamento histórico). */
+  mode?: AiLabMode;
   /** Extras do template (ex.: `{carga}` do bloco de system design). */
   extras?: Record<string, string>;
 }
@@ -159,11 +179,26 @@ export function buildAiLabPrompt(input: AiLabInput): string {
     : (input.explainPrompt ?? '').trim() ||
       (pt ? `Explicar ${input.blockTitle} com as minhas palavras.` : `Explain ${input.blockTitle} in my own words.`);
 
-  const template = lab
-    ? lab.promptTemplate[locale]
-    : pt
-      ? `Peça que eu explique ${input.blockTitle} em três frases, aponte o furo da minha explicação e proponha uma pergunta que eu ainda não sei responder.`
-      : `Ask me to explain ${input.blockTitle} in three sentences, point out the hole in my explanation and propose one question I cannot answer yet.`;
+  const mode: AiLabMode = input.mode ?? 'socratic';
+  const modeTemplate =
+    mode === 'proof_judge'
+      ? pt
+        ? 'Atue como juiz da minha prova sobre {bloco} (objetivo: {objetivo}). Primeiro peça que eu enuncie a afirmação e a justifique. Depois verifique, um por um: (1) o caso base cobre o menor caso de verdade? (2) o passo indutivo usa de fato a hipótese? (3) o invariante de laço se mantém antes e depois de cada volta? (4) a redução formal termina e não pressupõe o que deve provar? Aponte o primeiro furo, classifique-o (caso base, passo indutivo, invariante de laço ou redução formal) e só então proponha o próximo passo — sem escrever a prova por mim.'
+        : 'Act as the judge of my proof about {bloco} (goal: {objetivo}). First ask me to state the claim and justify it. Then check, one by one: (1) does the base case really cover the smallest case? (2) does the inductive step actually use the hypothesis? (3) does the loop invariant hold before and after each iteration? (4) does the formal reduction terminate and avoid assuming what it must prove? Point out the first hole, classify it (base case, inductive step, loop invariant or formal reduction) and only then propose the next step — without writing the proof for me.'
+      : mode === 'counterexample'
+        ? pt
+          ? 'Para {bloco} (objetivo: {objetivo}), gere contraexemplos contra o código ingênuo que eu apresentar — ou, se eu ainda não tiver código, contra a solução óbvia. Para cada candidato: (1) construa a menor entrada adversária que o quebra; (2) se o tema for memória/cache, force o caso de borda (limite, desalinhamento, queda de cache); se for concorrência, exponha a intercalação concorrente errada passo a passo; (3) mostre a saída errada e a esperada, lado a lado. Termine pedindo que eu corrija o meu código antes de gerar o próximo contraexemplo.'
+          : 'For {bloco} (goal: {objetivo}), generate counterexamples against the naive code I present — or, if I have no code yet, against the obvious solution. For each candidate: (1) build the smallest adversarial input that breaks it; (2) if the topic is memory/cache, force the edge case (bounds, misalignment, cache eviction); if it is concurrency, expose the wrong concurrent interleaving step by step; (3) show the wrong and the expected output side by side. End by asking me to fix my code before you generate the next counterexample.'
+        : '';
+
+  const template =
+    mode !== 'socratic'
+      ? modeTemplate
+      : lab
+        ? lab.promptTemplate[locale]
+        : pt
+          ? `Peça que eu explique ${input.blockTitle} em três frases, aponte o furo da minha explicação e proponha uma pergunta que eu ainda não sei responder.`
+          : `Ask me to explain ${input.blockTitle} in three sentences, point out the hole in my explanation and propose one question I cannot answer yet.`;
 
   const vars: Record<string, string> = {
     ...(input.extras ?? {}),
@@ -182,6 +217,7 @@ export function buildAiLabPrompt(input: AiLabInput): string {
     stepRule,
     ...(spoilerLine ? [spoilerLine] : []),
     role,
+    ...(mode !== 'socratic' ? [MODE_LINES[mode][locale]] : []),
     '',
     pt ? 'Pedido:' : 'Request:',
     body

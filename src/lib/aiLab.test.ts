@@ -229,6 +229,67 @@ describe('AiLab completo e fallback legado', () => {
   });
 });
 
+describe('modos do laboratório (Spec 2)', () => {
+  const base = { blockTitle: 'Ordenação', locale: 'pt' as const, done: ['Bits'], openBoxes: [] };
+
+  it('omitir o modo é idêntico a socratic explícito (prompt histórico intacto)', () => {
+    expect(buildAiLabPrompt({ ...base, aiLab: lab })).toBe(
+      buildAiLabPrompt({ ...base, aiLab: lab, mode: 'socratic' })
+    );
+    const legacy = buildAiLabPrompt({ ...base });
+    expect(legacy).toBe(buildAiLabPrompt({ ...base, mode: 'socratic' }));
+    expect(legacy).toContain('Peça que eu explique Ordenação em três frases');
+    expect(legacy).not.toContain('Juiz de Provas');
+    expect(legacy).not.toContain('Contraexemplos');
+  });
+
+  it('proof_judge cobra caso base, passo indutivo, invariante e redução — sem entregar a prova (pt/en)', () => {
+    const pt = buildAiLabPrompt({ ...base, mode: 'proof_judge' });
+    expect(pt).toContain('Juiz de Provas');
+    expect(pt).toContain('caso base');
+    expect(pt).toContain('passo indutivo');
+    expect(pt).toContain('invariante de laço');
+    expect(pt).toContain('redução formal');
+    expect(pt).toContain('NÃO entregue a prova pronta');
+    expect(pt).toContain('Ordenação');
+    const en = buildAiLabPrompt({ ...base, locale: 'en', mode: 'proof_judge' });
+    expect(en).toContain('Proof-judge mode');
+    expect(en).toContain('base case');
+    expect(en).toContain('inductive step');
+    expect(en).toContain('loop invariant');
+    expect(en).toContain('formal reduction');
+    expect(en).toContain('do NOT hand me the finished proof');
+    expect(en).not.toContain('caso base');
+  });
+
+  it('counterexample constrói entrada adversária e casos de borda (pt/en)', () => {
+    const pt = buildAiLabPrompt({ ...base, mode: 'counterexample' });
+    expect(pt).toContain('Contraexemplos');
+    expect(pt).toContain('entrada adversária');
+    expect(pt).toContain('casos de borda de memória/cache');
+    expect(pt).toContain('intercalação concorrente');
+    const en = buildAiLabPrompt({ ...base, locale: 'en', mode: 'counterexample' });
+    expect(en).toContain('Counterexample-generator mode');
+    expect(en).toContain('adversarial input');
+    expect(en).toContain('memory/cache edge cases');
+    expect(en).toContain('concurrent interleaving');
+    expect(en).not.toContain('entrada adversária');
+  });
+
+  it('modos novos mantêm contexto, regra do degrau e muro anti-spoiler', () => {
+    for (const mode of ['proof_judge', 'counterexample'] as const) {
+      const pt = buildAiLabPrompt({ ...base, mode, openBoxes: ['tokenização'] });
+      expect(pt).toContain('Já estudei 1');
+      expect(pt).toContain('Regra do degrau');
+      expect(pt).toContain('tokenização');
+      expect(pt).toContain('Pedido:');
+      const en = buildAiLabPrompt({ ...base, locale: 'en', mode });
+      expect(en).toContain('Step rule');
+      expect(en).toContain('Request:');
+    }
+  });
+});
+
 describe('utilitários do cartão', () => {
   it('pitfalls vêm no idioma pedido e com a mesma contagem', () => {
     expect(aiLabPitfalls(lab, 'pt')).toEqual(lab.pitfalls.pt);
