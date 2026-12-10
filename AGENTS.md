@@ -45,6 +45,13 @@ não prisão (o cadeado é só o de dependências abaixo).
   Nada de Mesa de Estudo (XP/nível/streak já vivem no header), faixa de
   Pilotos (blocos-modelo estavam bloqueados pra quem começa; a Margem Viva
   deles vive nos próprios blocos) nem cartão Breve história duplicando o hero.
+- **`/campos` refatorada (2026-12-10, pedido do dono)**: sem billboard do campo
+  em destaque, sem cartão da escada nem barra de nível (o progresso mora no
+  header); cabeçalho compacto (título serifado + próximo passo) → toolbar
+  única (status em chips, Parte e Lente como `<select>`, Galeria/Mapa Vivo) →
+  grade de cartões por nível (Intro/Core/Avançado) com selo “Sua vez” no
+  campo atual e dependência explícita nos bloqueados. Mapa Vivo segue como
+  view secundária; âncoras `id="part-N"` discretas mantêm o deep-link da home.
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
 ## Regras de conclusão (sem cadeado — não reintroduzir sem pedir)
