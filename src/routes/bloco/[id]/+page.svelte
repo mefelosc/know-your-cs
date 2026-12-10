@@ -636,6 +636,120 @@
              (min-content largo) estica a trilha do grid e todos os irmãos
              passam por baixo da sidebar. -->
         <div class="grid gap-6 min-w-0 [&>*]:min-w-0">
+          {#if topic?.content?.length}
+            {#key bodyKey}
+              <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede />
+            {/key}
+          {:else if topicErr || !bundle}
+            <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-600 dark:text-stone-400">
+              {topicErr}
+            </p>
+          {:else}
+            <div class="animate-pulse space-y-3" aria-hidden="true">
+              <div class="h-4 w-3/4 rounded bg-stone-200 dark:bg-stone-800"></div>
+              <div class="h-4 w-full rounded bg-stone-200 dark:bg-stone-800"></div>
+              <div class="h-4 w-5/6 rounded bg-stone-200 dark:bg-stone-800"></div>
+            </div>
+          {/if}
+
+          <!-- Trilho paralelo de matemática: quem chama (bloco comum) ou quem é
+               chamado (bloco de c1). O componente só aparece quando há vínculo. -->
+          <MathJustInTime blockId={block.id} locale={$locale} />
+
+          {#if ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0}
+            <div class="lg:hidden">
+              <BlackBoxLedger blockId={block.id} locale={$locale} variant="flow" />
+            </div>
+          {/if}
+
+          <!-- Margem Viva (piloto mantido): tradução direta + notas § e mandato
+               duplo logo após o verbete; sem margem p/ o bloco, não renderiza. -->
+          <div id="margem-viva" class="scroll-mt-28">
+            <MarginaliaPanel
+              blockId={block.id}
+              locale={$locale}
+              section="all"
+              activeMarker={marginaliaActive}
+              on:selectMarker={onMarginaliaSelect}
+            />
+          </div>
+
+          <!-- Separador de ritmo (C3): o verbete termina, começa a prática guiada. -->
+          <div class="flex items-center gap-3 px-1" aria-hidden="true">
+            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
+            <span class="text-[9px] text-amber-500">◆</span>
+            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
+          </div>
+
+          {#if v3Full?.rebuild}
+            <RebuildHost rebuild={v3Full.rebuild} blockId={block.id} locale={$locale} />
+          {/if}
+
+          <AiLab
+            aiLab={v3Full?.aiLab ?? null}
+            explainPrompt={block.explainPrompt}
+            blockId={block.id}
+            blockTitle={block.title}
+            part={block.part}
+            locale={$locale}
+          />
+
+          {#if block.layer !== undefined}
+            <LayerMap
+              blockId={block.id}
+              layer={block.layer}
+              kind={block.kind}
+              era={block.era}
+              asOf={block.asOf}
+              requires={block.requires ?? []}
+              locale={$locale}
+            />
+          {/if}
+
+          <!-- Separador de ritmo (C3): leitura → aprofundamento externo. -->
+          <div class="flex items-center gap-3 px-1" aria-hidden="true">
+            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
+            <span class="text-[9px] text-amber-500">◆</span>
+            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
+          </div>
+
+          <div id="go-deeper" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6 border-l-4 border-l-amber-500/50">
+            <div class="flex items-baseline gap-2 mb-4">
+              <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
+              <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{seen}/{resCount}</span>
+            </div>
+            <ResourceCards {resources} blockId={block.id} viewed={$progress.viewed} locale={$locale} onToggle={toggleSeen} />
+            {#if !allSeen}
+              <p class="mono text-[11px] text-stone-600 dark:text-stone-400 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
+            {/if}
+          </div>
+
+          <div id="explain-check" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+            <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
+            <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1">
+              {v3Full?.aiLab ? v3Full.aiLab.goal[$locale] : block.explainPrompt}
+            </p>
+            {#if quizOpen}
+              <button on:click={() => { tab = 'quiz'; window.scrollTo({ top: 0, behavior: 'smooth' }); }} class="mt-4 w-full rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 shadow-lg hover:opacity-90 transition-opacity">
+                {tt($locale, 'start_exam')} ({block.nq} {tt($locale, 'fact_questions')})
+              </button>
+            {:else}
+              <p class="mono text-[11px] text-stone-600 dark:text-stone-400 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
+            {/if}
+            <div class="flex gap-2 mt-3">
+              <button on:click={() => doSelfCheck('yes')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'yes' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'can_explain')}</button>
+              <button on:click={() => doSelfCheck('maybe')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'maybe' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'almost')}</button>
+              <button on:click={() => doSelfCheck('no')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'no' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'cannot')}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lateral: a ficha fica na posição inicial (rola junto com o texto) e só
+             o índice "Nesta página" gruda no topo — o sticky no aside inteiro
+             empurrava o índice para baixo do rodapé da janela. O aside vira coluna
+             flex esticada (o grid pai usa items-start) para o nav ter trilha
+             suficiente para o sticky viajar. -->
+        <aside class="flex flex-col gap-4 lg:self-stretch">
           {#if neighbors.index === 0}
             <div class="rounded-3xl ring-1 ring-dashed ring-stone-300 dark:ring-stone-700 px-5 py-4 bg-white/60 dark:bg-white/[0.02]">
               <p class="font-semibold text-[14px]">🧭 {tt($locale, 'how_read_t')}</p>
@@ -643,10 +757,56 @@
             </div>
           {/if}
 
+          <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm overflow-hidden">
+            <p class="serif font-bold text-base px-5 pt-4">{block.title}</p>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
+            <dl class="text-sm border-t border-stone-100 dark:border-white/5">
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5">
+                <dt class="shrink-0 text-stone-600 dark:text-stone-400">{tt($locale, 'base_needed')}</dt>
+                <dd class="flex min-w-0 items-baseline justify-end gap-1 text-right font-semibold">
+                  {#if baseEntries.length}
+                    <a href={`/bloco/${baseEntries[0].id}`} title={baseEntries[0].title} class="min-w-0 truncate hover:underline underline-offset-2">
+                      <span aria-hidden="true">{baseEntries[0].mark}</span> {baseEntries[0].title}
+                    </a>
+                    {#if baseEntries.length > 1}<span class="mono shrink-0 text-[10px] text-stone-500 dark:text-stone-400">+{baseEntries.length - 1}</span>{/if}
+                  {:else if fpos && fpos.blockIdx === 0 && gateChips.length}
+                    <a href={`/campo/${gateChips[0].dep.id}`} title={gateChips[0].dep[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{gateChips[0].done ? '✓' : '🔒'} {gateChips[0].dep[$locale].name}</a>
+                  {:else}
+                    <span class="text-stone-500 dark:text-stone-400">—</span>
+                  {/if}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5">
+                <dt class="shrink-0 text-stone-600 dark:text-stone-400">{tt($locale, 'prepares_for')}</dt>
+                <dd class="flex min-w-0 items-baseline justify-end gap-1 text-right font-semibold">
+                  {#if nextEntries.length}
+                    <a href={`/bloco/${nextEntries[0].id}`} title={nextEntries[0].title} class="min-w-0 truncate hover:underline underline-offset-2">
+                      <span aria-hidden="true">{nextEntries[0].mark}</span> {nextEntries[0].title}
+                    </a>
+                    {#if nextEntries.length > 1}<span class="mono shrink-0 text-[10px] text-stone-500 dark:text-stone-400">+{nextEntries.length - 1}</span>{/if}
+                  {:else if nextField}
+                    <a href={`/campo/${nextField.id}`} title={nextField[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{nextField[$locale].name}</a>
+                  {:else}
+                    <span class="text-stone-500 dark:text-stone-400">—</span>
+                  {/if}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
+              {#if tpos}
+                <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_track')}</dt><dd class="font-semibold text-right">{tpos.trilha[$locale].name}</dd></div>
+              {/if}
+              <div class="flex justify-between gap-3 px-5 py-2.5 {readMin > 0 ? 'border-b border-stone-100 dark:border-white/5' : ''}"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{block.nq} {tt($locale, 'fact_questions')}</dd></div>
+              {#if readMin > 0}
+                <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-600 dark:text-stone-400">≈ {tt($locale, 'reading_time')}</dt><dd class="mono font-semibold tabular-nums">{readMin} min</dd></div>
+              {/if}
+            </dl>
+          </div>
           <!-- CADEIA DO BLOCO: onde pisa e o que destrava, com 1 clique. -->
           {#if baseEntries.length || nextEntries.length || (fpos && fpos.blockIdx === 0 && gateDeps.length) || nextField || block.buildsOn}
             <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
-              <div class="grid gap-4 sm:grid-cols-2">
+              <div class="grid gap-4">
                 <div class="min-w-0">
                   <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">← {tt($locale, 'base_needed')}</p>
                   {#if block.buildsOn}<p class="mt-1 text-[13px] leading-snug text-stone-600 dark:text-stone-400">{block.buildsOn}</p>{/if}
@@ -709,166 +869,6 @@
             </div>
           {/if}
 
-          {#if block.layer !== undefined}
-            <LayerMap
-              blockId={block.id}
-              layer={block.layer}
-              kind={block.kind}
-              era={block.era}
-              asOf={block.asOf}
-              requires={block.requires ?? []}
-              locale={$locale}
-            />
-          {/if}
-
-          <!-- Trilho paralelo de matemática: quem chama (bloco comum) ou quem é
-               chamado (bloco de c1). O componente só aparece quando há vínculo. -->
-          <MathJustInTime blockId={block.id} locale={$locale} />
-
-          {#if ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0}
-            <div class="lg:hidden">
-              <BlackBoxLedger blockId={block.id} locale={$locale} variant="flow" />
-            </div>
-          {/if}
-
-          {#if topic?.content?.length}
-            {#key bodyKey}
-              <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede />
-            {/key}
-          {:else if topicErr || !bundle}
-            <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-600 dark:text-stone-400">
-              {topicErr}
-            </p>
-          {:else}
-            <div class="animate-pulse space-y-3" aria-hidden="true">
-              <div class="h-4 w-3/4 rounded bg-stone-200 dark:bg-stone-800"></div>
-              <div class="h-4 w-full rounded bg-stone-200 dark:bg-stone-800"></div>
-              <div class="h-4 w-5/6 rounded bg-stone-200 dark:bg-stone-800"></div>
-            </div>
-          {/if}
-
-          <!-- Margem Viva (piloto mantido): tradução direta + notas § e mandato
-               duplo logo após o verbete; sem margem p/ o bloco, não renderiza. -->
-          <div id="margem-viva" class="scroll-mt-28">
-            <MarginaliaPanel
-              blockId={block.id}
-              locale={$locale}
-              section="all"
-              activeMarker={marginaliaActive}
-              on:selectMarker={onMarginaliaSelect}
-            />
-          </div>
-
-          <!-- Separador de ritmo (C3): o verbete termina, começa a prática guiada. -->
-          <div class="flex items-center gap-3 px-1" aria-hidden="true">
-            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
-            <span class="text-[9px] text-amber-500">◆</span>
-            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
-          </div>
-
-          {#if v3Full?.rebuild}
-            <RebuildHost rebuild={v3Full.rebuild} blockId={block.id} locale={$locale} />
-          {/if}
-
-          <AiLab
-            aiLab={v3Full?.aiLab ?? null}
-            explainPrompt={block.explainPrompt}
-            blockId={block.id}
-            blockTitle={block.title}
-            part={block.part}
-            locale={$locale}
-          />
-
-          <!-- Separador de ritmo (C3): leitura → aprofundamento externo. -->
-          <div class="flex items-center gap-3 px-1" aria-hidden="true">
-            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
-            <span class="text-[9px] text-amber-500">◆</span>
-            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
-          </div>
-
-          <div id="go-deeper" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6 border-l-4 border-l-amber-500/50">
-            <div class="flex items-baseline gap-2 mb-4">
-              <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
-              <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{seen}/{resCount}</span>
-            </div>
-            <ResourceCards {resources} blockId={block.id} viewed={$progress.viewed} locale={$locale} onToggle={toggleSeen} />
-            {#if !allSeen}
-              <p class="mono text-[11px] text-stone-600 dark:text-stone-400 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
-            {/if}
-          </div>
-
-          <div id="explain-check" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
-            <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
-            <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1">
-              {v3Full?.aiLab ? v3Full.aiLab.goal[$locale] : block.explainPrompt}
-            </p>
-            {#if quizOpen}
-              <button on:click={() => { tab = 'quiz'; window.scrollTo({ top: 0, behavior: 'smooth' }); }} class="mt-4 w-full rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 shadow-lg hover:opacity-90 transition-opacity">
-                {tt($locale, 'start_exam')} ({block.nq} {tt($locale, 'fact_questions')})
-              </button>
-            {:else}
-              <p class="mono text-[11px] text-stone-600 dark:text-stone-400 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
-            {/if}
-            <div class="flex gap-2 mt-3">
-              <button on:click={() => doSelfCheck('yes')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'yes' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'can_explain')}</button>
-              <button on:click={() => doSelfCheck('maybe')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'maybe' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'almost')}</button>
-              <button on:click={() => doSelfCheck('no')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'no' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'cannot')}</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Lateral: a ficha fica na posição inicial (rola junto com o texto) e só
-             o índice "Nesta página" gruda no topo — o sticky no aside inteiro
-             empurrava o índice para baixo do rodapé da janela. O aside vira coluna
-             flex esticada (o grid pai usa items-start) para o nav ter trilha
-             suficiente para o sticky viajar. -->
-        <aside class="flex flex-col gap-4 lg:self-stretch">
-          <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm overflow-hidden">
-            <p class="serif font-bold text-base px-5 pt-4">{block.title}</p>
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
-            <dl class="text-sm border-t border-stone-100 dark:border-white/5">
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5">
-                <dt class="shrink-0 text-stone-600 dark:text-stone-400">{tt($locale, 'base_needed')}</dt>
-                <dd class="flex min-w-0 items-baseline justify-end gap-1 text-right font-semibold">
-                  {#if baseEntries.length}
-                    <a href={`/bloco/${baseEntries[0].id}`} title={baseEntries[0].title} class="min-w-0 truncate hover:underline underline-offset-2">
-                      <span aria-hidden="true">{baseEntries[0].mark}</span> {baseEntries[0].title}
-                    </a>
-                    {#if baseEntries.length > 1}<span class="mono shrink-0 text-[10px] text-stone-500 dark:text-stone-400">+{baseEntries.length - 1}</span>{/if}
-                  {:else if fpos && fpos.blockIdx === 0 && gateChips.length}
-                    <a href={`/campo/${gateChips[0].dep.id}`} title={gateChips[0].dep[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{gateChips[0].done ? '✓' : '🔒'} {gateChips[0].dep[$locale].name}</a>
-                  {:else}
-                    <span class="text-stone-500 dark:text-stone-400">—</span>
-                  {/if}
-                </dd>
-              </div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5">
-                <dt class="shrink-0 text-stone-600 dark:text-stone-400">{tt($locale, 'prepares_for')}</dt>
-                <dd class="flex min-w-0 items-baseline justify-end gap-1 text-right font-semibold">
-                  {#if nextEntries.length}
-                    <a href={`/bloco/${nextEntries[0].id}`} title={nextEntries[0].title} class="min-w-0 truncate hover:underline underline-offset-2">
-                      <span aria-hidden="true">{nextEntries[0].mark}</span> {nextEntries[0].title}
-                    </a>
-                    {#if nextEntries.length > 1}<span class="mono shrink-0 text-[10px] text-stone-500 dark:text-stone-400">+{nextEntries.length - 1}</span>{/if}
-                  {:else if nextField}
-                    <a href={`/campo/${nextField.id}`} title={nextField[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{nextField[$locale].name}</a>
-                  {:else}
-                    <span class="text-stone-500 dark:text-stone-400">—</span>
-                  {/if}
-                </dd>
-              </div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
-              {#if tpos}
-                <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_track')}</dt><dd class="font-semibold text-right">{tpos.trilha[$locale].name}</dd></div>
-              {/if}
-              <div class="flex justify-between gap-3 px-5 py-2.5 {readMin > 0 ? 'border-b border-stone-100 dark:border-white/5' : ''}"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{block.nq} {tt($locale, 'fact_questions')}</dd></div>
-              {#if readMin > 0}
-                <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-600 dark:text-stone-400">≈ {tt($locale, 'reading_time')}</dt><dd class="mono font-semibold tabular-nums">{readMin} min</dd></div>
-              {/if}
-            </dl>
-          </div>
           {#if showLedger}
             <div class="hidden lg:block">
               <BlackBoxLedger blockId={block.id} locale={$locale} />
