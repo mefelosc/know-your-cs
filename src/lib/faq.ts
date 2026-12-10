@@ -155,11 +155,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **380 blocos**, cerca de **651 mil palavras** em português (≈ 54 horas só de leitura), **3.800 questões** de quiz e **2.258 recursos** recomendados (897 vídeos, 839 websites, 522 livros).',
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **380 blocos**, cerca de **652 mil palavras** em português (≈ 54 horas só de leitura), **3.800 questões** de quiz e **2.258 recursos** recomendados (897 vídeos, 839 websites, 522 livros).',
         'Traduzindo: no ritmo de um bloco por dia, dá pouco mais de um ano. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
-        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **380 blocks**, roughly **651 thousand words** in Portuguese (≈ 54 hours of reading alone), **3,800 quiz questions** and **2,258 recommended resources** (897 videos, 839 websites, 522 books).',
+        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **380 blocks**, roughly **652 thousand words** in Portuguese (≈ 54 hours of reading alone), **3,800 quiz questions** and **2,258 recommended resources** (897 videos, 839 websites, 522 books).',
         'In plain terms: at one block per day, just over a year. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
       ]
     }
@@ -183,12 +183,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'De onde vêm os vídeos, as imagens e os livros?', en: 'Where do the videos, images and books come from?' },
     a: {
       pt: [
-        'De curadoria manual, item por item. Imagem só do Wikimedia Commons, em domínio público, com crédito e link para o arquivo original. Vídeo verificado pelo título e pelo autor reais antes de entrar, e os vídeos **mudam conforme o idioma**: em português, aula brasileira; em inglês, CS50, MIT e 3Blue1Brown.',
-        'Link quebrado ou vídeo apagado é tratado como bug, não como detalhe. Toda a mídia do site é auditada e nenhum binário é copiado para dentro do projeto: tudo é servido da fonte original.'
+        'De curadoria manual, item por item. As imagens de verbetes vêm do Wikimedia Commons, em domínio público, com crédito e link para o arquivo original; as capas dos 32 campos e dos blocos-âncora são ilustrações editoriais próprias, servidas do próprio site. Vídeo verificado pelo título e pelo autor reais antes de entrar, e os vídeos **mudam conforme o idioma**: em português, aula brasileira; em inglês, CS50, MIT e 3Blue1Brown.',
+        'Link quebrado ou vídeo apagado é tratado como bug, não como detalhe. Toda a mídia do site é auditada: a mídia externa é servida da fonte original, e as capas editoriais são as únicas imagens hospedadas pelo próprio site.'
       ],
       en: [
-        'From manual curation, item by item. Images only from Wikimedia Commons, in the public domain, with credit and a link to the original file. Videos are verified by real title and author before they go in, and videos **change with the language**: Brazilian lectures in Portuguese, CS50, MIT and 3Blue1Brown in English.',
-        'A broken link or a deleted video counts as a bug, not a detail. All media is audited, and no binary is copied into the project: everything is served from its original source.'
+        'From manual curation, item by item. Article images come from Wikimedia Commons, in the public domain, with credit and a link to the original file; the covers of the 32 fields and of the anchor blocks are the site\u2019s own editorial illustrations, served from the site itself. Videos are verified by real title and author before they go in, and videos **change with the language**: Brazilian lectures in Portuguese, CS50, MIT and 3Blue1Brown in English.',
+        'A broken link or a deleted video counts as a bug, not a detail. All media is audited: external media is served from its original source, and the editorial covers are the only images hosted by the site itself.'
       ]
     }
   },

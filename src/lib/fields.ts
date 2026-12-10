@@ -8,7 +8,7 @@ export interface FieldText {
   milestone: string;
 }
 
-/** Capa do campo (briefing): imagem estática no Commons, domínio público, com crédito. */
+/** Capa do campo: ilustração editorial própria em `/covers/fields/<id>.webp` (acervo local). */
 export interface FieldCover {
   src: string;
   /** object-position do recorte no hero (retratos: '50% 22%' etc). Padrão: centro. */
@@ -16,7 +16,10 @@ export interface FieldCover {
   alt: { pt: string; en: string };
   caption: { pt: string; en: string };
   credit: string;
-  creditUrl: string;
+  /** Ausente nas capas editoriais próprias (`/covers/fields/*.webp`); presente nas do Commons. */
+  creditUrl?: string;
+  /** Moldura da capa (B3): ver `coverFit()` em `media.ts`. */
+  fit?: 'cover' | 'contain';
 }
 
 export interface FieldMeta {
@@ -170,11 +173,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1945 · Vannevar Bush: augment the intellect, do not replace it'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Miniature_Bible_with_Magnifying_Glass_Given_to_Charles_A._Lindbergh_-_DPLA_-_d74e6a67f18a50bb96ca688917e04c9c_%28page_4%29.jpg/1920px-Miniature_Bible_with_Magnifying_Glass_Given_to_Charles_A._Lindbergh_-_DPLA_-_d74e6a67f18a50bb96ca688917e04c9c_%28page_4%29.jpg',
-      alt: { pt: 'Bíblia em miniatura de 1901 com uma lupa ao lado', en: 'Miniature 1901 Bible with a magnifying glass beside it' },
-      caption: { pt: 'Ler de perto: a lupa do método antes de qualquer linha de código.', en: 'Reading up close: the magnifying glass of method before any line of code.' },
-      credit: 'David Bryce and Son (Glasgow, Scotland) / No restrictions, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Miniature_Bible_with_Magnifying_Glass_Given_to_Charles_A._Lindbergh_-_DPLA_-_d74e6a67f18a50bb96ca688917e04c9c_%28page_4%29.jpg'
+      src: '/covers/fields/aprender-a-aprender.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: mesa de estudo com luminária acesa, livros abertos com diagramas e cartões sobre a mesa, fundo escuro', en: 'Editorial illustration: a study desk with a lit lamp, open books with diagrams and cards on the desk, dark background' },
+      caption: { pt: 'Antes da máquina: método, leitura e o hábito de voltar ao caderno.', en: 'Before the machine: method, reading and the habit of returning to the notebook.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -207,11 +210,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1642 · Pascal: arithmetic becomes gears'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Abacus_MET_cdi-st-g19.jpg/1920px-Abacus_MET_cdi-st-g19.jpg',
-      alt: { pt: 'Ábaco de madeira com contas do acervo do Metropolitan Museum', en: 'Wooden abacus with beads from the Metropolitan Museum collection' },
-      caption: { pt: 'O ábaco do Metropolitan: contar com as mãos foi o primeiro algoritmo executável.', en: 'The Metropolitan abacus: counting with your hands was the first executable algorithm.' },
-      credit: 'The Metropolitan Museum of Art / Wikimedia Commons, CC0',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Abacus_MET_cdi-st-g19.jpg'
+      src: '/covers/fields/contar-e-calcular.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: ábaco de contas e engrenagens douradas dividindo fundo claro e escuro', en: 'Editorial illustration: an abacus and golden gears across a split light-and-dark background' },
+      caption: { pt: 'Contar é mais velho que o computador: o ábaco e a engrenagem já calculavam antes de existir silício.', en: 'Counting is older than the computer: the abacus and the gear were already calculating before silicon existed.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -245,11 +248,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1847 · Boole: logic becomes calculation'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Huffman_tree_2.svg/960px-Huffman_tree_2.svg.png',
-      alt: { pt: 'Árvore de Huffman: folhas com símbolos e códigos binários nos ramos', en: 'Huffman tree: symbol leaves and binary codes on the branches' },
-      caption: { pt: 'Uma árvore de Huffman: informação vira código, e o código vira bit.', en: 'A Huffman tree: information becomes code, and code becomes a bit.' },
-      credit: 'Domínio público / Public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Huffman_tree_2.svg'
+      src: '/covers/fields/logica-e-informacao.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: onda senoidal analógica transformando-se em onda quadrada digital, com símbolos de portas lógicas abaixo', en: 'Editorial illustration: an analog sine wave turning into a digital square wave, with logic-gate symbols below' },
+      caption: { pt: 'A informação nasce quando o contínuo vira degrau: dois níveis bastam para dizer sim ou não.', en: 'Information is born when the continuous becomes a step: two levels suffice to say yes or no.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -270,11 +273,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '300 BC · Euclid: an algorithm before computers'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Bentley_Snowflake_565.jpg/960px-Bentley_Snowflake_565.jpg',
-      alt: { pt: 'Floco de neve nº 565 fotografado por Wilson Bentley (1902)', en: 'Snowflake #565 photographed by Wilson Bentley (1902)' },
-      caption: { pt: 'Floco de Bentley (nº 565, 1902): a simetria hexagonal que a matemática descreve e a natureza desenha.', en: 'Bentley’s snowflake #565 (1902): the hexagonal symmetry mathematics describes and nature draws.' },
-      credit: 'Wilson Bentley / NOAA, domínio público / Wilson Bentley, NOAA, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Bentley_Snowflake_565.jpg'
+      src: '/covers/fields/c1.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: poliedros sobre uma grade de desenho técnico com curvas e eixos', en: 'Editorial illustration: polyhedra over an engineering grid with curves and axes' },
+      caption: { pt: 'A matemática é a língua franca do campo inteiro: geometria, álgebra e prova antes do algoritmo.', en: 'Mathematics is the lingua franca of the whole field: geometry, algebra and proof before the algorithm.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -296,11 +299,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: 'From keyboard to pixel: the whole building in one pass'
     },
     cover: {
-      src: 'https://upload.wikimedia.org/wikipedia/commons/6/6c/Apollo_Guidance_Computer_block_diagram.png',
-      alt: { pt: 'Diagrama de blocos do computador de bordo da Apollo', en: 'Block diagram of the Apollo Guidance Computer' },
-      caption: { pt: 'O diagrama do computador de bordo da Apollo: até a máquina que levou o homem à Lua é um desenho de blocos conversando.', en: 'The Apollo Guidance Computer block diagram: even the machine that took humans to the Moon is a drawing of blocks talking to each other.' },
-      credit: 'NASA / Wikimedia Commons, domínio público',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Apollo_Guidance_Computer_block_diagram.png'
+      src: '/covers/fields/mapa-do-predio.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: corte arquitetônico de um prédio de vários andares com elevadores e máquinas visíveis', en: 'Editorial illustration: an architectural cutaway of a multi-storey building with lifts and machinery visible' },
+      caption: { pt: 'O computador é um prédio: cada andar — do silício ao programa — sustenta o de cima.', en: 'The computer is a building: each floor — from silicon to program — holds up the one above.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -331,11 +334,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1947 · Bardeen, Brattain and Shockley: the transistor'
     },
     cover: {
-      src: 'https://upload.wikimedia.org/wikipedia/commons/b/bf/Replica-of-first-transistor.jpg',
-      alt: { pt: 'Réplica do primeiro transistor de 1947', en: 'Replica of the first 1947 transistor' },
-      caption: { pt: 'Réplica do contato pontual (1947): germânio e dois fios, a válvula virou grão sólido.', en: 'Point-contact replica (1947): germanium and two wires, the tube became a solid grain.' },
-      credit: 'Domínio público / Public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Replica-of-first-transistor.jpg'
+      src: '/covers/fields/eletricidade-ao-chip.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: válvulas e bobinas à esquerda ligando-se por trilhas a um wafer de silício polido à direita', en: 'Editorial illustration: vacuum tubes and coils on the left wired by traces to a polished silicon wafer on the right' },
+      caption: { pt: 'Do elétron ao chip: a eletricidade aprende a obedecer a portas lógicas.', en: 'From electron to chip: electricity learns to obey logic gates.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -356,11 +359,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1937 · Shannon: logic becomes a circuit'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/SN7400N_2.jpg/1280px-SN7400N_2.jpg',
-      alt: { pt: 'Circuito integrado SN7400N: quatro portas NAND de duas entradas num pacote preto de 14 pinos', en: 'SN7400N integrated circuit: four two-input NAND gates in a black 14-pin package' },
-      caption: { pt: 'SN7400N (Texas Instruments, 1973): quatro NAND num pacote de 14 pinos. A porta lógica deixou de ser desenho e virou peça de catálogo que se solda na bancada.', en: 'SN7400N (Texas Instruments, 1973): four NAND gates in a 14-pin package. The logic gate stopped being a drawing and became a catalogue part you solder on the bench.' },
-      credit: 'Mister rf, CC BY-SA 4.0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:SN7400N_2.jpg'
+      src: '/covers/fields/logica-digital.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: forma de onda sobre fileiras de blocos-portas em uma plataforma escura', en: 'Editorial illustration: a waveform over rows of gate blocks on a dark platform' },
+      caption: { pt: 'Portas que decidem: NAND e NOR bastam para construir qualquer lógica.', en: 'Gates that decide: NAND and NOR suffice to build any logic.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -395,11 +398,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1949 · EDSAC: the program lives in memory'
     },
     cover: {
-      src: 'https://upload.wikimedia.org/wikipedia/commons/e/e2/Intel_8080_Microprocessor.png',
-      alt: { pt: 'Microprocessador Intel 8080 em close', en: 'Intel 8080 microprocessor close-up' },
-      caption: { pt: 'Um processador inteiro num chip: a máquina de programa armazenado virou peça de catálogo.', en: 'A whole processor on one chip: the stored-program machine became a catalogue part.' },
-      credit: 'CC BY-SA 4.0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Intel_8080_Microprocessor.png'
+      src: '/covers/fields/programa-armazenado.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: blocos cúbicos de máquina ligados por trilhas âmbar como barramentos', en: 'Editorial illustration: cubic machine blocks joined by amber traces like buses' },
+      caption: { pt: 'A virada de 1945: o programa também mora na memória, ao lado dos dados.', en: 'The 1945 turning point: the program also lives in memory, beside the data.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -429,11 +432,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1949 · EDSAC: the number becomes a mnemonic'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/X86_Disassembly.pdf/page1-960px-X86_Disassembly.pdf.jpg',
-      alt: { pt: 'Listagem de desmontagem x86 com endereços e mnemônicos', en: 'x86 disassembly listing with addresses and mnemonics' },
-      caption: { pt: 'Uma listagem de desmontagem: mnemônico de um lado, byte do outro, o montador no meio.', en: 'A disassembly listing: mnemonic on one side, byte on the other, the assembler in between.' },
-      credit: 'CC BY-SA 3.0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:X86_Disassembly.pdf'
+      src: '/covers/fields/assembly-montador.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: formas geométricas entrando num cubo montador e saindo como fileiras de código binário', en: 'Editorial illustration: geometric shapes entering an assembler cube and leaving as rows of binary code' },
+      caption: { pt: 'O montador traduz intenção em instrução: do mnemônico ao bit.', en: 'The assembler translates intent into instruction: from mnemonic to bit.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -462,11 +465,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1952 · Hopper: the program that writes programs'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Univac_I_Supervisory_Control_Console_at_CHM.jpg/1280px-Univac_I_Supervisory_Control_Console_at_CHM.jpg',
-      alt: { pt: 'Console de supervisão do UNIVAC I, com fileiras de chaves e luzes num painel metálico', en: 'UNIVAC I supervisory control console, with rows of switches and lights on a metal panel' },
-      caption: { pt: 'O console do UNIVAC I: é nele que o A-0 entregava o programa que tinha acabado de compor na fita. A primeira geração trocou o endereço escrito à mão por uma linguagem que a máquina traduzia.', en: 'The UNIVAC I console: this is where the A-0 delivered the program it had just assembled from tape. The first generation traded hand-written addresses for a language the machine translated.' },
-      credit: 'Tomwsulcer, console de supervisão do UNIVAC I (1951), CC0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Univac_I_Supervisory_Control_Console_at_CHM.jpg'
+      src: '/covers/fields/primeira-geracao.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: máquina central com fitas de papel perfurado enroladas em rolos dos dois lados', en: 'Editorial illustration: a central machine with punched paper tapes coiling on reels at both sides' },
+      caption: { pt: 'A primeira geração trocou a fiação à mão pela linguagem: a fórmula virou programa.', en: 'The first generation traded hand-wiring for language: the formula became a program.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -500,11 +503,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1972 · Ritchie: C, the language of the address'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Samsung-1GB-DDR2-Laptop-RAM.jpg/960px-Samsung-1GB-DDR2-Laptop-RAM.jpg',
-      alt: { pt: 'Pente de memória RAM DDR2 de 1 GB', en: '1 GB DDR2 laptop RAM module' },
-      caption: { pt: 'Um pente de memória: no C, o programa vê o endereço, e o endereço é este hardware.', en: 'A memory module: in C the program sees the address, and the address is this hardware.' },
-      credit: 'Evan-Amos, domínio público / public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Samsung-1GB-DDR2-Laptop-RAM.jpg'
+      src: '/covers/fields/c-e-unix.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: grade de painéis e cartões com indicadores e uma linha de tendência sobre fundo claro', en: 'Editorial illustration: a grid of panels and cards with indicators and a trend line on a light background' },
+      caption: { pt: 'C e Unix nasceram juntos: a linguagem que portou o sistema, o sistema que ensinou a linguagem.', en: 'C and Unix were born together: the language that ported the system, the system that taught the language.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -537,11 +540,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1971 · Thompson: the shell as a language'
     },
     cover: {
-      src: 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Teletype_radio_plane_set%2C_used_by_Navy_Dept.%2C_to_receive_typewritten_radio_messages_from_Naval_airplanes_LCCN2002697173.jpg',
-      alt: { pt: 'Teletipo da Marinha recebendo mensagens de rádio datilografadas', en: 'Navy teletype machine receiving typed radio messages' },
-      caption: { pt: 'Teletipo da Marinha: o teclado já conversava com máquinas distantes antes de a tela existir.', en: 'Navy teletype: the keyboard already talked to distant machines before the screen existed.' },
-      credit: 'Biblioteca do Congresso dos EUA (Library of Congress), domínio público / public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Teletype_radio_plane_set,_used_by_Navy_Dept.,_to_receive_typewritten_radio_messages_from_Naval_airplanes_LCCN2002697173.jpg'
+      src: '/covers/fields/bancada.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: bancada escura vista de cima com engrenagens, eixos articulados e uma régua de medição', en: 'Editorial illustration: a dark workbench seen from above with gears, linkages and a measuring ruler' },
+      caption: { pt: 'A bancada é onde o sistema deixa de ser abstração: terminal, compilador e editor lado a lado.', en: 'The workbench is where the system stops being abstraction: terminal, compiler and editor side by side.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -562,12 +565,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1991 · Python: readable as pseudocode'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Grace_Hopper.tiff/lossy-page1-960px-Grace_Hopper.tiff.jpg',
-      pos: '50% 32%',
-      alt: { pt: 'Retrato oficial de Grace Hopper, contra-almirante da Marinha dos EUA', en: 'Official portrait of Grace Hopper, U.S. Navy rear admiral' },
-      caption: { pt: 'Grace Hopper: inventou o compilador e ensinou a máquina a ler linguagem humana.', en: 'Grace Hopper: she built the compiler and taught machines to read human language.' },
-      credit: 'Foto: James S. Davis, Marinha dos EUA, domínio público / U.S. Navy photo by James S. Davis, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Grace_Hopper.tiff'
+      src: '/covers/fields/c2.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: plataforma plana com órbitas circulares acima de uma grade de células', en: 'Editorial illustration: a flat platform with circular orbits above a grid of cells' },
+      caption: { pt: 'De C a Python: a mesma máquina, outra distância do ferro — o interpretador entra em cena.', en: 'From C to Python: the same machine, a different distance from the metal — the interpreter enters the stage.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -588,11 +590,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1968 · Dijkstra: shortest paths'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg/960px-Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg',
-      alt: { pt: 'Vista aérea de um entroncamento rodoviário', en: 'Aerial view of a highway interchange' },
-      caption: { pt: 'Visto do céu, um entroncamento é um grafo: nós, arestas e a arte de achar o melhor caminho.', en: 'Seen from above, an interchange is a graph: nodes, edges and the art of finding the best path.' },
-      credit: 'David E. Lucas (DPLA), domínio público / David E. Lucas (DPLA), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg'
+      src: '/covers/fields/c3.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: árvore de nós com gráfico de barras e escada de quadrados sobre fundo escuro', en: 'Editorial illustration: a tree of nodes with a bar chart and a staircase of squares on a dark background' },
+      caption: { pt: 'Algoritmos e estruturas de dados: receita, custo e a forma certa de guardar os ingredientes.', en: 'Algorithms and data structures: recipe, cost, and the right shape to store the ingredients.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -626,11 +628,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1936 · Turing: what can be decided'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/ARL_EDVAC_01.png/960px-ARL_EDVAC_01.png',
-      alt: { pt: 'Corredor de gabinetes da sala de máquinas do EDVAC', en: 'Cabinet corridor of the EDVAC machine room' },
-      caption: { pt: 'EDVAC (1949): o programa armazenado na memória, a ideia que tornou a computação universal.', en: 'EDVAC (1949): the program stored in memory, the idea that made computing universal.' },
-      credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:ARL_EDVAC_01.png'
+      src: '/covers/fields/c10.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: fita transportadora de símbolos sob um funil, com círculos orbitais sobre fundo claro', en: 'Editorial illustration: a conveyor tape of symbols under a funnel, with orbital circles on a light background' },
+      caption: { pt: 'Teoria é perguntar o que uma máquina qualquer pode — e o que nenhuma pode.', en: 'Theory asks what any machine can do — and what no machine can.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -651,11 +653,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1958 · Lisp: code is data'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/PaperTapes-5and8Hole.jpg/960px-PaperTapes-5and8Hole.jpg',
-      alt: { pt: 'Rolos de fita de papel perfurada', en: 'Rolls of punched paper tape' },
-      caption: { pt: 'Fita de papel perfurada: o programa em papel, antes do disquete e da tela.', en: 'Punched paper tape: the program on paper, before floppies and screens.' },
-      credit: 'Foto: TedColes, domínio público / Photo: TedColes, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:PaperTapes-5and8Hole.jpg'
+      src: '/covers/fields/c8.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: feixe de luz atravessando um prisma e se dividindo em nós e blocos sobre fundo escuro', en: 'Editorial illustration: a beam of light crossing a prism and splitting into nodes and blocks on a dark background' },
+      caption: { pt: 'Compiladores separam o que a linguagem mistura: ler, analisar, traduzir, gerar.', en: 'Compilers separate what language mixes together: read, analyse, translate, generate.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -676,11 +678,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1969 · Unix: almost everything is a file'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A_computer_operator_works_at_an_IBM_4381_four-window_work_station_in_a_computer_room_at_the_Arnold_Engineering_Development_Center%2C_where_numerous_mainframe_and_super_computers_are_u_-_DPLA_-_b8ef28c4e9b101b7ccc7f2e5ee1a68ed.jpeg/960px-thumbnail.jpeg',
-      alt: { pt: 'Operador em estação IBM 4381 numa sala de computadores iluminada de vermelho', en: 'Operator at an IBM 4381 workstation in a red-lit computer room' },
-      caption: { pt: 'Sala de computadores dos anos 1980: o SO é quem reparte a máquina entre todos.', en: 'A 1980s computer room: the OS is what shares the machine among everyone.' },
-      credit: 'Foto do Departamento de Defesa dos EUA (DPLA), domínio público / U.S. Department of Defense photo (DPLA), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:A_computer_operator_works_at_an_IBM_4381_four-window_work_station_in_a_computer_room_at_the_Arnold_Engineering_Development_Center,_where_numerous_mainframe_and_super_computers_are_u_-_DPLA_-_b8ef28c4e9b101b7ccc7f2e5ee1a68ed.jpeg'
+      src: '/covers/fields/c5.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: cartões orbitando um núcleo central sobre fundo claro', en: 'Editorial illustration: cards orbiting a central core on a light background' },
+      caption: { pt: 'O sistema operacional é o núcleo ao redor do qual os processos orbitam — e disputam.', en: 'The operating system is the core around which processes orbit — and compete.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -711,11 +713,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '2005 · Git: history becomes a graph'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Writing_Book_%28Eine_Gute_Ordnung_und_kurtze_unterucht_sic%29_MET_DP-14575-001.jpg/1920px-Writing_Book_%28Eine_Gute_Ordnung_und_kurtze_unterucht_sic%29_MET_DP-14575-001.jpg',
-      alt: { pt: 'Livro de escrita aberto com caligrafia manuscrita', en: 'Open writing book with handwritten calligraphy' },
-      caption: { pt: 'Um caderno de 1600: antes do commit, a versão do trabalho era a cópia à mão.', en: 'A 17th-century writing book: before the commit, the version of the work was the hand-made copy.' },
-      credit: 'The Metropolitan Museum of Art (CC0), via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Writing_Book_(Eine_Gute_Ordnung_und_kurtze_unterucht_sic)_MET_DP-14575-001.jpg'
+      src: '/covers/fields/controle-versao.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: linhas de ramificação com nós-gema âmbar e cinzentos sobre fundo escuro', en: 'Editorial illustration: branching lines with amber and grey gem nodes on a dark background' },
+      caption: { pt: 'Versionar é lembrar o caminho: cada ramo, um futuro que ainda pode ser escolhido.', en: 'Versioning is remembering the path: each branch, a future that can still be chosen.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -736,12 +738,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1983 · TCP/IP: the internet switches on'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/US_Navy_090902-N-9928E-009_Information_Systems_Technician_2nd_Class_Piotr_Zelaskowski%2C_from_San_Antonio%2C_Texas%2C_re-attaches_the_hard_drive_of_a_computer_in_the_automated_data_processing_server_room.jpg/960px-thumbnail.jpg',
-      pos: '50% 55%',
-      alt: { pt: 'Técnico de sistemas trabalhando no servidor de uma sala de processamento', en: 'Information systems technician working on a server in the data processing room' },
-      caption: { pt: 'O cabo que carrega tudo: a rede é física antes de ser protocolo.', en: 'The cable that carries it all: the network is physical before it is protocol.' },
-      credit: 'Foto da Marinha dos EUA, domínio público / U.S. Navy photo, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:US_Navy_090902-N-9928E-009_Information_Systems_Technician_2nd_Class_Piotr_Zelaskowski,_from_San_Antonio,_Texas,_re-attaches_the_hard_drive_of_a_computer_in_the_automated_data_processing_server_room.jpg'
+      src: '/covers/fields/c6.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: pilhas de servidores dos dois lados ligadas por anéis orbitais a um losango central', en: 'Editorial illustration: stacks of servers on both sides linked by orbital rings to a central diamond' },
+      caption: { pt: 'Rede é acordo sobre o fio: protocolos para máquinas que nunca se viram cara a cara.', en: 'A network is an agreement about the wire: protocols for machines that never meet face to face.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -762,11 +763,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1970 · Codd: the relational model'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Magnetic_tape_library_at_USDA.jpg/960px-Magnetic_tape_library_at_USDA.jpg',
-      alt: { pt: 'Prateleiras de uma biblioteca de fitas magnéticas', en: 'Shelves of a magnetic tape library' },
-      caption: { pt: 'Biblioteca de fitas (USDA): onde os dados dormiam antes da nuvem.', en: 'A tape library (USDA): where data slept before the cloud.' },
-      credit: 'Departamento de Agricultura dos EUA, domínio público / U.S. Department of Agriculture photo, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Magnetic_tape_library_at_USDA.jpg'
+      src: '/covers/fields/c7.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: árvore de blocos e pilhas de discos com uma medalha ao lado, sobre fundo escuro', en: 'Editorial illustration: a tree of blocks and stacks of disks with a rosette medal beside it, dark background' },
+      caption: { pt: 'Banco de dados é a árvore certa para guardar — e a pergunta certa para achar.', en: 'A database is the right tree for storing — and the right question for finding.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -787,12 +788,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1976 · Diffie-Hellman: secrets in public'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Porta_caveau_banca_-_Bank_vault_door_-_1967.png/960px-Porta_caveau_banca_-_Bank_vault_door_-_1967.png',
-      pos: '58% 50%',
-      alt: { pt: 'Porta de cofre de banco com volante de aço (1967)', en: 'Bank vault door with steel wheel (1967)' },
-      caption: { pt: 'Cofre de banco (1967): a fechadura física que a criptografia traduz em matemática.', en: 'A bank vault (1967): the physical lock that cryptography translates into mathematics.' },
-      credit: 'Foto: Aldo Moisio (1967), domínio público / Photo: Aldo Moisio (1967), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Porta_caveau_banca_-_Bank_vault_door_-_1967.png'
+      src: '/covers/fields/c12.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: círculos concêntricos com mira sobre fundo claro, como um escudo-alvo', en: 'Editorial illustration: concentric circles with a sight on a light background, like a target shield' },
+      caption: { pt: 'Segurança é desconfiar por desenho: criptografia, fronteiras e o adversário sempre no modelo.', en: 'Security is designed distrust: cryptography, boundaries and the adversary always in the model.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -813,12 +813,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '2001 · Agile: working software'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Margaret_Hamilton_-_restoration.jpg/960px-Margaret_Hamilton_-_restoration.jpg',
-      pos: '50% 30%',
-      alt: { pt: 'Margaret Hamilton ao lado das pilhas de listagens do Apollo', en: 'Margaret Hamilton beside the stacks of Apollo listings' },
-      caption: { pt: 'Margaret Hamilton e o código de voo do Apollo (1969): engenharia de software antes do nome existir.', en: 'Margaret Hamilton and the Apollo flight code (1969): software engineering before the name existed.' },
-      credit: 'NASA, restauração de Adam Cuerden, domínio público / NASA photo, restored by Adam Cuerden, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Margaret_Hamilton_-_restoration.jpg'
+      src: '/covers/fields/c9.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: hexágono central com nós ligados em rede sobre fundo escuro', en: 'Editorial illustration: a central hexagon with nodes connected in a network on a dark background' },
+      caption: { pt: 'Engenharia de software é o hexágono que liga pessoas, processo e código sem quebrar.', en: 'Software engineering is the hexagon that holds people, process and code together.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -839,11 +838,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1991 · Web + Linux: shipping became power'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Defense.gov_News_Photo_110426-N-0569K-005_-_Seaman_Nathalie_G._Sanchez_operates_an_advanced_combat_direction_system_console_in_the_commanding_officer_s_tactical_plot_room_aboard_the_aircraft.jpg/960px-thumbnail.jpg',
-      alt: { pt: 'Operadora em console de sistema com telas iluminadas', en: 'Operator at a system console with glowing screens' },
-      caption: { pt: 'Console em operação (Marinha dos EUA): software em uso, no calor do momento.', en: 'A console in operation (U.S. Navy): software in use, in the heat of the moment.' },
-      credit: 'Foto: Seaman Jared M. King, Marinha dos EUA, domínio público / U.S. Navy photo by Seaman Jared M. King, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Defense.gov_News_Photo_110426-N-0569K-005_-_Seaman_Nathalie_G._Sanchez_operates_an_advanced_combat_direction_system_console_in_the_commanding_officer_s_tactical_plot_room_aboard_the_aircraft.jpg'
+      src: '/covers/fields/c14.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: árvore hierárquica de blocos ligada por seta circular a uma pilha de cartões', en: 'Editorial illustration: a hierarchy tree of blocks linked by a circular arrow to a stack of cards' },
+      caption: { pt: 'A web é uma conversa em camadas: pedido, resposta, e a próxima pergunta.', en: 'The web is a layered conversation: request, answer, and the next question.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -864,11 +863,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '2007 · Dynamo: extreme availability'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg/960px-Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg',
-      alt: { pt: 'Mapa-múndi com as luzes das cidades vistas à noite', en: 'World map of city lights seen at night' },
-      caption: { pt: 'A Terra à noite (DMSP, 1994-95): a malha de luzes que os sistemas distribuídos imitam.', en: 'Earth at night (DMSP, 1994-95): the mesh of lights that distributed systems imitate.' },
-      credit: 'NASA/DMSP, domínio público / NASA/DMSP, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Earth%27s_City_Lights_by_DMSP,_1994-1995_(large).jpg'
+      src: '/covers/fields/c11.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: cinco nós em pentágono ligados por linhas e arcos tracejados sobre fundo escuro', en: 'Editorial illustration: five nodes in a pentagon joined by lines and dashed arcs on a dark background' },
+      caption: { pt: 'Distribuído é concordar sem relógio comum: nós que só trocam mensagens e mesmo assim decidem juntos.', en: 'Distributed is agreeing without a shared clock: nodes that only exchange messages and still decide together.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -889,11 +888,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '2006 · AWS EC2: the machine became rent'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/SunRackMountServers.jpg/960px-SunRackMountServers.jpg',
-      alt: { pt: 'Sala de servidores com dois racks Sun microsystems atrás de uma divisória de vidro', en: 'Server room with two Sun microsystems racks behind a glass partition' },
-      caption: { pt: 'A nuvem tem endereço: racks, cabos e refrigeração antes de qualquer "instância".', en: 'The cloud has an address: racks, cables and cooling before any "instance".' },
-      credit: 'Foto: Raysonho, domínio público / Photo: Raysonho, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:SunRackMountServers.jpg'
+      src: '/covers/fields/c16.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: pilha de lajes sobrepostas com uma laje âmbar no topo e blocos ao lado, fundo claro', en: 'Editorial illustration: a stack of slabs with an amber slab on top and blocks beside it, light background' },
+      caption: { pt: 'Nuvem é a pilha que abstrai o ferro: máquinas sobre máquinas, cobradas por hora.', en: 'Cloud is the stack that abstracts the metal: machines upon machines, billed by the hour.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -914,12 +913,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '2012 · AlexNet: the deep summer'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Robonaut_2.jpg/960px-Robonaut_2.jpg',
-      pos: '50% 35%',
-      alt: { pt: 'Robonaut 2, o robô humanóide da NASA', en: 'Robonaut 2, NASA’s humanoid robot' },
-      caption: { pt: 'Robonaut 2 (NASA): a inteligência que sai do software e passa a agir no mundo.', en: 'Robonaut 2 (NASA): intelligence leaving software to act in the world.' },
-      credit: 'NASA / Robert Markowitz, domínio público / NASA photo by Robert Markowitz, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Robonaut_2.jpg'
+      src: '/covers/fields/c13.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: rede neural em camadas com nó superior em losango sobre fundo escuro', en: 'Editorial illustration: a layered neural network with a diamond node on top on a dark background' },
+      caption: { pt: 'IA é a pirâmide que aprende pesos: camadas sobre camadas até o padrão emergir.', en: 'AI is the pyramid that learns weights: layer upon layer until the pattern emerges.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -940,11 +938,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '2006 · CUDA: the GPU stops being just video'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Asus_C501PS_Nvidia_Geforce_7600_graphics_card_1.JPG/960px-Asus_C501PS_Nvidia_Geforce_7600_graphics_card_1.JPG',
-      alt: { pt: 'Placa de vídeo ASUS GeForce 7600 com dissipador prateado e conector PCI Express', en: 'ASUS GeForce 7600 graphics card with a silver heatsink and PCI Express connector' },
-      caption: { pt: 'Uma placa de vídeo: milhares de núcleos simples feitos para fazer a mesma conta em paralelo.', en: 'A graphics card: thousands of simple cores built to run the same arithmetic in parallel.' },
-      credit: 'Foto: MKFI, domínio público / Photo: MKFI, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Asus_C501PS_Nvidia_Geforce_7600_graphics_card_1.JPG'
+      src: '/covers/fields/c18.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: grade de núcleos em âmbar e cinza sob uma onda senoidal, sobre fundo claro', en: 'Editorial illustration: a grid of cores in amber and grey under a sine wave, on a light background' },
+      caption: { pt: 'A GPU troca profundidade por largura: milhares de núcleos fazendo a mesma conta pequena.', en: 'The GPU trades depth for width: thousands of cores doing the same small calculation.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -965,11 +963,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1963 · Sketchpad: drawing became interaction'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Mipmap_Aliasing_Comparison.png/960px-Mipmap_Aliasing_Comparison.png',
-      alt: { pt: 'Piso xadrez renderizado sem mipmap à esquerda, cintilante ao longe, e com mipmap à direita, estável', en: 'A checkered floor rendered without mipmaps on the left, shimmering in the distance, and with mipmaps on the right, stable' },
-      caption: { pt: 'Textura, amostragem e aliasing no mesmo quadro: a GPU escolhe uma versão menor da textura para o chão distante parar de cintilar.', en: 'Texture, sampling and aliasing in one frame: the GPU picks a smaller version of the texture so the distant floor stops shimmering.' },
-      credit: 'Imagem: BillyBob CornCob, CC0, via Wikimedia Commons / Image: BillyBob CornCob, CC0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Mipmap_Aliasing_Comparison.png'
+      src: '/covers/fields/c17.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: triângulo em perspectiva preenchido por uma grade de pixels, com vértices marcados', en: 'Editorial illustration: a perspective triangle filled with a pixel grid, its vertices marked' },
+      caption: { pt: 'Gráficos são geometria decidida rápido: vértices, pixels e luz a sessenta quadros por segundo.', en: 'Graphics is geometry decided fast: vertices, pixels and light at sixty frames per second.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -990,11 +988,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1971 · TMS1000: the CPU that lives on the chip'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Macro_photograph_of_the_RP2350_microcontroller_on_a_Raspberry_Pi_Pico_2_board.jpg/960px-Macro_photograph_of_the_RP2350_microcontroller_on_a_Raspberry_Pi_Pico_2_board.jpg',
-      alt: { pt: 'Macro do chip preto RP2350 soldado na placa verde de um Raspberry Pi Pico 2, com componentes ao redor e trilhas finas de cobre', en: 'Macro of the black RP2350 chip soldered on the green board of a Raspberry Pi Pico 2, with surrounding components and fine copper traces' },
-      caption: { pt: 'Um microcontrolador de verdade em macro: o chip preto concentra CPU, memória e periféricos sobre a placa, sem disco nem sistema operacional completo por baixo. É o ponto de partida do campo: código que mora no silício e encontra o mundo físico pelos pinos.', en: 'A real microcontroller in macro: the black chip concentrates CPU, memory and peripherals on the board, with no disk and no full operating system underneath. It is the starting point of the field: code that lives in silicon and meets the physical world through its pins.' },
-      credit: 'Imagem: Profpcde, CC0, via Wikimedia Commons / Image: Profpcde, CC0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Macro_photograph_of_the_RP2350_microcontroller_on_a_Raspberry_Pi_Pico_2_board.jpg'
+      src: '/covers/fields/embarcados-iot.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: chip microcontrolador central ligado a ícones de sensor, engrenagem e sinal sem fio', en: 'Editorial illustration: a central microcontroller chip wired to sensor, gear and wireless icons' },
+      caption: { pt: 'Embarcado é o computador que trabalha sem teclado: sensor dentro, decisão fora.', en: 'Embedded is the computer that works without a keyboard: sensor in, decision out.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -1015,11 +1013,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '2007 · iPhone: software moves into the pocket'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Electronics_PCB_circuit_board_004_%2851131861131%29.jpg/960px-Electronics_PCB_circuit_board_004_%2851131861131%29.jpg',
-      alt: { pt: 'Microfotografia de uma placa de circuito eletrônico de smartphone vista ao microscópio, com trilhas e componentes minúsculos', en: 'Microphotograph of a smartphone electronic circuit board under a microscope, with tiny traces and components' },
-      caption: { pt: 'A placa de um smartphone ao microscópio: o aparelho que cabe na mão é uma placa densa com bateria, rádio e sensores disputando milímetros. A legenda declara o limite: a foto mostra o hardware, não o ciclo de vida nem o offline que o campo estuda por cima dela.', en: 'A smartphone board under the microscope: the device that fits in a hand is a dense board with battery, radio and sensors competing for millimeters. The caption states the limit: the photo shows the hardware, not the lifecycle or offline behavior the field studies on top of it.' },
-      credit: 'Imagem: Jan Helebrant, CC0, via Wikimedia Commons / Image: Jan Helebrant, CC0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Electronics_PCB_circuit_board_004_(51131861131).jpg'
+      src: '/covers/fields/mobile.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: tela de smartphone sobre pedestal com arcos de sinal e ícones de interface', en: 'Editorial illustration: a smartphone screen on a pedestal with signal arcs and interface icons' },
+      caption: { pt: 'Mobile é o computador que cabe no bolso — e a rede que ele carrega junto.', en: 'Mobile is the computer that fits in a pocket — and the network it carries along.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -1040,11 +1038,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1981 · Feynman: simulate nature with nature'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Trapping_Erbium_%285884303347%29.jpg/960px-Trapping_Erbium_%285884303347%29.jpg',
-      alt: { pt: 'Feixe de laser roxo freando átomos de érbio que saem de um forno a 1300 graus, em preparação para armadilha e resfriamento', en: 'A purple laser beam slowing erbium atoms emerging from a 1300-degree oven, in preparation for trapping and cooling' },
-      caption: { pt: 'Átomos sendo freados por laser, a caminho da armadilha fria: uma das estradas físicas para qubits de átomos neutros. A legenda declara o limite: a foto mostra preparação e resfriamento, não um computador quântico pronto nem as portas que o campo constrói sobre esses átomos.', en: 'Atoms being slowed by a laser on their way to a cold trap: one of the physical roads to neutral-atom qubits. The caption states the limit: the photo shows preparation and cooling, not a ready quantum computer nor the gates the field builds on those atoms.' },
-      credit: 'Imagem: National Institute of Standards and Technology, domínio público, via Wikimedia Commons / Image: National Institute of Standards and Technology, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Trapping_Erbium_(5884303347).jpg'
+      src: '/covers/fields/computacao-quantica.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: esfera de Bloch com vetor apontado e ondas de interferência acima e abaixo', en: 'Editorial illustration: a Bloch sphere with a pointing vector and interference waves above and below' },
+      caption: { pt: 'Quântica é geometria da probabilidade: o qubit mora numa esfera, não numa moeda.', en: 'Quantum is the geometry of probability: the qubit lives on a sphere, not on a coin.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   },
   {
@@ -1066,11 +1064,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '2015 · Blind 75: patterns, not panic'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/LOC_Main_Reading_Room_Highsmith.jpg/960px-LOC_Main_Reading_Room_Highsmith.jpg',
-      alt: { pt: 'Sala de leitura principal da Biblioteca do Congresso', en: 'Main Reading Room of the Library of Congress' },
-      caption: { pt: 'Biblioteca do Congresso: o fim da jornada é saber estudar, perguntar e se apresentar.', en: 'The Library of Congress: the end of the journey is knowing how to study, ask and present yourself.' },
-      credit: 'Carol M. Highsmith, Biblioteca do Congresso, domínio público / Carol M. Highsmith, Library of Congress, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:LOC_Main_Reading_Room_Highsmith.jpg'
+      src: '/covers/fields/c15.webp',
+      fit: 'cover',
+      alt: { pt: 'Ilustração editorial: arco entre dois pilares guardado por um losango luminoso no topo, sobre fundo escuro', en: 'Editorial illustration: an arch between two pillars watched by a glowing diamond on top, dark background' },
+      caption: { pt: 'O fechamento é um arco, não um ponto final: o atlas termina onde a sua prática começa.', en: 'Closing is an arch, not a full stop: the atlas ends where your practice begins.' },
+      credit: 'Ilustração editorial · Know Your CS / Editorial illustration · Know Your CS'
     }
   }
 ];

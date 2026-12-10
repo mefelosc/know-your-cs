@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+// @ts-expect-error ambiente de teste Node (vitest); o projeto não tem @types/node
+import { existsSync } from 'node:fs';
 import {
   FIELDS,
   LEGACY_FIELD_REDIRECTS,
@@ -399,12 +401,21 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     }
   });
 
-  it('cada campo tem capa do Commons (domínio público, com crédito e creditUrl)', () => {
+  it('cada campo tem capa editorial local ou do Commons (com crédito)', () => {
     const vistas = new Set<string>();
     for (const f of FIELDS) {
       const c = f.cover;
-      expect(c.src, f.id).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
-      expect(c.creditUrl, f.id).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      const local = c.src.startsWith('/covers/');
+      expect(c.src, f.id).toMatch(
+        local
+          ? /^\/covers\/(fields|blocks)\/[a-z0-9-]+\.webp$/
+          : /^https:\/\/(thumb|upload)\.wikimedia\.org\//
+      );
+      if (local) {
+        expect(existsSync(`static${c.src}`), `${f.id}: capa local ausente em static/`).toBe(true);
+      } else {
+        expect(c.creditUrl, f.id).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      }
       expect(c.credit.length, f.id).toBeGreaterThan(20);
       // duas capas de campo iguais é descuido de curadoria, não decoração
       expect(vistas.has(c.src), `${f.id} repete a capa de campo`).toBe(false);

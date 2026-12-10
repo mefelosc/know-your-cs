@@ -54,18 +54,19 @@
         </p>
       {/if}
     {:else if b.type === 'overview'}
-      <section class="mt-6 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+      <section class="mt-6 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6 border-l-4 border-l-amber-500/60">
         <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do bloco' : 'Block map')}</h2>
         <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}</p>
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {#each b.items as item}
-            <div class="min-w-0 rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 flex items-center gap-3">
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {#each b.items as item, oi (oi)}
+            <div class="relative min-w-0 rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3.5 flex items-center gap-3">
+              <span class="absolute inset-y-2 left-0 w-1 rounded-full bg-amber-500/70" aria-hidden="true"></span>
               {#if item.kind === 'image' && item.src}
                 <img src={item.src} alt={item.alt ?? item.label} loading="lazy" class="w-10 h-10 rounded-lg object-cover shrink-0" />
               {:else}
-                <span class="mono text-[11px] font-bold text-stone-600 dark:text-stone-400 tabular-nums shrink-0">{item.value ?? '•'}</span>
+                <span class="mono shrink-0 rounded-md bg-stone-900 px-2 py-1 text-[11px] font-bold text-stone-50 tabular-nums dark:bg-stone-100 dark:text-stone-900">{item.value ?? '•'}</span>
               {/if}
-              <span class="min-w-0 text-sm">{@html rt(item.label)}</span>
+              <span class="min-w-0 text-sm font-medium leading-snug">{@html rt(item.label)}</span>
             </div>
           {/each}
         </div>
@@ -130,8 +131,8 @@
         </figcaption>
       </figure>
     {:else if b.type === 'callout'}
-      <aside id={ids[i]} class="mt-6 clear-both scroll-mt-28 rounded-2xl border border-stone-300 dark:border-stone-700 bg-stone-100/70 dark:bg-white/[0.03] px-5 py-4">
-        {#if b.title}<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-1">{b.title}</p>{/if}
+      <aside id={ids[i]} class="mt-6 clear-both scroll-mt-28 rounded-2xl border border-stone-300 border-l-4 border-l-amber-500/60 dark:border-stone-700 bg-amber-500/[0.06] dark:bg-white/[0.03] px-5 py-4">
+        {#if b.title}<p class="mono text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200 mb-1.5">{b.title}</p>{/if}
         <p class="text-[15px] text-stone-700 dark:text-stone-300">{@html rt(b.text)}</p>
       </aside>
     {:else if b.type === 'code'}
@@ -139,14 +140,14 @@
     {:else if b.type === 'timeline'}
       <section id={ids[i]} class="mt-8 clear-both scroll-mt-28 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold">{@html rt(b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline'))}</h2>
-        <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 mb-4">{locale === 'pt' ? 'Por que esta história importa: cada data explica uma decisão que você vai repetir no teclado.' : 'Why this history matters: each date explains a decision you will repeat at the keyboard.'}</p>
-        <ol class="relative ml-2 border-l border-stone-300 dark:border-stone-700 space-y-5">
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 mb-5">{locale === 'pt' ? 'Por que esta história importa: cada data explica uma decisão que você vai repetir no teclado.' : 'Why this history matters: each date explains a decision you will repeat at the keyboard.'}</p>
+        <ol class="relative ml-2 border-l border-stone-300 dark:border-stone-700 space-y-6">
           {#each b.items as item}
-            <li class="pl-5 relative">
-              <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-stone-900 dark:bg-stone-100"></span>
-              <p class="mono text-[11px] uppercase tracking-[0.15em] text-stone-600 dark:text-stone-400">{item.year}</p>
-              <p class="font-semibold text-[15px] mt-0.5">{@html rt(item.title)}</p>
-              <p class="text-sm text-stone-600 dark:text-stone-400 mt-0.5">{@html rt(item.text)}</p>
+            <li class="relative pl-5">
+              <span class="absolute -left-[6px] top-1 w-3 h-3 rounded-full bg-amber-500 ring-4 ring-amber-500/15 dark:bg-amber-400"></span>
+              <p class="mono text-[11px] font-bold uppercase tracking-[0.15em] text-amber-700 dark:text-amber-200 tabular-nums">{item.year}</p>
+              <p class="font-semibold text-[15px] mt-1 leading-snug">{@html rt(item.title)}</p>
+              <p class="text-sm text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{@html rt(item.text)}</p>
             </li>
           {/each}
         </ol>
@@ -157,20 +158,20 @@
         <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'Quem abriu caminho, e o que roubar de cada um para o seu código.' : 'Who blazed the trail, and what to steal from each for your code.'}</p>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {#each b.items as item}
-            <div class="min-w-0 rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+            <div class="min-w-0 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-white/[0.02] ring-1 ring-stone-900/5 dark:ring-white/5 overflow-hidden">
               {#if item.src}
                 <button
                   type="button"
                   on:click={() => openLightbox({ src: item.src ?? '', alt: item.alt ?? item.name })}
                   aria-label="{item.alt ?? item.name}, {locale === 'pt' ? 'ampliar' : 'enlarge'}"
-                  class="block w-full cursor-zoom-in"
+                  class="block w-full cursor-zoom-in bg-stone-100/80 dark:bg-stone-900/60 p-2"
                 >
-                  <img src={item.src} alt={item.alt ?? item.name} loading="lazy" class="w-full aspect-[16/10] object-cover object-top bg-stone-200 dark:bg-stone-800" />
+                  <img src={item.src} alt={item.alt ?? item.name} loading="lazy" class="w-full aspect-[16/10] object-contain" />
                 </button>
               {/if}
-              <div class="px-4 py-3">
-                <p class="font-bold text-sm">{@html rt(item.name)}{#if item.years} <span class="mono font-normal text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">· {item.years}</span>{/if}</p>
-                <p class="mono text-[11px] uppercase tracking-[0.15em] text-stone-600 dark:text-stone-400 mt-0.5">{@html rt(item.role)}</p>
+              <div class="px-4 py-3.5">
+                <p class="font-bold text-sm leading-snug">{@html rt(item.name)}{#if item.years} <span class="mono font-normal text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">· {item.years}</span>{/if}</p>
+                <p class="mono text-[11px] font-bold uppercase tracking-[0.15em] text-amber-700 dark:text-amber-200 mt-1">{@html rt(item.role)}</p>
                 <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1.5 leading-relaxed">{@html rt(item.text)}</p>
                 {#if item.credit}
                   <p class="text-[11px] text-stone-600 dark:text-stone-400 mt-1.5">
@@ -188,9 +189,9 @@
         <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'Vocabulário para recuperar sem voltar ao texto.' : 'Vocabulary to retrieve without returning to the text.'}</p>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {#each b.items as item}
-            <div class="min-w-0 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-white/[0.02] px-4 py-3">
-              <p class="mono text-xs font-bold uppercase tracking-[0.12em] text-stone-600 dark:text-stone-300">{@html rt(item.term)}</p>
-              <p class="mt-1 text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">{@html rt(item.text)}</p>
+            <div class="min-w-0 rounded-xl border border-stone-200 border-l-2 border-l-amber-500/50 dark:border-stone-800 bg-stone-50/60 dark:bg-white/[0.02] px-4 py-3.5">
+              <p class="mono text-xs font-bold uppercase tracking-[0.12em] text-stone-700 dark:text-stone-200">{@html rt(item.term)}</p>
+              <p class="mt-1.5 text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">{@html rt(item.text)}</p>
             </div>
           {/each}
         </div>

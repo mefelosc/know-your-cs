@@ -4,7 +4,7 @@
   import { onMount, onDestroy, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
   import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS, payloadFor } from '$lib/curriculum';
-  import { isYoutubeUrl } from '$lib/media';
+  import { isYoutubeUrl, coverFit } from '$lib/media';
   import type { TopicBundle } from '$lib/types';
   import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors, unlockDependencies, fieldOrder } from '$lib/fields';
   import type { FieldMeta } from '$lib/fields';
@@ -157,6 +157,8 @@
   $: showLedger =
     ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0 || ledgerTotalsNow.open > 0;
   $: block = found?.block;
+  // B3: capa-diagrama vai inteira em moldura editorial; fotografia recorta em 21/9.
+  $: coverContain = block?.cover ? coverFit(block.cover) === 'contain' : false;
   $: area = found ? getArea($locale, found.area.id) : undefined;
   $: counts = resourceCounts($locale);
   $: resCount = block ? counts[block.id] ?? 0 : 0;
@@ -577,15 +579,20 @@
         </div>
       </div>
       {#if tab === 'learn' && block.cover}
-        <div class="sm:w-[290px] lg:w-[330px] shrink-0 sm:self-start">
-          <figure class="overflow-hidden rounded-2xl ring-1 ring-stone-900/10 dark:ring-white/10">
+        <div class="{coverContain ? 'sm:w-[330px] lg:w-[380px]' : 'sm:w-[290px] lg:w-[330px]'} shrink-0 sm:self-start min-w-0">
+          <figure class="overflow-hidden rounded-2xl ring-1 ring-stone-900/10 dark:ring-white/10 {coverContain ? 'bg-stone-100/80 dark:bg-stone-900/70 p-3 sm:p-4' : ''}">
             <button
               type="button"
               on:click={() => block?.cover && openLightbox({ src: block.cover.src, alt: block.cover.alt, caption: block.cover.caption, credit: block.cover.credit, creditUrl: block.cover.creditUrl })}
               aria-label="{block.cover.alt}, {$locale === 'pt' ? 'ampliar' : 'enlarge'}"
-              class="group relative block w-full overflow-hidden bg-stone-200/70 dark:bg-stone-800/70 cursor-zoom-in"
+              title={coverContain ? tt($locale, 'cover_diagram') : undefined}
+              class="group relative block w-full overflow-hidden {coverContain ? 'bg-transparent' : 'bg-stone-200/70 dark:bg-stone-800/70'} cursor-zoom-in"
             >
-              <img src={block.cover.src} alt={block.cover.alt} loading="eager" class="mx-auto max-h-[260px] w-auto max-w-full object-contain" />
+              {#if coverContain}
+                <img src={block.cover.src} alt={block.cover.alt} loading="eager" class="mx-auto max-h-[340px] w-full object-contain transition-transform duration-300" />
+              {:else}
+                <img src={block.cover.src} alt={block.cover.alt} loading="eager" class="aspect-[21/9] max-h-[300px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+              {/if}
               <span class="mono absolute bottom-3 right-3 rounded-full bg-black/55 text-white text-[11px] px-3 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur">⤢ {$locale === 'pt' ? 'ampliar' : 'enlarge'}</span>
             </button>
           </figure>
@@ -722,6 +729,13 @@
             </div>
           {/if}
 
+          <!-- Separador de ritmo (C3): o verbete termina, começa a prática guiada. -->
+          <div class="flex items-center gap-3 px-1" aria-hidden="true">
+            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
+            <span class="text-[9px] text-amber-500">◆</span>
+            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
+          </div>
+
           {#if v3Full?.rebuild}
             <RebuildHost rebuild={v3Full.rebuild} blockId={block.id} locale={$locale} />
           {/if}
@@ -735,7 +749,14 @@
             locale={$locale}
           />
 
-          <div id="go-deeper" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+          <!-- Separador de ritmo (C3): leitura → aprofundamento externo. -->
+          <div class="flex items-center gap-3 px-1" aria-hidden="true">
+            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
+            <span class="text-[9px] text-amber-500">◆</span>
+            <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800"></span>
+          </div>
+
+          <div id="go-deeper" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6 border-l-4 border-l-amber-500/50">
             <div class="flex items-baseline gap-2 mb-4">
               <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
               <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{seen}/{resCount}</span>

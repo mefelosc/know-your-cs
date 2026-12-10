@@ -208,6 +208,13 @@ export interface BlockCover {
   caption?: string;
   credit?: string;
   creditUrl?: string;
+  /**
+   * Moldura da capa (B3): `'contain'` = diagrama/ilustração técnica, exibido
+   * inteiro sobre fundo editorial com padding (bordas nunca cortadas);
+   * `'cover'` = fotografia, recortada em 21/9. Ausente = heurística de
+   * `coverFit()` em `media.ts` (SVG/diagrama no nome do arquivo → contain).
+   */
+  fit?: 'cover' | 'contain';
 }
 
 export interface BlockResource {

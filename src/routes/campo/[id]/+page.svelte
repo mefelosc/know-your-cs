@@ -11,6 +11,8 @@
   import FieldChain from '$lib/components/FieldChain.svelte';
   import { fieldTrilhasProgress } from '$lib/trilhas';
   import { fieldGraphLinks } from '$lib/ladder';
+  import { coverFit } from '$lib/media';
+  import { openLightbox } from '$lib/lightbox';
 
   $: fieldId = $page.params.id ?? '';
   // Campo aposentado na v3 (c0/c4/c4b): página de redirect estático, não 404.
@@ -55,6 +57,9 @@
   $: graph = field ? fieldGraphLinks(field.id) : { prereqFields: [], unlocksFields: [], parallelFromStart: false };
   $: gateChips = graph.prereqFields.map((f) => ({ f, state: fieldStates.get(f.id) }));
   $: unlockChips = graph.unlocksFields.map((f) => ({ f, state: fieldStates.get(f.id) }));
+
+  // B3: capa-diagrama do campo (ex.: bloco-diagrama da Apollo, Huffman) inteira na moldura; foto recorta em `cover`.
+  $: coverContain = field ? coverFit(field.cover) === 'contain' : false;
 
   $: docTitle = field ? `${field[$locale].name} · Know Your CS` : 'Jornada · Know Your CS';
   $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
@@ -138,8 +143,10 @@
           <img
             src={field.cover.src}
             alt={field.cover.alt[$locale]}
-            style="object-position: {field.cover.pos ?? '50% 50%'}"
-            class="absolute inset-0 h-full w-full object-cover opacity-[0.62]"
+            style={coverContain ? undefined : `object-position: {field.cover.pos ?? '50% 50%'}`}
+            class="absolute inset-0 h-full w-full {coverContain
+              ? 'object-contain p-5 opacity-90 sm:p-8'
+              : 'object-cover opacity-[0.62] transition-opacity duration-500'}"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
           <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
@@ -157,16 +164,36 @@
             <div class="mt-2 max-w-md"><ProgressBar value={pct} /></div>
           </div>
 
+          <button
+            type="button"
+            on:click={() =>
+              field &&
+              openLightbox({
+                src: field.cover.src,
+                alt: field.cover.alt[$locale],
+                caption: field.cover.caption[$locale],
+                credit: field.cover.credit,
+                creditUrl: field.cover.creditUrl
+              })}
+            aria-label="{field.cover.alt[$locale]}, {$t('cover_enlarge')}"
+            title={coverContain ? $t('cover_diagram') : $t('cover_enlarge')}
+            class="mono absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1.5 text-[11px] text-white backdrop-blur transition-opacity hover:bg-black/75"
+          >
+            ⤢ {$t('cover_enlarge')}
+          </button>
         </div>
       </header>
 
-      <!-- Crédito da capa fora do hero: em 390px ele cobria título e progresso. -->
-      <p class="mt-1.5 px-1 text-[11px] leading-snug text-stone-600 dark:text-stone-300">
-        {#if field.cover.creditUrl}
+      <!-- Legenda/crédito da capa fora do hero: em 390px cobria título e progresso. -->
+      <p class="mt-1.5 px-1 text-[12px] leading-relaxed text-stone-600 dark:text-stone-300">
+        {field.cover.caption[$locale]}
+        <span class="opacity-80">
+          · {#if field.cover.creditUrl}
           <a href={field.cover.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2 hover:text-stone-900 dark:hover:text-white">{field.cover.credit}</a>
         {:else}
           {field.cover.credit}
         {/if}
+        </span>
       </p>
 
       <!-- ESCADA DESTE CAMPO: a ordem antes dos cartões. Vem depois de →

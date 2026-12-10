@@ -10,6 +10,7 @@
   import { getBlock, resourceCounts } from '$lib/curriculum';
   import { blockField, isBlockOpen, unlockDependencies } from '$lib/fields';
   import { unlockAll } from '$lib/unlock';
+  import { coverFit } from '$lib/media';
 
   export let bid: string;
   /** Posição 0-based dentro da matéria. */
@@ -27,6 +28,8 @@
   $: blockDone = blockFull || blockPartial;
   $: isOpen = $unlockAll || blockDone || isBlockOpen($progress, counts, bid);
   $: isNow = isOpen && !blockDone && bid === firstTodo;
+  // B3 na miniatura: diagrama entra inteiro em moldura neutra; foto recorta.
+  $: coverContain = block?.cover ? coverFit(block.cover) === 'contain' : false;
   $: pos = blockField(bid);
   $: prevId = pos && pos.blockIdx > 0 ? pos.field.blockIds[pos.blockIdx - 1] : null;
   $: depTitle =
@@ -50,17 +53,19 @@
             ? 'border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass hover:border-stone-400 dark:hover:border-stone-600 hover:-translate-y-1 hover:shadow-xl'
             : 'border-stone-200 dark:border-stone-800 opacity-80 hover:opacity-100'}"
   >
-    <div class="relative h-28 overflow-hidden bg-stone-200 dark:bg-stone-800">
+    <div class="relative h-28 overflow-hidden {coverContain ? 'bg-stone-100/80 dark:bg-stone-900/70 p-2' : 'bg-stone-200 dark:bg-stone-800'}">
       {#if block.cover?.src}
         <img
           src={block.cover.src}
           alt=""
           draggable="false"
           loading="lazy"
-          class="h-full w-full object-cover pointer-events-none transition-all duration-300 {isOpen ? 'group-hover:scale-105' : 'grayscale group-hover:grayscale-0 group-hover:scale-105'}"
+          class="h-full w-full pointer-events-none transition-all duration-300 {coverContain ? 'object-contain' : `object-cover ${isOpen ? 'group-hover:scale-105' : 'grayscale group-hover:grayscale-0 group-hover:scale-105'}`}"
         />
       {/if}
-      <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent pointer-events-none"></div>
+      {#if !coverContain}
+        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent pointer-events-none"></div>
+      {/if}
       <span class="absolute left-3 top-3 min-w-9 h-9 px-2 rounded-xl grid place-items-center font-bold text-sm {blockDone
         ? 'bg-stone-50 text-stone-950'
         : isNow
@@ -78,7 +83,7 @@
           <span class="w-12 h-12 rounded-full bg-stone-50 text-stone-950 grid place-items-center font-bold text-lg">▶</span>
         </span>
       {/if}
-      <span class="mono absolute left-3 bottom-2.5 text-[10px] uppercase tracking-[0.15em] text-stone-100 tabular-nums">
+      <span class="mono absolute left-3 bottom-2.5 rounded-full px-2 py-0.5 text-[10px] uppercase tracking-[0.15em] tabular-nums {coverContain ? 'bg-stone-50/85 text-stone-700 ring-1 ring-stone-900/10 dark:bg-stone-950/60 dark:text-stone-200 dark:ring-white/10' : 'text-stone-100'}">
         {$locale === 'pt' ? 'Bloco' : 'Block'} {index + 1}/{total}{isNow ? ` · ${$t('continue_here')}` : ''}
       </span>
     </div>

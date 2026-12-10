@@ -55,7 +55,7 @@
   });
 </script>
 
-<div class="overflow-hidden rounded-2xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800">
+<div class="min-w-0 max-w-full overflow-hidden rounded-2xl bg-stone-900 text-stone-100 ring-1 ring-stone-900/10 dark:bg-black dark:border dark:border-stone-800">
   <div class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-1.5">
     <span class="mono text-[10px] uppercase tracking-[0.16em] text-stone-300">{label}</span>
     <button

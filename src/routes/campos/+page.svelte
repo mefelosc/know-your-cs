@@ -23,6 +23,7 @@
   import { activeSegment } from '$lib/chain';
   import { LEVELS } from '$lib/curriculum';
   import { onDestroy, onMount, tick } from 'svelte';
+  import { coverFit } from '$lib/media';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
@@ -45,9 +46,30 @@
   let part: number | null = null;
   $: partsPresent = partsInBlocks(FIELDS);
   $: partFields = part === null ? null : new Set(FIELDS.filter((f) => f.part === part).map((f) => f.id));
+  // Contagem viva por Parte (C2): campos e blocos concluídos de cada faixa 0–6.
+  $: partStats = partsPresent.map((p) => {
+    const fields = FIELDS.filter((f) => f.part === p);
+    let done = 0;
+    let total = 0;
+    for (const f of fields) {
+      const bd = breakdowns.get(f.id) ?? { full: 0, partial: 0, done: 0, total: 0 };
+      done += bd.done;
+      total += bd.total;
+    }
+    return {
+      p,
+      fields: fields.length,
+      fieldsDone: fields.filter((f) => isFieldDone($progress, counts, f.id)).length,
+      done,
+      total,
+      pct: total ? Math.round((done / total) * 100) : 0
+    };
+  });
+  $: selectedPartStat = part === null ? null : partStats.find((s) => s.p === part) ?? null;
   $: partChips = partsPresent.map((p) => {
     const full = partLabel(p, $locale);
-    return { p, full, name: full.split('· ')[1] ?? '' };
+    const stat = partStats.find((s) => s.p === p);
+    return { p, full, name: full.split('· ')[1] ?? '', stat };
   });
   $: filteredIds = new Set(
     filterFieldsByStatus(FIELDS, filter, $progress, counts, $unlockAll)
@@ -182,6 +204,12 @@
   }
 
   onMount(() => {
+    // Deep-link da home (Mapa das 7 Partes): /campos#part-N já abre filtrado.
+    const m = /^#part-(\d)$/.exec(window.location.hash);
+    if (m) {
+      const p = Number(m[1]);
+      if (partsPresent.includes(p)) part = p;
+    }
     syncChain();
     // Nasce posicionada no campo atual ("sua vez"); recalcula no resize e
     // quando a fonte/capa muda a largura do cartão.
@@ -194,7 +222,10 @@
     };
   });
 
-  $: if (browser && railFields && $locale && filter) tick().then(centerCurrent);
+  $: if (browser && railFields && $locale && filter) {
+    part;
+    tick().then(centerCurrent);
+  }
 
   // Vitrine cabe na viewport como o campo: marca o html para o rodapé compacto.
   $: if (typeof document !== 'undefined') document.documentElement.classList.add('kyc-campos');
@@ -361,15 +392,29 @@
         {#each partChips as chip (chip.p)}
           <button
             type="button"
+            id="part-{chip.p}"
             aria-pressed={part === chip.p}
             title={chip.full}
             on:click={() => (part = chip.p)}
             class="mono rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition-colors {part === chip.p
               ? 'border-stone-900 bg-stone-900 text-stone-50 dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
               : 'border-stone-300 text-stone-700 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300'}"
-          >P{chip.p} <span class="hidden sm:inline opacity-70">{chip.name}</span></button>
+          >P{chip.p}<span class="hidden sm:inline opacity-70"> {chip.name}</span>{#if chip.stat} <span class="opacity-70">· {chip.stat.fieldsDone}/{chip.stat.fields} · {chip.stat.pct}%</span>{/if}</button>
         {/each}
       </div>
+      {#if selectedPartStat}
+        <div class="mt-2 px-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="mono text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400 tabular-nums">
+              {partLabel(selectedPartStat.p, $locale)} · {selectedPartStat.fieldsDone}/{selectedPartStat.fields} {$t('parts_map_fields')} · {selectedPartStat.done}/{selectedPartStat.total} {$t('topics')}
+            </p>
+            <p class="mono shrink-0 text-[10px] tabular-nums text-amber-700 dark:text-amber-200">{selectedPartStat.pct}%</p>
+          </div>
+          <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
+            <div class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: {selectedPartStat.pct}%"></div>
+          </div>
+        </div>
+      {/if}
       <p class="mono mt-1 px-1 text-[10px] leading-snug text-stone-500 dark:text-stone-400">{$t('v3_part_note')}</p>
     {/if}
     {#if levelSegs.length === 0}
@@ -425,6 +470,16 @@
         {@const isNext = !done && nextField?.id === s.id}
         {@const pct = bd.total ? Math.round((bd.done / bd.total) * 100) : 0}
         {@const cover = fieldCover(s.id)}
+        {@const coverContain = coverFit({ src: cover }) === 'contain'}
+        {@const statusLabel = full
+          ? $t('mastered_label')
+          : done
+            ? $t('done_label')
+            : !open
+              ? $t('locked')
+              : bd.done > 0
+                ? $t('field_status_progress')
+                : $t('field_status_open')}
         {@const meta = s[$locale]}
         {@const chain = chainInfo.get(s.id)}
         {@const deps = unlockDependencies(s.id)}
@@ -446,18 +501,21 @@
             ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
             : 'opacity-75'}"
         >
-          <div class="relative h-24 overflow-hidden bg-stone-200 dark:bg-stone-800">
+          <div class="relative aspect-[16/9] max-h-40 overflow-hidden {coverContain ? 'bg-stone-100/80 dark:bg-stone-900/70 p-2' : 'bg-stone-200 dark:bg-stone-800'}">
             {#if cover}
               <img
                 src={cover}
                 alt=""
                 loading="lazy"
-                class="h-full w-full object-cover {open
-                  ? 'transition-transform duration-300 group-hover:scale-105'
-                  : 'grayscale'}"
+                class="h-full w-full {coverContain ? 'object-contain' : `object-cover ${open ? 'transition-transform duration-300 group-hover:scale-105' : 'grayscale'}`}"
               />
             {/if}
-            <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-transparent"></div>
+            {#if !coverContain}
+              <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-transparent"></div>
+            {/if}
+            <span class="mono absolute right-2.5 top-2 rounded-full bg-stone-950/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-50 backdrop-blur-sm">
+              {full ? '✓ ' : done ? '' : !open ? '🔒 ' : ''}{statusLabel}
+            </span>
             <span class="absolute left-2.5 top-2 w-9 h-9 rounded-xl grid place-items-center font-bold text-sm {full || partial
               ? 'bg-stone-50 text-stone-950'
               : open
@@ -483,9 +541,9 @@
           <div class="p-4">
             <p class="font-bold text-[15px] leading-snug line-clamp-1">{meta.name}</p>
             {#if chain}
-              <p class="mono mt-1 text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">{chain.after}</p>
+              <p class="mono mt-1 truncate text-[10px] leading-relaxed text-stone-500 dark:text-stone-400" title={chain.after}>{chain.after}</p>
               {#if chain.opens}
-                <p class="mono text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">{chain.opens}</p>
+                <p class="mono truncate text-[10px] leading-relaxed text-stone-500 dark:text-stone-400" title={chain.opens}>{chain.opens}</p>
               {/if}
             {/if}
             {#if !open}

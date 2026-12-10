@@ -174,7 +174,8 @@ def main() -> None:
                     n_videos += 1
                 if tid in covers:
                     c = covers[tid]
-                    assert c.get("src", "").startswith("https://"), f"cover sem src em {tid}"
+                    src = c.get("src", "")
+                    assert src.startswith("https://") or src.startswith("/covers/"), f"cover sem src em {tid}"
                     block["cover"] = {
                         "src": c["src"],
                         "alt": c["alt"][lang],
@@ -182,6 +183,8 @@ def main() -> None:
                         "credit": c.get("credit", ""),
                         "creditUrl": c.get("creditUrl", ""),
                     }
+                    if c.get("fit") in ("cover", "contain"):
+                        block["cover"]["fit"] = c["fit"]
                     n_covers += 1
                 if tid in articles:
                     block["content"] = articles[tid]

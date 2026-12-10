@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+// @ts-expect-error ambiente de teste Node (vitest); o projeto não tem @types/node
+import { existsSync } from 'node:fs';
 import pt from '../../data/curriculum.pt.json';
 import en from '../../data/curriculum.en.json';
 import artsPt from '../../data/articles.pt.json';
@@ -1764,7 +1766,12 @@ describe('curriculum integrity', () => {
       expect(types.filter((t) => t === 'heading').length).toBeGreaterThanOrEqual(3);
       expect(block.quiz.length).toBeGreaterThanOrEqual(6);
       expect(block.videos.length).toBeGreaterThanOrEqual(2);
-      expect(block.cover?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
+      expect(block.cover?.src).toMatch(
+        /^\/covers\/(fields|blocks)\/[a-z0-9-]+\.webp$|^https:\/\/(upload|thumb)\.wikimedia\.org\//
+      );
+      if (block.cover?.src.startsWith('/covers/')) {
+        expect(existsSync(`static${block.cover.src}`), 'capa local ausente em static/').toBe(true);
+      }
     }
   });
 
@@ -1809,7 +1816,16 @@ describe('curriculum integrity', () => {
           }
         }
         if (t.cover) {
-          expect(t.cover.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
+          expect(t.cover.src).toMatch(
+            /^\/covers\/(fields|blocks)\/[a-z0-9-]+\.webp$|^https:\/\/(upload|thumb)\.wikimedia\.org\//
+          );
+          if (t.cover.src.startsWith('/covers/')) {
+            expect(existsSync(`static${t.cover.src}`), `${t.id}: capa local ausente em static/`).toBe(true);
+          } else {
+            expect(t.cover.creditUrl, `${t.id}: capa do Commons sem creditUrl`).toMatch(
+              /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/
+            );
+          }
           expect(t.cover.alt.length).toBeGreaterThan(5);
         }
       }

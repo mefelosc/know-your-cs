@@ -81,6 +81,10 @@
     noOutput: tt(locale, 'v3_rebuild_no_output'),
     tests: tt(locale, 'v3_rebuild_tests'),
     noTests: tt(locale, 'v3_rebuild_no_tests'),
+    pendingRun:
+      locale === 'pt'
+        ? `Clique em ▶ Executar e testar para rodar os ${tests.length} testes automáticos.`
+        : `Click ▶ Run & test to execute the ${tests.length} automated checks.`,
     pass: tt(locale, 'v3_rebuild_pass'),
     fail: tt(locale, 'v3_rebuild_fail'),
     manual: tt(locale, 'v3_rebuild_manual'),
@@ -162,6 +166,11 @@
       running = false;
     }
   }
+
+  /** Antes da 1ª execução: contador e nomes pendentes vêm de `tests` (não de `run`). */
+  $: pendingTests = !run && tests.length > 0 ? tests : [];
+  $: testPassed = rowsForTests.filter((r) => r.status === 'pass').length;
+  $: testTotal = run ? rowsForTests.length : tests.length;
 
   /** Rótulos e cores prontos por linha: o template não chama função que lê estado. */
   $: rowsForTests = (run?.tests ?? []).map((test) => ({
@@ -329,9 +338,16 @@
   <div class="mt-4">
     <div class="flex items-baseline justify-between gap-2">
       <p class="mono text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">{labels.tests}</p>
-      <span class="mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400">{rowsForTests.filter((r) => r.status === 'pass').length}/{rowsForTests.length}</span>
+      <span class="mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400">{testPassed}/{testTotal}</span>
     </div>
-    {#if rowsForTests.length === 0}
+    {#if rowsForTests.length === 0 && pendingTests.length > 0}
+      <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{labels.pendingRun}</p>
+      <ul class="mono mt-1.5 space-y-0.5 text-[11px] leading-snug text-stone-500 dark:text-stone-400">
+        {#each pendingTests as t, index (index)}
+          <li class="truncate">· {t.name}</li>
+        {/each}
+      </ul>
+    {:else if rowsForTests.length === 0}
       <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{labels.noTests}</p>
     {:else}
       <ul class="mt-1.5 space-y-1.5">

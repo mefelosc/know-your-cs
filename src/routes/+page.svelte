@@ -2,7 +2,8 @@
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { resourceCounts, getBlock } from '$lib/curriculum';
-  import { FIELDS, fieldOrder, fieldLabel, isBlockOpen, blockField } from '$lib/fields';
+  import { FIELDS, fieldOrder, fieldLabel, isBlockOpen, blockField, isFieldDone } from '$lib/fields';
+  import { partLabel } from '$lib/layers';
   import { browser } from '$app/environment';
   import { onDestroy, tick } from 'svelte';
   import Typewriter from '$lib/components/Typewriter.svelte';
@@ -23,15 +24,46 @@
   $: nextOpen = nextId ? isBlockOpen($progress, counts, nextId) : false;
   $: startHref = nextId && nextOpen ? `/bloco/${nextId}` : '/campos';
   $: nextMeta = nextField && nextPos
-    ? `${fieldLabel(nextField, $locale).title} · ${nextPos.blockIdx + 1}/${nextField.blockIds.length}`
+    ? `${partLabel(nextField.part, $locale)} · ${$locale === 'pt' ? 'Campo' : 'Field'} ${fieldLabel(nextField, $locale).num} — ${fieldLabel(nextField, $locale).title} · ${nextPos.blockIdx + 1}/${nextField.blockIds.length}`
     : '';
+
+  // Mapa das 7 Partes (C2): progresso vivo por Parte — blocos e campos concluídos.
+  $: partStats = [0, 1, 2, 3, 4, 5, 6].map((p) => {
+    const fields = FIELDS.filter((f) => f.part === p);
+    const ids = fields.flatMap((f) => f.blockIds);
+    const done = ids.filter((bid) => isBlockDone($progress, bid, counts[bid] ?? 0)).length;
+    const fieldsDone = fields.filter((f) => isFieldDone($progress, counts, f.id)).length;
+    return {
+      p,
+      name: partLabel(p, $locale).split('· ')[1] ?? '',
+      fields: fields.length,
+      fieldsDone,
+      total: ids.length,
+      done,
+      pct: ids.length ? Math.round((done / ids.length) * 100) : 0
+    };
+  });
   $: words =
     $locale === 'pt'
       ? ['fluência.', 'maestria.', 'autonomia.', 'certeza.', 'clareza.']
       : ['fluency.', 'mastery.', 'autonomy.', 'certainty.', 'clarity.'];
 
-  // Vitrine: capa do primeiro bloco como cartaz + laço contínuo dos 32 campos.
-  $: heroCover = getBlock($locale, 'historia-da-computacao')?.block.cover?.src;
+  // Vitrine (B3): cartaz editorial `/covers/blocks/home-hero.webp` (gerado na
+  // etapa seguinte); enquanto ele não existe, `on:error` cai para a capa de
+  // `por-que-computar` (e, se essa falhar, esconde o <img> — hero limpo em pedra).
+  let heroFailed = false;
+  $: fallbackCover =
+    getBlock($locale, 'por-que-computar')?.block.cover?.src ??
+    getBlock($locale, 'historia-da-computacao')?.block.cover?.src;
+  $: heroCover = heroFailed ? fallbackCover : '/covers/blocks/home-hero.webp';
+
+  function onHeroError(e: Event) {
+    if (!heroFailed) {
+      heroFailed = true;
+      return;
+    }
+    (e.currentTarget as HTMLImageElement).style.display = 'none';
+  }
 
   async function openStartModal() {
     showStartModal = true;
@@ -82,10 +114,16 @@
   <header class="pt-6 sm:pt-10">
     <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[420px] sm:min-h-[480px] flex">
       {#if heroCover}
-        <img src={heroCover} alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover opacity-[0.62]" />
+        <img
+          src={heroCover}
+          alt=""
+          aria-hidden="true"
+          on:error={onHeroError}
+          class="absolute inset-0 h-full w-full object-cover opacity-[0.62] transition-opacity duration-500"
+        />
       {/if}
-      <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/45 to-stone-950/55"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/70 to-stone-950/25"></div>
 
       <div class="relative mt-auto w-full p-6 sm:p-10">
         <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}</p>
@@ -122,6 +160,12 @@
             {FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')} · {doneCount}/{allIds.length}
           </span>
         </div>
+        {#if doneCount > 0 && nextField}
+          <!-- Onde o aluno está: Parte + Campo do próximo passo (C2). -->
+          <p class="mono mt-3 text-[11px] uppercase tracking-[0.15em] text-amber-200/90 tabular-nums">
+            {partLabel(nextField.part, $locale)} · {$locale === 'pt' ? 'Campo' : 'Field'} {fieldLabel(nextField, $locale).num} — {fieldLabel(nextField, $locale).title}
+          </p>
+        {/if}
       </div>
     </div>
   </header>
@@ -153,6 +197,36 @@
         </div>
       </div>
       <p class="mt-2 text-[11px] leading-relaxed text-stone-600 dark:text-stone-400">{$t('parallel_note')}</p>
+    </div>
+  </section>
+
+  <!-- MAPA DAS 7 PARTES (C2): clique → /campos já filtrado na Parte (hash #part-N). -->
+  <section class="mt-8" aria-label={$t('parts_map_title')}>
+    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
+      <h2 class="font-bold text-lg sm:text-xl">{$t('parts_map_title')}</h2>
+      <p class="mono text-[11px] text-stone-600 dark:text-stone-400">0 → 6</p>
+    </div>
+    <p class="px-1 mt-1 text-[13px] text-stone-600 dark:text-stone-400">{$t('parts_map_hint')}</p>
+    <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+      {#each partStats as s (s.p)}
+        <a
+          href="/campos#part-{s.p}"
+          aria-label={`${partLabel(s.p, $locale)} · ${s.done}/${s.total} ${$t('topics')} · ${s.fieldsDone}/${s.fields} ${$t('parts_map_fields')}`}
+          class="group min-w-0 rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md {s.p === 6 ? 'col-span-2 sm:col-span-1' : ''}"
+        >
+          <p class="mono flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.16em]">
+            <span class="font-bold text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Parte' : 'Part'} {s.p}</span>
+            <span class="tabular-nums text-stone-500 dark:text-stone-400">{s.pct}%</span>
+          </p>
+          <p class="mt-1.5 min-h-[2.1rem] text-[12.5px] font-semibold leading-tight line-clamp-2">{s.name}</p>
+          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
+            <div class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: {s.pct}%"></div>
+          </div>
+          <p class="mono mt-2 text-[10px] leading-snug text-stone-600 dark:text-stone-400 tabular-nums">
+            {s.done}/{s.total} {$t('topics')} · {s.fieldsDone}/{s.fields} {$t('parts_map_fields')}
+          </p>
+        </a>
+      {/each}
     </div>
   </section>
 

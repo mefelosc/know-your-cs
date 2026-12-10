@@ -474,7 +474,26 @@ const dict = {
   math_jit_status_locked: {
     pt: 'trancada: feche o degrau anterior de Matemática',
     en: 'locked: close the previous Mathematics step'
-  }
+  },
+  /* --- B3/C1/C2: capas, cards de recurso e mapa das Partes --- */
+  res_video: { pt: 'Aula em vídeo', en: 'Video lesson' },
+  res_docs: { pt: 'Documentação', en: 'Documentation' },
+  res_article: { pt: 'Artigo', en: 'Article' },
+  res_encyclopedia: { pt: 'Enciclopédia', en: 'Encyclopedia' },
+  res_paper: { pt: 'Paper', en: 'Paper' },
+  res_site: { pt: 'Site', en: 'Website' },
+  res_book_ref: { pt: 'Livro de referência', en: 'Reference book' },
+  res_source: { pt: 'Fonte', en: 'Source' },
+  field_status_progress: { pt: 'Em andamento', en: 'In progress' },
+  field_status_open: { pt: 'Disponível', en: 'Available' },
+  parts_map_title: { pt: 'Mapa das 7 Partes', en: 'Map of the 7 Parts' },
+  parts_map_hint: {
+    pt: 'Parte 0 → 6, do alicerce à fronteira. Toque numa parte para filtrar os campos dela.',
+    en: 'Part 0 → 6, from bedrock to the frontier. Tap a part to filter its fields.'
+  },
+  parts_map_fields: { pt: 'campos', en: 'fields' },
+  cover_enlarge: { pt: 'ampliar', en: 'enlarge' },
+  cover_diagram: { pt: 'Diagrama — exibido inteiro, sem corte', en: 'Diagram — shown whole, uncropped' }
 } as const;
 
 export type DictKey = keyof typeof dict;

@@ -109,7 +109,7 @@
       {#each steps as step (step)}
         <span
           class="h-1.5 flex-1 rounded-full {step === meta.layer
-            ? 'bg-stone-900 dark:bg-stone-100'
+            ? 'bg-amber-500 dark:bg-amber-400'
             : step < meta.layer
               ? 'bg-stone-400 dark:bg-stone-600'
               : 'bg-stone-200 dark:bg-stone-800'}"
