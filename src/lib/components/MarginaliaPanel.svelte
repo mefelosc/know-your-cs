@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
-   * MARGEM VIVA (Spec 2) — painel sincronizado com o `BlockScrollyStage`.
+   * MARGEM VIVA (Spec 2) — painel dos 3 blocos-modelo no verbete clássico.
    *
-   * `section="notes"` (aba Estudar): tradução direta + 3 notas §1/§2/§3 que
-   * se acendem com o passo ativo e, ao clicar, mandam o palco rolar até o
-   * passo (`selectMarker`). `section="mandate"` (aba Praticar): o mandato
-   * duplo Teorema + Código — pilar formal e experimento mínimo, com os
-   * dois checkboxes persistidos em `kyc-marginalia-v1`. Sem margem para
-   * o bloco, o componente não renderiza nada.
+   * `section="notes"`: tradução direta + 3 notas §1/§2/§3 que se acendem
+   * com a nota ativa e, ao clicar, mandam a página rolar até a etapa
+   * (`selectMarker`, tratado por quem monta). `section="mandate"`: o
+   * mandato duplo Teorema + Código — pilar formal e experimento mínimo,
+   * com os dois checkboxes persistidos em `kyc-marginalia-v1`. Sem margem
+   * para o bloco, o componente não renderiza nada.
    */
   import { createEventDispatcher } from 'svelte';
   import type { Locale } from '$lib/i18n';
@@ -278,10 +278,13 @@
   }
   @media (min-width: 900px) {
     .mandate-grid {
-      grid-template-columns: 1fr 1fr;
+      /* minmax(0, …): sem isto, o <pre> do experimento (min-content enorme)
+         estica o track dele e espreme o pilar formal. */
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
   }
   .pillar {
+    min-width: 0;
     border-radius: 16px;
     padding: 20px;
     background: var(--f-surface, #ffffff);

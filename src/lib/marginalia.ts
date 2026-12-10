@@ -2,8 +2,8 @@
  * MARGEM VIVA — Piloto de simplificação radical (Spec 2).
  *
  * Conteúdo bilíngue dos 3 blocos-modelo: tradução direta sem jargão,
- * 3 notas sincronizadas com os passos do `BlockScrollyStage`, um pilar
- * formal (o teorema mínimo) e um experimento prático de ~45–60 min no PC.
+ * 3 notas ligadas às etapas do verbete, um pilar formal (o teorema
+ * mínimo) e um experimento prático de ~45–60 min no PC.
  *
  * Persistência: `kyc-marginalia-v1` (entra no backup). As funções de
  * estado são puras e testadas; a store só faz a leitura/gravação.
@@ -20,7 +20,7 @@ export type MarginaliaMarker = '§1' | '§2' | '§3';
 export interface MarginaliaNote {
   marker: MarginaliaMarker;
   kind: MarginaliaKind;
-  /** Índice do passo no `BlockScrollyStage` (0 = abertura, 1..6 = etapas). */
+  /** Etapa do verbete à qual a nota se liga (0 = abertura, 1..6 = etapas). */
   stepIndex: number;
   title: string;
   body: string;

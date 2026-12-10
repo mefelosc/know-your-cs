@@ -26,6 +26,19 @@ não prisão (o cadeado é só o de dependências abaixo).
 - Tema claro/escuro via classe (`.dark` + `@custom-variant` em `src/app.css`), com script
   anti-flash em `src/app.html`. Visual minimalista monocromático; verde/vermelho SÓ no
   feedback de quiz (acerto/erro).
+- **Desenho editorial restaurado (2026-12-10, pedido do dono)**: a base visual é a
+  anterior aos pilotos Gemini (`a4a9ff3`/`85b1a00`) — pedra quente, serifada
+  Newsreader nas manchetes, verbete contínuo com abas [Estudar | Quiz]. Desses
+  pilotos ficam as camadas de conteúdo/funcional, reestilizadas nessa paleta:
+  backup JSON (`backup.ts`), Margem Viva (`marginalia.ts` + `MarginaliaPanel`,
+  sincronizada com as etapas do verbete), lentes + Mapa Vivo como view
+  secundária de `/campos` (`mapLenses.ts` + `LiveFieldMap`), modos do `AiLab`,
+  "Rodar no seu PC" do `RebuildHost` e o som tátil (`scrolly.ts`, só alimenta
+  o Mapa Vivo). Os tokens `--f-*` desses componentes são mapeados para a
+  paleta anterior no fim de `src/app.css` (compatibilidade, não um segundo
+  design system). **Sem** scrollytelling obrigatório na home (`ScrollyHome`)
+  nem palco canvas no bloco (`BlockScrollyStage`) — removidos; o texto das
+  Partes e os 3 blocos-modelo vivem na home restaurada.
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
 ## Regras de conclusão (sem cadeado — não reintroduzir sem pedir)
