@@ -10,8 +10,6 @@ import {
   blockField,
   fieldScore,
   isFieldDone,
-  isFieldOpen,
-  isBlockOpen,
   unlockDependencies,
   fieldOrder,
   fieldLabel,
@@ -128,25 +126,6 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     expect(isFieldDone(one, counts, 'aprender-a-aprender')).toBe(false);
   });
 
-  it('paralelismo real: aprendizagem e matemática abrem com progresso vazio', () => {
-    expect(isFieldOpen(blank, counts, 'aprender-a-aprender')).toBe(true);
-    expect(isFieldOpen(blank, counts, 'c1')).toBe(true);
-    expect(isFieldOpen(blank, counts, 'contar-e-calcular')).toBe(false);
-    expect(isFieldOpen(blank, counts, 'bancada')).toBe(false);
-  });
-
-  it('a rampa anda em cadeia: contar espera aprender, lógica espera contar', () => {
-    const aprender = doneState(getField('aprender-a-aprender')!.blockIds);
-    expect(isFieldOpen(aprender, counts, 'contar-e-calcular')).toBe(true);
-    expect(isFieldOpen(aprender, counts, 'logica-e-informacao')).toBe(false);
-    const contar = doneState([
-      ...getField('aprender-a-aprender')!.blockIds,
-      ...getField('contar-e-calcular')!.blockIds
-    ]);
-    expect(isFieldOpen(contar, counts, 'logica-e-informacao')).toBe(true);
-    expect(isFieldOpen(contar, counts, 'mapa-do-predio')).toBe(false);
-  });
-
   it('bancada cobre os onze blocos da bancada real, do terminal ao mini-shell', () => {
     const ids = [
       'terminal-e-shell', 'tty-e-historia-do-terminal', 'path-e-ambiente',
@@ -156,17 +135,6 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     ];
     expect(getField('bancada')!.blockIds).toEqual(ids);
     expect(blockField('mini-shell-em-c')?.field.id).toBe('bancada');
-  });
-
-  it('C vem antes de Python: a bancada abre o Campo 10, não a rampa', () => {
-    const aprender = doneState(getField('aprender-a-aprender')!.blockIds);
-    expect(isFieldOpen(aprender, counts, 'c2')).toBe(false);
-    expect(isFieldOpen(doneState(getField('c1')!.blockIds), counts, 'c2')).toBe(false);
-    // bancada 100% abre Python (o campo anterior na cadeia é a bancada, não c-e-unix)
-    const bancada = doneState(getField('bancada')!.blockIds);
-    expect(isFieldOpen(bancada, counts, 'c2')).toBe(true);
-    // e a bancada só abre com C e Unix fechado.
-    expect(isFieldOpen(bancada, counts, 'c-e-unix')).toBe(false);
   });
 
   it('a escada de unlockAfter é a escada real (B0 da v3)', () => {
@@ -205,52 +173,6 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       c15: ['c16', 'computacao-quantica', 'c13']
     };
     for (const f of FIELDS) expect(f.unlockAfter, f.id).toEqual(ladder[f.id]);
-  });
-
-  it('o DAG destrava em paralelo: SO abre Redes/Bancos/Embarcados; IA não espera a nuvem', () => {
-    expect(isFieldOpen(blank, counts, 'c13')).toBe(false);
-    expect(isFieldOpen(blank, counts, 'c15')).toBe(false);
-    expect(isFieldOpen(blank, counts, 'controle-versao')).toBe(false);
-    // fechar Algoritmos (c3) abre SO e Teoria, mas não Compiladores (precisa dos dois)
-    const c3done = doneState(getField('c3')!.blockIds);
-    expect(isFieldOpen(c3done, counts, 'c5')).toBe(true);
-    expect(isFieldOpen(c3done, counts, 'c10')).toBe(true);
-    expect(isFieldOpen(c3done, counts, 'c8')).toBe(false);
-    expect(isFieldOpen(c3done, counts, 'c13')).toBe(false);
-    // fechar o SO abre Bancos e Embarcados na hora; Redes ainda espera o Git
-    const c5done = doneState([...getField('c3')!.blockIds, ...getField('c5')!.blockIds]);
-    expect(isFieldOpen(c5done, counts, 'c7')).toBe(true);
-    expect(isFieldOpen(c5done, counts, 'embarcados-iot')).toBe(true);
-    expect(isFieldOpen(c5done, counts, 'c6')).toBe(false);
-    expect(isFieldOpen(c5done, counts, 'mobile')).toBe(false);
-    // Git + SO abrem Redes; Bancada abre Git e Python em paralelo
-    const gitdone = doneState(getField('controle-versao')!.blockIds);
-    expect(isFieldOpen(gitdone, counts, 'c6')).toBe(false);
-    const soGit = doneState([
-      ...getField('c3')!.blockIds, ...getField('c5')!.blockIds, ...getField('controle-versao')!.blockIds
-    ]);
-    expect(isFieldOpen(soGit, counts, 'c6')).toBe(true);
-    const bancadaDone = doneState(getField('bancada')!.blockIds);
-    expect(isFieldOpen(bancadaDone, counts, 'controle-versao')).toBe(true);
-    expect(isFieldOpen(bancadaDone, counts, 'c2')).toBe(true);
-    // Distribuídos convergem SO + Bancos + Web; Cloud espera Distribuídos e Engenharia
-    const c11done = doneState(getField('c11')!.blockIds);
-    expect(isFieldOpen(c11done, counts, 'c16')).toBe(false);
-    // Mobile abre com Web + SO, sem GPU nem nuvem
-    const webSo = doneState([
-      ...getField('c3')!.blockIds, ...getField('c5')!.blockIds, ...getField('c14')!.blockIds
-    ]);
-    expect(isFieldOpen(webSo, counts, 'mobile')).toBe(true);
-    // o Fechamento espera Cloud, Quântica e IA — fechar só a Cloud não basta
-    const c16 = doneState(getField('c16')!.blockIds);
-    for (const id of ['c15', 'mobile', 'c13', 'embarcados-iot']) {
-      expect(isFieldOpen(c16, counts, id), id).toBe(false);
-    }
-    // IA abre com Algoritmos + Segurança, sem depender de Cloud/Distribuídos
-    const iaPortas = doneState([...getField('c3')!.blockIds, ...getField('c12')!.blockIds]);
-    expect(isFieldOpen(iaPortas, counts, 'c13')).toBe(true);
-    // A escada não destrava por vizinhança linear: c1 não abre programação.
-    expect(isFieldOpen(doneState(getField('c1')!.blockIds), counts, 'c2')).toBe(false);
   });
 
   it('Parte 6 ganha embarcados, mobile e quântica antes do Fechamento renumerado', () => {
@@ -322,17 +244,11 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     }
   });
 
-  it('cadeado entre aulas: aula abre com 100% da anterior', () => {
-    const f0 = getField('aprender-a-aprender')!;
-    const [first, second, third] = f0.blockIds;
-    expect(isBlockOpen(blank, counts, first)).toBe(true);
-    expect(isBlockOpen(blank, counts, second)).toBe(false);
-    const one = doneState([first]);
-    expect(isBlockOpen(one, counts, second)).toBe(true);
-    expect(isBlockOpen(one, counts, third)).toBe(false);
-    // aula da fase trancada segue trancada mesmo com anterior feita
-    expect(isBlockOpen(one, counts, getField('c2')!.blockIds[0])).toBe(false);
-    expect(isBlockOpen(blank, counts, 'nope')).toBe(false);
+  it('sem cadeados (2026-12-10): qualquer bloco é localizável; a ordem continua sendo a trilha', () => {
+    expect(blockField('nope')).toBeNull();
+    const ids = fieldOrder();
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const f of FIELDS) expect(ids, f.id).toContain(f.blockIds[0]);
   });
 
   it('blockField localiza a aula', () => {
@@ -373,8 +289,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     expect(blockNeighbors('nope')).toMatchObject({ prevId: null, nextId: null, index: -1 });
   });
 
-  it('unknown field is closed with zero score', () => {
-    expect(isFieldOpen(blank, counts, 'nope')).toBe(false);
+  it('unknown field has zero score', () => {
     expect(fieldScore(blank, counts, 'nope')).toEqual({ done: 0, total: 0 });
   });
 

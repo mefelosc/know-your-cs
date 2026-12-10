@@ -7,14 +7,12 @@
    * - bloco de `c1`: "Onde você usa esta matemática" (quem o chama).
    *
    * A lista sai de `mathTrackLinks` (puro, testado em `mathjit.test.ts`): o
-   * status usa a régua da porta e o link só aparece quando o bloco está aberto,
-   * para o cartão não prometer porta que a escada ainda não abriu.
+   * status usa a régua da conclusão e todo item é link (sem cadeado).
    */
   import { tt } from '$lib/i18n';
   import type { Locale } from '$lib/i18n';
   import { getOrderedBlocks, resourceCounts } from '$lib/curriculum';
   import { progress } from '$lib/progress';
-  import { unlockAll } from '$lib/unlock';
   import { hasMathTrack, mathTrackLinks } from '$lib/mathjit';
   import type { MathLink } from '$lib/mathjit';
 
@@ -23,15 +21,14 @@
 
   $: counts = resourceCounts(locale);
   $: catalog = getOrderedBlocks(locale).map((entry) => entry.block);
-  $: links = mathTrackLinks(blockId, catalog, counts, $progress, $unlockAll);
+  $: links = mathTrackLinks(blockId, catalog, counts, $progress);
   $: show = hasMathTrack(links);
 
   /** Rótulo do estado, já traduzido (o template não chama função). */
   function statusText(link: MathLink): string {
     if (link.mark === '✓') return tt(locale, 'math_jit_status_full');
     if (link.mark === '◐') return tt(locale, 'math_jit_status_partial');
-    if (link.open) return tt(locale, 'math_jit_status_open');
-    return tt(locale, 'math_jit_status_locked');
+    return tt(locale, 'math_jit_status_open');
   }
 
   $: usesStatus = Object.fromEntries(links.uses.map((link) => [link.id, statusText(link)]));
@@ -56,22 +53,13 @@
     {#if links.uses.length}
       <div class="mt-3 flex flex-wrap items-center gap-1.5">
         {#each links.uses as link (link.id)}
-          {#if link.open}
-            <a
-              href={`/bloco/${link.id}`}
-              title={usesStatus[link.id]}
-              class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
-            >
-              <span aria-hidden="true">{link.mark}</span> {link.title}
-            </a>
-          {:else}
-            <span
-              class="max-w-full rounded-full ring-1 ring-stone-200 dark:ring-stone-800 px-3 py-1.5 text-xs font-semibold leading-snug break-words text-stone-600 dark:text-stone-400"
-              title={usesStatus[link.id]}
-            >
-              <span aria-hidden="true">🔒</span> {link.title}
-            </span>
-          {/if}
+          <a
+            href={`/bloco/${link.id}`}
+            title={usesStatus[link.id]}
+            class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
+          >
+            <span aria-hidden="true">{link.mark}</span> {link.title}
+          </a>
         {/each}
         <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
           {links.usesDone}/{links.uses.length} {tt(locale, 'math_jit_progress')}
@@ -82,22 +70,13 @@
     {#if links.usedBy.length}
       <div class="mt-3 flex flex-wrap items-center gap-1.5">
         {#each links.usedBy as link (link.id)}
-          {#if link.open}
-            <a
-              href={`/bloco/${link.id}`}
-              title={usedByStatus[link.id]}
-              class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
-            >
-              <span aria-hidden="true">{link.mark}</span> {link.title}
-            </a>
-          {:else}
-            <span
-              class="max-w-full rounded-full ring-1 ring-stone-200 dark:ring-stone-800 px-3 py-1.5 text-xs font-semibold leading-snug break-words text-stone-600 dark:text-stone-400"
-              title={usedByStatus[link.id]}
-            >
-              <span aria-hidden="true">🔒</span> {link.title}
-            </span>
-          {/if}
+          <a
+            href={`/bloco/${link.id}`}
+            title={usedByStatus[link.id]}
+            class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
+          >
+            <span aria-hidden="true">{link.mark}</span> {link.title}
+          </a>
         {/each}
         <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
           {links.usedByDone}/{links.usedBy.length} {tt(locale, 'math_jit_progress')}

@@ -3,7 +3,6 @@ import { browser } from '$app/environment';
 import { resetGamification } from './gamification';
 import { resetReview } from './review';
 import { resetCelebratedFields } from './celebration';
-import { resetReviewUnlock } from './unlock';
 import { resetTourSeen } from './tour';
 import { migrateBlockKeys, migrateResourceKeys } from './aliases';
 import type { ProgressState } from './types';
@@ -111,10 +110,9 @@ export function resetProgress() {
   progress.set(empty);
   resetGamification();
   resetReview();
-  // Reset de verdade: celebrações de fim de campo e o destrave temporário
-  // também somem, senão o "recomeçar do zero" mentiria.
+  // Reset de verdade: as celebrações de fim de campo também somem, senão o
+  // "recomeçar do zero" mentiria.
   resetCelebratedFields();
-  resetReviewUnlock();
   // Recomeço do zero também merece o tour de primeira visita de novo
   // (quem já viu pode reabrir a qualquer hora pelo botão "Tour").
   resetTourSeen();
@@ -148,8 +146,8 @@ export function isBlockFull(p: ProgressState, blockId: string, resourceCount: nu
 }
 
 /**
- * Bloco concluído = pleno OU parcial. A porta (isBlockOpen/isFieldOpen) usa
- * esta função, então o parcial destrava o próximo — marcado como parcial.
+ * Bloco concluído = pleno OU parcial (o parcial conta como concluído,
+ * marcado como parcial — sem cadeado de acesso desde 2026-12-10).
  */
 export function isBlockDone(p: ProgressState, blockId: string, resourceCount: number): boolean {
   return isBlockFull(p, blockId, resourceCount) || isBlockPartial(p, blockId, resourceCount);

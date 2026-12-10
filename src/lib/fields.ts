@@ -1241,39 +1241,3 @@ export function blockField(blockId: string): BlockPosition | null {
   return { field: FIELDS[fieldIdx], fieldIdx, blockIdx: FIELDS[fieldIdx].blockIds.indexOf(blockId) };
 }
 
-/**
- * Aula aberta = fase aberta E (primeira da fase OU anterior 100% concluída).
- * Cadeado entre aulas (decisão 2026-09-06, noite).
- */
-export function isBlockOpen(
-  p: ProgressState,
-  resourceCounts: Record<string, number>,
-  blockId: string
-): boolean {
-  const pos = blockField(blockId);
-  if (!pos) return false;
-  if (!isFieldOpen(p, resourceCounts, pos.field.id)) return false;
-  if (pos.blockIdx === 0) return true;
-  const prev = pos.field.blockIds[pos.blockIdx - 1];
-  return isBlockDone(p, prev, resourceCounts[prev] ?? 0);
-}
-
-/**
- * Fase aberta = todas as dependências de `unlockAfter` 100% concluídas.
- * `[]` abre desde o início (Matemática corre em paralelo com a rampa).
- * Campo sem `unlockAfter` mantém o fallback linear (primeiro da lista ou
- * anterior 100% concluído).
- */
-export function isFieldOpen(
-  p: ProgressState,
-  resourceCounts: Record<string, number>,
-  fieldId: string
-): boolean {
-  const idx = FIELDS.findIndex((s) => s.id === fieldId);
-  if (idx < 0) return false;
-  const field = FIELDS[idx];
-  if (field.unlockAfter !== undefined) {
-    return field.unlockAfter.every((depId) => isFieldDone(p, resourceCounts, depId));
-  }
-  return idx === 0 || isFieldDone(p, resourceCounts, FIELDS[idx - 1].id);
-}

@@ -16,7 +16,6 @@ import {
 } from '$lib/progress';
 import { migrateProgress, triesOf } from '$lib/progress';
 import { celebratedFields } from '$lib/celebration';
-import { reviewUnlock } from '$lib/unlock';
 import type { ProgressState } from '$lib/types';
 
 const blank: ProgressState = { quizBest: {}, selfCheck: {}, viewed: {} };
@@ -96,14 +95,12 @@ describe('block completion (no locks: order is suggestion)', () => {
     expect(isBlockFull(state, 'b', 2)).toBe(false);
   });
 
-  it('resetProgress limpa progresso, celebrações e destrave de revisão', () => {
+  it('resetProgress limpa progresso e celebrações', () => {
     progress.set(stateWith('a', 2));
     celebratedFields.set(['c0']);
-    reviewUnlock.set(true);
     resetProgress();
     expect(get(progress)).toEqual({ quizBest: {}, selfCheck: {}, viewed: {} });
     expect(get(celebratedFields)).toEqual([]);
-    expect(get(reviewUnlock)).toBe(false);
   });
 
   it('migra o progresso do bloco renomeado na v3 (anatomia -> da-tecla)', () => {

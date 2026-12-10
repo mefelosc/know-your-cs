@@ -47,7 +47,6 @@ const dict = {
   trilhas_title: { pt: 'Trilhas do campo', en: 'Field tracks' },
   trilha_label: { pt: 'Trilha', en: 'Track' },
   chain_current: { pt: 'Trilha atual', en: 'Current track' },
-  level_current: { pt: 'Nível atual', en: 'Current level' },
   fact_track: { pt: 'Trilha', en: 'Track' },
   continue_cta: { pt: 'Continue', en: 'Continue' },
   continue_here: { pt: 'sua vez', en: 'your turn' },
@@ -122,19 +121,6 @@ const dict = {
     en: 'Each block asks for seen resources + 100% for full mastery; after three attempts, 80% unlocks it as partial.'
   },
   circuit_kicker: { pt: 'Jornada · do alicerce à fluência', en: 'Journey · from bedrock to fluency' },
-  brief_kicker: { pt: 'uma breve história', en: 'a brief history' },
-  brief_p1: {
-    pt: 'Há 5 mil anos, o ábaco transformava contas em movimento de contas. No século XIX, Babbage desenhou uma máquina que nunca foi construída, e Ada Lovelace escreveu para ela o primeiro algoritmo da história.',
-    en: 'Five thousand years ago, the abacus turned counting into moving beads. In the 19th century, Babbage designed a machine that was never built, and Ada Lovelace wrote the first algorithm in history for it.'
-  },
-  brief_p2: {
-    pt: 'Em 1936, Alan Turing descreveu, no papel, o que toda máquina pode e não pode calcular. Dez anos depois, o ENIAC ocupava uma sala inteira; vinte anos depois, o transistor cabia na ponta do dedo. Dali ao PC, à web e ao celular, o padrão se repetiu: a máquina encolhe, o software engole o mundo.',
-    en: 'In 1936, Alan Turing described, on paper, what every machine can and cannot compute. Ten years later, ENIAC filled an entire room; twenty years after that, the transistor fit on a fingertip. From there to the PC, the web and the phone, the pattern repeated: machines shrink, software eats the world.'
-  },
-  brief_p3: {
-    pt: 'Hoje, máquinas aprendem com dados, e esta jornada percorre esse arco inteiro, do alicerce à fluência.',
-    en: 'Today, machines learn from data, and this journey walks that whole arc, from bedrock to fluency.'
-  },
   circuit_title_a: { pt: 'A Ciência da Computação inteira,', en: 'All of computer science,' },
   circuit_title_b: { pt: 'numa jornada até a', en: 'on one journey to' },
   circuit_lede: {
@@ -145,28 +131,8 @@ const dict = {
     pt: 'Conclua cada bloco para desbloquear o próximo. 100% é domínio pleno; 80% após três tentativas é avanço parcial.',
     en: 'Complete each block to unlock the next. 100% is full mastery; 80% after three attempts is partial progress.'
   },
-  locked: { pt: 'bloqueado', en: 'locked' },
-  unlock_hint: {
-    pt: 'Conclua os campos anteriores para desbloquear',
-    en: 'Complete the previous fields to unlock'
-  },
-  gate_locked: { pt: 'bloqueado', en: 'locked' },
-  gate_unlock_after: { pt: 'Desbloqueia com', en: 'Unlocks with' },
-  gate_body_a: {
-    pt: 'Conclua 100% de',
-    en: 'Complete 100% of'
-  },
-  gate_body_b: {
-    pt: 'para abrir este campo. Cada bloco pede recursos vistos + domínio pleno ou parcial.',
-    en: 'to unlock this field. Each block asks for seen resources + full or partial mastery.'
-  },
   back_chapters: { pt: '← Todos os campos', en: '← All fields' },
-  lesson_gate_b: {
-    pt: 'para abrir este bloco. Cada bloco pede recursos vistos + domínio pleno ou parcial.',
-    en: 'to unlock this block. Each block asks for seen resources + full or partial mastery.'
-  },
   block_not_found: { pt: 'Bloco inexistente', en: 'Block not found' },
-  block_locked: { pt: 'Bloco trancado', en: 'Block locked' },
   next_block: { pt: 'Próximo bloco', en: 'Next block' },
   prev_block: { pt: 'Bloco anterior', en: 'Previous block' },
   review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },
@@ -184,19 +150,6 @@ const dict = {
     pt: 'Campo 0 — Aprender a aprender e Campo 3 — Matemática correm em paralelo desde o início.',
     en: 'Field 0 — Learning how to learn and Field 3 — Mathematics run in parallel from the start.'
   },
-  ladder_title: { pt: 'A escada, em três degraus', en: 'The ladder, in three steps' },
-  ladder_note_intro: {
-    pt: 'Campo 0 — Aprender a aprender e Campo 3 — Matemática abrem juntos; a matemática corre em paralelo desde o dia 1.',
-    en: 'Field 0 — Learning how to learn and Field 3 — Mathematics open together; mathematics runs in parallel from day one.'
-  },
-  ladder_note_core: {
-    pt: 'Cada campo só abre com o anterior 100% concluído: um degrau sustenta o próximo.',
-    en: 'Each field opens only at 100% of the previous one: one step holds up the next.'
-  },
-  ladder_note_avancado: {
-    pt: 'Ao fechar Segurança, todas as eletivas abrem juntas: escolha pela curiosidade.',
-    en: 'Once Security closes, every elective opens together: pick by curiosity.'
-  },
   ladder_field_title: { pt: 'Escada deste campo', en: 'This field’s ladder' },
   ladder_before: { pt: 'Vem depois de', en: 'Comes after' },
   ladder_tracks: { pt: 'Trilhas deste campo, em ordem', en: 'Tracks in this field, in order' },
@@ -208,13 +161,9 @@ const dict = {
     en: 'No field depends directly on this one.'
   },
   ladder_all_fields: { pt: 'Ver todos', en: 'See all' },
-  chain_after: { pt: 'Após', en: 'After' },
-  chain_opens: { pt: 'Abre', en: 'Opens' },
   chain_parallel: { pt: 'Paralelo desde o início', en: 'Parallel from day one' },
   filter_label: { pt: 'Filtrar campos', en: 'Filter fields' },
   filter_all: { pt: 'Todos', en: 'All' },
-  filter_open: { pt: 'Disponíveis agora', en: 'Open now' },
-  filter_done: { pt: 'Concluídos', en: 'Done' },
   filter_empty: { pt: 'Nenhum campo neste filtro ainda.', en: 'No field in this filter yet.' },
   filter_clear: { pt: 'Ver todos os campos', en: 'Show all fields' },
   base_needed: { pt: 'Base necessária', en: 'Required base' },
@@ -225,8 +174,6 @@ const dict = {
   continue_where: { pt: 'Continuar de onde parou', en: 'Pick up where you left off' },
   see_plan: { pt: 'Ver plano', en: 'See plan' },
   journey_complete: { pt: 'Jornada concluída', en: 'Journey complete' },
-  first_lesson: { pt: 'Começar pela primeira lição →', en: 'Start with the first lesson →' },
-  unlock_with: { pt: 'Abre com', en: 'Unlocks after' },
   reading_time: { pt: 'min de leitura', en: 'min read' },
   elapsed_time: { pt: 'Tempo decorrido', en: 'Elapsed time' },
   toc_sections: { pt: 'seções', en: 'sections' },
@@ -303,14 +250,6 @@ const dict = {
   },
   tour_start_c0: { pt: 'Começar no Campo 0 →', en: 'Start at Field 0 →' },
   tour_explore: { pt: 'Explorar o mapa', en: 'Explore the map' },
-  dev_unlock_label: {
-    pt: 'Modo Dev: liberar todos os campos e aulas',
-    en: 'Dev mode: unlock every field and lesson'
-  },
-  dev_unlock_hint: {
-    pt: 'Visível só em desenvolvimento ou com ?dev=1. Desligue com ?dev=0.',
-    en: 'Visible only in development or with ?dev=1. Turn it off with ?dev=0.'
-  },
   /* --- Metodologia v3 (Fase A-2): chips, promissórias, camadas, reconstrução e IA --- */
   v3_chip_kind: { pt: 'Tipo de bloco', en: 'Block kind' },
   v3_era: { pt: 'Era', en: 'Era' },
@@ -444,10 +383,6 @@ const dict = {
   v3_part_filter: { pt: 'Parte', en: 'Part' },
   v3_part_all: { pt: 'Todas as partes', en: 'All parts' },
   v3_part_empty: { pt: 'Nenhum campo nesta parte.', en: 'No field in this part.' },
-  v3_part_note: {
-    pt: 'Parte é a divisão narrativa da Jornada (0–6); o campo é a unidade de estudo.',
-    en: 'A part is the Journey’s narrative division (0–6); the field is the study unit.'
-  },
   v3_show_legacy_prompt: { pt: 'Ver a pergunta original', en: 'See the original question' },
   math_jit_kicker: {
     pt: 'Trilho paralelo · chamada no momento do uso',
@@ -471,10 +406,6 @@ const dict = {
   math_jit_status_full: { pt: 'concluída (100%)', en: 'done (100%)' },
   math_jit_status_partial: { pt: 'concluída como parcial (◐)', en: 'done as partial (◐)' },
   math_jit_status_open: { pt: 'aberta, ainda não concluída', en: 'open, not done yet' },
-  math_jit_status_locked: {
-    pt: 'trancada: feche o degrau anterior de Matemática',
-    en: 'locked: close the previous Mathematics step'
-  },
   /* --- B3/C1/C2: capas, cards de recurso e mapa das Partes --- */
   res_video: { pt: 'Aula em vídeo', en: 'Video lesson' },
   res_docs: { pt: 'Documentação', en: 'Documentation' },
@@ -495,26 +426,14 @@ const dict = {
   cover_enlarge: { pt: 'ampliar', en: 'enlarge' },
   cover_diagram: { pt: 'Diagrama — exibido inteiro, sem corte', en: 'Diagram — shown whole, uncropped' },
   /* --- Shell enxuto (Spec A): menu ⚙, som tátil e backup --- */
-  menu_settings: { pt: 'Configurações', en: 'Settings' },
-  menu_theme_light: { pt: 'Claro', en: 'Light' },
-  menu_theme_dark: { pt: 'Escuro', en: 'Dark' },
   menu_sound: { pt: 'Som tátil', en: 'Tactile sound' },
   menu_sound_on: { pt: 'Ligado', en: 'On' },
   menu_sound_off: { pt: 'Desligado', en: 'Off' },
   menu_export: { pt: 'Exportar progresso (JSON)', en: 'Export progress (JSON)' },
   menu_import: { pt: 'Importar progresso (JSON)', en: 'Import progress (JSON)' },
-  menu_tour: { pt: 'Tour rápido', en: 'Quick tour' },
-  menu_reset: { pt: 'Zerar progresso', en: 'Reset progress' },
-  menu_reset_confirm: { pt: 'Apagar tudo e recomeçar do zero?', en: 'Wipe everything and start over?' },
-  menu_reset_armed: { pt: 'Toque de novo para confirmar', en: 'Tap again to confirm' },
   backup_exported: { pt: 'Backup exportado.', en: 'Backup exported.' },
   backup_imported: { pt: 'Backup importado. Recarregando…', en: 'Backup imported. Reloading…' },
   backup_failed: { pt: 'Não deu para concluir o backup.', en: 'Could not complete the backup.' },
-  header_progress_title: { pt: 'Seu progresso', en: 'Your progress' },
-  header_level: { pt: 'Nível', en: 'Level' },
-  header_xp: { pt: 'XP', en: 'XP' },
-  header_streak: { pt: 'Sequência', en: 'Streak' },
-  header_done_of: { pt: 'blocos concluídos', en: 'blocks done' }
 } as const;
 
 export type DictKey = keyof typeof dict;

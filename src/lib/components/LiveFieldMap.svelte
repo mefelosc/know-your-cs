@@ -7,13 +7,11 @@
   import {
     FIELDS,
     fieldLabel,
-    isFieldOpen,
     isFieldDone,
     unlockDependencies,
     type FieldMeta
   } from '$lib/fields';
   import { filterFieldsByStatus, type FieldFilter } from '$lib/ladder';
-  import { unlockAll } from '$lib/unlock';
   import { setupHiDPICanvas, createSound, clamp, easeInOut, soundEnabled as soundEnabledFlag } from '$lib/scrolly';
   import {
     MATH_FIELD_ID,
@@ -44,7 +42,6 @@
     done: tt($locale, 'done_label'),
     open: tt($locale, 'field_status_open'),
     progressWord: tt($locale, 'field_status_progress'),
-    locked: tt($locale, 'locked'),
     mapLabel: $locale === 'pt' ? 'Mapa vivo dos 32 campos' : 'Live map of the 32 fields',
     mathTitle: $locale === 'pt' ? 'Matemática Just-in-Time (via Campo 3)' : 'Just-in-Time Mathematics (via Field 3)',
     mathLegend:
@@ -63,7 +60,6 @@
     total: number;
     full: number;
     isDone: boolean;
-    isOpen: boolean;
     visible: boolean;
     num: string;
     title: string;
@@ -76,7 +72,7 @@
 
   $: counts = resourceCounts($locale);
   $: visibleIds = new Set(
-    filterFieldsByStatus(FIELDS, statusFilter, $progress, counts, $unlockAll).map((f) => f.id)
+    filterFieldsByStatus(FIELDS, statusFilter, $progress, counts).map((f) => f.id)
   );
   $: nodes = ((): MapNode[] => {
     const perPart = new Map<number, number>();
@@ -85,7 +81,6 @@
       perPart.set(field.part, idx + 1);
       const bd = fieldBreakdown($progress, counts, field.blockIds);
       const isDone = isFieldDone($progress, counts, field.id);
-      const isOpen = $unlockAll || isFieldOpen($progress, counts, field.id);
       const lbl = fieldLabel(field, $locale);
       return {
         field,
@@ -96,7 +91,6 @@
         total: bd.total,
         full: bd.full,
         isDone,
-        isOpen,
         visible: visibleIds.has(field.id),
         num: lbl.num,
         title: lbl.title
@@ -123,9 +117,7 @@
       ? selected.full === selected.total && selected.total > 0
         ? tt($locale, 'mastered_label')
         : L.done
-      : !selected.isOpen
-        ? L.locked
-        : selected.done > 0
+      : selected.done > 0
           ? L.progressWord
           : L.open;
   $: selectedPct = selected && selected.total > 0 ? Math.round((selected.done / selected.total) * 100) : 0;
@@ -292,10 +284,7 @@
         ? lensStroke
         : node.isDone
           ? palette.accent
-          : node.isOpen
-            ? palette.ink
-            : palette.muted;
-    if (!node.isOpen && !node.isDone) c.setLineDash([6, 4]);
+          : palette.ink;
     rr(c, x, y, NODE_W, NODE_H, 12);
     c.fillStyle = palette.surface;
     c.shadowColor = 'rgba(17, 19, 24, 0.12)';
@@ -310,7 +299,7 @@
     c.setLineDash([]);
 
     // selo de status
-    const badge = node.isDone ? '✓' : !node.isOpen ? '🔒' : node.done > 0 ? '◐' : '';
+    const badge = node.isDone ? '✓' : node.done > 0 ? '◐' : '';
     c.font = '600 11px "IBM Plex Mono", ui-monospace, monospace';
     c.textBaseline = 'middle';
     if (badge) {
@@ -735,11 +724,6 @@
         </div>
 
         <a href={`/campo/${selectedField.id}`} class="f-btn f-btn-primary w-full mt-6">{L.openField}</a>
-        {#if !selected.isOpen && !selected.isDone}
-          <p class="mt-3 text-[12px] leading-relaxed" style="color: var(--f-muted);">
-            🔒 {tt($locale, 'gate_body_a')} {selectedDeps.map((d) => d[$locale].name).join(' · ') || '—'} {tt($locale, 'gate_body_b')}
-          </p>
-        {/if}
       </div>
     </aside>
   {/if}

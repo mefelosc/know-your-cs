@@ -2,7 +2,7 @@
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { resourceCounts, getBlock } from '$lib/curriculum';
-  import { FIELDS, fieldOrder, fieldLabel, isBlockOpen, blockField, isFieldDone } from '$lib/fields';
+  import { FIELDS, fieldOrder, fieldLabel, blockField, isFieldDone } from '$lib/fields';
   import { partLabel } from '$lib/layers';
   import { browser } from '$app/environment';
   import { onDestroy, tick } from 'svelte';
@@ -22,8 +22,7 @@
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: nextPos = nextId ? blockField(nextId) : null;
   $: nextField = nextPos?.field;
-  $: nextOpen = nextId ? isBlockOpen($progress, counts, nextId) : false;
-  $: startHref = nextId && nextOpen ? `/bloco/${nextId}` : '/campos';
+  $: startHref = nextId ? `/bloco/${nextId}` : '/campos';
   $: nextMeta = nextField && nextPos
     ? `${partLabel(nextField.part, $locale)} · ${$locale === 'pt' ? 'Campo' : 'Field'} ${fieldLabel(nextField, $locale).num} — ${fieldLabel(nextField, $locale).title} · ${nextPos.blockIdx + 1}/${nextField.blockIds.length}`
     : '';
@@ -172,7 +171,7 @@
         </h1>
         <p class="mt-3 text-sm sm:text-base opacity-80 leading-relaxed max-w-2xl">{$t('circuit_lede')}</p>
         <div class="mt-5 flex flex-wrap items-center gap-3">
-          {#if nextId && nextBlock && nextOpen}
+          {#if nextId && nextBlock}
             <a
               href={startHref}
               class="rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
@@ -237,7 +236,7 @@
               {$locale === 'pt' ? 'Revisar agora' : 'Review now'} →
             </a>
           {/if}
-          {#if nextId && nextBlock && nextOpen}
+          {#if nextId && nextBlock}
             <a href={startHref} class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 transition-opacity">
               {$t('continue_cta')} →
             </a>

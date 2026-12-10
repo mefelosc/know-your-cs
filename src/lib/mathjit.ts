@@ -9,10 +9,10 @@
  *
  * Aqui só há pergunta e resposta: o cartão "Matemática usada aqui" e o seu
  * inverso "Onde você usa esta matemática" desenham o que estas funções dizem.
- * O status usa a MESMA régua da porta (`isBlockFull` / `isBlockPartial` /
- * `isBlockOpen`): parcial conta como feito, como manda a regra 2026-12-07.
+ * O status usa a régua da conclusão (`isBlockFull` / `isBlockPartial`):
+ * parcial conta como feito. Sem cadeado (2026-12-10): todo link é clicável;
+ * a marca só diz quanto já foi feito do outro lado.
  */
-import { isBlockOpen } from './fields';
 import { isBlockFull, isBlockPartial } from './progress';
 import type { ProgressState } from './types';
 
@@ -23,18 +23,16 @@ export interface MathLinkBlock {
   mathJustInTime?: string[];
 }
 
-/** Marca do estado, a mesma do trilho: ✓ pleno · ◐ parcial · ○ aberto · 🔒 trancado. */
-export type MathMark = '✓' | '◐' | '○' | '🔒';
+/** Marca do estado: ✓ pleno · ◐ parcial · ○ ainda não feito. */
+export type MathMark = '✓' | '◐' | '○';
 
 export interface MathLink {
   id: string;
   title: string;
   /** Símbolo exibido (o template não chama função). */
   mark: MathMark;
-  /** Concluído pela régua da porta (pleno ou parcial). */
+  /** Concluído pela régua da conclusão (pleno ou parcial). */
   done: boolean;
-  /** Pode ser aberto agora (link clicável), ou só quando `unlockAll`. */
-  open: boolean;
 }
 
 export interface MathTrackLinks {
@@ -50,24 +48,21 @@ export interface MathTrackLinks {
 
 const EMPTY: MathTrackLinks = { uses: [], usedBy: [], usesDone: 0, usedByDone: 0 };
 
-/** Marca e estado de um bloco, com a régua da porta. */
+/** Marca e estado de um bloco, com a régua da conclusão. */
 export function mathLinkOf(
   block: MathLinkBlock,
   counts: Record<string, number>,
-  progress: ProgressState,
-  unlockAll = false
+  progress: ProgressState
 ): MathLink {
   const total = counts[block.id] ?? 0;
   const full = isBlockFull(progress, block.id, total);
   const partial = !full && isBlockPartial(progress, block.id, total);
-  const open = unlockAll || isBlockOpen(progress, counts, block.id);
-  const mark: MathMark = full ? '✓' : partial ? '◐' : open ? '○' : '🔒';
+  const mark: MathMark = full ? '✓' : partial ? '◐' : '○';
   return {
     id: block.id,
     title: block.title ?? block.id,
     mark,
-    done: full || partial,
-    open
+    done: full || partial
   };
 }
 
@@ -82,8 +77,7 @@ export function mathTrackLinks(
   blockId: string,
   catalog: readonly MathLinkBlock[],
   counts: Record<string, number>,
-  progress: ProgressState,
-  unlockAll = false
+  progress: ProgressState
 ): MathTrackLinks {
   if (!blockId || !catalog.length) return EMPTY;
   const byId = new Map(catalog.map((block) => [block.id, block]));
@@ -96,14 +90,14 @@ export function mathTrackLinks(
     const alvo = byId.get(id);
     if (!alvo) continue;
     vistos.add(id);
-    uses.push(mathLinkOf(alvo, counts, progress, unlockAll));
+    uses.push(mathLinkOf(alvo, counts, progress));
   }
 
   const usedBy: MathLink[] = [];
   for (const outro of catalog) {
     if (outro.id === blockId) continue;
     if (!(outro.mathJustInTime ?? []).includes(blockId)) continue;
-    usedBy.push(mathLinkOf(outro, counts, progress, unlockAll));
+    usedBy.push(mathLinkOf(outro, counts, progress));
   }
 
   return {

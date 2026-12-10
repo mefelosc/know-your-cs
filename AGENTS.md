@@ -17,7 +17,7 @@ geração (Assembly/C/bancada/Python), Parte 3 a algoritmos e teoria,
 Parte 4 a sistemas, Parte 5 a engenharia/web/distribuídos/cloud e
 Parte 6 fecha o atlas (IA, GPU, gráficos, embarcados, mobile, quântico,
 fechamento). Ordem bottom-up, sem atalho: a sequência é sugestão forte,
-não prisão (o cadeado é só o de dependências abaixo).
+não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
 
 ## Stack e arquitetura
 
@@ -50,7 +50,7 @@ não prisão (o cadeado é só o de dependências abaixo).
   header); cabeçalho compacto (título serifado + próximo passo) → toolbar
   única (status em chips, Parte e Lente como `<select>`, Galeria/Mapa Vivo) →
   grade de cartões por nível (Intro/Core/Avançado) com selo “Sua vez” no
-  campo atual e dependência explícita nos bloqueados. Mapa Vivo segue como
+  campo atual e base sugerida explícita nos cartões. Mapa Vivo segue como
   view secundária; âncoras `id="part-N"` discretas mantêm o deep-link da home.
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
@@ -62,15 +62,13 @@ não prisão (o cadeado é só o de dependências abaixo).
   concluído marcado como **parcial** (◐; `isBlockPartial`, `passed_partial`);
   destrava o próximo, sem o carimbo de "dominado". Tentativas viajam em
   `kyc-progress-v2` como prop `tries` (runtime; formalizar em `types.ts` pós-handoff).
-- **Cadeado em dependências (Fase 0B, 2026-12-07; v3: 32 campos)**: campo abre com
-  100% dos campos listados em `unlockAfter` (`isFieldOpen`) e bloco abre com 100%
-  do anterior do campo (`isBlockOpen`, tudo em `src/lib/fields.ts` com tela de
-  bloqueio e volta). A cadeia campo-a-campo e a reorganização bottom-up da Fase 1
-  (toolchain/ELF para Arquitetura, `garbage-collection` para Linguagens,
-  `automatos` para Teoria) viraram história: a fonte viva da ordem é `FIELDS`
-  (32 campos, Partes 0–6) + `data/requires.json`, fiscalizada por
-  `tools/lint_requires.py --ladder` (P1–P8). Dentro do bloco, ritual sem bloqueio
-  (quiz libera após marcar vistos; parcial conta como concluído para a porta).
+- **Sem cadeado de acesso (2026-12-10, pedido do dono)**: qualquer campo e bloco
+  abre direto — `isFieldOpen`/`isBlockOpen` foram removidos junto com o
+  dev-unlock (`unlock.ts`/`ReviewUnlock`). A fonte viva da ordem continua
+  `FIELDS` (32 campos, Partes 0–6) + `data/requires.json`/`unlockAfter` como
+  **base sugerida** (mostrada em cartões e fichas, sem travar), fiscalizada por
+  `tools/lint_requires.py --ladder` (P1–P8). Dentro do bloco, o ritual segue:
+  quiz libera após marcar os vistos; parcial conta como concluído.
 - Ordem sugerida (nunca bloqueio): Partes 0 → 6; o campo `c1` (matemática) pode
   correr em paralelo desde o início. Nível `intro`/`core`/`avancado` é selo do
   campo em `LEVELS` (`src/lib/curriculum.ts`), não a ordem do atlas.
@@ -241,8 +239,7 @@ não prisão (o cadeado é só o de dependências abaixo).
 
 ## Anti-metas (não fazer)
 
-- Sem backend/auth por email agora; sem ranks; sem diagnóstico; cadeado SÓ em
-  dependências explícitas (`unlockAfter` + bloco anterior, regra 2026-12-07; parcial destrava);
+- Sem backend/auth por email agora; sem ranks; sem diagnóstico; sem cadeado de acesso (ordem é sugestão — conclusão marca domínio, não tranca passagem);
   cor só didática (âmbar no `why`, caixa O Problema e selo ◐ Parcial) + feedback de quiz;
   sem URL não verificada; sem editar campos gerados de `curriculum.*.json` à mão
   (fontes em `articles`/`quiz-v2`/`videos`/`covers`/`v3-meta`/`requires` +
@@ -288,7 +285,7 @@ não prisão (o cadeado é só o de dependências abaixo).
   + sidebar sticky (Ficha do Bloco: Campo, Bloco N/M, Recursos, Questões; Nesta página
   com scrollspy) + Aprofundar em cards (thumbnail, título, fonte, why, toggle visto,
   grid 2 col) + Auto-checagem 🪞 (3 botões, +5 XP, 1 clique) + CTA único [Fazer o Quiz →]
-  + Anterior/Próximo (próximo trancado: opacity + 🔒, sem link). "Como ler" só no 1º
+  + Anterior/Próximo (sempre navegáveis; sem cadeado). "Como ler" só no 1º
   bloco; demais viram `?` na manchete. Fim de campo → popup 1× (`celebrateOnce`).
 - Metodologia: hook antes de conteúdo; narrativa com conflito/fracasso; progressive
   disclosure (H3 puláveis pelo TOC); retrieval practice (🪞 + quiz do porquê);

@@ -5,9 +5,7 @@
   import { partLabel, partsInBlocks } from '$lib/layers';
   import {
     FIELDS,
-    isFieldOpen,
     isFieldDone,
-    isBlockOpen,
     fieldOrder,
     blockField,
     unlockDependencies
@@ -15,8 +13,6 @@
   import { filterFieldsByStatus, type FieldFilter } from '$lib/ladder';
   import { isHighlightedInLens, type MapLens } from '$lib/mapLenses';
   import LiveFieldMap from '$lib/components/LiveFieldMap.svelte';
-  import { unlockAll } from '$lib/unlock';
-  import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
   import { onDestroy, onMount } from 'svelte';
   import { coverFit } from '$lib/media';
 
@@ -24,7 +20,6 @@
   $: allIds = fieldOrder();
   $: doneAll = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: nextId = allIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
-  $: nextOpen = nextId ? ($unlockAll || isBlockOpen($progress, counts, nextId)) : false;
   $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: doneFields = FIELDS.filter((s) => isFieldDone($progress, counts, s.id)).length;
@@ -44,22 +39,20 @@
   $: partsPresent = partsInBlocks(FIELDS);
   $: partFields = part === null ? null : new Set(FIELDS.filter((f) => f.part === part).map((f) => f.id));
   $: filteredIds = new Set(
-    filterFieldsByStatus(FIELDS, filter, $progress, counts, $unlockAll)
+    filterFieldsByStatus(FIELDS, filter, $progress, counts)
       .map((s) => s.id)
       .filter((id) => partFields === null || partFields.has(id))
       .filter((id) => isHighlightedInLens(id, lens))
   );
   $: filterCounts = {
     all: FIELDS.length,
-    open: filterFieldsByStatus(FIELDS, 'open', $progress, counts, $unlockAll).length,
-    done: filterFieldsByStatus(FIELDS, 'done', $progress, counts, $unlockAll).length,
-    locked: filterFieldsByStatus(FIELDS, 'locked', $progress, counts, $unlockAll).length
+    started: filterFieldsByStatus(FIELDS, 'started', $progress, counts).length,
+    done: filterFieldsByStatus(FIELDS, 'done', $progress, counts).length
   };
   $: filters = [
     { id: 'all' as const, label: $t('filter_all'), n: filterCounts.all },
-    { id: 'open' as const, label: $t('filter_open'), n: filterCounts.open },
-    { id: 'done' as const, label: $t('filter_done'), n: filterCounts.done },
-    { id: 'locked' as const, label: $locale === 'pt' ? 'Bloqueados' : 'Locked', n: filterCounts.locked }
+    { id: 'started' as const, label: $locale === 'pt' ? 'Em andamento' : 'In progress', n: filterCounts.started },
+    { id: 'done' as const, label: $locale === 'pt' ? 'Concluídos' : 'Done', n: filterCounts.done }
   ];
   $: lensOptions = [
     { id: 'all' as MapLens, label: $locale === 'pt' ? 'Tudo' : 'All', n: FIELDS.length },
@@ -151,10 +144,9 @@
       </p>
       <h1 class="serif mt-1.5 text-4xl sm:text-5xl font-bold leading-[1.05]">{$locale === 'pt' ? 'Jornada' : 'Journey'}</h1>
       <p class="mt-2.5 max-w-xl text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">{$t('parallel_note')}</p>
-      <div class="mt-3"><ReviewUnlock /></div>
     </div>
     <div class="flex flex-wrap items-center gap-2 max-w-full">
-      {#if nextId && nextBlock && nextOpen}
+      {#if nextId && nextBlock}
         <a
           href={`/bloco/${nextId}`}
           class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 transition-opacity"
@@ -282,7 +274,6 @@
         <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {#each seg.fields as s (s.id)}
             {@const gi = FIELDS.indexOf(s)}
-            {@const open = $unlockAll || isFieldOpen($progress, counts, s.id)}
             {@const bd = breakdowns.get(s.id) ?? { full: 0, partial: 0, done: 0, total: 0 }}
             {@const done = bd.total > 0 && bd.done === bd.total}
             {@const full = bd.total > 0 && bd.full === bd.total}
@@ -295,29 +286,20 @@
               ? $t('mastered_label')
               : done
                 ? $t('done_label')
-                : !open
-                  ? $t('locked')
-                  : bd.done > 0
+                : bd.done > 0
                     ? $t('field_status_progress')
                     : $t('field_status_open')}
             {@const meta = s[$locale]}
             {@const deps = unlockDependencies(s.id)}
-            {@const depName = deps.length
-              ? deps.map((d) => d[$locale].name).join(' · ')
-              : gi > 0
-                ? FIELDS[gi - 1][$locale].name
-                : ''}
+            {@const depName = deps.map((d) => d[$locale].name).join(' · ')}
             <a
               href={`/campo/${s.id}`}
-              title={open ? meta.name : `${$t('locked')} · ${$t('unlock_with')} ${depName}`}
-              aria-label={open ? undefined : `${meta.name} — ${$t('locked')}. ${$t('unlock_with')} ${depName}`}
+              title={meta.name}
               class="group overflow-hidden rounded-2xl border bg-[#faf6ee] dark:bg-stone-900/40 glass transition-all duration-200 {full
                 ? 'border-stone-900 dark:border-stone-100'
                 : partial || done
                   ? 'border-amber-500/60'
-                  : 'border-stone-200 dark:border-stone-800'} {isNext ? 'ring-2 ring-amber-500/70' : ''} {open
-                ? 'hover:-translate-y-0.5 hover:shadow-lg'
-                : 'opacity-80'}"
+                  : 'border-stone-200 dark:border-stone-800'} {isNext ? 'ring-2 ring-amber-500/70' : ''} hover:-translate-y-0.5 hover:shadow-lg"
             >
               <div class="relative h-36 overflow-hidden {coverContain ? 'bg-stone-100/80 dark:bg-stone-900/70 p-2' : 'bg-stone-200 dark:bg-stone-800'}">
                 {#if cover}
@@ -325,21 +307,21 @@
                     src={cover}
                     alt=""
                     loading="lazy"
-                    class="h-full w-full {coverContain ? 'object-contain' : `object-cover ${open ? 'transition-transform duration-300 group-hover:scale-105' : 'grayscale'}`}"
+                    class="h-full w-full {coverContain ? 'object-contain' : 'object-cover transition-transform duration-300 group-hover:scale-105'}"
                   />
                 {/if}
                 {#if !coverContain}
                   <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-stone-950/10 to-transparent"></div>
                 {/if}
                 <span class="mono absolute right-2.5 top-2 rounded-full bg-stone-950/60 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-50 backdrop-blur-sm">
-                  {full ? '✓ ' : !open ? '🔒 ' : ''}{statusLabel}
+                  {full ? '✓ ' : ''}{statusLabel}
                 </span>
                 <span class="absolute left-2.5 top-2 grid h-9 w-9 place-items-center rounded-xl text-sm font-bold {full || partial
                   ? 'bg-stone-50 text-stone-950'
                   : 'border border-stone-50/30 bg-stone-950/70 text-stone-50'}">
-                  {full ? '✓' : partial ? '◐' : open || isNext ? `C${gi}` : '🔒'}
+                  {full ? '✓' : partial ? '◐' : `C${gi}`}
                 </span>
-                {#if isNext && open && !done}
+                {#if isNext && !done}
                   <span class="mono absolute bottom-2.5 left-2.5 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-950">
                     {$locale === 'pt' ? 'Sua vez' : 'Your turn'} →
                   </span>
@@ -348,8 +330,8 @@
               <div class="p-4">
                 <p class="text-[15px] font-bold leading-snug line-clamp-1">{meta.name}</p>
                 <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400 line-clamp-2">{meta.tagline}</p>
-                {#if !open}
-                  <p class="mt-2 text-[12px] font-semibold text-stone-600 dark:text-stone-300">🔒 {$t('unlock_with')} {depName}</p>
+                {#if depName}
+                  <p class="mt-2 text-[12px] font-medium text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Base sugerida:' : 'Suggested base:'} {depName}</p>
                 {/if}
                 <div class="mt-3 flex items-center gap-2.5">
                   <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">

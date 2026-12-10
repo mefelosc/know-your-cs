@@ -6,12 +6,10 @@
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockFull, isBlockPartial } from '$lib/progress';
   import { resourceCounts } from '$lib/curriculum';
-  import { isBlockOpen } from '$lib/fields';
-  import { unlockAll } from '$lib/unlock';
   import { buildSearchIndex, searchIndex, searchPaletteOpen } from '$lib/search';
   import { tourOpen } from '$lib/tour';
 
-  type Status = 'done' | 'partial' | 'open' | 'locked';
+  type Status = 'done' | 'partial' | 'open';
 
   let open = false;
   let query = '';
@@ -35,18 +33,14 @@
       ? 'done'
       : isBlockPartial($progress, item.id, n)
         ? 'partial'
-        : $unlockAll || isBlockOpen($progress, counts, item.id)
-          ? 'open'
-          : 'locked';
+        : 'open';
     const statusText =
       status === 'done'
         ? tt($locale, 'done_label')
         : status === 'partial'
           ? tt($locale, 'partial_label')
-          : status === 'locked'
-            ? tt($locale, 'locked')
-            : tt($locale, 'continue_here');
-    const statusIcon = status === 'done' ? '✓' : status === 'partial' ? '◐' : status === 'locked' ? '🔒' : '→';
+          : tt($locale, 'continue_here');
+    const statusIcon = status === 'done' ? '✓' : status === 'partial' ? '◐' : '→';
     return { ...item, status, statusText, statusIcon };
   });
   $: activeId = decorated[active] ? `search-opt-${decorated[active].id}` : undefined;

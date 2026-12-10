@@ -10,9 +10,8 @@
   import type { Locale } from '$lib/i18n';
   import { blockLedger, blackBoxPiso, ledgerTotals } from '$lib/blackboxes';
   import { getBlock, resourceCounts } from '$lib/curriculum';
-  import { fieldOrder, isBlockOpen } from '$lib/fields';
+  import { fieldOrder } from '$lib/fields';
   import { isBlockDone, progress } from '$lib/progress';
-  import { unlockAll } from '$lib/unlock';
 
   export let blockId: string = '';
   export let locale: Locale = 'pt';
@@ -21,7 +20,6 @@
 
   $: counts = resourceCounts(locale);
   $: doneIds = fieldOrder().filter((id) => isBlockDone($progress, id, counts[id] ?? 0));
-  $: openIds = new Set(fieldOrder().filter((id) => $unlockAll || isBlockOpen($progress, counts, id)));
   $: entries = blockLedger(blockId, doneIds);
   $: totals = ledgerTotals(doneIds);
   $: piso = blackBoxPiso();
@@ -61,7 +59,7 @@
             ? tt(locale, 'v3_ledger_status_planned')
             : tt(locale, 'v3_ledger_status_open'),
       exists: target !== undefined,
-      accessible: target !== undefined && openIds.has(targetId),
+      accessible: target !== undefined,
       targetTitle: target?.title ?? targetId
     };
   }

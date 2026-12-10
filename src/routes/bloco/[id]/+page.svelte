@@ -6,12 +6,11 @@
   import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS, payloadFor } from '$lib/curriculum';
   import { isYoutubeUrl, coverFit } from '$lib/media';
   import type { TopicBundle } from '$lib/types';
-  import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors, unlockDependencies, fieldOrder } from '$lib/fields';
+  import { FIELDS, blockField, isFieldDone, blockNeighbors, unlockDependencies, fieldOrder } from '$lib/fields';
   import type { FieldMeta } from '$lib/fields';
   import { trilhaOf } from '$lib/trilhas';
   import { blockChainLinks } from '$lib/ladder';
   import { level, visibleBlocks } from '$lib/depth';
-  import { unlockAll } from '$lib/unlock';
   import { orderForLearning, extractTocKind, readingMinutes } from '$lib/article';
   import { renderInline as rt } from '$lib/richtext';
   import { progress, recordBlockScore, recordQuizTry, recordSelfCheck, toggleViewed, viewedCount, isBlockDone, isBlockFull, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
@@ -47,7 +46,6 @@
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
-  import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
   import { openLightbox } from '$lib/lightbox';
   import { blockLedger, ledgerTotals } from '$lib/blackboxes';
   import { asOfStatus, kindLabel, layerLabel, layerName } from '$lib/layers';
@@ -230,9 +228,7 @@
       ? '✓'
       : isBlockPartial($progress, b.id, n)
         ? '◐'
-        : $unlockAll || isBlockOpen($progress, counts, b.id)
-          ? '○'
-          : '🔒';
+        : '○';
     return { id: b.id, title: b.title ?? b.id, mark };
   });
   $: nextEntries = nextLinks.map((b) => {
@@ -241,23 +237,18 @@
       ? '✓'
       : isBlockPartial($progress, b.id, n)
         ? '◐'
-        : $unlockAll || isBlockOpen($progress, counts, b.id)
-          ? '○'
-          : '🔒';
+        : '○';
     return { id: b.id, title: b.title ?? b.id, mark };
   });
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
   $: neighbors = block ? blockNeighbors(block.id) : { prevId: null, nextId: null, index: -1, total: 0 };
   $: prevEntry = neighbors.prevId ? getBlock($locale, neighbors.prevId) : undefined;
   $: nextEntry = neighbors.nextId ? getBlock($locale, neighbors.nextId) : undefined;
-  // Cadeado entre aulas: aula abre com 100% da anterior (capítulo aberto + anterior feita)
-  $: lessonOpen = block ? ($unlockAll || isBlockOpen($progress, counts, block.id)) : false;
-  $: nextOpen = nextEntry ? ($unlockAll || isBlockOpen($progress, counts, nextEntry.block.id)) : false;
   // Fase da aula atual + próxima fase (resumo do popup de conclusão)
   $: fieldPos = block ? blockField(block.id) : null;
   $: nextField = fieldPos && fieldPos.fieldIdx < FIELDS.length - 1 ? FIELDS[fieldPos.fieldIdx + 1] : null;
-  // Dependências reais do campo (unlockAfter) para a tela de bloqueio: quando o
-  // bloco é o primeiro do campo, o cadeado não é o campo vizinho linear.
+  // Base sugerida do campo (unlockAfter): quando o bloco é o primeiro do campo,
+  // a referência é o campo da base, não o vizinho linear.
   $: gateDeps = ((): FieldMeta[] => {
     if (!block) return [];
     const pos = blockField(block.id);
@@ -270,18 +261,6 @@
     dep,
     done: isFieldDone($progress, counts, dep.id)
   }));
-  $: gatePrev = ((): { href: string; title: string } | null => {
-    if (!block) return null;
-    const pos = blockField(block.id);
-    if (!pos) return { href: '/campos', title: 'campos' };
-    if (pos.blockIdx > 0) {
-      const pid = pos.field.blockIds[pos.blockIdx - 1];
-      return { href: `/bloco/${pid}`, title: getBlock($locale, pid)?.block.title ?? pid };
-    }
-    const dep = gateDeps[0];
-    if (dep) return { href: `/campo/${dep.id}`, title: dep[$locale].name };
-    return { href: '/campos', title: 'campos' };
-  })();
 
   // Barra de progresso de leitura + marcação do índice
   let scrollPct = 0;
@@ -379,7 +358,7 @@
         return state;
       });
       // fim de fase: última aula + fase 100% + ainda não celebrada → popup 1×
-      if (!$unlockAll) {
+      {
         const pos = blockField(block.id);
         if (pos && pos.blockIdx === pos.field.blockIds.length - 1 && isFieldDone(get(progress), counts, pos.field.id)) {
           const { list, fresh } = celebrateOnce(get(celebratedFields), pos.field.id);
@@ -447,44 +426,6 @@
     <a href="/" class="text-sm font-semibold underline underline-offset-4">← home</a>
   </div>
 {:else}
-  {#if block && !lessonOpen}
-    <div class="max-w-3xl mx-auto px-4 py-16 text-center">
-      <p class="text-4xl">🔒</p>
-      <h1 class="serif text-3xl mt-3">{block.title} {tt($locale, 'gate_locked')}</h1>
-      <p class="text-stone-600 dark:text-stone-400 mt-3">
-        {tt($locale, 'gate_body_a')}
-        {#if gatePrev}<strong>{gatePrev.title}</strong>{/if}
-        {tt($locale, 'lesson_gate_b')}
-      </p>
-      {#if gateDeps.length}
-        <div class="mt-4">
-          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{tt($locale, 'gate_unlock_after')}</p>
-          <p class="mt-2 flex flex-wrap gap-2 justify-center">
-            {#each gateDeps as dep}
-              <a
-                href="/campo/{dep.id}"
-                class="rounded-full border border-stone-300 dark:border-stone-700 text-xs font-semibold px-3 py-1.5 hover:border-stone-500 transition-colors"
-              >
-                ← {dep[$locale].name}
-              </a>
-            {/each}
-          </p>
-        </div>
-      {/if}
-      <p class="mt-6 flex flex-wrap gap-3 justify-center">
-        {#if gatePrev}
-          <a href={gatePrev.href} class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3 hover:opacity-90 transition-opacity">
-            ← {gatePrev.title}
-          </a>
-        {/if}
-        <a href="/campos" class="rounded-lg border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-3 hover:opacity-80">
-          {tt($locale, 'back_chapters')}
-        </a>
-      </p>
-      <!-- TEMPORÁRIO revisão: remover com unlock.ts -->
-      <p class="mt-4 flex justify-center"><ReviewUnlock /></p>
-    </div>
-  {:else}
   <article class="max-w-6xl 2xl:max-w-[1400px] mx-auto px-4 pt-10 {tab === 'quiz' ? 'pb-2' : 'pb-8'}">
     <!-- Progresso de leitura (só no estudo: mede o verbete, na prova não diz nada) -->
     {#if tab === 'learn'}
@@ -772,7 +713,7 @@
                     </a>
                     {#if baseEntries.length > 1}<span class="mono shrink-0 text-[10px] text-stone-500 dark:text-stone-400">+{baseEntries.length - 1}</span>{/if}
                   {:else if fpos && fpos.blockIdx === 0 && gateChips.length}
-                    <a href={`/campo/${gateChips[0].dep.id}`} title={gateChips[0].dep[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{gateChips[0].done ? '✓' : '🔒'} {gateChips[0].dep[$locale].name}</a>
+                    <a href={`/campo/${gateChips[0].dep.id}`} title={gateChips[0].dep[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{gateChips[0].done ? '✓' : '○'} {gateChips[0].dep[$locale].name}</a>
                   {:else}
                     <span class="text-stone-500 dark:text-stone-400">—</span>
                   {/if}
@@ -830,7 +771,7 @@
                           title={chip.dep[$locale].name}
                           class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
                         >
-                          {chip.done ? '✓' : '🔒'} {chip.dep[$locale].name}
+                          {chip.done ? '✓' : '○'} {chip.dep[$locale].name}
                         </a>
                       {/each}
                     </div>
@@ -896,17 +837,10 @@
           </a>
         {:else}<span></span>{/if}
         {#if nextEntry}
-          {#if nextOpen}
           <a href="/bloco/{nextEntry.block.id}" class="group rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 text-right hover:shadow-md transition-shadow">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{tt($locale, 'next_block')} →</p>
             <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.block.title} <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums ml-2">{String(neighbors.index + 2).padStart(2, '0')}</span></p>
           </a>
-          {:else}
-          <span class="rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 p-5 text-right opacity-60" title={tt($locale, 'unlock_hint')}>
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">🔒 {tt($locale, 'locked')}</p>
-            <p class="font-semibold text-[15px] mt-1">{nextEntry.block.title}</p>
-          </span>
-          {/if}
         {/if}
       </nav>
     {:else}
@@ -931,7 +865,7 @@
             >
               <div slot="actions" class="mt-3 flex flex-wrap gap-2 justify-center">
                 <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
-                {#if neighbors.nextId && nextOpen}
+                {#if neighbors.nextId}
                   <a href="/bloco/{neighbors.nextId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {nextEntry?.block.title} →</a>
                 {/if}
                 <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'back_chapters')}</a>
@@ -942,7 +876,6 @@
       </div>
     {/if}
   </article>
-  {/if}
 {/if}
 
 

@@ -4,7 +4,6 @@ import {
   blockField,
   getField,
   isFieldDone,
-  isFieldOpen,
   unlockDependencies
 } from '$lib/fields';
 import { getOrderedBlocks, resourceCounts } from '$lib/curriculum';
@@ -92,65 +91,41 @@ describe('fieldGraphLinks', () => {
     });
   });
 
-  it('parallelFromStart bate com a porta de entrada (blank)', () => {
+  it('parallelFromStart é unlockAfter vazio (ou primeiro campo): a base abre com a jornada', () => {
     for (const field of FIELDS) {
-      expect(fieldGraphLinks(field.id).parallelFromStart, field.id).toBe(
-        isFieldOpen(blank, counts, field.id)
-      );
+      const esperado =
+        field.unlockAfter !== undefined ? field.unlockAfter.length === 0 : FIELDS.indexOf(field) === 0;
+      expect(fieldGraphLinks(field.id).parallelFromStart, field.id).toBe(esperado);
     }
   });
 });
 
 describe('filterFieldsByStatus', () => {
-  const blankOpen = FIELDS.filter(
-    (f) => isFieldOpen(blank, counts, f.id) && !isFieldDone(blank, counts, f.id)
-  );
-
   it("'all' preserva todos os campos na ordem da jornada", () => {
     expect(filterFieldsByStatus(FIELDS, 'all', blank, counts).map((f) => f.id)).toEqual(
       FIELDS.map((f) => f.id)
     );
   });
 
-  it("progresso vazio: 'open' é só a base, o resto está 'locked' e nada 'done'", () => {
-    const open = filterFieldsByStatus(FIELDS, 'open', blank, counts).map((f) => f.id);
-    expect(open).toEqual(blankOpen.map((f) => f.id));
-    expect(open).toEqual(expect.arrayContaining(['aprender-a-aprender', 'c1']));
-    expect(open).toEqual(['aprender-a-aprender', 'c1']);
-    expect(open).not.toContain('c2');
+  it("progresso vazio: nada 'started' nem 'done' (sem cadeado, filtrar é por progresso)", () => {
+    expect(filterFieldsByStatus(FIELDS, 'started', blank, counts)).toEqual([]);
     expect(filterFieldsByStatus(FIELDS, 'done', blank, counts)).toEqual([]);
-
-    const locked = filterFieldsByStatus(FIELDS, 'locked', blank, counts).map((f) => f.id);
-    expect(locked).toContain('c2');
-    expect(locked).not.toContain('aprender-a-aprender');
-    // Todo campo está em exatamente um dos três estados (open/done/locked).
-    expect(new Set([...open, ...locked]).size).toBe(FIELDS.length);
   });
 
-  it('campo concluído sai de open e entra em done; o próximo abre', () => {
-    const aprender = doneState(getField('aprender-a-aprender')!.blockIds);
-    const open = filterFieldsByStatus(FIELDS, 'open', aprender, counts).map((f) => f.id);
-    const done = filterFieldsByStatus(FIELDS, 'done', aprender, counts).map((f) => f.id);
-    expect(done).toContain('aprender-a-aprender');
-    expect(open).not.toContain('aprender-a-aprender');
-    expect(open).toContain('contar-e-calcular');
-    expect(open).not.toContain('logica-e-informacao'); // contar ainda não fechou
-    expect(filterFieldsByStatus(FIELDS, 'locked', aprender, counts).map((f) => f.id)).not.toContain(
-      'contar-e-calcular'
-    );
-  });
-
-  it('modo Dev (unlockAll) abre todos e não tranca nenhum', () => {
-    const open = filterFieldsByStatus(FIELDS, 'open', blank, counts, true).map((f) => f.id);
-    expect(open).toEqual(FIELDS.map((f) => f.id));
-    expect(filterFieldsByStatus(FIELDS, 'locked', blank, counts, true)).toEqual([]);
+  it('bloco feito marca started; campo fechado sai de started e entra em done', () => {
+    const umBloco = doneState([getField('aprender-a-aprender')!.blockIds[0]]);
+    expect(
+      filterFieldsByStatus(FIELDS, 'started', umBloco, counts).map((f) => f.id)
+    ).toContain('aprender-a-aprender');
+    expect(filterFieldsByStatus(FIELDS, 'done', umBloco, counts)).toEqual([]);
 
     const aprender = doneState(getField('aprender-a-aprender')!.blockIds);
-    const openWithDone = filterFieldsByStatus(FIELDS, 'open', aprender, counts, true).map((f) => f.id);
-    expect(openWithDone).not.toContain('aprender-a-aprender');
-    expect(filterFieldsByStatus(FIELDS, 'done', aprender, counts, true).map((f) => f.id)).toEqual([
+    expect(filterFieldsByStatus(FIELDS, 'done', aprender, counts).map((f) => f.id)).toContain(
       'aprender-a-aprender'
-    ]);
+    );
+    expect(
+      filterFieldsByStatus(FIELDS, 'started', aprender, counts).map((f) => f.id)
+    ).not.toContain('aprender-a-aprender');
   });
 
   it('filtro desconhecido cai em all (defensivo)', () => {
@@ -159,6 +134,7 @@ describe('filterFieldsByStatus', () => {
     ).toEqual(FIELDS.map((f) => f.id));
   });
 });
+
 
 describe('blockUnlockChildren / blockChainLinks', () => {
   const ordered = getOrderedBlocks('pt').map((entry) => entry.block);

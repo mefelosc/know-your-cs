@@ -6,7 +6,7 @@
  * responde, de forma testável e 100% dinâmica, três perguntas da interface:
  *
  * 1. que campos vêm antes e depois de um campo (`fieldGraphLinks`);
- * 2. quais campos estão disponíveis, concluídos ou trancados (`filterFieldsByStatus`);
+ * 2. quais campos estão em andamento ou concluídos (`filterFieldsByStatus`);
  * 3. quais blocos são base e quais são o próximo degrau de um bloco
  *    (`blockUnlockChildren` / `blockChainLinks`).
  *
@@ -17,10 +17,10 @@ import {
   FIELDS,
   blockField,
   isFieldDone,
-  isFieldOpen,
   unlockDependencies,
   type FieldMeta
 } from './fields';
+import { fieldBreakdown } from './progress';
 import type { ProgressState } from './types';
 
 export interface FieldGraphLinks {
@@ -54,33 +54,28 @@ export function fieldGraphLinks(fieldId: string): FieldGraphLinks {
   };
 }
 
-export type FieldFilter = 'all' | 'open' | 'done' | 'locked';
+export type FieldFilter = 'all' | 'started' | 'done';
 
 /**
- * Filtra campos para a barra de foco:
- * - `open`: disponíveis agora e ainda não concluídos (o que dá para estudar hoje);
- * - `done`: 100% concluídos (pleno ou parcial, a mesma régua da porta);
- * - `locked`: ainda sem pré-requisitos cumpridos;
+ * Filtra campos para a barra de foco (sem cadeado desde 2026-12-10: todo campo
+ * abre; o filtro separa por progresso, não por permissão):
+ * - `started`: tem bloco concluído (pleno ou parcial) mas o campo não fechou;
+ * - `done`: 100% concluídos (pleno ou parcial, a mesma régua da conclusão);
  * - `all`: todos, na ordem da jornada.
- * `unlockAll` (modo Dev) trata todo campo como aberto.
  */
 export function filterFieldsByStatus(
   fields: FieldMeta[],
   filter: FieldFilter,
   progress: ProgressState,
-  counts: Record<string, number>,
-  unlockAll = false
+  counts: Record<string, number>
 ): FieldMeta[] {
   return fields.filter((field) => {
     const done = isFieldDone(progress, counts, field.id);
-    const open = unlockAll || isFieldOpen(progress, counts, field.id);
     switch (filter) {
-      case 'open':
-        return open && !done;
+      case 'started':
+        return !done && fieldBreakdown(progress, counts, field.blockIds).done > 0;
       case 'done':
         return done;
-      case 'locked':
-        return !open && !done;
       default:
         return true;
     }

@@ -80,7 +80,7 @@ describe('trilho de matemática just-in-time (c1)', () => {
     expect(links.usedBy).toEqual([]);
   });
 
-  it('marca 100% como ✓, 80% com 3 tentativas como ◐ e o resto pelo cadeado', () => {
+  it('marca 100% como ✓, 80% com 3 tentativas como ◐ e o resto como ○', () => {
     const progresso = fundir(pleno('big-o', 3), parcial('prob-estatistica', 3));
     const links = mathTrackLinks('ordenacao', CATALOGO, CONTAGENS, progresso);
     const porId = Object.fromEntries(links.uses.map((l) => [l.id, l]));
@@ -96,14 +96,10 @@ describe('trilho de matemática just-in-time (c1)', () => {
     expect(links.usedByDone).toBe(1);
   });
 
-  it('só promete link quando o bloco está aberto (ou no modo Dev)', () => {
-    // `isBlockOpen` lê FIELDS: um id fora da escada real nunca abre.
+  it('sem cadeado: id fora da escada segue clicável, com marca ○', () => {
     const foraDaEscada = mathLinkOf({ id: 'nao-existe' }, CONTAGENS, vazio);
-    expect(foraDaEscada.mark).toBe('🔒');
-    expect(foraDaEscada.open).toBe(false);
-    const dev = mathLinkOf({ id: 'nao-existe' }, CONTAGENS, vazio, true);
-    expect(dev.open).toBe(true);
-    expect(dev.mark).toBe('○');
+    expect(foraDaEscada.mark).toBe('○');
+    expect(foraDaEscada.done).toBe(false);
   });
 
   it('100% de um bloco real de c1 abre o próximo degrau do trilho', () => {
@@ -111,14 +107,14 @@ describe('trilho de matemática just-in-time (c1)', () => {
     const contagens = Object.fromEntries(indice.map((b) => [b.id, b.nv + b.nr + b.nb]));
     const c1 = FIELDS.find((f) => f.id === 'c1')!.blockIds;
     const [primeiro, segundo] = c1;
-    // Sem progresso, o segundo degrau de c1 está trancado; com o primeiro fechado, abre.
-    expect(mathLinkOf({ id: segundo }, contagens, vazio).mark).toBe('🔒');
+    // Sem progresso, o segundo degrau de c1 está só não-feito (○); sem cadeado, segue clicável.
+    expect(mathLinkOf({ id: segundo }, contagens, vazio).mark).toBe('○');
     const depois = mathLinkOf(
       { id: segundo },
       contagens,
       pleno(primeiro, contagens[primeiro])
     );
-    expect(depois.open).toBe(true);
+    expect(depois.done).toBe(false);
     expect(depois.mark).toBe('○');
     // E um chamador real enxerga a matemática que pede como concluída.
     const chamador = indice.find(

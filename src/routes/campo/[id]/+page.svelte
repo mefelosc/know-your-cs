@@ -4,10 +4,8 @@
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockDone, fieldBreakdown } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
-  import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldScore, fieldLabel, isFieldOpen, isFieldDone, isBlockOpen, unlockDependencies } from '$lib/fields';
-  import { unlockAll } from '$lib/unlock';
+  import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldScore, fieldLabel, isFieldDone, unlockDependencies } from '$lib/fields';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
-  import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
   import FieldChain from '$lib/components/FieldChain.svelte';
   import { fieldTrilhasProgress } from '$lib/trilhas';
   import { fieldGraphLinks } from '$lib/ladder';
@@ -21,19 +19,11 @@
   $: field = getField(fieldId);
   $: idx = FIELDS.findIndex((s) => s.id === fieldId);
   $: counts = resourceCounts($locale);
-  $: open = field ? ($unlockAll || isFieldOpen($progress, counts, field.id)) : false;
   $: sc = field ? fieldScore($progress, counts, field.id) : { done: 0, total: 0 };
   $: bd = field ? fieldBreakdown($progress, counts, field.blockIds) : { full: 0, partial: 0, done: 0, total: 0 };
   $: pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0;
   $: prev = idx > 0 ? FIELDS[idx - 1] : null;
   $: next = idx >= 0 && idx < FIELDS.length - 1 ? FIELDS[idx + 1] : null;
-  // Dependências reais do cadeado (unlockAfter). Mostra as que ainda faltam;
-  // se todas já estão prontas, mostra a lista configurada mesmo assim.
-  $: gateDeps = field ? unlockDependencies(field.id) : [];
-  $: blockingDeps = gateDeps.filter((d) => !isFieldDone($progress, counts, d.id));
-  $: shownDeps = blockingDeps.length ? blockingDeps : gateDeps;
-  $: mainDep = shownDeps[0] ?? prev;
-  $: nextOpen = next ? ($unlockAll || isFieldOpen($progress, counts, next.id)) : false;
   $: firstTodo = field?.blockIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
 
   // Trilhas do campo costuradas na cadeia horizontal única (FieldChain).
@@ -49,7 +39,6 @@
         {
           done: bdF.total > 0 && bdF.done === bdF.total,
           partial: bdF.partial > 0,
-          open: $unlockAll || isFieldOpen($progress, counts, f.id)
         }
       ] as const;
     })
@@ -91,50 +80,6 @@
 {:else if field}
 
   <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
-    {#if !open}
-      <div class="mt-10 rounded-2xl border-2 border-dashed border-stone-300 dark:border-stone-700 p-8 sm:p-12 text-center">
-        <p class="text-4xl">🔒</p>
-        <h1 class="serif text-3xl sm:text-4xl mt-3">{field[$locale].name} {$t('gate_locked')}</h1>
-        <p class="text-stone-600 dark:text-stone-400 mt-3 max-w-xl mx-auto">
-          {$t('gate_body_a')}
-          {#if shownDeps.length}
-            {#each shownDeps as dep, i}<strong>{dep[$locale].name}</strong>{#if i < shownDeps.length - 1} · {/if}{/each}
-          {:else if prev}
-            <strong>{prev[$locale].name}</strong>
-          {/if}
-          {$t('gate_body_b')}
-        </p>
-        {#if gateDeps.length}
-          <div class="mt-5">
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{$t('gate_unlock_after')}</p>
-            <p class="mt-2 flex flex-wrap gap-2 justify-center">
-              {#each gateDeps as dep}
-                <a
-                  href="/campo/{dep.id}"
-                  class="rounded-full border border-stone-300 dark:border-stone-700 text-xs font-semibold px-3 py-1.5 hover:border-stone-500 transition-colors"
-                >
-                  ← {dep[$locale].name}
-                </a>
-              {/each}
-            </p>
-          </div>
-        {/if}
-        <p class="mt-6 flex flex-wrap gap-3 justify-center">
-          {#if mainDep}
-            <a
-              href="/campo/{mainDep.id}"
-              class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3 hover:opacity-90 transition-opacity"
-            >
-              ← {mainDep[$locale].name}
-            </a>
-          {/if}
-          <a href="/campos" class="rounded-lg border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-3 hover:opacity-80">
-            {$t('back_chapters')}
-          </a>
-        </p>
-        <p class="mt-4 flex justify-center"><ReviewUnlock /></p>
-      </div>
-    {:else}
       <a href="/campos" class="inline-block mt-1 text-[13px] text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
 
       <!-- BRIEFING DO CAMPO: capa como fundo do título (billboard, como na home) -->
@@ -214,7 +159,7 @@
                     title={chip.f[$locale].name}
                     class="max-w-full rounded-full border border-stone-300 px-2.5 py-1 text-[11px] font-semibold leading-snug break-words hover:border-stone-500 dark:border-stone-700"
                   >
-                    <span aria-hidden="true">{chip.state?.done ? '✓' : chip.state?.partial ? '◐' : chip.state?.open ? '○' : '🔒'}</span>
+                    <span aria-hidden="true">{chip.state?.done ? '✓' : chip.state?.partial ? '◐' : '○'}</span>
                     {chip.f[$locale].name}
                   </a>
                 {/each}
@@ -250,7 +195,7 @@
                     title={chip.f[$locale].name}
                     class="max-w-full rounded-full border border-stone-300 px-2.5 py-1 text-[11px] font-semibold leading-snug break-words hover:border-stone-500 dark:border-stone-700"
                   >
-                    <span aria-hidden="true">{chip.state?.done ? '✓' : chip.state?.partial ? '◐' : chip.state?.open ? '○' : '🔒'}</span>
+                    <span aria-hidden="true">{chip.state?.done ? '✓' : chip.state?.partial ? '◐' : '○'}</span>
                     {chip.f[$locale].name}
                   </a>
                 {/each}
@@ -281,17 +226,12 @@
         <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums">{sc.done}/{sc.total}</span>
         <span>
           {#if next}
-            {#if nextOpen}
-              <a href="/campo/{next.id}" class="font-semibold hover:underline underline-offset-4">{next[$locale].name} →</a>
-            {:else}
-              <span class="text-stone-600 dark:text-stone-400" title={$t('unlock_hint')}>🔒 {next[$locale].name}</span>
-            {/if}
+            <a href="/campo/{next.id}" class="font-semibold hover:underline underline-offset-4">{next[$locale].name} →</a>
           {:else}
             <span class="text-stone-600 dark:text-stone-400">{$t('level_final')}</span>
           {/if}
         </span>
       </nav>
-    {/if}
   </div>
 {/if}
 

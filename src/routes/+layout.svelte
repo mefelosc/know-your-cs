@@ -14,7 +14,6 @@
   import Lightbox from '$lib/components/Lightbox.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
   import TourGuide from '$lib/components/TourGuide.svelte';
-  import { applyDevParam } from '$lib/unlock';
   import { openTour } from '$lib/tour';
   import { soundEnabled, setSoundEnabled } from '$lib/scrolly';
   import { exportBackupFile, importBackupFile } from '$lib/backup';
@@ -22,16 +21,6 @@
   $: counts = resourceCounts($locale);
   $: allIds = orderedBlockIds($locale);
   $: gScore = globalScore($progress, allIds, counts);
-
-  // `?dev=1` / `?dev=0` em qualquer página liga/desliga o controle do dono.
-  // (O estado inicial já vem do localStorage; aqui só sincronizamos a URL.)
-  let lastDevParam: string | null = null;
-  // searchParams não existe durante o prerender: só leia no browser.
-  $: devParam = browser ? $page.url.searchParams.get('dev') : null;
-  $: if (browser && devParam !== lastDevParam) {
-    lastDevParam = devParam;
-    applyDevParam(devParam);
-  }
 
   // Toast de conquista some sozinho: 5s após a última chegada.
   // (subscribe explícito de propósito: um `$:` leria toastTimer e
