@@ -54,6 +54,7 @@ const dict = {
   questions: { pt: 'questões', en: 'questions' },
   learn_tab: { pt: 'Estudar', en: 'Study' },
   quiz_tab: { pt: 'Quiz', en: 'Quiz' },
+  cards_tab: { pt: 'Cartões', en: 'Flashcards' },
   block_mode: { pt: 'Modo do bloco', en: 'Block mode' },
   scroll_left: { pt: 'Rolar para a esquerda', en: 'Scroll left' },
   scroll_right: { pt: 'Rolar para a direita', en: 'Scroll right' },

@@ -53,10 +53,12 @@
   import BlackBoxLedger from '$lib/components/BlackBoxLedger.svelte';
   import RebuildHost from '$lib/components/RebuildHost.svelte';
   import AiLab from '$lib/components/AiLab.svelte';
+  import FlashcardDeck from '$lib/components/FlashcardDeck.svelte';
+  import { keyTermCards } from '$lib/flashcards';
   import MarginaliaPanel from '$lib/components/MarginaliaPanel.svelte';
   import { getMarginalia } from '$lib/marginalia';
 
-  let tab: 'learn' | 'quiz' = 'learn';
+  let tab: 'learn' | 'cards' | 'quiz' = 'learn';
   let marginaliaActive: string | null = null;
   let quizKey = 0;
   let showFieldDone = false;
@@ -185,6 +187,7 @@
   $: partial = block ? isBlockPartial($progress, block.id, resCount) : false;
   // Wiki-v2: ordem canônica de leitura (etapas → história → atores → termos → vídeo → prática).
   $: orderedBlocks = topic ? orderForLearning(visibleBlocks(topic.content ?? [], $level)) : [];
+  $: flashcards = keyTermCards(orderedBlocks);
   $: readMin = topic ? readingMinutes(orderedBlocks) : 0;
   $: lede = orderedBlocks.find((b) => b.type === 'lede');
   $: tocRaw = block ? extractTocKind(orderedBlocks, $locale) : [];
@@ -388,7 +391,7 @@
     quizKey += 1;
   }
 
-  async function setTab(next: 'learn' | 'quiz') {
+  async function setTab(next: 'learn' | 'cards' | 'quiz') {
     tab = next;
     await tick();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -397,10 +400,14 @@
   async function onTabKey(e: KeyboardEvent) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
+    const order = ['learn', 'cards', 'quiz'] as const;
+    const cur = Math.max(0, order.indexOf(tab));
     const next =
-      e.key === 'ArrowLeft' || e.key === 'Home'
-        ? 'learn'
-        : 'quiz';
+      e.key === 'Home'
+        ? order[0]
+        : e.key === 'End'
+          ? order[order.length - 1]
+          : order[(cur + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
     await setTab(next);
     document.getElementById(`tab-${next}`)?.focus();
   }
@@ -450,6 +457,17 @@
         on:keydown={onTabKey}
         class="rounded-t-lg px-4 py-2 text-sm font-semibold transition-colors {tab === 'learn' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-white/5'}"
       >{tt($locale, 'learn_tab')}</button>
+      <button
+        id="tab-cards"
+        type="button"
+        role="tab"
+        aria-selected={tab === 'cards'}
+        aria-controls="panel-cards"
+        tabindex={tab === 'cards' ? 0 : -1}
+        on:click={() => setTab('cards')}
+        on:keydown={onTabKey}
+        class="rounded-t-lg px-4 py-2 text-sm font-semibold transition-colors {tab === 'cards' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-white/5'}"
+      >{tt($locale, 'cards_tab')}</button>
       <button
         id="tab-quiz"
         type="button"
@@ -823,6 +841,10 @@
           </a>
         {/if}
       </nav>
+    {:else if tab === 'cards'}
+      <div id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" class="mt-6 max-w-3xl">
+        <FlashcardDeck cards={flashcards} locale={$locale} />
+      </div>
     {:else}
       <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="mt-4 max-w-3xl">
         <!-- Sem manchete de prova: a regra vive no cabeçalho do jogador e o

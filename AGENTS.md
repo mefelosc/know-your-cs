@@ -28,7 +28,7 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   feedback de quiz (acerto/erro).
 - **Desenho editorial restaurado (2026-12-10, pedido do dono)**: a base visual é a
   anterior aos pilotos Gemini (`a4a9ff3`/`85b1a00`) — pedra quente, serifada
-  Newsreader nas manchetes, verbete contínuo com abas [Estudar | Quiz]. Desses
+  Newsreader nas manchetes, verbete contínuo com abas [Estudar | Cartões | Quiz]. Desses
   pilotos ficam as camadas de conteúdo/funcional, reestilizadas nessa paleta:
   backup JSON (`backup.ts`), Margem Viva (`marginalia.ts` + `MarginaliaPanel`,
   sincronizada com as etapas do verbete), lentes + Mapa Vivo como view
@@ -283,7 +283,8 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
 - Hierarquia: Jornada (produto/landing) › Campo (32, Partes 0–6) › Bloco (380 unidades).
 - Página do bloco (`/bloco/[id]`): barra 3px fixa + breadcrumb `know-your-cs / {campo} /
   bloco N/M` + capa 16:9 + H1 + `why` 1.25rem âmbar + chips (✓ concluída · quiz % ·
-  vistos N/M · ✦/◐) + abas [Estudar | Quiz] + coluna ~75ch (tipografia 1.05rem/1.7)
+  vistos N/M · ✦/◐) + abas [Estudar | Cartões | Quiz] (Cartões = deck dos
+  Conceitos-chave com autoavaliação sei/não sei, inspiração facul.dev) + coluna ~75ch (tipografia 1.05rem/1.7)
   + sidebar sticky (Ficha do Bloco: Campo, Bloco N/M, Recursos, Questões; Nesta página
   com scrollspy) + Aprofundar em cards (thumbnail, título, fonte, why, toggle visto,
   grid 2 col) + Auto-checagem 🪞 (3 botões, +5 XP, 1 clique) + CTA único [Fazer o Quiz →]
