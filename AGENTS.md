@@ -55,9 +55,9 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   campo atual, base sugerida explícita nos cartões e **livros por campo**
   (deduplicados em `static/dados/field-books.json` pelo split; bloco não lista
   livros nem os conta nos vistos — `resourceCounts` = vídeos+leituras);
-  linha do bloco abre **drawer de prévia** (`BlockPreviewDrawer`: materiais com
-  visto sincronizado ao progresso, status do quiz, atalhos aula/cartões/quiz
-  via `?tab=` — inspiração facul.dev). Mapa Vivo segue como
+  linha do bloco abre **drawer de prévia** (`BlockPreviewDrawer`: status do
+  quiz/vistos/cartões + atalhos aula/cartões/quiz via `?tab=`, sem listas —
+  fundamentos/materiais moram no bloco, inspiração facul.dev). Mapa Vivo segue como
   view secundária; âncoras `id="part-N"` discretas mantêm o deep-link da home.
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
@@ -289,7 +289,10 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
 - Página do bloco (`/bloco/[id]`): barra 3px fixa + breadcrumb `know-your-cs / {campo} /
   bloco N/M` + capa 16:9 + H1 + `why` 1.25rem âmbar + chips (✓ concluída · quiz % ·
   vistos N/M · ✦/◐) + abas [Estudar | Cartões | Quiz] (Cartões = deck dos
-  Conceitos-chave com autoavaliação sei/não sei, inspiração facul.dev) + coluna ~75ch (tipografia 1.05rem/1.7)
+  Conceitos-chave com autoavaliação sei/não sei, inspiração facul.dev) +
+  **Mapa do bloco como checklist de fundamentos marcável** (`kyc-fundamentals-v1`,
+  entra no backup; marcar fundamento não conclui bloco) + Aprofunde-se como
+  lista ordenada de materiais (checkbox sincronizado; livros vivem no campo) + coluna ~75ch (tipografia 1.05rem/1.7)
   + sidebar sticky (Ficha do Bloco: Campo, Bloco N/M, Recursos, Questões; Nesta página
   com scrollspy) + Aprofundar em cards (thumbnail, título, fonte, why, toggle visto,
   grid 2 col) + Auto-checagem 🪞 (3 botões, +5 XP, 1 clique) + CTA único [Fazer o Quiz →]

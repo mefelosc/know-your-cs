@@ -272,11 +272,11 @@
                   <button
                     type="button"
                     on:click={() => (previewId = bid)}
-                    aria-label={`${$locale === 'pt' ? 'Materiais' : 'Materials'}: ${b.title}`}
-                    title={$locale === 'pt' ? 'Ver materiais do bloco' : 'See block materials'}
+                    aria-label={`${$locale === 'pt' ? 'Prévia' : 'Preview'}: ${b.title}`}
+                    title={$locale === 'pt' ? 'Prévia do bloco' : 'Block preview'}
                     class="shrink-0 rounded-full border border-stone-300 px-2.5 py-1.5 text-[11px] font-semibold transition-colors hover:border-stone-500 dark:border-stone-700"
                   >
-                    📋<span class="hidden sm:inline"> {$locale === 'pt' ? 'Materiais' : 'Materials'}</span>
+                    👁<span class="hidden sm:inline"> {$locale === 'pt' ? 'Prévia' : 'Preview'}</span>
                   </button>
                 </li>
               {/if}

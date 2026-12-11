@@ -7,7 +7,7 @@ import { browser } from '$app/environment';
  *   { app: 'know-your-cs', version: 1, exportedAt: ISOstring,
  *     entries: { [chave permitida]: valor } }
  *
- * Só as sete chaves reais do app viajam — nada de álbum de chaves genéricas.
+ * Só as oito chaves reais do app viajam — nada de álbum de chaves genéricas.
  * Valores que já são JSON guardado (progresso, gamificação…) voltam como
  * objeto/array; valores crus (`kyc-lang`/`kyc-theme` guardam texto puro)
  * voltam crus na string, para a importação restaurar exatamente o que saiu.
@@ -23,7 +23,8 @@ export const BACKUP_KEYS = [
   'kyc-celebrated-v1',
   'kyc-lang',
   'kyc-theme',
-  'kyc-marginalia-v1'
+  'kyc-marginalia-v1',
+  'kyc-fundamentals-v1'
 ] as const;
 
 export type BackupKey = (typeof BACKUP_KEYS)[number];

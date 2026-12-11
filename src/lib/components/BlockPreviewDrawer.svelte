@@ -1,20 +1,17 @@
 <script lang="ts">
   /**
    * Prévia do bloco em overlay (inspiração facul.dev, 2026-12-11): clicar num
-   * bloco da página do campo abre este painel lateral com o material da aula
-   * (vídeos/leituras com "visto" sincronizado ao progresso), o estado do quiz
-   * e atalhos — sem sair da lista. Ir além do facul.dev: daqui dá pra abrir a
-   * aula, os Cartões ou o Quiz direto (deep-link ?tab=), e os "vistos" marcados
-   * aqui valem para a regra de conclusão do bloco.
+   * bloco da página do campo abre este painel lateral enxuto — título, porquê,
+   * estado (quiz/vistos/cartões) e atalhos para aula, Cartões e Quiz.
+   * Sem listas aqui (decisão do dono): fundamentos e materiais recomendados
+   * vivem DENTRO do bloco; o campo é só navegação + triagem.
    */
   import { createEventDispatcher } from 'svelte';
   import { browser } from '$app/environment';
   import { locale as localeStore } from '$lib/i18n';
-  import { progress, isBlockFull, isBlockPartial, toggleViewed } from '$lib/progress';
-  import { gamification, applyActivity, todayLocal } from '$lib/gamification';
+  import { progress, isBlockFull, isBlockPartial } from '$lib/progress';
   import { getBlock, loadTopic, payloadFor, resourceCounts } from '$lib/curriculum';
   import { blockField } from '$lib/fields';
-  import { isYoutubeUrl } from '$lib/media';
   import { keyTermCards } from '$lib/flashcards';
 
   export let blockId: string = '';
@@ -48,39 +45,7 @@
   $: full = blk ? isBlockFull($progress, blockId, resCount) : false;
   $: partial = blk ? !full && isBlockPartial($progress, blockId, resCount) : false;
   $: cardsCount = payload ? keyTermCards(payload.content).length : 0;
-  $: materials = payload
-    ? [
-        ...payload.videos.map((v, i) => ({
-          title: v.title,
-          url: v.url ?? '',
-          meta: v.meta ?? '',
-          desc: v.desc ?? '',
-          isVideo: isYoutubeUrl(v.url ?? ''),
-          idx: i
-        })),
-        ...payload.readings.map((r, i) => ({
-          title: r.title,
-          url: r.url ?? '',
-          meta: r.meta ?? '',
-          desc: r.desc ?? '',
-          isVideo: false,
-          idx: payload!.videos.length + i
-        }))
-      ]
-    : [];
-
-  function rid(idx: number): string {
-    return `${blockId}#${idx}`;
-  }
-  function toggleSeen(idx: number) {
-    const id = rid(idx);
-    const willMark = !$progress.viewed[id];
-    toggleViewed(id);
-    if (willMark) {
-      gamification.update((g) => applyActivity(g, { type: 'view', rid: id }, todayLocal()));
-    }
-  }
-  $: seenCount = materials.filter((m) => $progress.viewed[rid(m.idx)]).length;
+  $: seenCount = Object.keys($progress.viewed).filter((k) => k.startsWith(`${blockId}#`)).length;
 
   // Esc fecha; fundo e ✕ também. Ao abrir, trava o scroll do fundo.
   function onKey(e: KeyboardEvent) {
@@ -141,42 +106,11 @@
           <div class="h-4 w-5/6 rounded bg-stone-200 dark:bg-stone-800"></div>
         </div>
       {:else if payload}
-        <h3 class="mt-6 text-[13px] font-bold uppercase tracking-[0.08em]">
-          {pt ? 'Material deste bloco' : 'Material in this block'}
-        </h3>
-        <ul class="mt-2 space-y-2">
-          {#each materials as m (m.idx)}
-            {@const seen = !!$progress.viewed[rid(m.idx)]}
-            <li class="rounded-2xl border border-stone-200 bg-white/60 p-3.5 dark:border-stone-800 dark:bg-white/[0.03]">
-              <div class="flex items-start gap-2.5">
-                <label class="mt-0.5 flex shrink-0 cursor-pointer items-center">
-                  <input
-                    type="checkbox"
-                    checked={seen}
-                    on:change={() => toggleSeen(m.idx)}
-                    class="h-4 w-4 accent-stone-900 dark:accent-stone-100"
-                    aria-label={`${pt ? 'Marcar como visto' : 'Mark as seen'}: ${m.title}`}
-                  />
-                </label>
-                <div class="min-w-0 flex-1">
-                  {#if m.url}
-                    <a href={m.url} target="_blank" rel="noreferrer" class="text-sm font-semibold leading-snug underline-offset-4 hover:underline">
-                      {m.isVideo ? '🎬' : '🌐'} {m.title}
-                    </a>
-                  {:else}
-                    <p class="text-sm font-semibold leading-snug">{m.title}</p>
-                  {/if}
-                  {#if m.desc}
-                    <p class="mt-0.5 text-[12.5px] leading-snug text-stone-600 dark:text-stone-400 line-clamp-2">{m.desc}</p>
-                  {/if}
-                  {#if m.meta}
-                    <p class="mono mt-1 text-[10px] uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">{m.meta}</p>
-                  {/if}
-                </div>
-              </div>
-            </li>
-          {/each}
-        </ul>
+        <p class="mt-5 rounded-2xl border border-dashed border-stone-300 px-4 py-3 text-[13px] leading-relaxed text-stone-600 dark:border-stone-700 dark:text-stone-400">
+          {pt
+            ? 'Fundamentos e materiais recomendados moram dentro da aula — abra o bloco para estudar com a lista marcada.'
+            : 'Fundamentals and recommended materials live inside the lesson — open the block to study with the checkable list.'}
+        </p>
       {/if}
 
       <div class="mt-6 flex flex-col gap-2">

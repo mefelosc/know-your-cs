@@ -613,7 +613,7 @@
         <div class="grid gap-6 min-w-0 [&>*]:min-w-0">
           {#if topic?.content?.length}
             {#key bodyKey}
-              <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede />
+              <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede blockId={block.id} />
             {/key}
           {:else if topicErr || !bundle}
             <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-600 dark:text-stone-400">
