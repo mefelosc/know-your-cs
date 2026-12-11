@@ -2,11 +2,10 @@
   import { page } from '$app/stores';
   import { onDestroy, onMount } from 'svelte';
   import { locale, t, tt } from '$lib/i18n';
-  import { progress, isBlockDone, fieldBreakdown } from '$lib/progress';
+  import { progress, isBlockDone, isBlockFull, isBlockPartial, fieldBreakdown } from '$lib/progress';
   import { getBlock, resourceCounts, loadFieldBooks, type FieldBooksFile } from '$lib/curriculum';
   import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldScore, fieldLabel, isFieldDone, unlockDependencies } from '$lib/fields';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
-  import FieldChain from '$lib/components/FieldChain.svelte';
   import { fieldTrilhasProgress } from '$lib/trilhas';
   import { fieldGraphLinks } from '$lib/ladder';
   import { coverFit } from '$lib/media';
@@ -36,7 +35,7 @@
   });
   $: fieldBooks = field && booksFile ? (booksFile[field.id]?.[$locale] ?? []) : [];
 
-  // Trilhas do campo costuradas na cadeia horizontal única (FieldChain).
+  // Trilhas do campo em seções verticais (uma por trilha, blocos em lista).
   $: trilhas = field ? fieldTrilhasProgress($progress, counts, field.id) : [];
 
   // Escada do campo: vem depois de / trilhas em ordem / destrava a seguir.
@@ -94,7 +93,7 @@
 
       <!-- BRIEFING DO CAMPO: capa como fundo do título (billboard, como na home) -->
       <header class="mt-2">
-        <div class="relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[140px] sm:min-h-[260px] flex">
+        <div class="relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[130px] sm:min-h-[180px] flex">
           <img
             src={field.cover.src}
             alt={field.cover.alt[$locale]}
@@ -217,7 +216,51 @@
         </div>
       </section>
 
-      <FieldChain items={trilhas} {firstTodo} fieldDone={bd.done} fieldTotal={bd.total} fieldPartial={bd.partial} />
+      {#each trilhas as item (item.trilha.id)}
+        <section class="mt-10" aria-label={item.trilha[$locale].name}>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 class="serif text-xl font-bold leading-tight sm:text-2xl">{item.trilha[$locale].name}</h2>
+            <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+              {item.done}/{item.total}{#if item.total && item.done > 0} · {Math.round((item.done / item.total) * 100)}%{/if}
+            </p>
+          </div>
+          <p class="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">{item.trilha[$locale].tagline}</p>
+          <ol class="mt-3 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+            {#each item.trilha.blockIds as bid, bi (bid)}
+              {@const b = getBlock($locale, bid)?.block}
+              {@const bFull = isBlockFull($progress, bid, counts[bid] ?? 0)}
+              {@const bPartial = !bFull && isBlockPartial($progress, bid, counts[bid] ?? 0)}
+              {@const bDone = bFull || bPartial}
+              {@const isNow = !bDone && bid === firstTodo}
+              {#if b}
+                <li>
+                  <a
+                    href="/bloco/{bid}"
+                    class="group flex items-center gap-3 px-2 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5 sm:gap-4 sm:px-3 {isNow ? 'bg-amber-500/[0.07]' : ''}"
+                  >
+                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold tabular-nums {bDone
+                      ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                      : isNow
+                        ? 'bg-amber-500 text-stone-950'
+                        : 'border border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300'}">
+                      {bFull ? '✓' : bPartial ? '◐' : isNow ? '▶' : String(bi + 1).padStart(2, '0')}
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate text-[15px] font-semibold leading-snug group-hover:underline underline-offset-4">{b.title}</span>
+                      <span class="mt-0.5 block truncate text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">{b.why}</span>
+                    </span>
+                    {#if isNow}
+                      <span class="mono shrink-0 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-950">{$locale === 'pt' ? 'Sua vez' : 'Your turn'}</span>
+                    {/if}
+                    <span class="mono hidden shrink-0 text-[11px] tabular-nums text-stone-500 sm:block dark:text-stone-400">{counts[bid] ?? 0} {$locale === 'pt' ? 'recursos' : 'resources'} · {b.nq} quiz</span>
+                    <span aria-hidden="true" class="shrink-0 font-semibold text-amber-700 dark:text-amber-200">→</span>
+                  </a>
+                </li>
+              {/if}
+            {/each}
+          </ol>
+        </section>
+      {/each}
 
       {#if fieldBooks.length}
         <section class="mt-10" aria-label={$locale === 'pt' ? 'Livros do campo' : 'Field books'}>

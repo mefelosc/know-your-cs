@@ -7,7 +7,6 @@
   import { browser } from '$app/environment';
   import { onDestroy, tick } from 'svelte';
   import Typewriter from '$lib/components/Typewriter.svelte';
-  import FieldMarquee from '$lib/components/FieldMarquee.svelte';
   import { todayLocal } from '$lib/gamification';
   import { review, dueBlocks } from '$lib/review';
 
@@ -251,7 +250,7 @@
   </section>
 
   <!-- MAPA DAS 7 PARTES (C2): clique → /campos já filtrado na Parte (hash #part-N). -->
-  <section class="mt-12 sm:mt-16" aria-label={$t('parts_map_title')}>
+  <section class="mt-12 sm:mt-16 mb-14 sm:mb-20" aria-label={$t('parts_map_title')}>
     <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
       <h2 class="serif font-bold text-2xl sm:text-3xl">{$t('parts_map_title')}</h2>
       <p class="mono text-[11px] text-stone-500 dark:text-stone-400">00 → 06</p>
@@ -276,14 +275,6 @@
           </span>
         </a>
       {/each}
-    </div>
-  </section>
-
-  <!-- VITRINE: os 32 campos em laço contínuo, capa + número + nome (pedido 2026-09-10) -->
-  <section class="mt-12 sm:mt-16 mb-12 sm:mb-16" aria-label={$locale === 'pt' ? 'Visão geral' : 'Overview'}>
-    <h2 class="font-bold text-lg sm:text-xl px-1">{$locale === 'pt' ? 'Visão geral' : 'Overview'}</h2>
-    <div class="mt-3">
-      <FieldMarquee />
     </div>
   </section>
 

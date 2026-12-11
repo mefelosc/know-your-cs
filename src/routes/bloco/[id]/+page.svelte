@@ -703,36 +703,6 @@
             <dl class="text-sm border-t border-stone-100 dark:border-white/5">
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5">
-                <dt class="shrink-0 text-stone-600 dark:text-stone-400">{tt($locale, 'base_needed')}</dt>
-                <dd class="flex min-w-0 items-baseline justify-end gap-1 text-right font-semibold">
-                  {#if baseEntries.length}
-                    <a href={`/bloco/${baseEntries[0].id}`} title={baseEntries[0].title} class="min-w-0 truncate hover:underline underline-offset-2">
-                      <span aria-hidden="true">{baseEntries[0].mark}</span> {baseEntries[0].title}
-                    </a>
-                    {#if baseEntries.length > 1}<span class="mono shrink-0 text-[10px] text-stone-500 dark:text-stone-400">+{baseEntries.length - 1}</span>{/if}
-                  {:else if fpos && fpos.blockIdx === 0 && gateChips.length}
-                    <a href={`/campo/${gateChips[0].dep.id}`} title={gateChips[0].dep[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{gateChips[0].done ? '✓' : '○'} {gateChips[0].dep[$locale].name}</a>
-                  {:else}
-                    <span class="text-stone-500 dark:text-stone-400">—</span>
-                  {/if}
-                </dd>
-              </div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5">
-                <dt class="shrink-0 text-stone-600 dark:text-stone-400">{tt($locale, 'prepares_for')}</dt>
-                <dd class="flex min-w-0 items-baseline justify-end gap-1 text-right font-semibold">
-                  {#if nextEntries.length}
-                    <a href={`/bloco/${nextEntries[0].id}`} title={nextEntries[0].title} class="min-w-0 truncate hover:underline underline-offset-2">
-                      <span aria-hidden="true">{nextEntries[0].mark}</span> {nextEntries[0].title}
-                    </a>
-                    {#if nextEntries.length > 1}<span class="mono shrink-0 text-[10px] text-stone-500 dark:text-stone-400">+{nextEntries.length - 1}</span>{/if}
-                  {:else if nextField}
-                    <a href={`/campo/${nextField.id}`} title={nextField[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{nextField[$locale].name}</a>
-                  {:else}
-                    <span class="text-stone-500 dark:text-stone-400">—</span>
-                  {/if}
-                </dd>
-              </div>
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
               {#if tpos}
                 <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_track')}</dt><dd class="font-semibold text-right">{tpos.trilha[$locale].name}</dd></div>

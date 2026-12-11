@@ -43,7 +43,7 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
 - **Home final enxuta (2026-12-10, pedido do dono)**: hero → Próximo passo
   (revisão vencida vira CTA condicional ali, sem cartão próprio) → índice
   editorial das 7 Partes em linhas (número serifado, nome, descrição inteira,
-  totais; % só quando há progresso) → marquee de Visão geral como fecho.
+  totais; % só quando há progresso) como fecho (marquee decorativo removido).
   Nada de Mesa de Estudo (XP/nível/streak já vivem no header), faixa de
   Pilotos (blocos-modelo estavam bloqueados pra quem começa; a Margem Viva
   deles vive nos próprios blocos) nem cartão Breve história duplicando o hero.
