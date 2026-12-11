@@ -4,15 +4,10 @@
   import { resourceCounts, getBlock } from '$lib/curriculum';
   import { FIELDS, fieldOrder, fieldLabel, blockField, isFieldDone } from '$lib/fields';
   import { partLabel } from '$lib/layers';
-  import { browser } from '$app/environment';
-  import { onDestroy, tick } from 'svelte';
   import Typewriter from '$lib/components/Typewriter.svelte';
   import { todayLocal } from '$lib/gamification';
   import { review, dueBlocks } from '$lib/review';
 
-  let showStartModal = false;
-  let modalEl: HTMLElement | null = null;
-  let startTriggerEl: HTMLButtonElement | null = null;
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
@@ -22,9 +17,6 @@
   $: nextPos = nextId ? blockField(nextId) : null;
   $: nextField = nextPos?.field;
   $: startHref = nextId ? `/bloco/${nextId}` : '/campos';
-  $: nextMeta = nextField && nextPos
-    ? `${partLabel(nextField.part, $locale)} · ${$locale === 'pt' ? 'Campo' : 'Field'} ${fieldLabel(nextField, $locale).num} — ${fieldLabel(nextField, $locale).title} · ${nextPos.blockIdx + 1}/${nextField.blockIds.length}`
-    : '';
 
   // Mapa das 7 Partes (C2): progresso vivo por Parte — blocos e campos concluídos.
   $: partStats = [0, 1, 2, 3, 4, 5, 6].map((p) => {
@@ -102,49 +94,12 @@
     (e.currentTarget as HTMLImageElement).style.display = 'none';
   }
 
-  async function openStartModal() {
-    showStartModal = true;
-    await tick();
-    modalEl?.querySelector<HTMLElement>('a,button')?.focus();
-  }
-
-  function onModalKey(e: KeyboardEvent) {
-    if (e.key === 'Escape') {
-      closeStartModal();
-      return;
-    }
-    if (e.key !== 'Tab' || !modalEl) return;
-    const focusables = Array.from(modalEl.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
-    if (!focusables.length) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-
-  async function closeStartModal() {
-    if (!showStartModal) return;
-    showStartModal = false;
-    await tick();
-    startTriggerEl?.focus();
-  }
-
-  $: if (browser) document.body.style.overflow = showStartModal ? 'hidden' : '';
-  onDestroy(() => {
-    if (browser) document.body.style.overflow = '';
-  });
 </script>
 
 <svelte:head>
   <title>Know Your CS · Atlas da Computação</title>
 </svelte:head>
 
-<svelte:window on:keydown={(e) => { if (e.key === 'Escape') closeStartModal(); }} />
 
 <!-- TESTE vitrine: billboard + fileira (reverte com git se não colar) -->
 <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
@@ -185,14 +140,12 @@
               {$t('start_circuit')}
             </a>
           {/if}
-          <button
-            bind:this={startTriggerEl}
-            type="button"
-            on:click={openStartModal}
-            class="rounded-xl border border-stone-50/40 font-bold text-sm px-6 py-3 hover:bg-stone-50/10 transition-colors cursor-pointer"
+          <a
+            href="/campos"
+            class="rounded-xl border border-stone-50/40 font-bold text-sm px-6 py-3 hover:bg-stone-50/10 transition-colors"
           >
-            {$t('how_it_works_short')}
-          </button>
+            {$t('see_plan')}
+          </a>
           <span class="mono text-[11px] uppercase tracking-[0.15em] opacity-70 tabular-nums">
             {FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')}{#if doneCount > 0} · {doneCount}/{allIds.length}{/if}
           </span>
@@ -203,51 +156,17 @@
             {partLabel(nextField.part, $locale)} · {$locale === 'pt' ? 'Campo' : 'Field'} {fieldLabel(nextField, $locale).num} — {fieldLabel(nextField, $locale).title}
           </p>
         {/if}
+        {#if dueIds.length && dueIds[0]}
+          <p class="mt-2 text-[12px] text-amber-200/90">
+            {$locale === 'pt' ? 'Revisão de hoje:' : 'Due for review today:'}
+            <a href={`/bloco/${dueIds[0]}`} class="font-semibold underline underline-offset-4 hover:opacity-80">{dueTitle} →</a>
+            {#if dueIds.length > 1}<span class="tabular-nums"> (+{dueIds.length - 1})</span>{/if}
+          </p>
+        {/if}
       </div>
     </div>
   </header>
 
-  <!-- PRÓXIMO PASSO: o que fazer agora, com dados reais de progresso -->
-  <section class="mt-4" aria-label={doneCount > 0 ? $t('continue_where') : $t('next_step')}>
-    <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 px-4 py-3 sm:px-5">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div class="min-w-0 flex-1">
-          <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400 sm:text-[11px] sm:tracking-[0.2em]">
-            {doneCount > 0 ? $t('continue_where') : $t('next_step')}
-          </p>
-          {#if nextBlock && nextMeta}
-            <p class="font-semibold text-[15px] leading-snug mt-0.5 line-clamp-2">{nextBlock.title}</p>
-            <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">{nextMeta} · {doneCount}/{allIds.length} {$t('topics')}</p>
-          {:else}
-            <p class="font-semibold text-[15px] leading-snug mt-0.5">{$t('journey_complete')}</p>
-          {/if}
-          {#if dueIds.length && dueIds[0]}
-            <p class="mt-1.5 text-xs text-stone-600 dark:text-stone-400">
-              {$locale === 'pt' ? 'Revisão de hoje:' : 'Due for review today:'}
-              <span class="font-semibold text-stone-800 dark:text-stone-200">{dueTitle}</span>
-              {#if dueIds.length > 1}<span class="tabular-nums"> (+{dueIds.length - 1})</span>{/if}
-            </p>
-          {/if}
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          {#if dueIds.length && dueIds[0]}
-            <a href={`/bloco/${dueIds[0]}`} class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-4 py-2.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors">
-              {$locale === 'pt' ? 'Revisar agora' : 'Review now'} →
-            </a>
-          {/if}
-          {#if nextId && nextBlock}
-            <a href={startHref} class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-4 py-2.5 hover:opacity-90 transition-opacity">
-              {$t('continue_cta')} →
-            </a>
-          {/if}
-          <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-4 py-2.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors">
-            {$t('see_plan')}
-          </a>
-        </div>
-      </div>
-      <p class="mt-2 text-[11px] leading-relaxed text-stone-600 dark:text-stone-400">{$t('parallel_note')}</p>
-    </div>
-  </section>
 
   <!-- MAPA DAS 7 PARTES (C2): clique → /campos já filtrado na Parte (hash #part-N). -->
   <section class="mt-12 sm:mt-16 mb-14 sm:mb-20" aria-label={$t('parts_map_title')}>
@@ -279,42 +198,3 @@
   </section>
 
 </div>
-
-{#if showStartModal}
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="start-modal-title" tabindex="-1" on:keydown={onModalKey}>
-    <button type="button" aria-label={$t('start_modal_back')} class="absolute inset-0 bg-black/50 cursor-default" on:click={closeStartModal}></button>
-    <div bind:this={modalEl} class="relative rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl p-6 sm:p-7 max-w-md">
-      <h2 id="start-modal-title" class="serif text-xl font-bold">{$t('start_modal_title')}</h2>
-      <p class="text-sm text-stone-600 dark:text-stone-300 mt-2 leading-relaxed">{$t('start_modal_body')}</p>
-      <div class="mt-4 grid gap-2.5 text-left">
-        <div>
-          <p class="font-semibold text-sm">{$t('how_1_t')}</p>
-          <p class="text-[13px] text-stone-600 dark:text-stone-300 leading-relaxed">{$t('how_1_d')}</p>
-        </div>
-        <div>
-          <p class="font-semibold text-sm">{$t('how_2_t')}</p>
-          <p class="text-[13px] text-stone-600 dark:text-stone-300 leading-relaxed">{$t('how_2_d')}</p>
-        </div>
-        <div>
-          <p class="font-semibold text-sm">{$t('how_3_t')}</p>
-          <p class="text-[13px] text-stone-600 dark:text-stone-300 leading-relaxed">{$t('how_3_d')}</p>
-        </div>
-      </div>
-      <div class="mt-5 flex flex-wrap gap-2 justify-center">
-        <a
-          href={startHref}
-          class="inline-block rounded-lg bg-stone-950 text-stone-50 dark:bg-stone-50 dark:text-stone-950 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
-        >
-          {$t('start_modal_go')}
-        </a>
-        <button
-          type="button"
-          on:click={closeStartModal}
-          class="inline-block rounded-lg ring-1 ring-stone-900/15 dark:ring-white/15 font-semibold text-sm px-6 py-3 hover:opacity-80 transition-opacity cursor-pointer"
-        >
-          {$t('start_modal_back')}
-        </button>
-      </div>
-    </div>
-  </div>
-{/if}

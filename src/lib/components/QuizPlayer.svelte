@@ -116,6 +116,24 @@
     if (rec.ok) correctCount += 1;
   }
 
+  // Teclado no quiz: 1–4/A–D escolhe, Enter confere → avança (botão focado usa o clique nativo).
+  function onQuizKey(e: KeyboardEvent) {
+    if (e.metaKey || e.ctrlKey || e.altKey || finished) return;
+    const t = e.target as HTMLElement | null;
+    if (t?.closest('input, textarea, select, [contenteditable]')) return;
+    if (kind !== 'multiple') return;
+    const n = e.key >= '1' && e.key <= '4' ? Number(e.key) - 1 : 'abcd'.indexOf(e.key.toLowerCase());
+    if (!checked && n >= 0 && n < q.options.length) {
+      choose(n);
+      return;
+    }
+    if (e.key === 'Enter' && t?.tagName !== 'BUTTON') {
+      e.preventDefault();
+      if (!checked && canCheckVal) check();
+      else if (checked) next();
+    }
+  }
+
   function next() {
     if (idx + 1 >= questions.length) {
       finished = true;
@@ -166,6 +184,8 @@
     attempts >= PARTIAL_ATTEMPTS &&
     (finalScore >= PARTIAL_SCORE || bestScore >= PARTIAL_SCORE);
 </script>
+
+<svelte:window on:keydown={onQuizKey} />
 
 {#if questions.length === 0}
   <p class="text-sm text-stone-600 dark:text-stone-400">—</p>
@@ -292,6 +312,11 @@
         >{idx + 1 >= questions.length ? tt($locale, 'finish') : tt($locale, 'next')}</button>
       {/if}
     </div>
+    {#if kind === 'multiple'}
+      <p class="mono mt-3 text-center text-[10px] uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500">
+        1–4 / A–D {$locale === 'pt' ? 'escolhe' : 'choose'} · Enter {$locale === 'pt' ? 'confere e avança' : 'checks & advances'}
+      </p>
+    {/if}
   </div>
 {:else}
   <!-- Certificação do tópico (estilo freeCodeCamp): nota + tempo + revisão -->

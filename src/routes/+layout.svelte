@@ -38,7 +38,38 @@
   onDestroy(() => {
     stopToastWatch();
     if (toastTimer) clearTimeout(toastTimer);
+    if (resetTimer) clearTimeout(resetTimer);
   });
+
+  // Menu ⚙ do header: som/backup/tour/reset agrupados (a fileira fica limpa).
+  let menuOpen = false;
+  let menuWrapEl: HTMLElement | null = null;
+  let resetArmed = false;
+  let resetTimer: ReturnType<typeof setTimeout> | null = null;
+  function disarmReset() {
+    resetArmed = false;
+    if (resetTimer) clearTimeout(resetTimer);
+  }
+  function closeMenu() {
+    menuOpen = false;
+    disarmReset();
+  }
+  function onResetClick() {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetTimer = setTimeout(disarmReset, 4000);
+      return;
+    }
+    closeMenu();
+    resetProgress();
+    goto('/');
+  }
+  function onWindowClick(e: MouseEvent) {
+    if (menuOpen && menuWrapEl && !menuWrapEl.contains(e.target as Node)) closeMenu();
+  }
+  function onWindowKey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && menuOpen) closeMenu();
+  }
 
   // Backup do progresso em JSON (piloto mantido): exporta/importa as chaves
   // kyc-* do localStorage; o aviso some sozinho como o toast de conquista.
@@ -74,6 +105,8 @@
   }
 </script>
 
+<svelte:window on:click={onWindowClick} on:keydown={onWindowKey} />
+
 <div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
   <a
     href="#conteudo"
@@ -101,17 +134,6 @@
         <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
         <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
         <button
-          type="button"
-          on:click={openTour}
-          data-tour-trigger
-          class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors"
-          title={$t('tour_open')}
-          aria-label={$t('tour_open')}
-        >
-          <span class="mono grid place-items-center w-5 h-5 rounded-full border border-stone-300 dark:border-stone-700 text-[11px] font-bold" aria-hidden="true">?</span>
-          <span class="hidden sm:inline text-sm">{$t('tour_button')}</span>
-        </button>
-        <button
           on:click={toggleTheme}
           class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
           title={$t('theme')}
@@ -123,35 +145,77 @@
           title={$t('language')}
           aria-label={$t('language')}
         >{$locale === 'pt' ? 'BR' : 'EN'}</button>
-        <button
-          type="button"
-          on:click={() => setSoundEnabled(!$soundEnabled)}
-          aria-pressed={$soundEnabled}
-          class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors {$soundEnabled ? '' : 'opacity-45'}"
-          title={`${$t('menu_sound')}: ${$soundEnabled ? $t('menu_sound_on') : $t('menu_sound_off')}`}
-          aria-label={`${$t('menu_sound')}: ${$soundEnabled ? $t('menu_sound_on') : $t('menu_sound_off')}`}
-        >♪</button>
-        <button
-          type="button"
-          on:click={onExportClick}
-          class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
-          title={$t('menu_export')}
-          aria-label={$t('menu_export')}
-        >⤓</button>
-        <button
-          type="button"
-          on:click={() => importInputEl?.click()}
-          class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
-          title={$t('menu_import')}
-          aria-label={$t('menu_import')}
-        >⤒</button>
-        <input bind:this={importInputEl} type="file" accept="application/json,.json" class="sr-only" aria-hidden="true" tabindex="-1" on:change={onImportFile} />
-        <button
-          on:click={() => { if (confirm($locale === 'pt' ? 'Apagar tudo e recomeçar do zero?' : 'Wipe everything and start over?')) { resetProgress(); goto('/'); } }}
-          title={$t('reset')}
-          aria-label={$t('reset')}
-          class="mono w-9 h-9 rounded-md text-stone-600 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
-        >↺</button>
+        <div class="relative" bind:this={menuWrapEl}>
+          <button
+            type="button"
+            on:click={() => (menuOpen = !menuOpen)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            class="mono ml-1 grid h-9 w-9 place-items-center rounded-md border border-stone-300 text-sm transition-colors hover:bg-stone-200/60 dark:border-stone-700 dark:hover:bg-white/5"
+            title={$locale === 'pt' ? 'Configurações' : 'Settings'}
+            aria-label={$locale === 'pt' ? 'Configurações' : 'Settings'}
+          >⚙</button>
+          {#if menuOpen}
+            <div
+              role="menu"
+              class="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[248px] rounded-2xl border border-stone-200 bg-[#faf6ee] p-1.5 shadow-xl dark:border-stone-700 dark:bg-stone-900"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                on:click={() => setSoundEnabled(!$soundEnabled)}
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+              >
+                <span>♪ {$t('menu_sound')}</span>
+                <span class="mono text-[11.5px] text-stone-500 dark:text-stone-400">{$soundEnabled ? $t('menu_sound_on') : $t('menu_sound_off')}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                on:click={onExportClick}
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+              >
+                <span>⤓ {$t('menu_export')}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                on:click={() => importInputEl?.click()}
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+              >
+                <span>⤒ {$t('menu_import')}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                data-tour-trigger
+                on:click={() => { closeMenu(); openTour(); }}
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+              >
+                <span>? {$t('tour_button')}</span>
+              </button>
+              <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
+              <button
+                type="button"
+                role="menuitem"
+                on:click={onResetClick}
+                class="flex w-full flex-col items-start gap-0.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5 {resetArmed ? 'text-red-700 dark:text-red-300' : ''}"
+              >
+                <span>↺ {resetArmed
+                  ? $locale === 'pt'
+                    ? 'Apagar tudo e recomeçar do zero?'
+                    : 'Wipe everything and start over?'
+                  : $locale === 'pt'
+                    ? 'Zerar progresso'
+                    : 'Reset progress'}</span>
+                {#if resetArmed}
+                  <span class="text-[11.5px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Toque de novo para confirmar' : 'Tap again to confirm'}</span>
+                {/if}
+              </button>
+            </div>
+          {/if}
+          <input bind:this={importInputEl} type="file" accept="application/json,.json" class="sr-only" aria-hidden="true" tabindex="-1" on:change={onImportFile} />
+        </div>
       </nav>
     </div>
   </header>

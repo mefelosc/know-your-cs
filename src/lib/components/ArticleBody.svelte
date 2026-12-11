@@ -67,8 +67,22 @@
         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 class="serif text-xl font-bold">{b.title ?? (locale === 'pt' ? 'Mapa do bloco' : 'Block map')}</h2>
           {#if fundProgress}
-            <p class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
-              {fundProgress.done} {locale === 'pt' ? 'de' : 'of'} {fundProgress.total} {locale === 'pt' ? 'fundamentos' : 'fundamentals'}
+            <p class="flex items-center gap-2.5">
+              <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+                {fundProgress.done} {locale === 'pt' ? 'de' : 'of'} {fundProgress.total} {locale === 'pt' ? 'fundamentos' : 'fundamentals'}
+              </span>
+              {#if fundProgress.done > 0 && !fundProgress.complete}
+                {@const fu = b.items.findIndex((_, idx) => !isFundamentalDone($fundamentals, blockId, idx))}
+                {#if fu >= 0}
+                  <button
+                    type="button"
+                    on:click={() => document.getElementById(`fund-${fu}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                    class="text-[12px] font-semibold underline underline-offset-4 hover:opacity-80"
+                  >
+                    {locale === 'pt' ? 'Continuar de onde parei ↓' : 'Continue where I left off ↓'}
+                  </button>
+                {/if}
+              {/if}
             </p>
           {/if}
         </div>
@@ -86,7 +100,7 @@
             {@const checked = blockId ? isFundamentalDone($fundamentals, blockId, oi) : false}
             <li>
               {#if blockId}
-                <label class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5">
+                <label id={`fund-${oi}`} class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5">
                   <input
                     type="checkbox"
                     checked={checked}

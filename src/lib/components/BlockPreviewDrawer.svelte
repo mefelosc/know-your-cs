@@ -106,6 +106,25 @@
           <div class="h-4 w-5/6 rounded bg-stone-200 dark:bg-stone-800"></div>
         </div>
       {:else if payload}
+        {#if payload.videos[0] || payload.readings[0]}
+          {@const rec = payload.videos[0] ?? payload.readings[0]}
+          {@const recIsVideo = !!payload.videos[0]}
+          <div class="mt-5 rounded-2xl border border-amber-500/40 bg-amber-500/[0.06] px-4 py-3.5 dark:border-amber-400/30">
+            <p class="mono text-[10px] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
+              {pt ? 'Comece por aqui' : 'Start here'}
+            </p>
+            {#if rec.url}
+              <a href={rec.url} target="_blank" rel="noreferrer" class="mt-1.5 block text-sm font-semibold leading-snug underline-offset-4 hover:underline">
+                {recIsVideo ? '🎬' : '🌐'} {rec.title} ↗
+              </a>
+            {:else}
+              <p class="mt-1.5 text-sm font-semibold leading-snug">{rec.title}</p>
+            {/if}
+            {#if rec.desc}
+              <p class="mt-1 text-[12.5px] leading-snug text-stone-600 line-clamp-2 dark:text-stone-400">{rec.desc}</p>
+            {/if}
+          </div>
+        {/if}
         <p class="mt-5 rounded-2xl border border-dashed border-stone-300 px-4 py-3 text-[13px] leading-relaxed text-stone-600 dark:border-stone-700 dark:text-stone-400">
           {pt
             ? 'Fundamentos e materiais recomendados moram dentro da aula — abra o bloco para estudar com a lista marcada.'

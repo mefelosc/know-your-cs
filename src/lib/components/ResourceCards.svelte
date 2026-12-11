@@ -138,6 +138,11 @@
               {/if}
               <div class="min-w-0 flex-1">
                 <p class="flex flex-wrap items-center gap-1.5">
+                  {#if r.idx === 0}
+                    <span class="mono inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-950">
+                      {locale === 'pt' ? 'Comece por aqui' : 'Start here'}
+                    </span>
+                  {/if}
                   <span class="mono inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-700 ring-1 ring-amber-500/40 dark:text-amber-200">
                     {VISUAL_ICON[visualKind]} {tt(locale, VISUAL_LABEL[visualKind])}
                   </span>
