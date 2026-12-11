@@ -15,6 +15,10 @@ para testes e ferramentas):
      O `v3` do topo traz os metadados v3 completos (predecessor, rebuild, aiLab),
      que são language-neutral; o `v3` de cada idioma traz só o recorte estrutural
      (layer, kind, part, era, asOf, mathRole, mathJustInTime, livro-razão de caixas-pretas).
+  3) static/dados/field-books.json — livros por CAMPO (decisão 2026-12-11): um campo é
+     um tema, então o mesmo livro citado em 20 blocos vira UMA entrada no campo, com os
+     capítulos/blocos que o citam como refs. A página do campo lê este arquivo; a do bloco
+     não lista mais livros (nem os conta nos "vistos" — `resourceCounts` é nv+nr).
 
 Assim o cliente baixa `~25 KB` ao abrir um bloco (não 8 MB), e trocar de idioma nesse
 bloco não custa requisição nova. Idempotente: pode rodar quantas vezes quiser.
@@ -91,6 +95,38 @@ def main() -> None:
         (OUT_TOPICS / f"{bid}.json").write_text(
             json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
         )
+
+    # 3) livros por campo, deduplicados por (título, autor), com refs por bloco
+    field_books = {}
+    for area in full["pt"]:
+        per_lang = {}
+        for l in ("pt", "en"):
+            books = {}
+            for block in area["blocks"]:
+                eb = index_by_lang[l][block["id"]]
+                for bk in eb.get("books") or []:
+                    key = (bk["title"].strip().lower(), (bk.get("author") or "").strip().lower())
+                    entry = books.setdefault(
+                        key,
+                        {
+                            "title": bk["title"],
+                            "author": bk.get("author") or "",
+                            "url": bk.get("url") or "",
+                            "refs": [],
+                        },
+                    )
+                    entry["refs"].append(
+                        {
+                            "blockId": block["id"],
+                            "chapter": bk.get("chapter") or "",
+                            "desc": bk.get("desc") or "",
+                        }
+                    )
+            per_lang[l] = sorted(books.values(), key=lambda e: e["title"].lower())
+        field_books[area["id"]] = per_lang
+    (ROOT / "static" / "dados" / "field-books.json").write_text(
+        json.dumps(field_books, ensure_ascii=False, separators=(",", ":")) + "\n"
+    )
 
     # relatório
     tot_idx = sum((OUT_LIB / f"index.{l}.json").stat().st_size for l in ("pt", "en"))

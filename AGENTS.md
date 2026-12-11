@@ -52,7 +52,9 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   header); cabeçalho compacto (título serifado + próximo passo) → toolbar
   única (status em chips, Parte e Lente como `<select>`, Galeria/Mapa Vivo) →
   grade de cartões por nível (Intro/Core/Avançado) com selo “Sua vez” no
-  campo atual e base sugerida explícita nos cartões. Mapa Vivo segue como
+  campo atual, base sugerida explícita nos cartões e **livros por campo**
+  (deduplicados em `static/dados/field-books.json` pelo split; bloco não lista
+  livros nem os conta nos vistos — `resourceCounts` = vídeos+leituras). Mapa Vivo segue como
   view secundária; âncoras `id="part-N"` discretas mantêm o deep-link da home.
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 

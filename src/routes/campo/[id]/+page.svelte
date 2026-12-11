@@ -1,9 +1,9 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockDone, fieldBreakdown } from '$lib/progress';
-  import { getBlock, resourceCounts } from '$lib/curriculum';
+  import { getBlock, resourceCounts, loadFieldBooks, type FieldBooksFile } from '$lib/curriculum';
   import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldScore, fieldLabel, isFieldDone, unlockDependencies } from '$lib/fields';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import FieldChain from '$lib/components/FieldChain.svelte';
@@ -25,6 +25,16 @@
   $: prev = idx > 0 ? FIELDS[idx - 1] : null;
   $: next = idx >= 0 && idx < FIELDS.length - 1 ? FIELDS[idx + 1] : null;
   $: firstTodo = field?.blockIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
+
+  // Livros do campo (2026-12-11): arquivo único deduplicado por campo, buscado
+  // uma vez ao abrir a página (sem repetir o mesmo livro em cada bloco).
+  let booksFile: FieldBooksFile | null = null;
+  onMount(() => {
+    loadFieldBooks()
+      .then((f) => (booksFile = f))
+      .catch(() => (booksFile = null));
+  });
+  $: fieldBooks = field && booksFile ? (booksFile[field.id]?.[$locale] ?? []) : [];
 
   // Trilhas do campo costuradas na cadeia horizontal única (FieldChain).
   $: trilhas = field ? fieldTrilhasProgress($progress, counts, field.id) : [];
@@ -208,6 +218,46 @@
       </section>
 
       <FieldChain items={trilhas} {firstTodo} fieldDone={bd.done} fieldTotal={bd.total} fieldPartial={bd.partial} />
+
+      {#if fieldBooks.length}
+        <section class="mt-10" aria-label={$locale === 'pt' ? 'Livros do campo' : 'Field books'}>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 class="serif text-2xl font-bold">{$locale === 'pt' ? 'Livros do campo' : 'Field books'}</h2>
+            <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+              {fieldBooks.length} {$locale === 'pt' ? 'títulos' : 'titles'}
+            </p>
+          </div>
+          <p class="mt-1 max-w-2xl text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+            {$locale === 'pt'
+              ? 'As referências deste tema, sem repetir o mesmo livro a cada bloco. Cada capítulo aponta o bloco onde ele entra.'
+              : 'This field’s references, without repeating the same book in every block. Each chapter points to the block where it appears.'}
+          </p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            {#each fieldBooks as book (book.title + book.author)}
+              <article class="rounded-2xl border border-stone-200 bg-[#faf6ee] glass p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900/40">
+                <h3 class="serif text-[17px] font-bold leading-snug">{book.title}</h3>
+                {#if book.author}
+                  <p class="mono mt-1 text-[11px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-200">{book.author}</p>
+                {/if}
+                {#if book.refs[0]?.desc}
+                  <p class="mt-2 text-[13px] leading-relaxed text-stone-600 line-clamp-2 dark:text-stone-400">{book.refs[0].desc}</p>
+                {/if}
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                  {#each book.refs as ref (ref.blockId + ref.chapter)}
+                    {@const bt = getBlock($locale, ref.blockId)?.block.title ?? ref.blockId}
+                    <a
+                      href="/bloco/{ref.blockId}"
+                      class="max-w-full rounded-full border border-stone-300 px-2.5 py-1 text-[11.5px] font-semibold leading-snug break-words transition-colors hover:border-stone-500 dark:border-stone-700"
+                    >
+                      {ref.chapter ? `${ref.chapter} · ` : ''}{bt} →
+                    </a>
+                  {/each}
+                </div>
+              </article>
+            {/each}
+          </div>
+        </section>
+      {/if}
 
       {#if bd.done === bd.total && bd.total > 0}
         <div class="mt-4 rounded-2xl border-2 {bd.partial > 0 ? 'border-amber-500/60' : 'border-stone-900 dark:border-stone-100'} p-5 text-center">

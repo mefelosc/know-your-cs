@@ -322,8 +322,9 @@
           // (o índice `idx` NÃO muda: as chaves de "vistos" do progresso dependem dele).
           kind: (isYoutubeUrl(v.url ?? '') ? 'video' : 'reading') as 'video' | 'reading' | 'book',
           title: v.title, url: v.url, meta: v.meta, desc: v.desc, thumb: v.thumb, idx: i })),
-        ...topic.readings.map((r, i) => ({ kind: 'reading' as const, title: r.title, url: r.url, meta: r.meta, desc: r.desc, thumb: r.thumb, idx: topic!.videos.length + i })),
-        ...topic.books.map((b, i) => ({ kind: 'book' as const, title: `${b.title} · ${b.author}`, url: b.url, meta: b.chapter, desc: b.desc, idx: topic!.videos.length + topic!.readings.length + i }))
+        ...topic.readings.map((r, i) => ({ kind: 'reading' as const, title: r.title, url: r.url, meta: r.meta, desc: r.desc, thumb: r.thumb, idx: topic!.videos.length + i }))
+        // Livros fora daqui (2026-12-11): vivem por CAMPO (seção na página do campo),
+        // não por bloco — e não contam mais nos "vistos" (resourceCounts = nv+nr).
       ]
     : [];
 

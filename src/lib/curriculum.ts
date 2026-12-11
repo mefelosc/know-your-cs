@@ -55,13 +55,54 @@ export function orderedBlockIds(locale: Locale): string[] {
   return getOrderedBlocks(locale).map((t) => t.block.id);
 }
 
-/** Quantidade de itens de conteúdo por bloco (vídeos + leituras + livros). Vem das contagens do índice. */
+/**
+ * Itens de conteúdo por bloco que contam como "vistos" (vídeos + leituras).
+ * Livros NÃO entram (2026-12-11): livro é referência do campo (tema único),
+ * não do bloco — ver `loadFieldBooks` e a seção "Livros do campo".
+ * O `nb` do índice continua existindo (dado), só não pesa mais no checklist.
+ */
 export function resourceCounts(locale: Locale): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const { block } of getOrderedBlocks(locale)) {
-    counts[block.id] = block.nv + block.nr + block.nb;
+    counts[block.id] = block.nv + block.nr;
   }
   return counts;
+}
+
+/* ------------------------------------------------------------------ *
+ * Livros por campo: /dados/field-books.json (gerado pelo split),     *
+ * deduplicados por (título, autor) com refs aos blocos que os citam. *
+ * ------------------------------------------------------------------ */
+
+export interface FieldBookRef {
+  blockId: string;
+  chapter: string;
+  desc: string;
+}
+
+export interface FieldBook {
+  title: string;
+  author: string;
+  url: string;
+  refs: FieldBookRef[];
+}
+
+/** campo → idioma → livros daquele tema (sem repetição entre blocos). */
+export type FieldBooksFile = Record<string, Record<Locale, FieldBook[]>>;
+
+const fieldBooksCache = new Map<string, Promise<FieldBooksFile>>();
+
+/** Arquivo único (~centenas de KB) com os livros de todos os campos, por idioma. */
+export function loadFieldBooks(fetchFn: typeof fetch = fetch): Promise<FieldBooksFile> {
+  const hit = fieldBooksCache.get('all');
+  if (hit) return hit;
+  const p = fetchFn('/dados/field-books.json').then((r) => {
+    if (!r.ok) throw new Error(`field-books: HTTP ${r.status}`);
+    return r.json() as Promise<FieldBooksFile>;
+  });
+  fieldBooksCache.set('all', p);
+  p.catch(() => fieldBooksCache.delete('all'));
+  return p;
 }
 
 /* ------------------------------------------------------------------ *
