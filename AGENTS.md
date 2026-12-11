@@ -28,7 +28,9 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   feedback de quiz (acerto/erro).
 - **Desenho editorial restaurado (2026-12-10, pedido do dono)**: a base visual é a
   anterior aos pilotos Gemini (`a4a9ff3`/`85b1a00`) — pedra quente, serifada
-  Newsreader nas manchetes, verbete contínuo com abas [Estudar | Cartões | Quiz]. Desses
+  Fraunces nas manchetes, Inter no corpo, IBM Plex Mono nos rótulos (pedido
+  do dono, 2026-12-11 — antes: Newsreader + fontes de sistema), verbete
+  contínuo com abas [Estudar | Cartões | Quiz]. Desses
   pilotos ficam as camadas de conteúdo/funcional, reestilizadas nessa paleta:
   backup JSON (`backup.ts`), Margem Viva (`marginalia.ts` + `MarginaliaPanel`,
   sincronizada com as etapas do verbete), lentes + Mapa Vivo como view
