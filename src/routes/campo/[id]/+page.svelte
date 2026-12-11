@@ -7,6 +7,7 @@
   import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldScore, fieldLabel, isFieldDone, unlockDependencies } from '$lib/fields';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import { fieldTrilhasProgress } from '$lib/trilhas';
+  import BlockPreviewDrawer from '$lib/components/BlockPreviewDrawer.svelte';
   import { fieldGraphLinks } from '$lib/ladder';
   import { coverFit } from '$lib/media';
   import { openLightbox } from '$lib/lightbox';
@@ -34,6 +35,10 @@
       .catch(() => (booksFile = null));
   });
   $: fieldBooks = field && booksFile ? (booksFile[field.id]?.[$locale] ?? []) : [];
+
+  // Prévia do bloco em overlay (inspiração facul.dev): a linha abre o material
+  // sem sair da lista; a aula completa continua a um clique no título/seta.
+  let previewId: string | null = null;
 
   // Trilhas do campo em seções verticais (uma por trilha, blocos em lista).
   $: trilhas = field ? fieldTrilhasProgress($progress, counts, field.id) : [];
@@ -221,10 +226,19 @@
           <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 class="serif text-xl font-bold leading-tight sm:text-2xl">{item.trilha[$locale].name}</h2>
             <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-              {item.done}/{item.total}{#if item.total && item.done > 0} · {Math.round((item.done / item.total) * 100)}%{/if}
+              {#if item.done > 0}
+                {item.done} {$locale === 'pt' ? 'de' : 'of'} {item.total} {$locale === 'pt' ? 'concluídos' : 'done'} · {Math.round((item.done / item.total) * 100)}%
+              {:else}
+                {item.total} {$t('topics')}
+              {/if}
             </p>
           </div>
           <p class="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">{item.trilha[$locale].tagline}</p>
+          {#if item.done > 0}
+            <div class="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
+              <div class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: {Math.round((item.done / item.total) * 100)}%"></div>
+            </div>
+          {/if}
           <ol class="mt-3 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
             {#each item.trilha.blockIds as bid, bi (bid)}
               {@const b = getBlock($locale, bid)?.block}
@@ -233,10 +247,10 @@
               {@const bDone = bFull || bPartial}
               {@const isNow = !bDone && bid === firstTodo}
               {#if b}
-                <li>
+                <li class="flex items-center gap-1.5">
                   <a
                     href="/bloco/{bid}"
-                    class="group flex items-center gap-3 px-2 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5 sm:gap-4 sm:px-3 {isNow ? 'bg-amber-500/[0.07]' : ''}"
+                    class="group flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5 sm:gap-4 sm:px-3 {isNow ? 'bg-amber-500/[0.07]' : ''}"
                   >
                     <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold tabular-nums {bDone
                       ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
@@ -246,7 +260,7 @@
                       {bFull ? '✓' : bPartial ? '◐' : isNow ? '▶' : String(bi + 1).padStart(2, '0')}
                     </span>
                     <span class="min-w-0 flex-1">
-                      <span class="block truncate text-[15px] font-semibold leading-snug group-hover:underline underline-offset-4">{b.title}</span>
+                      <span class="block truncate text-[15px] font-semibold leading-snug group-hover:underline underline-offset-4 {bFull ? 'text-stone-500 line-through decoration-stone-400 dark:text-stone-400' : ''}">{b.title}</span>
                       <span class="mt-0.5 block truncate text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">{b.why}</span>
                     </span>
                     {#if isNow}
@@ -255,6 +269,15 @@
                     <span class="mono hidden shrink-0 text-[11px] tabular-nums text-stone-500 sm:block dark:text-stone-400">{counts[bid] ?? 0} {$locale === 'pt' ? 'recursos' : 'resources'} · {b.nq} quiz</span>
                     <span aria-hidden="true" class="shrink-0 font-semibold text-amber-700 dark:text-amber-200">→</span>
                   </a>
+                  <button
+                    type="button"
+                    on:click={() => (previewId = bid)}
+                    aria-label={`${$locale === 'pt' ? 'Materiais' : 'Materials'}: ${b.title}`}
+                    title={$locale === 'pt' ? 'Ver materiais do bloco' : 'See block materials'}
+                    class="shrink-0 rounded-full border border-stone-300 px-2.5 py-1.5 text-[11px] font-semibold transition-colors hover:border-stone-500 dark:border-stone-700"
+                  >
+                    📋<span class="hidden sm:inline"> {$locale === 'pt' ? 'Materiais' : 'Materials'}</span>
+                  </button>
                 </li>
               {/if}
             {/each}
@@ -325,6 +348,13 @@
           {/if}
         </span>
       </nav>
+
+      <BlockPreviewDrawer
+        blockId={previewId ?? ''}
+        open={previewId !== null}
+        locale={$locale}
+        on:close={() => (previewId = null)}
+      />
   </div>
 {/if}
 

@@ -58,7 +58,14 @@
   import MarginaliaPanel from '$lib/components/MarginaliaPanel.svelte';
   import { getMarginalia } from '$lib/marginalia';
 
-  let tab: 'learn' | 'cards' | 'quiz' = 'learn';
+  // Deep-link explícito (?tab=cards|quiz, ex.: drawer de prévia do campo) vence
+  // o padrão 'learn'; trocar de bloco no meio da visita volta para Estudar.
+  const initialTab: 'learn' | 'cards' | 'quiz' = (() => {
+    if (typeof window === 'undefined') return 'learn';
+    const q = new URLSearchParams(window.location.search).get('tab');
+    return q === 'cards' || q === 'quiz' ? q : 'learn';
+  })();
+  let tab: 'learn' | 'cards' | 'quiz' = initialTab;
   let marginaliaActive: string | null = null;
   let quizKey = 0;
   let showFieldDone = false;
@@ -103,8 +110,17 @@
   $: id = $page.params.id ?? '';
   // SvelteKit reaproveita a página ao navegar entre tópicos:
   // volta sempre para o conteúdo, nunca cai direto no quiz do próximo tópico
+  let lastTopicId = '';
   $: resetForTopic(id);
   function resetForTopic(_id: string) {
+    if (!_id) return;
+    // 1ª montagem: mantém a aba do deep-link (?tab=); nas trocas de bloco, volta a Estudar.
+    if (lastTopicId === '') {
+      lastTopicId = _id;
+      return;
+    }
+    if (_id === lastTopicId) return;
+    lastTopicId = _id;
     tab = 'learn';
     quizKey += 1;
     showFieldDone = false;
