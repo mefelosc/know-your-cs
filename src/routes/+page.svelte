@@ -1,14 +1,15 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
-  import { resourceCounts, getBlock } from '$lib/curriculum';
-  import { fieldOrder } from '$lib/fields';
+  import { resourceCounts, getBlock, getOrderedBlocks } from '$lib/curriculum';
+  import { FIELDS, fieldOrder } from '$lib/fields';
   import { nextOpenBlock } from '$lib/unlock';
   import { todayLocal } from '$lib/gamification';
   import { review, dueBlocks } from '$lib/review';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
+  $: totalQuestions = getOrderedBlocks($locale).reduce((n, e) => n + (e.block.nq ?? 0), 0);
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: nextId = nextOpenBlock($progress, counts);
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
@@ -99,7 +100,7 @@
           </a>
         </div>
         <p class="mono mt-4 text-[11px] uppercase tracking-[0.15em] opacity-60 tabular-nums">
-          32 {$locale === 'pt' ? 'campos' : 'fields'} · 380 {$t('topics')} · 3.800 {$locale === 'pt' ? 'questões' : 'questions'}
+          {FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')} · {totalQuestions} {$locale === 'pt' ? 'questões' : 'questions'}
         </p>
         {#if dueIds.length && dueIds[0]}
           <p class="mt-2 text-[12px] text-amber-200/90">
@@ -124,8 +125,8 @@
       </p>
       <p>
         {$locale === 'pt'
-          ? 'São 32 campos e 380 blocos. Você vê o mapa inteiro, mas estuda um passo por vez: o próximo bloco é o único aberto, e ele só passa a vez quando você conclui o atual. É assim que o atlas deixa de ser um índice bonito e vira um caminho.'
-          : 'There are 32 fields and 380 blocks. You see the whole map, but you study one step at a time: the next block is the only one open, and it only gives way when you complete the current one. That is how the atlas stops being a pretty index and becomes a path.'}
+          ? `São ${FIELDS.length} campos e ${allIds.length} blocos. Você vê o mapa inteiro, mas estuda um passo por vez: o próximo bloco é o único aberto, e ele só passa a vez quando você conclui o atual. É assim que o atlas deixa de ser um índice bonito e vira um caminho.`
+          : `There are ${FIELDS.length} fields and ${allIds.length} blocks. You see the whole map, but you study one step at a time: the next block is the only one open, and it only gives way when you complete the current one. That is how the atlas stops being a pretty index and becomes a path.`}
       </p>
     </div>
   </section>
@@ -163,8 +164,8 @@
     <h2 class="serif mt-1.5 text-2xl sm:text-3xl font-bold">{$locale === 'pt' ? 'Nada de atalho, nada de porta fechada sem motivo.' : 'No shortcuts, no locked door without a reason.'}</h2>
     <p class="mt-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
       {$locale === 'pt'
-        ? 'O bloqueio não é castigo: é foco. Em vez de escolher entre 380 blocos, você tem uma decisão por vez — continuar. O mapa continua visível para você saber onde está; o que muda é que só o próximo passo se abre.'
-        : 'The lock is not punishment: it is focus. Instead of choosing among 380 blocks, you make one decision at a time — continue. The map stays visible so you know where you are; what changes is that only the next step opens.'}
+        ? `O bloqueio não é castigo: é foco. Em vez de escolher entre ${allIds.length} blocos, você tem uma decisão por vez — continuar. O mapa continua visível para você saber onde está; o que muda é que só o próximo passo se abre.`
+        : `The lock is not punishment: it is focus. Instead of choosing among ${allIds.length} blocks, you make one decision at a time — continue. The map stays visible so you know where you are; what changes is that only the next step opens.`}
     </p>
     <div class="mt-6">
       {#if nextId && nextBlock}

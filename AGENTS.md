@@ -8,7 +8,7 @@
 Atlas da computação no espírito OSSU
 ([cs.ossu.dev](https://cs.ossu.dev/)): o usuário conhece a área inteira na
 ordem certa — do alicerce (história, hardware, bits) aos sistemas
-distribuídos — em **32 campos**, **380 blocos** e **3.800 questões**,
+distribuídos — em **32 campos**, **388 blocos** e **3.880 questões**,
 organizados em **Partes 0–6** (`part` em `src/lib/fields.ts`): Parte 0 é a
 rampa pré-código (`aprender-a-aprender`, `contar-e-calcular`,
 `logica-e-informacao`, `c1`, `mapa-do-predio`; bloco 1 da Jornada:
@@ -106,7 +106,7 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 ## Conteúdo bilíngue (contratos rígidos)
 
 - `data/curriculum.{pt,en}.json` é GERADO — nunca edite campos gerados à mão
-  (**32 campos, 380 blocos, 3.800 questões** por idioma). Fontes + fluxo v3:
+  (**32 campos, 388 blocos, 3.880 questões** por idioma). Fontes + fluxo v3:
   `data/articles.*.json` (verbete), `data/quiz-v2.*.json` (quiz),
   `data/videos.*.json` (aprofundar), `data/covers.json` (capas 16:9, mesmos
   `src` pt/en, `alt/caption` por idioma), `data/v3-meta.json` (metadados v3:
@@ -175,7 +175,7 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   `adapter-static` não faz 301 de servidor): `/capitulos` → `/campos`,
   `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id`.
   Rotas mortas removidas em 2026-09-09 (opção B do dono: só Jornada): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
-- Camada de campos: `src/lib/fields.ts` (32 campos Partes 0–6, 380 blocos; funções puras
+- Camada de campos: `src/lib/fields.ts` (32 campos Partes 0–6, 388 blocos; funções puras
   cobertas por `fields.test.ts`, trilho via `fieldOrder`/`blockNeighbors`); a porta
   sequencial em `src/lib/unlock.ts` (`unlock.test.ts`).
 - Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X");
@@ -190,7 +190,7 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 
 ## Fila de entregas (ordem sugerida)
 
-0. **v3 fechada + Fase E (2026-12-09)**: 32 campos, 380 blocos, 3.800 questões,
+0. **v3 fechada + Fase E (2026-12-09)**: 32 campos, 380 blocos (388 com os panoramas do Formato X), 3.880 questões,
    Partes 0–6, 36 caixas-pretas quitadas (`data/caixas-pretas.json`,
    0 planejadas). Réguas finais verdes: `tools/lint_ladder.py --strict`
    (380/380, 0 violações), `tools/lint_requires.py --ladder`,
