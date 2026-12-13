@@ -20,39 +20,43 @@
   overlays — ou seja, o mesmo projeto serve para **editar footage real** com
   texto animado por cima, como um documentário.
 
-## 2. Teste de vozes (para o dono ouvir)
+## 2. Teste de vozes — rodada 2 (2026-12-13)
 
-Página: **http://127.0.0.1:8098/vozes/**
-Arquivos: `~/Videos/kyc-aula/vozes/` e `/tmp/opencode/hf-lesson/voices/`.
+Página: **http://127.0.0.1:8098/vozes-2/**
+Arquivos: `~/Videos/kyc-aula/vozes-2/` e `/tmp/opencode/hf-lesson/voices2/`.
 
-| Voz | Motor | Onde roda | Licença/custo | Status |
-| --- | --- | --- | --- | --- |
-| Dora | Kokoro `pf_dora` | local | Apache 2.0 · grátis | **testada** (nova) |
-| Alex | Kokoro `pm_alex` | local | Apache 2.0 · grátis | **testada** (nova) |
-| Santa | Kokoro `pm_santa` | local | Apache 2.0 · grátis | **testada** (nova) |
-| Antonio | Edge TTS | online | grátis (serviço não oficial) | testada; dono não gostou |
-| Francisca | Edge TTS | online | grátis (serviço não oficial) | testada; dono não gostou |
-| Thalita | Edge TTS | online | grátis (serviço não oficial) | testada; dono não gostou |
-| Faber | Piper | local | MIT · grátis | testada; sintética |
-| Cadu | Piper | local | CC0 · grátis | testada; sintética |
+Kokoro, Edge e Piper foram **descartados pelo dono** (timbre sintético). A rodada
+nova testa as duas famílias mais fortes para pt-BR:
 
-- Kokoro: 82M, 24 kHz, roda local em CPU, 3 vozes pt-BR; modelo + voices ~340 MB.
-  Teste em `kokoro-onnx` (modelo v1.0, `lang='pt-br'`, speed 0.88).
-- **Chatterbox Multilingual pt-BR** (Resemble AI, MIT, 0.5B, finetune pt-BR):
-  pesquisado, **ainda não testado** — é o próximo degrau de naturalidade, mas é
-  pesado (~2 GB), foi descontinuado em 2026 (código segue MIT) e exige CPU/GPU
-  parruda. Ótimo candidato para um teste A/B antes de fechar a voz.
-- **Qwen3-TTS** (Apache 2.0, 0.6B/1.7B, 10 idiomas incl. pt): alternativa
-  permissiva e mantida; testar se Chatterbox não convencer.
-- **XTTS-v2**: qualidade boa, mas pesos **não comerciais** — descartar para uma
-  série pública.
-- Edge TTS não é API oficial; revisar termos se a série for comercial. Piper e
-  Kokoro são locais e permissivos.
+| Voz | Modelo | Licença | Status |
+| --- | --- | --- | --- |
+| Qwen3 VoiceDesign · feminina BR | Qwen3-TTS 1.7B | Apache 2.0 | **testada** (demo oficial, 15,1s) |
+| Chatterbox pt-BR · ref. Dora | Chatterbox Multilingual pt-BR 0.5B | MIT | **testada** (10,8s) |
+| Chatterbox pt-BR · ref. Alex | Chatterbox Multilingual pt-BR 0.5B | MIT | **testada** (13,0s) |
+| Qwen3 CustomVoice (Ryan/Serena etc.) | Qwen3-TTS 0.6B/1.7B | Apache 2.0 | pendente (cota do demo) |
+| Chatterbox pt-BR · ref. Qwen | Chatterbox pt-BR 0.5B | MIT | pendente (cota do demo) |
 
-**Recomendação preliminar (a confirmar pelo dono):** ouvir Kokoro (Dora, Alex,
-Santa) primeiro. Se a naturalidade ainda não bastar, testar Chatterbox pt-BR e
-Qwen3-TTS. Edge/Piper ficam como fallback. Para produção paga, comparar com uma
-voz humana/ElevenLabs.
+Leituras:
+
+- **Qwen3-TTS** é a aposta mais limpa: Apache 2.0, mantido, 10 idiomas (pt incluso),
+  0.6B e 1.7B, VoiceDesign por descrição (“narradora brasileira, documentário”) e
+  CustomVoice com 9 timbres. O demo oficial gerou uma voz feminina brasileira;
+  a variante masculina ficou para a próxima (ZeroGPU esgotou).
+- **Chatterbox** tem finetune dedicado **pt-BR**, MIT, 0.5B e clonagem expressiva;
+  foi descontinuado em 2026, mas o código/pesos seguem MIT. O timbre vem da
+  referência — as duas amostras usam referências sintéticas só para julgar a
+  prosódia. Saída leva marca-d’água PerTh.
+- **Sem GPU** nesta máquina: Qwen 0.6B e Chatterbox rodam em CPU, mas devagar;
+  1.7B/VoiceDesign em CPU é lento para produção em lote. Testar localmente o
+  0.6B primeiro.
+- **Descartados por licença**: XTTS-v2 (pesos não comerciais), OpenAudio S1-mini
+  (CC BY-NC-SA), F5-TTS (pesos não comerciais).
+
+**Recomendação preliminar:** ouvir `/vozes-2/` e julgar o **Qwen3 VoiceDesign**
+primeiro (timbre novo, licença permissiva, mantido). Se a prosódia do Chatterbox
+convencer mais, testar referências brasileiras novas. Se nenhum dos dois servir,
+o próximo teste é Qwen3 CustomVoice local + uma referência de voz humana licenciada
+(com consentimento) — não clonar voz de terceiro sem autorização.
 
 ## 3. Onde os vídeos entram (proposta a discutir)
 
@@ -188,8 +192,8 @@ verificáveis, mas nunca inventar URL, data, número, citação ou clipe.
 
 ## 8. Próximos passos (ordem)
 
-1. Ouvir as 8 vozes (página `/vozes/`) e escolher; se Kokoro não bastar, testar
-   Chatterbox pt-BR e Qwen3-TTS.
+1. Ouvir `/vozes-2/` (Qwen3 VoiceDesign + Chatterbox) e escolher; se nenhum
+   servir, testar Qwen3 CustomVoice local e novas referências de Chatterbox.
 2. Validar a granularidade: **1 por campo** (recomendado) vs. 1 por Parte.
 3. Escolher o piloto: Campo 1 “Contar e calcular” (ábaco/censo/Babbage) ou
    Campo 5 “Da eletricidade ao chip” (transistor/Bell Labs).
@@ -200,10 +204,11 @@ verificáveis, mas nunca inventar URL, data, número, citação ou clipe.
 
 ## 9. Prompt para a próxima conversa
 
-> Leia `docs/video-aulas.md` e o `AGENTS.md`. A voz escolhida é **[Kokoro
-> Dora/Alex/Santa — ou testar Chatterbox/Qwen3]**. Quero o piloto do **Campo
-> [N]**: trailer de 60–90s, formato documental, com footage PD/CC verificado,
-> `data/footage.json` e transcrição. Mostre o roteiro antes de renderizar.
+> Leia `docs/video-aulas.md` e o `AGENTS.md`. Ouvi `/vozes-2/` e escolhi
+> **[Qwen3 VoiceDesign fem/masc — ou Chatterbox com referência X]**. Quero o
+> piloto do **Campo [N]**: trailer de 60–90s, formato documental, com footage
+> PD/CC verificado, `data/footage.json` e transcrição. Mostre o roteiro antes de
+> renderizar.
 
 ## 10. Referências no repo
 
