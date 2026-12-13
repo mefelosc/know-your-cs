@@ -370,6 +370,10 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   **1 intro por Parte (7)** e **1 "antes de ler" por bloco**, curtos (20–40s),
   sempre com transcrição e créditos; decidir voz (TTS local vs. HeyGen) e
   hospedagem (YouTube não listado) antes de escalar.
+- **Contexto, teste de vozes, opções de placement e próximos passos**:
+  `docs/video-aulas.md` (Edge Antonio/Francisca/Thalita × Piper Faber/Cadu;
+  recomendação preliminar Thalita/Francisca; 1 trailer por campo no topo de
+  `/campo/[id]`, link no primeiro bloco; explicadores só em blocos flagship).
 
 ## Gamificação, revisão e playgrounds (spec §1–4)
 
