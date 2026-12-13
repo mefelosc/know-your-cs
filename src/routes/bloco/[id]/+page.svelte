@@ -12,7 +12,7 @@
   import { trilhaOf } from '$lib/trilhas';
   import { blockChainLinks } from '$lib/ladder';
   import { level, visibleBlocks } from '$lib/depth';
-  import { orderForLearning, extractTocKind, readingMinutes } from '$lib/article';
+  import { orderForLearning, extractTocKind, readingMinutes, articleSteps } from '$lib/article';
   import { renderInline as rt } from '$lib/richtext';
   import { progress, recordBlockScore, recordQuizTry, recordSelfCheck, toggleViewed, viewedCount, isBlockDone, isBlockFull, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
   import {
@@ -68,6 +68,10 @@
     return q === 'cards' || q === 'quiz' ? q : 'learn';
   })();
   let tab: 'learn' | 'cards' | 'quiz' = initialTab;
+  // Modo foco (2026-12-13): uma etapa por vez; preferência persistida.
+  let focusMode = false;
+  let focusStep = 1;
+  const FOCUS_KEY = 'kyc-focus-v1';
   let marginaliaActive: string | null = null;
   let quizKey = 0;
   let showFieldDone = false;
@@ -97,6 +101,7 @@
     quizKey += 1;
     showFieldDone = false;
     marginaliaActive = null;
+    focusStep = 1;
   }
   // Margem Viva (piloto mantido): a nota clicada acende e rola o verbete
   // clássico até a etapa dela (o índice `stepIndex` é o nº da etapa).
@@ -200,13 +205,33 @@
     }
     return last;
   })();
-  $: activeStepTitle = steps[activeStepIdx]?.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '') ?? '';
+  $: stepInfo = articleSteps(orderedBlocks);
+  $: focusAvailable = steps.length > 1;
+  $: focusActive = focusMode && focusAvailable;
+  $: currentStepIdx = focusActive
+    ? Math.min(Math.max(focusStep - 1, 0), Math.max(steps.length - 1, 0))
+    : activeStepIdx;
+  $: currentStepTitle = steps[currentStepIdx]?.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '') ?? '';
   let stepMenuOpen = false;
-  function goStep(i: number) {
+
+  async function goStep(i: number) {
     const s = steps[i];
     if (!s) return;
     stepMenuOpen = false;
+    if (focusActive) focusStep = i + 1;
+    await tick();
     document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function toggleFocus() {
+    if (!focusAvailable) return;
+    focusMode = !focusActive;
+    if (browser) localStorage.setItem(FOCUS_KEY, focusMode ? '1' : '0');
+    if (focusMode) {
+      focusStep = activeStepIdx + 1;
+      await tick();
+      document.getElementById(steps[activeStepIdx]?.id ?? '')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
   /** O Mapa do bloco sai da abertura e vira recapitulação no fechamento. */
   $: overviewBlock = orderedBlocks.find((b) => b.type === 'overview');
@@ -312,6 +337,7 @@
     // do verbete usa {@html}, que a hidratação não reconcilia — então, quando o
     // idioma do visitante não é PT, forçamos a re-renderização completa do corpo.
     if ($locale !== 'pt') bodyKey = 1;
+    focusMode = localStorage.getItem(FOCUS_KEY) === '1';
     syncHeaderHeight();
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -647,8 +673,8 @@
           <div class="mx-auto flex max-w-[46rem] items-center gap-2.5 px-4 py-2.5">
             <button
               type="button"
-              on:click={() => goStep(activeStepIdx - 1)}
-              disabled={activeStepIdx <= 0}
+              on:click={() => goStep(currentStepIdx - 1)}
+              disabled={currentStepIdx <= 0}
               aria-label={$locale === 'pt' ? 'Etapa anterior' : 'Previous step'}
               class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm transition-colors disabled:opacity-30 hover:bg-stone-200/60 dark:hover:bg-white/5"
             >←</button>
@@ -658,15 +684,24 @@
               on:click={() => (stepMenuOpen = !stepMenuOpen)}
               class="mono shrink-0 rounded-md px-1.5 py-1 text-[11px] font-bold tabular-nums text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-white/5"
               title={$locale === 'pt' ? 'Ver todas as etapas' : 'See every step'}
-            >{activeStepIdx + 1}/{steps.length}</button>
-            <span class="min-w-0 flex-1 truncate text-[13px] font-semibold leading-snug">{activeStepTitle}</span>
+            >{currentStepIdx + 1}/{steps.length}</button>
+            <span class="min-w-0 flex-1 truncate text-[13px] font-semibold leading-snug">{currentStepTitle}</span>
             <div class="hidden sm:block h-1 w-20 shrink-0 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
-              <div class="h-full rounded-full bg-stone-900 transition-all duration-200 dark:bg-stone-100" style="width: {Math.round(((activeStepIdx + 1) / steps.length) * 100)}%"></div>
+              <div class="h-full rounded-full bg-stone-900 transition-all duration-200 dark:bg-stone-100" style="width: {Math.round(((currentStepIdx + 1) / steps.length) * 100)}%"></div>
             </div>
             <button
               type="button"
-              on:click={() => goStep(activeStepIdx + 1)}
-              disabled={activeStepIdx >= steps.length - 1}
+              aria-pressed={focusActive}
+              on:click={toggleFocus}
+              title={$locale === 'pt' ? 'Modo foco: uma etapa por vez' : 'Focus mode: one step at a time'}
+              class="mono shrink-0 rounded-full border px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] transition-colors {focusActive
+                ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+                : 'border-stone-300 text-stone-500 hover:border-stone-500 dark:border-stone-700 dark:text-stone-400'}"
+            ><span class="hidden sm:inline">{$locale === 'pt' ? 'Foco' : 'Focus'}</span><span class="sm:hidden" aria-hidden="true">◎</span></button>
+            <button
+              type="button"
+              on:click={() => goStep(currentStepIdx + 1)}
+              disabled={currentStepIdx >= steps.length - 1}
               aria-label={$locale === 'pt' ? 'Próxima etapa' : 'Next step'}
               class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm transition-colors disabled:opacity-30 hover:bg-stone-200/60 dark:hover:bg-white/5"
             >→</button>
@@ -675,14 +710,19 @@
             <ol class="mx-auto grid max-w-[46rem] gap-0.5 px-4 pb-3 sm:grid-cols-2">
               {#each steps as s, si (s.id)}
                 <li>
-                  <a
-                    href="#{s.id}"
-                    on:click={() => (stepMenuOpen = false)}
-                    class="flex items-baseline gap-2 rounded-lg px-2 py-1.5 text-[13px] leading-snug transition-colors {si === activeStepIdx ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-700 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-white/5'}"
+                  <button
+                    type="button"
+                    on:click={() => goStep(si)}
+                    class="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] leading-snug transition-colors {si === currentStepIdx ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-700 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-white/5'}"
                   >
-                    <span class="mono shrink-0 text-[11px] tabular-nums opacity-70">{String(s.etapa).padStart(2, '0')}</span>
-                    <span class="min-w-0">{s.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '')}</span>
-                  </a>
+                    <span class="mono shrink-0 text-[11px] tabular-nums opacity-70">
+                      {#if si < currentStepIdx}✓{:else}{String(s.etapa).padStart(2, '0')}{/if}
+                    </span>
+                    <span class="min-w-0 flex-1">{s.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '')}</span>
+                    {#if stepInfo[si]?.minutes}
+                      <span class="mono shrink-0 text-[10px] tabular-nums opacity-60">{stepInfo[si].minutes} min</span>
+                    {/if}
+                  </button>
                 </li>
               {/each}
             </ol>
@@ -693,7 +733,7 @@
       <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" class="mx-auto mt-10 max-w-[46rem]">
         {#if topic?.content?.length}
           {#key bodyKey}
-            <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede skipOverview blockId={block.id} />
+            <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede skipOverview blockId={block.id} focusStep={focusActive ? focusStep : null} />
           {/key}
         {:else if topicErr || !bundle}
           <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-600 dark:text-stone-400">
@@ -707,6 +747,34 @@
           </div>
         {/if}
 
+        {#if focusActive}
+          <div class="mt-10 flex flex-wrap items-center gap-3 border-t border-stone-200 pt-6 dark:border-stone-800">
+            <button
+              type="button"
+              on:click={() => goStep(currentStepIdx - 1)}
+              disabled={currentStepIdx <= 0}
+              class="rounded-xl border border-stone-300 dark:border-stone-700 px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-30 hover:bg-stone-200/60 dark:hover:bg-white/5"
+            >← {$locale === 'pt' ? 'Anterior' : 'Previous'}</button>
+            <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+              {stepInfo[currentStepIdx]?.minutes ?? 0} min · {currentStepIdx + 1}/{steps.length}
+            </p>
+            {#if currentStepIdx < steps.length - 1}
+              <button
+                type="button"
+                on:click={() => goStep(currentStepIdx + 1)}
+                class="ml-auto rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
+              >{$locale === 'pt' ? 'Próxima etapa' : 'Next step'} →</button>
+            {:else}
+              <button
+                type="button"
+                on:click={() => document.getElementById('pratica')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                class="ml-auto rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
+              >{$locale === 'pt' ? 'Ir para o fechamento' : 'Go to wrap-up'} ↓</button>
+            {/if}
+          </div>
+        {/if}
+
+        {#if !focusActive || currentStepIdx >= steps.length - 1}
         <!-- Trilho paralelo de matemática (quando o bloco tem vínculo com c1). -->
         <MathJustInTime blockId={block.id} locale={$locale} />
 
@@ -921,6 +989,7 @@
             </div>
           </details>
         </section>
+        {/if}
       </div>
 
     {:else if tab === 'cards'}
@@ -968,8 +1037,8 @@
         </div>
       </div>
     {/if}
-      <!-- Anterior / próximo tópico (só no estudo: quiz e cartões têm fluxo próprio) -->
-      {#if tab === 'learn'}
+      <!-- Anterior / próximo tópico (só no estudo; em foco, só no fecho) -->
+      {#if tab === 'learn' && (!focusActive || currentStepIdx >= steps.length - 1)}
       <nav class="mt-10 grid gap-3 sm:grid-cols-2">
         {#if prevEntry}
           <a href="/bloco/{prevEntry.block.id}" class="group rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 hover:shadow-md transition-shadow">

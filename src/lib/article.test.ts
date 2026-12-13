@@ -7,6 +7,8 @@ import {
   stepNumbersOrdered,
   quizSection,
   articleWordCount,
+  articleSteps,
+  stepOfBlock,
   readingMinutes
 } from '$lib/article';
 import type { ContentBlock } from '$lib/types';
@@ -120,5 +122,44 @@ describe('article helpers', () => {
     expect(readingMinutes([words(1)])).toBe(1);
     expect(readingMinutes([words(400)])).toBe(2);
     expect(readingMinutes([words(500)])).toBe(3);
+  });
+});
+
+describe('article steps (trilho e modo foco)', () => {
+  const blocks: ContentBlock[] = [
+    { type: 'lede', text: 'abertura' },
+    { type: 'heading', text: 'Etapa 1 — Um' },
+    { type: 'paragraph', text: Array(200).fill('palavra').join(' ') },
+    { type: 'heading', text: 'Etapa 2 — Dois' },
+    { type: 'paragraph', text: 'curta' },
+    { type: 'timeline', items: [{ year: '2000', title: 'marco', text: 'fecho' }] }
+  ];
+
+  it('agrupa por heading e mantém os extras na última etapa', () => {
+    const steps = articleSteps(blocks);
+    expect(steps.map((s) => s.n)).toEqual([1, 2]);
+    expect(steps[0].headingIndex).toBe(1);
+    expect(steps[0].end).toBe(3);
+    expect(steps[1].start).toBe(3);
+    expect(steps[1].end).toBe(blocks.length);
+  });
+
+  it('calcula palavras e minutos por etapa', () => {
+    const steps = articleSteps(blocks);
+    expect(steps[0].words).toBeGreaterThanOrEqual(200);
+    expect(steps[0].minutes).toBe(1);
+    // A última etapa absorve a timeline e nunca promete menos de 1 min.
+    expect(steps[1].words).toBeGreaterThan(0);
+    expect(steps[1].minutes).toBe(1);
+  });
+
+  it('stepOfBlock mapeia blocos para a etapa corrente', () => {
+    expect(stepOfBlock(blocks)).toEqual([null, 1, 1, 2, 2, 2]);
+  });
+
+  it('sem heading não há etapas nem foco', () => {
+    const sem = blocks.filter((b) => b.type !== 'heading');
+    expect(articleSteps(sem)).toEqual([]);
+    expect(stepOfBlock(sem).every((n) => n === null)).toBe(true);
   });
 });

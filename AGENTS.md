@@ -319,6 +319,10 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   (`FundamentalsMap`, extraído do ArticleBody; o mapa saiu da abertura),
   3 explicar (`self-check`) + CTA do quiz → contexto em `<details>` (cadeia
   base/prepara com chips travados sem link, livro-razão, "como ler") →
+  **modo foco** (`kyc-focus-v1`, persistido): uma etapa por vez no `ArticleBody`
+  (`focusStep` + `stepOfBlock`), prática/fechamento só na última etapa, footer
+  Anterior/Próxima com minutos da etapa; o menu do trilho mostra minutos
+  (`articleSteps`) e ✓ nas etapas já passadas →
   Anterior/Próximo só no estudo. **Sem sidebar** (o trilho substitui o "Nesta
   página"); cartões e quiz têm cabeçalho compacto próprio e não mostram a nav.
   Cartões = deck dos Conceitos-chave (autoavaliação sei/não sei, facul.dev).

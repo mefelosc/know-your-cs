@@ -2,7 +2,7 @@
   import type { ContentBlock } from '$lib/types';
   import { renderInline as rt } from '$lib/richtext';
   import { openLightbox } from '$lib/lightbox';
-  import { orderForLearning, stepNumbersOrdered, anchorIds } from '$lib/article';
+  import { orderForLearning, stepNumbersOrdered, stepOfBlock, anchorIds } from '$lib/article';
   import InlineSvg from './InlineSvg.svelte';
   import PlaygroundHost from './PlaygroundHost.svelte';
   import CodeBlock from './CodeBlock.svelte';
@@ -16,6 +16,8 @@
   export let hideLede = false;
   /** O Mapa do bloco sai do corpo (a página o usa no fechamento). */
   export let skipOverview = false;
+  /** Modo foco: etapa 1-based a exibir; `null` mostra o verbete inteiro. */
+  export let focusStep: number | null = null;
 
   // Ordem canônica wiki-v2 (derivada direta da prop — reativa sem esconder estado).
   $: ordered = orderForLearning(blocks);
@@ -24,6 +26,7 @@
   // Âncoras: vêm do mesmo helper que monta o índice (article.ts), então
   // corpo e índice nunca divergem — inclui vídeo e callout.
   $: ids = anchorIds(ordered, locale);
+  $: stepOf = stepOfBlock(ordered);
 
   $: totalSteps = etapas.filter((n) => n !== null).length;
 
@@ -49,7 +52,9 @@
 <div class="kyc-reader text-[1.0625rem] leading-[1.78] text-stone-700 dark:text-stone-300">
   {#each ordered as b, i}
     {@const etapa = etapas[i]}
-    {#if b.type === 'lede'}
+    {#if focusStep !== null && stepOf[i] !== focusStep}
+      <!-- fora do foco -->
+    {:else if b.type === 'lede'}
       {#if !hideLede}
         <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{@html rt(b.text)}</p>
       {/if}

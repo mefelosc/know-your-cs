@@ -137,8 +137,7 @@ export function stepNumbersOrdered(ordered: ContentBlock[]): (number | null)[] {
  * Código, URLs e créditos ficam fora da conta (não são leitura corrida).
  * Retorna 0 para artigo vazio, para a UI não prometer tempo que não existe.
  */
-export function articleWordCount(blocks: ContentBlock[]): number {
-  let words = 0;
+export function articleWordCount(blocks: ContentBlock[]): number {  let words = 0;
   const add = (s: string | undefined) => {
     if (!s) return;
     const clean = s
@@ -220,4 +219,50 @@ export function quizSection(index: number, total: number, locale: 'pt' | 'en'): 
   if (index < third) return locale === 'pt' ? 'Parte 1 · Fundamentos' : 'Part 1 · Foundations';
   if (index < third * 2) return locale === 'pt' ? 'Parte 2 · Aplicação' : 'Part 2 · Application';
   return locale === 'pt' ? 'Parte 3 · Armadilhas clássicas' : 'Part 3 · Classic traps';
+}
+
+export interface ArticleStep {
+  /** Índice do heading no array já ordenado. */
+  headingIndex: number;
+  /** Intervalo [start, end) da etapa; a última inclui timeline/keyTerms/figures. */
+  start: number;
+  end: number;
+  /** Nº da etapa (1-based), igual à numeração que o corpo desenha. */
+  n: number;
+  words: number;
+  /** Minutos estimados da etapa (mínimo 1 quando há texto). */
+  minutes: number;
+}
+
+/**
+ * Divide o verbete ordenado em etapas delimitadas pelos headings. Usado pelo
+ * trilho de leitura (tempo por etapa) e pelo modo foco (renderiza só uma).
+ * A última etapa absorve os extras do fim (linha do tempo, conceitos, atores):
+ * eles são o fecho natural do último degrau, não uma etapa própria.
+ */
+export function articleSteps(ordered: ContentBlock[], wordsPerMinute = 200): ArticleStep[] {
+  const headings: number[] = [];
+  ordered.forEach((b, i) => {
+    if (b.type === 'heading') headings.push(i);
+  });
+  return headings.map((headingIndex, k) => {
+    const start = headingIndex;
+    const end = k + 1 < headings.length ? headings[k + 1] : ordered.length;
+    const words = articleWordCount(ordered.slice(start, end));
+    const minutes =
+      words === 0 || wordsPerMinute <= 0 ? 0 : Math.max(1, Math.round(words / wordsPerMinute));
+    return { headingIndex, start, end, n: k + 1, words, minutes };
+  });
+}
+
+/**
+ * Etapa de cada bloco no array ordenado (1-based; `null` antes do primeiro
+ * heading). É o mapa que o modo foco usa para filtrar sem regroup ar o markup.
+ */
+export function stepOfBlock(ordered: ContentBlock[]): (number | null)[] {
+  let n = 0;
+  return ordered.map((b) => {
+    if (b.type === 'heading') n += 1;
+    return n === 0 ? null : n;
+  });
 }
