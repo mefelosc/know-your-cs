@@ -307,13 +307,15 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 
 - Hierarquia: Jornada (produto/landing) › Campo (32, Partes 0–6) › Bloco (388 unidades).
 - Página do bloco (`/bloco/[id]`) = **modo leitura** (2026-12-13): barra 3px +
-  breadcrumb + abas sublinhadas [Estudar | Quiz] (Cartões saiu da aba e virou
-  seção do estudo em 2026-12-13) → abertura editorial
+  **sem breadcrumb e sem abas** (o campo/bloco/trilha vive no kicker da
+  abertura; o quiz é um estado, não uma aba) → o header global rola embora
+  (`html.kyc-bloco .kyc-header` vira estático) e só o **trilho de etapas**
+  gruda no topo, full-width, com o conteúdo centrado → abertura editorial
   (kicker Campo/Bloco/trilha, H1 serifado, promessa `why`, lede, linha de meta
   "≈ min · materiais · questões", CTA "Começar a ler") → capa-plate
-  com legenda/crédito → **trilho sticky de etapas** (o header é medido em JS e
-  vira `--kyc-header-h`; barra mostra "3/6 · título", dots, prev/next e menu com
-  todas as etapas) → verbete em coluna única `max-w-[46rem]` (`ArticleBody` com
+  com legenda/crédito → **trilho sticky de etapas** (full-width, `top: 0`;
+  o header global vira estático no modo aula; barra mostra "3/6 · título",
+  dots, prev/next e menu com todas as etapas) → verbete em coluna única `max-w-[46rem]` (`ArticleBody` com
   `kyc-reader`: 1.0625rem/1.78, primeiro parágrafo de cada etapa maior, headings
   com número serifado âmbar e régua) → prática (`RebuildHost`) → **Fechamento em
   3 gestos**: 1 marcar materiais (`ResourceCards`), 2 fundamentos
@@ -327,14 +329,16 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   Anterior/Próxima com minutos da etapa; o menu do trilho mostra minutos
   (`articleSteps`) e ✓ nas etapas já passadas →
   Anterior/Próximo só no estudo. **Sem sidebar** (o trilho substitui o "Nesta
-  página"); o quiz tem cabeçalho compacto próprio e não mostra a nav (cartões vivem no estudo).
-  **Quiz é o portão** (2026-12-13): a aba mostra 🔒 até `allSeen`; a 1ª visita
-  abre uma prova do bloco ("Agora prove.": 10 questões, 3 partes, 100%/80% em 3)
-  antes do jogador; o próximo bloco só abre com o quiz (isBlockDone), e a nav
-  travada vira CTA "Faça o quiz para abrir". Barra fixa do estudo mostra o
-  estado (faltam materiais · estudo concluído · bloco concluído) e o botão
-  "Fazer o quiz" / "Próximo bloco". `kyc-fundamentals-v1` entra no backup;
-  marcar fundamento não conclui bloco.
+  página"); o quiz tem cabeçalho compacto próprio e não mostra a nav (cartões
+  vivem no estudo).
+  **Quiz é o portão** (2026-12-13): é uma tela do bloco com "← Voltar ao
+  estudo" (sem aba); mostra 🔒 até `allSeen`; a 1ª visita abre uma prova do
+  bloco ("Agora prove.": 10 questões, 3 partes, 100%/80% em 3) antes do jogador;
+  o próximo bloco só abre com o quiz (isBlockDone), e a nav travada vira CTA
+  "Faça o quiz para abrir". Barra fixa do estudo mostra o estado (faltam
+  materiais · estudo concluído · bloco concluído) e o botão "Fazer o quiz" /
+  "Próximo bloco". `kyc-fundamentals-v1` entra no backup; marcar fundamento
+  não conclui bloco.
   Fim de campo → popup 1× (`celebrateOnce`).
 - Metodologia: hook antes de conteúdo; narrativa com conflito/fracasso; progressive
   disclosure (H3 puláveis pelo TOC); retrieval practice (🪞 + quiz do porquê);

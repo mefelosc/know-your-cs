@@ -78,11 +78,16 @@
   let quizKey = 0;
   let showFieldDone = false;
 
-  // Na prova a página é curta: marcamos o <html> para o rodapé (que vive no layout)
-  // encostar no card em vez de abrir 64px de vão e forçar barra de rolagem à toa.
-  $: if (typeof document !== 'undefined') document.documentElement.classList.toggle('kyc-quiz', tab === 'quiz');
+  // Modo aula: o header global rola embora (CSS) e só o trilho gruda; na prova
+  // o rodapé encosta no card. As classes vivem no <html> até sair do bloco.
+  $: if (typeof document !== 'undefined') {
+    document.documentElement.classList.add('kyc-bloco');
+    document.documentElement.classList.toggle('kyc-quiz', tab === 'quiz');
+  }
   onDestroy(() => {
-    if (typeof document !== 'undefined') document.documentElement.classList.remove('kyc-quiz');
+    if (typeof document === 'undefined') return;
+    document.documentElement.classList.remove('kyc-bloco');
+    document.documentElement.classList.remove('kyc-quiz');
   });
 
   $: id = $page.params.id ?? '';
@@ -332,28 +337,18 @@
     trackActive();
   }
 
-  // O trilho de etapas gruda exatamente sob o header (que muda de altura
-  // com o idioma/zoom): mede e publica a altura como var CSS.
-  function syncHeaderHeight() {
-    const h = document.querySelector('header')?.getBoundingClientRect().height;
-    if (h) document.documentElement.style.setProperty('--kyc-header-h', `${Math.round(h)}px`);
-  }
-
   onMount(() => {
     // O HTML pré-renderizado sai sempre em PT (SSR não lê o localStorage). O corpo
     // do verbete usa {@html}, que a hidratação não reconcilia — então, quando o
     // idioma do visitante não é PT, forçamos a re-renderização completa do corpo.
     if ($locale !== 'pt') bodyKey = 1;
     focusMode = localStorage.getItem(FOCUS_KEY) === '1';
-    syncHeaderHeight();
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
-    window.addEventListener('resize', syncHeaderHeight, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-      window.removeEventListener('resize', syncHeaderHeight);
     };
   });
 
@@ -474,22 +469,6 @@
     window.scrollTo({ top: scrollByTab[next] ?? 0, behavior: 'smooth' });
   }
 
-  async function onTabKey(e: KeyboardEvent) {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-    e.preventDefault();
-    const order = ['learn', 'quiz'] as const;
-    const cur = Math.max(0, order.indexOf(tab));
-    const next =
-      e.key === 'Home'
-        ? order[0]
-        : e.key === 'End'
-          ? order[order.length - 1]
-          : order[(cur + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
-    await setTab(next);
-    document.getElementById(`tab-${next}`)?.focus();
-  }
-
-  /** Leva às materiais do fechamento (o que falta marcar para o quiz abrir). */
   async function goMaterials() {
     await setTab('learn');
     await tick();
@@ -550,47 +529,14 @@
     </p>
   </div>
 {:else}
-  <article class="max-w-4xl mx-auto px-4 pt-8 {tab === 'learn' ? 'pb-28' : 'pb-2'}">
+  <article class="max-w-4xl mx-auto px-4 pt-6 {tab === 'learn' ? 'pb-28' : 'pb-2'}">
     <!-- Progresso de leitura (só no estudo: mede o verbete, na prova não diz nada) -->
     {#if tab === 'learn'}
       <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
     {/if}
-    <!-- Retranca estilo enciclopédia (sem contador global: 9/273 desmotiva) -->
-    <div class="mono flex items-center gap-2 text-xs text-stone-600 dark:text-stone-400">
-      <a href="/" class="hover:underline underline-offset-4">KYCS</a>
-      <span>/</span>
-      <span>{area.title}</span>
-    </div>
-
-    <!-- Abas de estudo: sublinhado discreto, sem pílulas pesadas -->
-    <div role="tablist" aria-label={tt($locale, 'block_mode')} class="mt-5 flex items-center gap-6 border-b border-stone-200 dark:border-stone-800">
-      <button
-        id="tab-learn"
-        type="button"
-        role="tab"
-        aria-selected={tab === 'learn'}
-        aria-controls="panel-learn"
-        tabindex={tab === 'learn' ? 0 : -1}
-        on:click={() => setTab('learn')}
-        on:keydown={onTabKey}
-        class="-mb-px border-b-2 px-0.5 pb-2.5 pt-1 text-sm font-semibold transition-colors {tab === 'learn' ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100' : 'border-transparent text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-100'}"
-      >{tt($locale, 'learn_tab')}</button>
-      <button
-        id="tab-quiz"
-        type="button"
-        role="tab"
-        aria-selected={tab === 'quiz'}
-        aria-controls="panel-quiz"
-        tabindex={tab === 'quiz' ? 0 : -1}
-        on:click={() => setTab('quiz')}
-        on:keydown={onTabKey}
-        class="-mb-px border-b-2 px-0.5 pb-2.5 pt-1 text-sm font-semibold transition-colors {tab === 'quiz' ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100' : 'border-transparent text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-100'}"
-      >{tt($locale, 'quiz_tab')}{#if !quizOpen}<span class="ml-1" aria-hidden="true">🔒</span>{/if}</button>
-    </div>
-
     {#if tab === 'learn'}
       <!-- ABERTURA: promessa, tempo, primeiro passo. Sem cartão pesado. -->
-      <header class="mx-auto mt-8 max-w-[46rem]">
+      <header class="mx-auto mt-6 max-w-[46rem]">
         <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
           {#if fpos}
             {tt($locale, 'fact_area')} {fieldLabel(fpos.field, $locale).num} ·
@@ -663,7 +609,7 @@
       {#if steps.length > 1}
         <nav
           aria-label={$locale === 'pt' ? 'Etapas do bloco' : 'Block steps'}
-          class="sticky top-[var(--kyc-header-h,3.875rem)] z-10 -mx-4 mt-8 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950"
+          class="kyc-steprail sticky top-0 z-10 -mx-4 mt-8 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950"
         >
           <div class="mx-auto flex max-w-[46rem] items-center gap-2.5 px-4 py-2.5">
             <button
@@ -725,7 +671,7 @@
         </nav>
       {/if}
 
-      <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" class="mx-auto mt-10 max-w-[46rem]">
+      <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem]">
         {#if topic?.content?.length}
           {#key bodyKey}
             <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede skipOverview blockId={block.id} focusStep={focusActive ? focusStep : null} />
@@ -1003,7 +949,12 @@
       </div>
 
     {:else}
-      <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="mx-auto mt-6 max-w-3xl">
+      <div id="panel-quiz" class="mx-auto mt-8 max-w-3xl">
+        <button
+          type="button"
+          on:click={goLearn}
+          class="mono mb-3 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 transition-colors"
+        >← {$locale === 'pt' ? 'Voltar ao estudo' : 'Back to study'}</button>
         <p class="mono mb-3 text-[11px] uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">{block.title}</p>
 
         {#if !allSeen}

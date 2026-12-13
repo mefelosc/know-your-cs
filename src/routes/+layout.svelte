@@ -111,7 +111,7 @@
     href="#conteudo"
     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:bg-stone-100 dark:focus:text-stone-900"
   >{$t('skip_to_content')}</a>
-  <header class="border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
+  <header class="kyc-header border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
     <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
       <a href="/" class="flex items-center gap-2" title="Know Your CS — Atlas da Computação">
         <svg viewBox="0 0 32 32" class="w-8 h-8" aria-hidden="true">
