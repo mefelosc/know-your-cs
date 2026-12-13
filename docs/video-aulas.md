@@ -25,21 +25,34 @@
 Página: **http://127.0.0.1:8098/vozes/**
 Arquivos: `~/Videos/kyc-aula/vozes/` e `/tmp/opencode/hf-lesson/voices/`.
 
-| Voz | Motor | Onde roda | Custo | Observação |
+| Voz | Motor | Onde roda | Licença/custo | Status |
 | --- | --- | --- | --- | --- |
-| Antonio | Edge TTS | online | grátis | usada na demo; ritmo calmo |
-| Francisca | Edge TTS | online | grátis | feminina, articulada |
-| Thalita | Edge TTS | online | grátis | multilíngue, prosódia mais nova |
-| Faber | Piper | local | grátis | offline, mais sintética |
-| Cadu | Piper | local | grátis | offline, timbre mais grave |
+| Dora | Kokoro `pf_dora` | local | Apache 2.0 · grátis | **testada** (nova) |
+| Alex | Kokoro `pm_alex` | local | Apache 2.0 · grátis | **testada** (nova) |
+| Santa | Kokoro `pm_santa` | local | Apache 2.0 · grátis | **testada** (nova) |
+| Antonio | Edge TTS | online | grátis (serviço não oficial) | testada; dono não gostou |
+| Francisca | Edge TTS | online | grátis (serviço não oficial) | testada; dono não gostou |
+| Thalita | Edge TTS | online | grátis (serviço não oficial) | testada; dono não gostou |
+| Faber | Piper | local | MIT · grátis | testada; sintética |
+| Cadu | Piper | local | CC0 · grátis | testada; sintética |
 
-Todas leram o mesmo trecho do censo, normalizado em −16 LUFS, Edge a `-4%` de
-ritmo e Piper com `--length-scale 1.15`.
+- Kokoro: 82M, 24 kHz, roda local em CPU, 3 vozes pt-BR; modelo + voices ~340 MB.
+  Teste em `kokoro-onnx` (modelo v1.0, `lang='pt-br'`, speed 0.88).
+- **Chatterbox Multilingual pt-BR** (Resemble AI, MIT, 0.5B, finetune pt-BR):
+  pesquisado, **ainda não testado** — é o próximo degrau de naturalidade, mas é
+  pesado (~2 GB), foi descontinuado em 2026 (código segue MIT) e exige CPU/GPU
+  parruda. Ótimo candidato para um teste A/B antes de fechar a voz.
+- **Qwen3-TTS** (Apache 2.0, 0.6B/1.7B, 10 idiomas incl. pt): alternativa
+  permissiva e mantida; testar se Chatterbox não convencer.
+- **XTTS-v2**: qualidade boa, mas pesos **não comerciais** — descartar para uma
+  série pública.
+- Edge TTS não é API oficial; revisar termos se a série for comercial. Piper e
+  Kokoro são locais e permissivos.
 
-**Recomendação preliminar (a confirmar):** Thalita ou Francisca para a série
-(naturalidade); Piper Faber/Cadu para rascunho e para produção sem internet.
-Edge TTS é um serviço não oficial da Microsoft: revisar termos antes de uso
-comercial. Piper é MIT/local e não depende de rede.
+**Recomendação preliminar (a confirmar pelo dono):** ouvir Kokoro (Dora, Alex,
+Santa) primeiro. Se a naturalidade ainda não bastar, testar Chatterbox pt-BR e
+Qwen3-TTS. Edge/Piper ficam como fallback. Para produção paga, comparar com uma
+voz humana/ElevenLabs.
 
 ## 3. Onde os vídeos entram (proposta a discutir)
 
@@ -76,22 +89,84 @@ muda o custo (7 vs. 32 roteiros) e a granularidade do overview.
   enquadramento).
 - Legenda/transcrição obrigatórias; `prefers-reduced-motion` no player.
 
-## 5. “Agent reach” / pesquisa de conteúdo
+## 5. “Agent reach” / pesquisa de conteúdo e footage
 
 O verbete é a fonte de verdade. O agente pode **enriquecer** com fatos e footage
 verificáveis, mas nunca inventar URL, data, número, citação ou clipe.
 
-- Fontes de footage: Wikimedia Commons, Internet Archive/Prelinger, Library of
-  Congress, NASA, Computer History Museum, Bell Labs, museus de computação.
-- Licença por clipe: priorizar **PD/CC0**; CC BY exige crédito; evitar fair use
-  em produto público. Registrar em `data/footage.json`:
-  `{ id, src, license, credit, creditUrl, start, end, aspect, note }`.
-- Fatos: conferir com fonte primária/enciclopédia; manter o mesmo rigor da
-  auditoria de mídia do `AGENTS.md`.
-- Momentos emblemáticos para a série (pesquisar licença antes): ENIAC, Apollo
-  Guidance Computer, transistor/Bell Labs, Xerox PARC, ARPANET, Turing, Hopper,
-  Deep Blue, AlphaGo, ChatGPT. Cada um precisa de footage real ou diagrama
-  próprio — não de imagem genérica de “código na tela”.
+### 5.1 O que a pesquisa de licenças mostrou (2026-12-13)
+
+- **NASA:** footage é domínio público; creditar “NASA”. Cuidado com pessoas
+  reconhecíveis (direito de imagem) e não sugerir endosso. Ex.: Apollo 11 16 mm,
+  Mission Control, Apollo Guidance Computer.
+- **Prelinger Archives:** **não** é tudo domínio público. Cada item tem (ou não)
+  uma licença CC na página de detalhe; muitos são PD/CC, outros são orphan works.
+  Creditar “Internet Archive / Prelinger Archives”; alta resolução comercial via
+  Getty.
+- **Computer History Museum (CHM):** o site proíbe uso comercial sem permissão
+  escrita; o dataset OPENCHM é CC0, mas **imagens/vídeos não estão incluídos**.
+  Para footage/oral history, pedir licença a `research@computerhistory.org`.
+- **“Mother of All Demos” (Engelbart, 1968):** o footage é da **SRI
+  International**; pedir permissão via SRI Press Relations. Está no Internet
+  Archive, mas isso não o torna livre.
+- **Internet Archive:** a licença varia por item; checar “Usage/Rights” em cada
+  detalhe. Não assumir PD pela coleção.
+- **Wikimedia Commons:** licença por arquivo (PD, CC0, CC BY, CC BY-SA); checar
+  e creditar.
+- **Cortes de documentários (Netflix/BBC/WGBH):** são obras protegidas. **Não
+  ripai**; usar como referência de ritmo/estrutura ou licenciar. “Fair use” não
+  é base segura para um produto público.
+- **Vendor footage** (IBM, Intel, NVIDIA, Google, Apple): quase sempre
+  proprietário; pedir licença ou usar diagramas/arte própria.
+
+### 5.2 Ideias emblemáticas por Parte (verificar licença antes)
+
+- **Parte 0 — antes da máquina:** Vannevar Bush e o memex (1945), ábaco,
+  Babbage/Lovelace, Hollerith e o censo de 1890. Footage: gravuras PD,
+  Library of Congress; foto do Difference Engine (Science Museum Group, CC BY).
+- **Parte 0 — aprender:** Engelbart 1968 (SRI, licença), PARC Alto/Smalltalk
+  (CHM, permissão), Seymour Papert/Logo (MIT archives), “As We May Think”.
+- **Parte 1 — o chip:** transistor Bell Labs (1947), Fairchild, Intel 4004,
+  Colossus/Zuse, EDSAC/Manchester Baby. NASA e arquivos militares são PD;
+  Bell/IBM/Intel exigem licença ou arte própria.
+- **Parte 2 — a primeira geração:** Grace Hopper (fotos US Navy PD?), IBM 704,
+  FORTRAN, COBOL, PDP-11/Unix (CHM, permissão), teletype e cartões perfurados.
+- **Parte 3 — algoritmos/teoria:** Dijkstra, Knuth, Turing, Gödel; sorting
+  dances/Sound of Sorting (checar CC), B-tree/grafo animados por nós.
+- **Parte 4 — sistemas/redes/bancos:** ARPANET IMP, Cerf/Kahn, Codd/System R,
+  Multics/Unix, Xerox Alto, Ethernet; mapas de cabos submarinos (CC/vendor).
+- **Parte 5 — web/cloud/engenharia:** Berners-Lee no CERN (fotos CC), Mosaic,
+  Google data center (licença Google), Apollo AGC (NASA PD), containers/K8s
+  (CNCF/vendor).
+- **Parte 6 — fronteira:** Dartmouth 1956, Perceptron Mark I, AlexNet, AlphaGo
+  (DeepMind), ChatGPT (OpenAI press), NVIDIA/ray tracing (vendor), Apple/Android
+  (vendor), IBM/Google quantum (vendor).
+- **Pessoas:** evitar retratos sem licença; preferir fotos PD/CC, áudio de
+  arquivo licenciado ou reconstrução gráfica. Não sugerir endosso.
+
+### 5.3 Formatos de episódio (para não virar slideshow)
+
+- **Biografia de um objeto:** um cartão perfurado, um transistor, um disco, um
+  cabo submarino atravessa o campo.
+- **Antes/depois:** a conta à mão × a máquina; o erro que aparece mais rápido.
+- **A falha:** Apollo 1201/1202, Therac-25, Ariane 5, outage — sempre com fonte.
+- **O lugar:** Bell Labs, PARC, Bletchley, CERN, data center.
+- **A pessoa:** Hopper e o nanossegundo, Hamilton e o Apollo, Engelbart e o demo.
+- **O diagrama:** pacote, B-tree, pilha de rede, atenção do transformer.
+- **O som:** relé, fita, modem, teclado, válvula — som próprio ou PD; dá textura
+  sem footage.
+- **O arquivo:** manchete, anúncio, manual, catálogo; PD/CC.
+
+### 5.4 Pipeline de pesquisa (obrigatório)
+
+1. Buscar em Wikimedia/IA/NASA/LoC/CHM/Prelinger por tema.
+2. Abrir o item e ler **Usage/Rights**; classificar:
+   `clear` (PD/CC0), `license` (CC BY/BY-SA), `permission` (CHM/SRI/vendor),
+   `avoid` (documentário proprietário).
+3. Registrar em `data/footage.json`: `id`, `src`, `license`, `credit`,
+   `creditUrl`, `start`, `end`, `aspect`, `status`, `note`.
+4. Só escrever a cena com `clear`/`license`; `permission` só depois do ok.
+5. Credit roll no vídeo + descrição; guardar o comprovante da licença.
 
 ## 6. Pipeline de produção
 
@@ -113,20 +188,22 @@ verificáveis, mas nunca inventar URL, data, número, citação ou clipe.
 
 ## 8. Próximos passos (ordem)
 
-1. Ouvir as 5 vozes e escolher (ou pedir mais amostras).
+1. Ouvir as 8 vozes (página `/vozes/`) e escolher; se Kokoro não bastar, testar
+   Chatterbox pt-BR e Qwen3-TTS.
 2. Validar a granularidade: **1 por campo** (recomendado) vs. 1 por Parte.
-3. Escolher o piloto: Campo 1 “Contar e calcular” (forte em arquivo/ábaco/censo)
-   ou Campo 5 “Da eletricidade ao chip” (transistor/Bell Labs).
-4. Montar `data/footage.json` com 8–12 clipes PD/CC do piloto.
+3. Escolher o piloto: Campo 1 “Contar e calcular” (ábaco/censo/Babbage) ou
+   Campo 5 “Da eletricidade ao chip” (transistor/Bell Labs).
+4. Montar `data/footage.json` com 8–12 clipes verificados do piloto.
 5. Produzir o trailer do campo (60–90s) no formato documental; comparar com a
    demo de bloco.
 6. Implementar o player e o link no primeiro bloco; medir.
 
 ## 9. Prompt para a próxima conversa
 
-> Leia `docs/video-aulas.md` e o `AGENTS.md`. A voz escolhida é **[voz]**.
-> Quero o piloto do **Campo [N]**: trailer de 60–90s, formato documental, com
-> footage PD/CC verificado e transcrição. Mostre o roteiro antes de renderizar.
+> Leia `docs/video-aulas.md` e o `AGENTS.md`. A voz escolhida é **[Kokoro
+> Dora/Alex/Santa — ou testar Chatterbox/Qwen3]**. Quero o piloto do **Campo
+> [N]**: trailer de 60–90s, formato documental, com footage PD/CC verificado,
+> `data/footage.json` e transcrição. Mostre o roteiro antes de renderizar.
 
 ## 10. Referências no repo
 
