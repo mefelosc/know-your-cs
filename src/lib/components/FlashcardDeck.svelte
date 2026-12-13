@@ -17,6 +17,8 @@
 
   export let cards: Flashcard[] = [];
   export let locale: string = $localeStore;
+  /** `false` quando o deck vive dentro do estudo: não rouba setas/espaço da página. */
+  export let bindKeys = true;
 
   $: pt = locale === 'pt';
 
@@ -92,7 +94,8 @@
   }
   function onKey(e: KeyboardEvent) {
     const target = e.target as HTMLElement | null;
-    // O deck só está montado na aba Cartões; mesmo assim, nunca roubar tecla de campo.
+    if (!bindKeys) return;
+    // Nunca roubar tecla de campo.
     if (target?.closest('input, textarea, select, [contenteditable]')) return;
     const onButton = target?.tagName === 'BUTTON';
     if (e.key === 'ArrowRight') {

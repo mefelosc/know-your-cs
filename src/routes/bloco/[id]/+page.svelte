@@ -60,14 +60,16 @@
   import MarginaliaPanel from '$lib/components/MarginaliaPanel.svelte';
   import { getMarginalia } from '$lib/marginalia';
 
-  // Deep-link explícito (?tab=cards|quiz, ex.: drawer de prévia do campo) vence
-  // o padrão 'learn'; trocar de bloco no meio da visita volta para Estudar.
-  const initialTab: 'learn' | 'cards' | 'quiz' = (() => {
+  // Deep-link explícito (?tab=quiz, ex.: botão do fechamento) vence o padrão
+  // 'learn'; trocar de bloco no meio da visita volta para Estudar.
+  const initialTab: 'learn' | 'quiz' = (() => {
     if (typeof window === 'undefined') return 'learn';
-    const q = new URLSearchParams(window.location.search).get('tab');
-    return q === 'cards' || q === 'quiz' ? q : 'learn';
+    return new URLSearchParams(window.location.search).get('tab') === 'quiz' ? 'quiz' : 'learn';
   })();
-  let tab: 'learn' | 'cards' | 'quiz' = initialTab;
+  let tab: 'learn' | 'quiz' = initialTab;
+  // O quiz é o portão do bloco: na 1ª vez mostramos a prova do bloco antes
+  // de começar (retentativas caem direto no jogador).
+  let quizLaunched = false;
   // Modo foco (2026-12-13): uma etapa por vez; preferência persistida.
   let focusMode = false;
   let focusStep = 1;
@@ -102,6 +104,7 @@
     showFieldDone = false;
     marginaliaActive = null;
     focusStep = 1;
+    quizLaunched = false;
   }
   // Margem Viva (piloto mantido): a nota clicada acende e rola o verbete
   // clássico até a etapa dela (o índice `stepIndex` é o nº da etapa).
@@ -161,6 +164,7 @@
   $: self = block ? $progress.selfCheck[block.id] : undefined;
   $: tries = block ? quizTries($progress, block.id) : 0;
   $: partial = block ? isBlockPartial($progress, block.id, resCount) : false;
+  $: showQuizIntro = quizOpen && !done && best === 0 && tries === 0 && !quizLaunched;
   // Wiki-v2: ordem canônica de leitura (etapas → história → atores → termos → vídeo → prática).
   $: orderedBlocks = topic ? orderForLearning(visibleBlocks(topic.content ?? [], $level)) : [];
   $: flashcards = keyTermCards(orderedBlocks);
@@ -181,6 +185,9 @@
     // entram no índice para o leitor ver tudo o que a página tem.
     return [
       ...doVerbete,
+      ...(flashcards.length
+        ? [{ id: 'cartoes', text: $locale === 'pt' ? 'Cartões de memória' : 'Flashcards', etapa: null as number | null }]
+        : []),
       ...(hasMarginalia
         ? [{ id: 'margem-viva', text: $locale === 'pt' ? 'Margem viva' : 'Living marginalia', etapa: null as number | null }]
         : []),
@@ -442,14 +449,13 @@
     if (t?.closest('input, textarea, select, [contenteditable]')) return;
     if (tab === 'quiz') return;
     if (e.key === '1') void setTab('learn');
-    else if (e.key === '2') { if (tab !== 'cards') void setTab('cards'); }
-    else if (e.key === '3') void setTab('quiz');
+    else if (e.key === '2') void setTab('quiz');
     else if ((e.key === 'n' || e.key === 'N') && nextEntry && nextOpen) void goto(`/bloco/${nextEntry.block.id}`);
     else if ((e.key === 'p' || e.key === 'P') && prevEntry) void goto(`/bloco/${prevEntry.block.id}`);
   }
 
   // Trocar de aba e voltar devolve o lugar de leitura (a posição de cada aba).
-  const scrollByTab: Partial<Record<'learn' | 'cards' | 'quiz', number>> = {};
+  const scrollByTab: Partial<Record<'learn' | 'quiz', number>> = {};
 
   function doSelfCheck(v: 'yes' | 'maybe' | 'no') {
     if (!block) return;
@@ -461,7 +467,7 @@
     quizKey += 1;
   }
 
-  async function setTab(next: 'learn' | 'cards' | 'quiz') {
+  async function setTab(next: 'learn' | 'quiz') {
     scrollByTab[tab] = window.scrollY;
     tab = next;
     await tick();
@@ -471,7 +477,7 @@
   async function onTabKey(e: KeyboardEvent) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
-    const order = ['learn', 'cards', 'quiz'] as const;
+    const order = ['learn', 'quiz'] as const;
     const cur = Math.max(0, order.indexOf(tab));
     const next =
       e.key === 'Home'
@@ -481,6 +487,20 @@
           : order[(cur + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
     await setTab(next);
     document.getElementById(`tab-${next}`)?.focus();
+  }
+
+  /** Leva às materiais do fechamento (o que falta marcar para o quiz abrir). */
+  async function goMaterials() {
+    await setTab('learn');
+    await tick();
+    document.getElementById('close-materials')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /** CTA único do estudo: leva ao portão do quiz (intro na 1ª vez). */
+  async function goQuiz() {
+    quizLaunched = false;
+    await setTab('quiz');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function goLearn() {
@@ -530,7 +550,7 @@
     </p>
   </div>
 {:else}
-  <article class="max-w-4xl mx-auto px-4 pt-8 {tab === 'quiz' ? 'pb-2' : 'pb-8'}">
+  <article class="max-w-4xl mx-auto px-4 pt-8 {tab === 'learn' ? 'pb-28' : 'pb-2'}">
     <!-- Progresso de leitura (só no estudo: mede o verbete, na prova não diz nada) -->
     {#if tab === 'learn'}
       <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
@@ -556,17 +576,6 @@
         class="-mb-px border-b-2 px-0.5 pb-2.5 pt-1 text-sm font-semibold transition-colors {tab === 'learn' ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100' : 'border-transparent text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-100'}"
       >{tt($locale, 'learn_tab')}</button>
       <button
-        id="tab-cards"
-        type="button"
-        role="tab"
-        aria-selected={tab === 'cards'}
-        aria-controls="panel-cards"
-        tabindex={tab === 'cards' ? 0 : -1}
-        on:click={() => setTab('cards')}
-        on:keydown={onTabKey}
-        class="-mb-px border-b-2 px-0.5 pb-2.5 pt-1 text-sm font-semibold transition-colors {tab === 'cards' ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100' : 'border-transparent text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-100'}"
-      >{tt($locale, 'cards_tab')}</button>
-      <button
         id="tab-quiz"
         type="button"
         role="tab"
@@ -576,7 +585,7 @@
         on:click={() => setTab('quiz')}
         on:keydown={onTabKey}
         class="-mb-px border-b-2 px-0.5 pb-2.5 pt-1 text-sm font-semibold transition-colors {tab === 'quiz' ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100' : 'border-transparent text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-100'}"
-      >{tt($locale, 'quiz_tab')}</button>
+      >{tt($locale, 'quiz_tab')}{#if !quizOpen}<span class="ml-1" aria-hidden="true">🔒</span>{/if}</button>
     </div>
 
     {#if tab === 'learn'}
@@ -619,20 +628,6 @@
             >
               {done ? ($locale === 'pt' ? 'Reler o bloco' : 'Read it again') : ($locale === 'pt' ? 'Começar a ler' : 'Start reading')} ↓
             </button>
-          {/if}
-          <button
-            type="button"
-            on:click={() => setTab('cards')}
-            class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-2.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
-          >
-            {tt($locale, 'cards_tab')}
-          </button>
-          {#if quizOpen}
-            <button
-              type="button"
-              on:click={() => setTab('quiz')}
-              class="text-sm font-semibold underline underline-offset-4 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
-            >{tt($locale, 'quiz_tab')} →</button>
           {/if}
         </div>
       </header>
@@ -775,6 +770,21 @@
         {/if}
 
         {#if !focusActive || currentStepIdx >= steps.length - 1}
+        {#if flashcards.length}
+          <section id="cartoes" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800">
+            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Revisão ativa' : 'Active recall'}</p>
+            <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Cartões de memória' : 'Flashcards'}</h2>
+            <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+              {$locale === 'pt'
+                ? 'Vire a carta, diga a resposta em voz alta e só então marque “Sei” ou “Não sei”. É ensaio, não prova.'
+                : 'Flip the card, say the answer out loud, then mark “I know” or “Not yet”. This is rehearsal, not the exam.'}
+            </p>
+            <div class="mt-4">
+              <FlashcardDeck cards={flashcards} locale={$locale} bindKeys={false} />
+            </div>
+          </section>
+        {/if}
+
         <!-- Trilho paralelo de matemática (quando o bloco tem vínculo com c1). -->
         <MathJustInTime blockId={block.id} locale={$locale} />
 
@@ -890,7 +900,7 @@
               <div class="mt-6">
                 {#if quizOpen}
                   <button
-                    on:click={() => { tab = 'quiz'; window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                    on:click={goQuiz}
                     class="w-full rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 shadow-lg hover:opacity-90 transition-opacity"
                   >
                     {tt($locale, 'start_exam')} · {block.nq} {tt($locale, 'fact_questions')}
@@ -992,49 +1002,83 @@
         {/if}
       </div>
 
-    {:else if tab === 'cards'}
-      <div id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" class="mx-auto mt-8 max-w-3xl">
-        <p class="mono text-[11px] uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">{block.title}</p>
-        <h1 class="serif mt-1.5 text-3xl font-bold">{tt($locale, 'cards_tab')}</h1>
-        <p class="mt-1.5 text-[13.5px] text-stone-600 dark:text-stone-400">
-          {$locale === 'pt' ? 'Autoavaliação rápida: diga a resposta em voz alta antes de virar.' : 'Quick self-check: say the answer out loud before flipping.'}
-        </p>
-        <div class="mt-6">
-          <FlashcardDeck cards={flashcards} locale={$locale} />
-        </div>
-      </div>
-
     {:else}
-      <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="mx-auto mt-5 max-w-3xl">
+      <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="mx-auto mt-6 max-w-3xl">
         <p class="mono mb-3 text-[11px] uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">{block.title}</p>
-        <!-- Sem manchete de prova: a regra vive no cabeçalho do jogador e o
-             enquadramento de certificação acontece no resultado. Aqui só o
-             aviso do parcial, que passa a valer a partir da 3ª tentativa. -->
-        {#if !done && tries >= PARTIAL_ATTEMPTS}
-          <p class="text-[13px] text-amber-700 dark:text-amber-200/90 mb-3">◐ {tt($locale, 'failed_partial_hint')}</p>
+
+        {#if !allSeen}
+          <!-- PORTÃO: o quiz é o fim do estudo, não uma aba para espiar antes. -->
+          <div class="rounded-3xl border border-stone-200 bg-[#faf6ee] p-7 text-center dark:border-stone-800 dark:bg-stone-900/40">
+            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prova do bloco' : 'Block exam'}</p>
+            <h1 class="serif mt-2 text-3xl font-bold">{$locale === 'pt' ? 'Ainda não.' : 'Not yet.'}</h1>
+            <p class="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">
+              {$locale === 'pt'
+                ? 'O quiz abre quando você terminar o estudo: todos os materiais marcados como vistos.'
+                : 'The quiz opens when you finish studying: every resource marked as seen.'}
+            </p>
+            <p class="mono mt-4 text-[12px] tabular-nums text-stone-500 dark:text-stone-400">{seen}/{resCount} {$locale === 'pt' ? 'materiais vistos' : 'resources seen'}</p>
+            <button
+              type="button"
+              on:click={goLearn}
+              class="mt-5 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
+            >← {$locale === 'pt' ? 'Voltar ao estudo' : 'Back to study'}</button>
+          </div>
+        {:else if showQuizIntro}
+          <!-- PROVA DO BLOCO: o botão depois do estudo, com as regras na mesa. -->
+          <div class="rounded-3xl border border-stone-200 bg-[#faf6ee] p-8 text-center dark:border-stone-800 dark:bg-stone-900/40">
+            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prova do bloco' : 'Block exam'}</p>
+            <h1 class="serif mt-2 text-3xl sm:text-4xl font-bold">{$locale === 'pt' ? 'Agora prove.' : 'Now prove it.'}</h1>
+            <p class="mx-auto mt-3 max-w-lg text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">
+              {$locale === 'pt'
+                ? 'Você leu, revisou os cartões e marcou os materiais. A prova fecha o bloco.'
+                : 'You read, reviewed the cards and marked the resources. The exam closes the block.'}
+            </p>
+            <div class="mono mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
+              <span>{block.nq} {$locale === 'pt' ? 'questões' : 'questions'}</span>
+              <span>3 {$locale === 'pt' ? 'partes' : 'parts'}</span>
+              <span>{$locale === 'pt' ? 'cronômetro' : 'timer'}</span>
+            </div>
+            <p class="mx-auto mt-4 max-w-md text-[12.5px] leading-relaxed text-stone-500 dark:text-stone-400">
+              {$locale === 'pt'
+                ? '100% para domínio pleno. 80% em 3 tentativas libera o próximo bloco como parcial (◐).'
+                : '100% for full mastery. 80% across 3 tries unlocks the next block as partial (◐).'}
+            </p>
+            <button
+              type="button"
+              on:click={() => (quizLaunched = true)}
+              class="mt-6 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base px-8 py-3.5 hover:opacity-90 transition-opacity"
+            >{$locale === 'pt' ? 'Começar o quiz' : 'Start the quiz'} →</button>
+            <p class="mt-4 text-[12px] text-stone-500 dark:text-stone-400">
+              <button type="button" on:click={goLearn} class="font-semibold underline underline-offset-4 hover:opacity-80">{$locale === 'pt' ? 'Rever o bloco antes' : 'Review the block first'}</button>
+            </p>
+          </div>
+        {:else}
+          {#if !done && tries >= PARTIAL_ATTEMPTS}
+            <p class="text-[13px] text-amber-700 dark:text-amber-200/90 mb-3">◐ {tt($locale, 'failed_partial_hint')}</p>
+          {/if}
+          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+            {#key quizKey}
+              <QuizPlayer
+                questions={topic?.quiz ?? []}
+                attempts={tries}
+                bestScore={best}
+                alreadyFull={full}
+                allSeen={allSeen}
+                reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste bloco' : 'Review this block’s content'}
+                on:finish={onFinish}
+                on:review={goLearn}
+              >
+                <div slot="actions" class="mt-3 flex flex-wrap gap-2 justify-center">
+                  <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
+                  {#if neighbors.nextId && nextOpen}
+                    <a href="/bloco/{neighbors.nextId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {nextEntry?.block.title} →</a>
+                  {/if}
+                  <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'back_chapters')}</a>
+                </div>
+              </QuizPlayer>
+            {/key}
+          </div>
         {/if}
-        <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-          {#key quizKey}
-            <QuizPlayer
-              questions={topic?.quiz ?? []}
-              attempts={tries}
-              bestScore={best}
-              alreadyFull={full}
-              allSeen={allSeen}
-              reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste bloco' : 'Review this block’s content'}
-              on:finish={onFinish}
-              on:review={goLearn}
-            >
-              <div slot="actions" class="mt-3 flex flex-wrap gap-2 justify-center">
-                <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
-                {#if neighbors.nextId && nextOpen}
-                  <a href="/bloco/{neighbors.nextId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {nextEntry?.block.title} →</a>
-                {/if}
-                <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'back_chapters')}</a>
-              </div>
-            </QuizPlayer>
-          {/key}
-        </div>
       </div>
     {/if}
       <!-- Anterior / próximo tópico (só no estudo; em foco, só no fecho) -->
@@ -1053,14 +1097,44 @@
               <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.block.title} <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums ml-2">{String(neighbors.index + 2).padStart(2, '0')}</span></p>
             </a>
           {:else}
-            <div class="rounded-3xl border border-dashed border-stone-300 dark:border-stone-700 p-5 text-right opacity-60" title={$locale === 'pt' ? 'Conclua este bloco para abrir o próximo' : 'Complete this block to unlock the next one'}>
+            <div class="rounded-3xl border border-dashed border-stone-300 dark:border-stone-700 p-5 text-right">
               <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">🔒 {tt($locale, 'next_block')}</p>
-              <p class="font-semibold text-[15px] mt-1 text-stone-600 dark:text-stone-400">{nextEntry.block.title}</p>
+              <p class="font-semibold text-[15px] mt-1 text-stone-700 dark:text-stone-300">{nextEntry.block.title}</p>
+              <button
+                type="button"
+                on:click={quizOpen ? goQuiz : goMaterials}
+                class="mt-2 text-[13px] font-semibold underline underline-offset-4 text-amber-700 dark:text-amber-200 hover:opacity-80"
+              >
+                {quizOpen
+                  ? ($locale === 'pt' ? 'Faça o quiz para abrir' : 'Take the quiz to unlock')
+                  : ($locale === 'pt' ? 'Marque os materiais e faça o quiz' : 'Mark the resources and take the quiz')} →
+              </button>
             </div>
           {/if}
         {/if}
       </nav>
       {/if}
+
+    {#if tab === 'learn' && (!focusActive || currentStepIdx >= steps.length - 1)}
+      <div class="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-stone-50/95 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95">
+        <div class="mx-auto flex max-w-[46rem] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          {#if done}
+            <p class="min-w-0 flex-1 text-[13px] font-semibold">✓ {$locale === 'pt' ? 'Bloco concluído' : 'Block complete'}<span class="mono ml-2 text-[11px] font-normal text-stone-500 dark:text-stone-400 tabular-nums">{best}%</span></p>
+            {#if neighbors.nextId && nextOpen}
+              <a href={`/bloco/${neighbors.nextId}`} class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity">{$locale === 'pt' ? 'Próximo bloco' : 'Next block'} →</a>
+            {:else}
+              <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-2.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors">{$locale === 'pt' ? 'Voltar ao caminho' : 'Back to the path'}</a>
+            {/if}
+          {:else if quizOpen}
+            <p class="min-w-0 flex-1 text-[13px] font-semibold">{$locale === 'pt' ? 'Estudo concluído · falta a prova.' : 'Study complete · the exam is left.'}</p>
+            <button type="button" on:click={goQuiz} class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity">{$locale === 'pt' ? 'Fazer o quiz' : 'Take the quiz'} →</button>
+          {:else}
+            <p class="min-w-0 flex-1 text-[13px]"><span class="mono tabular-nums">{resCount - seen}</span> {$locale === 'pt' ? (resCount - seen === 1 ? 'material para liberar o quiz' : 'materiais para liberar o quiz') : (resCount - seen === 1 ? 'resource to unlock the quiz' : 'resources to unlock the quiz')}</p>
+            <button type="button" on:click={goMaterials} class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-2.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors">{$locale === 'pt' ? 'Marcar materiais' : 'Mark resources'} ↓</button>
+          {/if}
+        </div>
+      </div>
+    {/if}
 
   </article>
 {/if}
