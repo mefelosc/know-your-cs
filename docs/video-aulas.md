@@ -20,43 +20,78 @@
   overlays — ou seja, o mesmo projeto serve para **editar footage real** com
   texto animado por cima, como um documentário.
 
-## 2. Teste de vozes — rodada 2 (2026-12-13)
+## 2. Teste de vozes — rodada 3 (2026-12-13)
 
-Página: **http://127.0.0.1:8098/vozes-2/**
-Arquivos: `~/Videos/kyc-aula/vozes-2/` e `/tmp/opencode/hf-lesson/voices2/`.
+Página: **http://127.0.0.1:8098/vozes-3/**
+Arquivos: `~/Videos/kyc-aula/vozes-3/` e `/tmp/opencode/hf-lesson/voices3/`.
+Rodada 2 (histórico): `http://127.0.0.1:8098/vozes-2/`.
 
-Kokoro, Edge e Piper foram **descartados pelo dono** (timbre sintético). A rodada
-nova testa as duas famílias mais fortes para pt-BR:
+Kokoro, Edge e Piper foram **descartados pelo dono** (timbre sintético). Depois
+de ouvir a rodada 2, o dono também rejeitou o **Qwen3-TTS** — o português saiu
+com sotaque de **Portugal**, não do Brasil — e achou o **Chatterbox** “estranho”.
+O pedido agora é explícito: **voz masculina, pt-BR**, para uso no desktop com
+**RX 6800 XT (16 GB, gfx1030)**.
 
-| Voz | Modelo | Licença | Status |
-| --- | --- | --- | --- |
-| Qwen3 VoiceDesign · feminina BR | Qwen3-TTS 1.7B | Apache 2.0 | **testada** (demo oficial, 15,1s) |
-| Chatterbox pt-BR · ref. Dora | Chatterbox Multilingual pt-BR 0.5B | MIT | **testada** (10,8s) |
-| Chatterbox pt-BR · ref. Alex | Chatterbox Multilingual pt-BR 0.5B | MIT | **testada** (13,0s) |
-| Qwen3 CustomVoice (Ryan/Serena etc.) | Qwen3-TTS 0.6B/1.7B | Apache 2.0 | pendente (cota do demo) |
-| Chatterbox pt-BR · ref. Qwen | Chatterbox pt-BR 0.5B | MIT | pendente (cota do demo) |
+### 2.1 O que a rodada 3 mostrou
 
-Leituras:
+| Voz | Modelo | Licença | Tamanho / runtime | Resultado |
+| --- | --- | --- | --- | --- |
+| Zonos3-Mini · **Thiago** | Zonos3-Mini 886M (100M ativos) | Apache 2.0 | ~3,3 GB; C++/ggml com **Vulkan/CPU** | **melhor plug and play**; voz masculina portuguesa embutida; 12,5s, transcrição perfeita |
+| VoxCPM2 · clone de Thiago | VoxCPM2 2B | Apache 2.0 | ~8 GB; PyTorch/ROCm | 48 kHz; timbre muito próximo da referência; 11,4s, transcrição perfeita (números por extenso) |
+| VoxCPM2 · voz desenhada | VoxCPM2 2B | Apache 2.0 | ~8 GB; PyTorch/ROCm | timbre novo por descrição (“narrador brasileiro, 48 anos, grave, documentário”); 9,8s |
+| Chatterbox pt-BR · clone de Thiago | Chatterbox Multilingual pt-BR 0.5B | MIT | ~3,2 GB; PyTorch/ROCm | 15,4s, transcrição perfeita com referência limpa; melhora muito em relação às referências sintéticas |
+| Chatterbox pt-BR · ref. literária | idem | MIT | idem | 11,8s; ainda tropeçou em “levava”/“resultado” — referência de leitura literária não é ideal para narração |
 
-- **Qwen3-TTS** é a aposta mais limpa: Apache 2.0, mantido, 10 idiomas (pt incluso),
-  0.6B e 1.7B, VoiceDesign por descrição (“narradora brasileira, documentário”) e
-  CustomVoice com 9 timbres. O demo oficial gerou uma voz feminina brasileira;
-  a variante masculina ficou para a próxima (ZeroGPU esgotou).
-- **Chatterbox** tem finetune dedicado **pt-BR**, MIT, 0.5B e clonagem expressiva;
-  foi descontinuado em 2026, mas o código/pesos seguem MIT. O timbre vem da
-  referência — as duas amostras usam referências sintéticas só para julgar a
-  prosódia. Saída leva marca-d’água PerTh.
-- **Sem GPU** nesta máquina: Qwen 0.6B e Chatterbox rodam em CPU, mas devagar;
-  1.7B/VoiceDesign em CPU é lento para produção em lote. Testar localmente o
-  0.6B primeiro.
-- **Descartados por licença**: XTTS-v2 (pesos não comerciais), OpenAudio S1-mini
-  (CC BY-NC-SA), F5-TTS (pesos não comerciais).
+Arquivos de teste: `voices2/zonos3-thiago.wav`,
+`voices2/voxcpm2-clone-thiago-num.wav`, `voices2/voxcpm2-masc-doc-num.wav`,
+`voices2/chatterbox-thiago.wav`, `voices2/chatterbox-ptbr-felipe.wav`.
 
-**Recomendação preliminar:** ouvir `/vozes-2/` e julgar o **Qwen3 VoiceDesign**
-primeiro (timbre novo, licença permissiva, mantido). Se a prosódia do Chatterbox
-convencer mais, testar referências brasileiras novas. Se nenhum dos dois servir,
-o próximo teste é Qwen3 CustomVoice local + uma referência de voz humana licenciada
-(com consentimento) — não clonar voz de terceiro sem autorização.
+### 2.2 Leitura
+
+- **Zonos3-Mini** é o melhor encaixe para o desktop do dono: os pesos são
+  **Apache 2.0**, o modelo tem code `pt_br` explícito (`docs/languages.md` e
+  `registries/languages.json`), vem com **27 vozes padrão** — incluindo o
+  masculino **Thiago** (`gguf/voices/Portuguese/Thiago_pt_M_1.*`) — e o runtime
+  C++/ggml roda em **Vulkan** ou CPU, sem CUDA/ROCm. Na máquina de teste (sem
+  GPU), 12,7s de áudio saíram em ~5,4s de CPU. No 6800 XT, o caminho é
+  `cmake -DGGML_VULKAN=ON` + `zonos3-cli --speaker-embedding .../Thiago_pt_M_1.embedding.npy`.
+- **VoxCPM2** é a melhor qualidade/liberdade: 2B, Apache 2.0, 30 idiomas, 48 kHz,
+  VoiceDesign e clonagem. O português tem WER 1,48% no relatório; com números
+  escritos por extenso a transcrição fica perfeita. Pede PyTorch/ROCm (ou ZLUDA
+  no Windows); ~8 GB cabem nos 16 GB da 6800 XT. Não tem code `pt_br` separado —
+  testar o sotaque com uma referência BR antes de escalar.
+- **Chatterbox pt-BR** continua relevante pelo **MIT** e pelo tamanho (0,5B,
+  ~3,2 GB), mas é sensível à referência: com Dora/Alex (sintéticas) ficou
+  estranho; com uma referência masculina limpa e neutra, a transcrição ficou
+  perfeita. Foi aposentado em 2026 (arquivo MIT, sem manutenção) e não tem voz
+  masculina pt-BR embutida.
+- **Qwen3-TTS** fica de fora para pt-BR: o demo só oferece “Portuguese” e o
+  resultado tem sotaque de Portugal. Mesmo com clonagem, o prior do modelo
+  empurra para pt-PT; não vale o esforço.
+- **Descartados por licença**: XTTS-v2 (pesos não comerciais), OpenAudio/Fish
+  S1-mini e S2-Pro/Drama 3 (CC BY-NC / Fish Audio Research License), OmniVoice
+  (pesos CC BY-NC; ótimo pt-BR, mas não para projeto que pode virar receita),
+  F5-TTS (pesos não comerciais).
+
+### 2.3 Recomendação
+
+Para o atlas, começar com **Zonos3-Mini + Thiago**: voz masculina em pt-BR
+pronta, Apache 2.0, runtime Vulkan/CPU que funciona na 6800 XT sem a dor do
+ROCm 7.x (que largou `gfx1030`), e velocidade de sobra para trailers de 60–90s.
+Se o timbre do Thiago não convencer, o próximo teste é **VoxCPM2** com uma
+referência masculina BR (48 kHz, voz desenhada) — e, se a prioridade for MIT e
+clonar uma voz específica, **Chatterbox pt-BR** com referência limpa.
+
+**Regras práticas aprendidas:**
+
+- A qualidade da **referência** decide o Chatterbox. 10–20s, voz neutra, sem
+  música, sem reverb, mesmo idioma; referência literária/marcada piora.
+- Escrever **números por extenso** no roteiro (“mil oitocentos e noventa”) evita
+  o erro de normalização do VoxCPM2 e melhora a transcrição de todos.
+- Não clonar voz de terceiro sem consentimento; para uma voz exclusiva, gravar a
+  voz do próprio dono ou usar uma voz padrão licenciada do pacote.
+- Saída do Chatterbox leva marca-d’água **PerTh**; o Zonos3 não. Se o vídeo for
+  publicado, a marca é inaudível, mas existe.
 
 ## 3. Onde os vídeos entram (proposta a discutir)
 
@@ -192,23 +227,25 @@ verificáveis, mas nunca inventar URL, data, número, citação ou clipe.
 
 ## 8. Próximos passos (ordem)
 
-1. Ouvir `/vozes-2/` (Qwen3 VoiceDesign + Chatterbox) e escolher; se nenhum
-   servir, testar Qwen3 CustomVoice local e novas referências de Chatterbox.
+1. Ouvir `/vozes-3/` (Zonos3 Thiago + VoxCPM2 + Chatterbox) e confirmar o
+   timbre; a recomendação é **Zonos3-Mini + Thiago**. Se o dono quiser voz
+   exclusiva, gravar a própria voz (com consentimento) e clonar no VoxCPM2 ou
+   Chatterbox.
 2. Validar a granularidade: **1 por campo** (recomendado) vs. 1 por Parte.
 3. Escolher o piloto: Campo 1 “Contar e calcular” (ábaco/censo/Babbage) ou
    Campo 5 “Da eletricidade ao chip” (transistor/Bell Labs).
 4. Montar `data/footage.json` com 8–12 clipes verificados do piloto.
 5. Produzir o trailer do campo (60–90s) no formato documental; comparar com a
-   demo de bloco.
+   demo de bloco. Escrever números por extenso no roteiro.
 6. Implementar o player e o link no primeiro bloco; medir.
 
 ## 9. Prompt para a próxima conversa
 
-> Leia `docs/video-aulas.md` e o `AGENTS.md`. Ouvi `/vozes-2/` e escolhi
-> **[Qwen3 VoiceDesign fem/masc — ou Chatterbox com referência X]**. Quero o
-> piloto do **Campo [N]**: trailer de 60–90s, formato documental, com footage
-> PD/CC verificado, `data/footage.json` e transcrição. Mostre o roteiro antes de
-> renderizar.
+> Leia `docs/video-aulas.md` e o `AGENTS.md`. Ouvi `/vozes-3/` e escolhi
+> **[Zonos3-Mini · Thiago — ou VoxCPM2 com referência X / Chatterbox com
+> referência Y]**. Quero o piloto do **Campo [N]**: trailer de 60–90s, formato
+> documental, com footage PD/CC verificado, `data/footage.json` e transcrição.
+> Mostre o roteiro antes de renderizar.
 
 ## 10. Referências no repo
 

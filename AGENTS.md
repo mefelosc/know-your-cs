@@ -354,10 +354,11 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 
 ## Vídeos de aula (HyperFrames, 2026-12-13)
 
-- Pipeline validado: roteiro em segmentos → voz (Qwen3-TTS/Chatterbox em teste;
-  rodada 2) → `ffprobe` mede cada segmento → 1 cena HyperFrames por segmento
-  (HTML/SVG/GSAP, 1920×1080/30) → `hyperframes check` → `hyperframes render`
-  → `ffmpeg -crf 22` para entrega. Render local ~1 min para 1min55.
+- Pipeline validado: roteiro em segmentos → voz (Zonos3-Mini/Thiago recomendado;
+  VoxCPM2 e Chatterbox pt-BR alternativas; rodada 3) → `ffprobe` mede cada
+  segmento → 1 cena HyperFrames por segmento (HTML/SVG/GSAP, 1920×1080/30) →
+  `hyperframes check` → `hyperframes render` → `ffmpeg -crf 22` para entrega.
+  Render local ~1 min para 1min55.
 - Demo "Por que computar?" (1min55, 8 cenas): gancho do censo de 1890, Hollerith,
   a ideia (dado→representação→regra→resultado), as seis peças, quatro telas, IA
   como próximo token, a pilha do atlas e o fecho. Conteúdo saiu do verbete do
@@ -371,9 +372,10 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   sempre com transcrição e créditos; decidir voz (TTS local vs. HeyGen) e
   hospedagem (YouTube não listado) antes de escalar.
 - **Contexto, teste de vozes, opções de placement e próximos passos**:
-  `docs/video-aulas.md` (Qwen3 VoiceDesign × Chatterbox pt-BR; rodada 2;
-  pesquisa de footage e licenças; 1 trailer por campo no topo de
-  `/campo/[id]`, link no primeiro bloco; explicadores só em blocos flagship).
+  `docs/video-aulas.md` (rodada 3: Zonos3-Mini · Thiago × VoxCPM2 × Chatterbox
+  pt-BR; Qwen3 descartado por sotaque pt-PT; pesquisa de footage e licenças;
+  1 trailer por campo no topo de `/campo/[id]`, link no primeiro bloco;
+  explicadores só em blocos flagship).
 
 ## Gamificação, revisão e playgrounds (spec §1–4)
 
