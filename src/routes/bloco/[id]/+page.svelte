@@ -14,7 +14,7 @@
   import { level, visibleBlocks } from '$lib/depth';
   import { orderForLearning, extractTocKind, readingMinutes, articleSteps } from '$lib/article';
   import { renderInline as rt } from '$lib/richtext';
-  import { progress, recordBlockScore, recordQuizTry, recordSelfCheck, toggleViewed, viewedCount, isBlockDone, isBlockFull, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
+  import { progress, recordBlockScore, recordQuizTry, toggleViewed, viewedCount, isBlockDone, isBlockFull, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
   import {
     gamification,
     applyActivity,
@@ -54,7 +54,6 @@
   import MathJustInTime from '$lib/components/MathJustInTime.svelte';
   import BlackBoxLedger from '$lib/components/BlackBoxLedger.svelte';
   import RebuildHost from '$lib/components/RebuildHost.svelte';
-  import AiLab from '$lib/components/AiLab.svelte';
   import FlashcardDeck from '$lib/components/FlashcardDeck.svelte';
   import { keyTermCards } from '$lib/flashcards';
   import MarginaliaPanel from '$lib/components/MarginaliaPanel.svelte';
@@ -166,7 +165,6 @@
   $: done = block ? isBlockDone($progress, block.id, resCount) : false;
   $: full = block ? isBlockFull($progress, block.id, resCount) : false;
   $: best = block ? ($progress.quizBest[block.id] ?? 0) : 0;
-  $: self = block ? $progress.selfCheck[block.id] : undefined;
   $: tries = block ? quizTries($progress, block.id) : 0;
   $: partial = block ? isBlockPartial($progress, block.id, resCount) : false;
   $: showQuizIntro = quizOpen && !done && best === 0 && tries === 0 && !quizLaunched;
@@ -199,8 +197,7 @@
       ...(v3Full?.rebuild
         ? [{ id: 'rebuild', text: tt($locale, 'v3_jump_rebuild'), etapa: null as number | null }]
         : []),
-      { id: 'pratica', text: $locale === 'pt' ? 'Fechamento' : 'Wrap-up', etapa: null as number | null },
-      { id: 'explain-check', text: tt($locale, 'explain_check'), etapa: null as number | null }
+      { id: 'pratica', text: $locale === 'pt' ? 'Fechamento' : 'Wrap-up', etapa: null as number | null }
     ];
   })();
   // As etapas do verbete viram o trilho de leitura (sticky): a ordem deixa de
@@ -452,12 +449,6 @@
   // Trocar de aba e voltar devolve o lugar de leitura (a posição de cada aba).
   const scrollByTab: Partial<Record<'learn' | 'quiz', number>> = {};
 
-  function doSelfCheck(v: 'yes' | 'maybe' | 'no') {
-    if (!block) return;
-    recordSelfCheck(block.id, v);
-    gamification.update((g) => applyActivity(g, { type: 'selfcheck', blockId: block.id }, todayLocal()));
-  }
-
   function retry() {
     quizKey += 1;
   }
@@ -529,7 +520,7 @@
     </p>
   </div>
 {:else}
-  <article class="max-w-4xl mx-auto px-4 pt-6 {tab === 'learn' ? 'pb-28' : 'pb-2'}">
+  <article class="max-w-4xl mx-auto px-4 pt-6 overflow-x-clip {tab === 'learn' ? 'pb-28' : 'pb-2'}">
     <!-- Progresso de leitura (só no estudo: mede o verbete, na prova não diz nada) -->
     {#if tab === 'learn'}
       <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
@@ -562,7 +553,6 @@
             <span class="font-bold text-amber-700 dark:text-amber-200">◐ {tt($locale, 'partial_label')}</span>
           {/if}
           {#if best > 0}<span>quiz {best}%</span>{/if}
-          {#if self === 'yes'}<span>✦ {tt($locale, 'can_explain')}</span>{/if}
         </div>
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
@@ -671,7 +661,7 @@
         </nav>
       {/if}
 
-      <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem]">
+      <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem] min-w-0">
         {#if topic?.content?.length}
           {#key bodyKey}
             <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede skipOverview blockId={block.id} focusStep={focusActive ? focusStep : null} />
@@ -767,17 +757,17 @@
           </section>
         {/if}
 
-        <!-- FECHAMENTO: o ritual em três gestos, na ordem em que se aprende. -->
+        <!-- FECHAMENTO: dois gestos; a prova fecha o bloco. -->
         <section id="pratica" class="mt-16 scroll-mt-36 border-t-2 border-stone-900/80 pt-9 dark:border-stone-100/80">
           <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Fechamento' : 'Wrap-up'}</p>
           <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Agora é com você' : 'Now it is your turn'}</h2>
           <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-            {$locale === 'pt' ? 'Três gestos para fechar o bloco: marcar o que viu, checar os fundamentos e provar no quiz.' : 'Three gestures close the block: mark what you saw, check the fundamentals and prove it in the quiz.'}
+            {$locale === 'pt' ? 'Dois gestos para fechar o bloco: marcar o que viu e conferir os fundamentos. A prova fecha o resto.' : 'Two gestures close the block: mark what you saw and check the fundamentals. The exam closes the rest.'}
           </p>
 
-          <div class="mt-9 grid gap-10">
+          <div class="mt-9 grid min-w-0 gap-10">
             <!-- 1 · materiais -->
-            <section aria-labelledby="close-materials">
+            <section aria-labelledby="close-materials" class="min-w-0">
               <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span class="serif text-2xl font-bold leading-none text-amber-700 dark:text-amber-200" aria-hidden="true">1</span>
                 <h3 id="close-materials" class="text-[1.05rem] font-bold">{$locale === 'pt' ? 'Marque o que você viu' : 'Mark what you saw'}</h3>
@@ -806,7 +796,7 @@
 
             <!-- 2 · fundamentos -->
             {#if overviewBlock}
-              <section aria-labelledby="close-fundamentals">
+              <section aria-labelledby="close-fundamentals" class="min-w-0">
                 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span class="serif text-2xl font-bold leading-none text-amber-700 dark:text-amber-200" aria-hidden="true">2</span>
                   <h3 id="close-fundamentals" class="text-[1.05rem] font-bold">{$locale === 'pt' ? 'Confira os fundamentos' : 'Check the fundamentals'}</h3>
@@ -827,46 +817,6 @@
               </section>
             {/if}
 
-            <!-- 3 · explicação + quiz -->
-            <section id="explain-check" aria-labelledby="close-explain" class="scroll-mt-36">
-              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span class="serif text-2xl font-bold leading-none text-amber-700 dark:text-amber-200" aria-hidden="true">3</span>
-                <h3 id="close-explain" class="text-[1.05rem] font-bold">{$locale === 'pt' ? 'Explique e prove' : 'Explain and prove'}</h3>
-                {#if self === 'yes'}<span class="mono text-[11px] text-amber-700 dark:text-amber-200">✦ {tt($locale, 'can_explain')}</span>{/if}
-              </div>
-              <p class="mt-1 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-                {v3Full?.aiLab ? v3Full.aiLab.goal[$locale] : block.explainPrompt}
-              </p>
-              <div class="mt-3 flex flex-wrap gap-2">
-                <button on:click={() => doSelfCheck('yes')} class="flex-1 min-w-[9rem] rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'yes' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'can_explain')}</button>
-                <button on:click={() => doSelfCheck('maybe')} class="flex-1 min-w-[9rem] rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'maybe' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'almost')}</button>
-                <button on:click={() => doSelfCheck('no')} class="flex-1 min-w-[9rem] rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'no' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'cannot')}</button>
-              </div>
-
-              <div class="mt-6">
-                {#if quizOpen}
-                  <button
-                    on:click={goQuiz}
-                    class="w-full rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 shadow-lg hover:opacity-90 transition-opacity"
-                  >
-                    {tt($locale, 'start_exam')} · {block.nq} {tt($locale, 'fact_questions')}
-                  </button>
-                {:else}
-                  <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-3 text-center text-[12.5px] text-stone-600 dark:text-stone-400">
-                    {seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}
-                  </p>
-                {/if}
-              </div>
-
-              <details class="mt-4 rounded-xl border border-stone-200 dark:border-stone-800">
-                <summary class="cursor-pointer list-none px-3.5 py-2.5 text-[12.5px] font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
-                  💬 {$locale === 'pt' ? 'Treinar a explicação com IA' : 'Practice the explanation with AI'} ▸
-                </summary>
-                <div class="px-3.5 pb-3.5">
-                  <AiLab explainPrompt={block.explainPrompt} blockTitle={block.title} locale={$locale} />
-                </div>
-              </details>
-            </section>
           </div>
 
           <!-- Contexto recolhido: cadeia, dívidas e como ler. -->

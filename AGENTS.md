@@ -317,12 +317,14 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   o header global vira estático no modo aula; barra mostra "3/6 · título",
   dots, prev/next e menu com todas as etapas) → verbete em coluna única `max-w-[46rem]` (`ArticleBody` com
   `kyc-reader`: 1.0625rem/1.78, primeiro parágrafo de cada etapa maior, headings
-  com número serifado âmbar e régua) → prática (`RebuildHost`) → **Fechamento em
-  3 gestos**: 1 marcar materiais (`ResourceCards`), 2 fundamentos
-  (`FundamentalsMap`, extraído do ArticleBody; o mapa saiu da abertura),
-  3 explicar (`self-check`) + CTA do quiz → **Cartões de memória** logo depois
-  do verbete (mesmo `FlashcardDeck`, `bindKeys={false}`; seção "Revisão ativa",
-  fora da contagem de vistos) → contexto em `<details>` (cadeia
+  com número serifado âmbar e régua) → **Cartões de memória** logo depois do
+  verbete (mesmo `FlashcardDeck`, `bindKeys={false}`; seção "Revisão ativa",
+  fora da contagem de vistos) → prática (`RebuildHost`) → **Fechamento em 2
+  gestos**: 1 marcar materiais (`ResourceCards`), 2 fundamentos
+  (`FundamentalsMap`, extraído do ArticleBody; o mapa saiu da abertura). A
+  auto-checagem "Explique e prove" e o prompt de IA foram removidos em
+  2026-12-13 (layout estourava e não pagava o custo); a prova fica na barra
+  fixa e na tela do quiz → contexto em `<details>` (cadeia
   base/prepara com chips travados sem link, livro-razão, "como ler") →
   **modo foco** (`kyc-focus-v1`, persistido): uma etapa por vez no `ArticleBody`
   (`focusStep` + `stepOfBlock`), prática/fechamento só na última etapa, footer
@@ -341,7 +343,7 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   não conclui bloco.
   Fim de campo → popup 1× (`celebrateOnce`).
 - Metodologia: hook antes de conteúdo; narrativa com conflito/fracasso; progressive
-  disclosure (H3 puláveis pelo TOC); retrieval practice (🪞 + quiz do porquê);
+  disclosure (H3 puláveis pelo TOC); retrieval practice (cartões + quiz do porquê);
   spaced repetition (+3d); mastery gate 100% com parcial 80%/3 tries; todo recurso
   com justificativa ou não entra.
 - Pendências pós-handoff (concluídas na v3): `/topic/:id` virou redirect para
