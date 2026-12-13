@@ -306,19 +306,24 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 ## Template Jornada›Campo›Bloco (2026-09-10, autorizado pelo dono)
 
 - Hierarquia: Jornada (produto/landing) › Campo (32, Partes 0–6) › Bloco (380 unidades).
-- Página do bloco (`/bloco/[id]`): barra 3px fixa + breadcrumb `know-your-cs / {campo} /
-  bloco N/M` + capa 16:9 + H1 + `why` 1.25rem âmbar + chips (✓ concluída · quiz % ·
-  vistos N/M · ✦/◐) + abas [Estudar | Cartões | Quiz] (Cartões = deck dos
-  Conceitos-chave com autoavaliação sei/não sei, inspiração facul.dev) +
-  **Mapa do bloco como checklist de fundamentos marcável** (`kyc-fundamentals-v1`,
-  entra no backup; marcar fundamento não conclui bloco) + Aprofunde-se como
-  lista ordenada de materiais (checkbox sincronizado; livros vivem no campo) + coluna ~75ch (tipografia 1.05rem/1.7)
-  + sidebar sticky (Nesta página com scrollspy + cadeia "Base necessária /
-  Prepara você para", com chips travados sem link) + Aprofundar em cards (thumbnail, título, fonte, why, toggle visto,
-  grid 2 col) + Auto-checagem 🪞 (3 botões, +5 XP, 1 clique) + CTA único [Fazer o Quiz →]
-  + Anterior/Próximo (o próximo só vira link quando este bloco é concluído;
-  travado aparece como cartão com 🔒). "Como ler" só no 1º
-  bloco; demais viram `?` na manchete. Fim de campo → popup 1× (`celebrateOnce`).
+- Página do bloco (`/bloco/[id]`) = **modo leitura** (2026-12-13): barra 3px +
+  breadcrumb + abas sublinhadas [Estudar | Cartões | Quiz] → abertura editorial
+  (kicker Campo/Bloco/trilha, H1 serifado, promessa `why`, lede, linha de meta
+  "≈ min · materiais · questões", CTAs "Começar a ler"/Cartões) → capa-plate
+  com legenda/crédito → **trilho sticky de etapas** (o header é medido em JS e
+  vira `--kyc-header-h`; barra mostra "3/6 · título", dots, prev/next e menu com
+  todas as etapas) → verbete em coluna única `max-w-[46rem]` (`ArticleBody` com
+  `kyc-reader`: 1.0625rem/1.78, primeiro parágrafo de cada etapa maior, headings
+  com número serifado âmbar e régua) → prática (`RebuildHost`) → **Fechamento em
+  3 gestos**: 1 marcar materiais (`ResourceCards`), 2 fundamentos
+  (`FundamentalsMap`, extraído do ArticleBody; o mapa saiu da abertura),
+  3 explicar (`self-check`) + CTA do quiz → contexto em `<details>` (cadeia
+  base/prepara com chips travados sem link, livro-razão, "como ler") →
+  Anterior/Próximo só no estudo. **Sem sidebar** (o trilho substitui o "Nesta
+  página"); cartões e quiz têm cabeçalho compacto próprio e não mostram a nav.
+  Cartões = deck dos Conceitos-chave (autoavaliação sei/não sei, facul.dev).
+  `kyc-fundamentals-v1` entra no backup; marcar fundamento não conclui bloco.
+  Fim de campo → popup 1× (`celebrateOnce`).
 - Metodologia: hook antes de conteúdo; narrativa com conflito/fracasso; progressive
   disclosure (H3 puláveis pelo TOC); retrieval practice (🪞 + quiz do porquê);
   spaced repetition (+3d); mastery gate 100% com parcial 80%/3 tries; todo recurso

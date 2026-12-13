@@ -6,12 +6,7 @@
   import InlineSvg from './InlineSvg.svelte';
   import PlaygroundHost from './PlaygroundHost.svelte';
   import CodeBlock from './CodeBlock.svelte';
-  import {
-    fundamentals,
-    toggleFundamental,
-    isFundamentalDone,
-    fundamentalsProgress
-  } from '$lib/fundamentals';
+  import FundamentalsMap from './FundamentalsMap.svelte';
 
   export let blocks: ContentBlock[] = [];
   export let locale: 'pt' | 'en' = 'pt';
@@ -19,6 +14,8 @@
   export let blockId: string = '';
   /** O lede sobe para a capa do bloco (page.svelte); aqui só a linha "N passos". */
   export let hideLede = false;
+  /** O Mapa do bloco sai do corpo (a página o usa no fechamento). */
+  export let skipOverview = false;
 
   // Ordem canônica wiki-v2 (derivada direta da prop — reativa sem esconder estado).
   $: ordered = orderForLearning(blocks);
@@ -49,98 +46,34 @@
   }
 </script>
 
-<div class="text-base sm:text-[1.05rem] leading-[1.7]">
+<div class="kyc-reader text-[1.0625rem] leading-[1.78] text-stone-700 dark:text-stone-300">
   {#each ordered as b, i}
     {@const etapa = etapas[i]}
     {#if b.type === 'lede'}
       {#if !hideLede}
         <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{@html rt(b.text)}</p>
       {/if}
-      {#if totalSteps > 0}
+      {#if !hideLede && totalSteps > 0}
         <p class="mono mt-3 text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 tabular-nums">
           {etapaWord}s · {totalSteps} {locale === 'pt' ? 'passos' : 'steps'} · {locale === 'pt' ? 'leia em ordem' : 'read in order'}
         </p>
       {/if}
     {:else if b.type === 'overview'}
-      {@const fundProgress = blockId ? fundamentalsProgress($fundamentals, blockId, b.items.length) : null}
-      <section class="mt-6 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6 border-l-4 border-l-amber-500/60">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 class="serif text-xl font-bold">{b.title ?? (locale === 'pt' ? 'Mapa do bloco' : 'Block map')}</h2>
-          {#if fundProgress}
-            <p class="flex items-center gap-2.5">
-              <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
-                {fundProgress.done} {locale === 'pt' ? 'de' : 'of'} {fundProgress.total} {locale === 'pt' ? 'fundamentos' : 'fundamentals'}
-              </span>
-              {#if fundProgress.done > 0 && !fundProgress.complete}
-                {@const fu = b.items.findIndex((_, idx) => !isFundamentalDone($fundamentals, blockId, idx))}
-                {#if fu >= 0}
-                  <button
-                    type="button"
-                    on:click={() => document.getElementById(`fund-${fu}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-                    class="text-[12px] font-semibold underline underline-offset-4 hover:opacity-80"
-                  >
-                    {locale === 'pt' ? 'Continuar de onde parei ↓' : 'Continue where I left off ↓'}
-                  </button>
-                {/if}
-              {/if}
-            </p>
-          {/if}
-        </div>
-        <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400">
-          {locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}
-          {#if blockId}<span class="opacity-80"> {locale === 'pt' ? 'Marque o que já dominou.' : 'Tick off what you have mastered.'}</span>{/if}
-        </p>
-        {#if fundProgress && fundProgress.done > 0}
-          <div class="mt-3 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
-            <div class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: {Math.round((fundProgress.done / fundProgress.total) * 100)}%"></div>
-          </div>
-        {/if}
-        <ol class="mt-4 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
-          {#each b.items as item, oi (oi)}
-            {@const checked = blockId ? isFundamentalDone($fundamentals, blockId, oi) : false}
-            <li>
-              {#if blockId}
-                <label id={`fund-${oi}`} class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    on:change={() => fundamentals.update((s) => toggleFundamental(s, blockId, oi))}
-                    class="h-[18px] w-[18px] shrink-0 accent-stone-900 dark:accent-stone-100"
-                    aria-label={`${item.label.replace(/<[^>]+>/g, '')}`}
-                  />
-                  {#if item.kind === 'image' && item.src}
-                    <img src={item.src} alt={item.alt ?? item.label} loading="lazy" class="w-10 h-10 shrink-0 rounded-lg object-cover" />
-                  {:else}
-                    <span class="mono shrink-0 rounded-md bg-stone-900 px-2 py-1 text-[11px] font-bold tabular-nums text-stone-50 dark:bg-stone-100 dark:text-stone-900">{item.value ?? '•'}</span>
-                  {/if}
-                  <span class="min-w-0 text-sm font-medium leading-snug {checked ? 'text-stone-500 line-through decoration-stone-400 dark:text-stone-400' : ''}">{@html rt(item.label)}</span>
-                </label>
-              {:else}
-                <div class="flex items-center gap-3 px-2 py-3">
-                  {#if item.kind === 'image' && item.src}
-                    <img src={item.src} alt={item.alt ?? item.label} loading="lazy" class="w-10 h-10 shrink-0 rounded-lg object-cover" />
-                  {:else}
-                    <span class="mono shrink-0 rounded-md bg-stone-900 px-2 py-1 text-[11px] font-bold tabular-nums text-stone-50 dark:bg-stone-100 dark:text-stone-900">{item.value ?? '•'}</span>
-                  {/if}
-                  <span class="min-w-0 text-sm font-medium leading-snug">{@html rt(item.label)}</span>
-                </div>
-              {/if}
-            </li>
-          {/each}
-        </ol>
-      </section>
+      {#if !skipOverview}
+        <FundamentalsMap items={b.items} {blockId} {locale} />
+      {/if}
     {:else if b.type === 'heading'}
-      <h2 id={ids[i]} class="scroll-mt-28 mt-8 flex items-start gap-3">
-        <span class="mono mt-1 shrink-0 w-9 h-9 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 grid place-items-center text-sm font-bold tabular-nums" aria-hidden="true">{etapa}</span>
+      <h2 id={ids[i]} class="scroll-mt-36 mt-16 border-t border-stone-200 pt-9 first:mt-10 first:border-t-0 first:pt-0 dark:border-stone-800 flex items-start gap-4">
+        <span class="serif shrink-0 text-[2.35rem] leading-none font-bold tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{etapa}</span>
         <span class="min-w-0">
-          <span class="mono block text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 tabular-nums">{etapaWord} {etapa}</span>
-          <span class="serif block text-2xl font-bold mt-0.5">{@html rt(semPrefixo(b.text))}
-            <a href="#{ids[i]}" aria-label={locale === 'pt' ? 'Link para esta seção' : 'Link to this section'} class="ml-2 text-xs font-normal text-stone-600 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
+          <span class="mono block text-[10.5px] uppercase tracking-[0.24em] text-stone-500 dark:text-stone-400 tabular-nums">{etapaWord} {etapa}</span>
+          <span class="serif block text-[1.75rem] sm:text-[2rem] leading-[1.15] font-bold mt-1">{@html rt(semPrefixo(b.text))}
+            <a href="#{ids[i]}" aria-label={locale === 'pt' ? 'Link para esta seção' : 'Link to this section'} class="ml-2 align-middle text-xs font-normal text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 no-underline">#</a>
           </span>
         </span>
       </h2>
     {:else if b.type === 'paragraph'}
-      <p class="mt-3 text-stone-700 dark:text-stone-300 overflow-hidden">{@html rt(b.text)}</p>
+      <p class="mt-4 text-pretty">{@html rt(b.text)}</p>
     {:else if b.type === 'list'}
       {#if b.ordered}
         <ol class="mt-3 list-decimal ml-6 space-y-1.5 text-stone-700 dark:text-stone-300">
@@ -196,8 +129,8 @@
     {:else if b.type === 'code'}
       <div class="mt-4 clear-both"><CodeBlock code={b.code} language={b.language} {locale} /></div>
     {:else if b.type === 'timeline'}
-      <section id={ids[i]} class="mt-8 clear-both scroll-mt-28 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
-        <h2 class="serif text-xl font-bold">{@html rt(b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline'))}</h2>
+      <section id={ids[i]} class="mt-12 clear-both scroll-mt-36 border-y border-stone-200 py-8 dark:border-stone-800">
+        <h2 class="serif text-2xl font-bold">{@html rt(b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline'))}</h2>
         <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 mb-5">{locale === 'pt' ? 'Por que esta história importa: cada data explica uma decisão que você vai repetir no teclado.' : 'Why this history matters: each date explains a decision you will repeat at the keyboard.'}</p>
         <ol class="relative ml-2 border-l border-stone-300 dark:border-stone-700 space-y-6">
           {#each b.items as item}
@@ -242,12 +175,12 @@
         </div>
       </section>
     {:else if b.type === 'keyTerms'}
-      <section class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
-        <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts'))}</h2>
+      <section class="mt-12 clear-both scroll-mt-24 border-t border-stone-200 pt-8 dark:border-stone-800">
+        <h2 class="serif text-2xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts'))}</h2>
         <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'Vocabulário para recuperar sem voltar ao texto.' : 'Vocabulary to retrieve without returning to the text.'}</p>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {#each b.items as item}
-            <div class="min-w-0 rounded-xl border border-stone-200 border-l-2 border-l-amber-500/50 dark:border-stone-800 bg-stone-50/60 dark:bg-white/[0.02] px-4 py-3.5">
+            <div class="min-w-0 border-l-2 border-l-amber-500/60 pl-4 py-1.5">
               <p class="mono text-xs font-bold uppercase tracking-[0.12em] text-stone-700 dark:text-stone-200">{@html rt(item.term)}</p>
               <p class="mt-1.5 text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">{@html rt(item.text)}</p>
             </div>
