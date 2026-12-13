@@ -1,13 +1,11 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
-  import { get } from 'svelte/store';
   import { goto } from '$app/navigation';
   import { browser } from '$app/environment';
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockFull, isBlockPartial } from '$lib/progress';
   import { resourceCounts } from '$lib/curriculum';
   import { buildSearchIndex, searchIndex, searchPaletteOpen } from '$lib/search';
-  import { tourOpen } from '$lib/tour';
 
   type Status = 'done' | 'partial' | 'open';
 
@@ -73,8 +71,6 @@
   }
 
   function onGlobalKey(e: KeyboardEvent) {
-    // O tour tem prioridade enquanto está aberto (Esc/setas são dele).
-    if (get(tourOpen)) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       togglePalette();

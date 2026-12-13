@@ -3,7 +3,7 @@ import { getOrderedBlocks } from './curriculum';
 import { FIELDS } from './fields';
 import type { Locale } from './i18n';
 
-/** Estado da paleta para desempatar modais (o tour nunca abre por cima da busca). */
+/** Estado da paleta (evita dois modais abertos ao mesmo tempo). */
 export const searchPaletteOpen = writable(false);
 
 /**

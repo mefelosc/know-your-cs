@@ -221,36 +221,6 @@ const dict = {
     pt: 'Construção em etapas: cada parte só usa palavras já explicadas acima. Travou? Volte uma etapa, quase sempre é pré-requisito, não inteligência.',
     en: 'Built in steps: each part only uses words already explained above. Stuck? Go back one step, it is almost always a prerequisite, not intelligence.'
   },
-  tour_button: { pt: 'Tour', en: 'Guide' },
-  tour_open: { pt: 'Abrir o tour guiado', en: 'Open the guided tour' },
-  tour_kicker: { pt: 'Tour de primeira visita', en: 'First-visit tour' },
-  tour_progress: { pt: 'Progresso do tour', en: 'Tour progress' },
-  tour_skip: { pt: 'Pular', en: 'Skip' },
-  tour_back: { pt: 'Anterior', en: 'Back' },
-  tour_next: { pt: 'Próximo', en: 'Next' },
-  tour_close: { pt: 'Fechar tour', en: 'Close tour' },
-  tour_step1_t: { pt: 'O atlas bottom-up', en: 'The bottom-up atlas' },
-  tour_step1_d: {
-    pt: 'A jornada vai de 0% a 100% em três camadas: o Alicerce (Campo 0 — Aprender a aprender e Campo 3 — Matemática abrem juntos), o Core obrigatório e as Eletivas livres, na ordem certa e sem atalhos. Seu progresso fica salvo neste navegador, sem cadastro.',
-    en: 'The journey runs from 0% to 100% in three layers: bedrock (Field 0 — Learning how to learn and Field 3 — Mathematics open together), the required Core and free electives, in the right order and with no shortcuts. Your progress is saved in this browser, no signup.'
-  },
-  tour_step2_t: { pt: 'Ritmo paralelo e busca rápida', en: 'Parallel pace and quick search' },
-  tour_step2_d: {
-    pt: 'Matemática (Campo 3) corre em paralelo com o Campo 0 — Aprender a aprender desde o primeiro dia. E a busca Ctrl/Cmd+K encontra qualquer bloco, termo ou campo em segundos.',
-    en: 'Mathematics (Field 3) runs in parallel with Field 0 — Learning how to learn from day one. And Ctrl/Cmd+K search finds any block, term or field in seconds.'
-  },
-  tour_step3_t: { pt: 'Como estudar um bloco', en: 'How to study a block' },
-  tour_step3_d: {
-    pt: 'Leia os seis degraus — História, Por dentro, Na prática, Onde se encaixa, Armadilhas e Exemplo guiado —, teste os diagramas e playgrounds, marque os recursos externos como vistos e faça o quiz: 100% é domínio pleno; 80% em 3 tentativas libera como parcial.',
-    en: 'Read the six steps — History, Inside, In practice, Where it fits, Classic traps and Guided example —, try the diagrams and playgrounds, mark external resources as seen and take the quiz: 100% is full mastery; 80% after 3 tries unlocks it as partial.'
-  },
-  tour_step4_t: { pt: 'Revisão espaçada e primeiro passo', en: 'Spaced review and first step' },
-  tour_step4_d: {
-    pt: 'Blocos concluídos voltam para revisão após 3 dias, para fixar de verdade. Comece pelo primeiro bloco do Campo 0 ou abra o mapa completo.',
-    en: 'Finished blocks come back for review after 3 days, so it truly sticks. Start with the first block of Field 0 or open the full map.'
-  },
-  tour_start_c0: { pt: 'Começar no Campo 0 →', en: 'Start at Field 0 →' },
-  tour_explore: { pt: 'Explorar o mapa', en: 'Explore the map' },
   /* --- Metodologia v3 (Fase A-2): chips, promissórias, camadas, reconstrução e IA --- */
   v3_chip_kind: { pt: 'Tipo de bloco', en: 'Block kind' },
   v3_era: { pt: 'Era', en: 'Era' },

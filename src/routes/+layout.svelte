@@ -14,8 +14,6 @@
   import { onDestroy } from 'svelte';
   import Lightbox from '$lib/components/Lightbox.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
-  import TourGuide from '$lib/components/TourGuide.svelte';
-  import { openTour } from '$lib/tour';
   import { soundEnabled, setSoundEnabled } from '$lib/scrolly';
   import { exportBackupFile, importBackupFile } from '$lib/backup';
 
@@ -42,7 +40,7 @@
     if (resetTimer) clearTimeout(resetTimer);
   });
 
-  // Menu ⚙ do header: som/backup/tour/reset agrupados (a fileira fica limpa).
+  // Menu ⚙ do header: tema/idioma, som, backup e reset agrupados (a fileira fica limpa).
   let menuOpen = false;
   let menuWrapEl: HTMLElement | null = null;
   let resetArmed = false;
@@ -194,15 +192,6 @@
               >
                 <span>⤒ {$t('menu_import')}</span>
               </button>
-              <button
-                type="button"
-                role="menuitem"
-                data-tour-trigger
-                on:click={() => { closeMenu(); openTour(); }}
-                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
-              >
-                <span>? {$t('tour_button')}</span>
-              </button>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               <button
                 type="button"
@@ -233,7 +222,6 @@
     <slot />
   </main>
 
-  <TourGuide />
   <Lightbox />
 
   {#if backupMsg}

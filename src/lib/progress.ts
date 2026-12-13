@@ -3,7 +3,6 @@ import { browser } from '$app/environment';
 import { resetGamification } from './gamification';
 import { resetReview } from './review';
 import { resetCelebratedFields } from './celebration';
-import { resetTourSeen } from './tour';
 import { migrateBlockKeys, migrateResourceKeys } from './aliases';
 import type { ProgressState } from './types';
 
@@ -113,9 +112,6 @@ export function resetProgress() {
   // Reset de verdade: as celebrações de fim de campo também somem, senão o
   // "recomeçar do zero" mentiria.
   resetCelebratedFields();
-  // Recomeço do zero também merece o tour de primeira visita de novo
-  // (quem já viu pode reabrir a qualquer hora pelo botão "Tour").
-  resetTourSeen();
   if (browser) localStorage.removeItem(KEY);
 }
 
