@@ -352,6 +352,25 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   (`layer`/`kind`/`part`/`rebuild`/`aiLab`) mantendo `ContentBlock` como storage.
   Resta a curadoria progressiva (1 bloco = 1 commit).
 
+## Vídeos de aula (HyperFrames, 2026-12-13)
+
+- Pipeline validado: roteiro em segmentos → voz Edge TTS `pt-BR-AntonioNeural`
+  (rate `-4%`) → `ffprobe` mede cada segmento → 1 cena HyperFrames por segmento
+  (HTML/SVG/GSAP, 1920×1080/30) → `hyperframes check` → `hyperframes render`
+  → `ffmpeg -crf 22` para entrega. Render local ~1 min para 1min55.
+- Demo "Por que computar?" (1min55, 8 cenas): gancho do censo de 1890, Hollerith,
+  a ideia (dado→representação→regra→resultado), as seis peças, quatro telas, IA
+  como próximo token, a pilha do atlas e o fecho. Conteúdo saiu do verbete do
+  bloco; imagem de 1890 em domínio público (Scientific American, Wikimedia);
+  narração, trilha ambiente e SFX gerados localmente; SRT + transcript juntos.
+- Fonte fora do git em `~/Videos/kyc-aula/source` (HTML + assets + `tts.py`);
+  vídeo final em `~/Videos/kyc-aula/`. Binário de vídeo continua fora do repo.
+- HyperFrames também aceita `<video>`/`<audio>` com overlays e trilhas — o mesmo
+  contrato serve para misturar footage real com texto animado. Próximo lote:
+  **1 intro por Parte (7)** e **1 "antes de ler" por bloco**, curtos (20–40s),
+  sempre com transcrição e créditos; decidir voz (TTS local vs. HeyGen) e
+  hospedagem (YouTube não listado) antes de escalar.
+
 ## Gamificação, revisão e playgrounds (spec §1–4)
 
 - Stores: `kyc-progress-v2` (vistos/quiz/tentativas `tries`), `kyc-gamification-v1`
