@@ -16,8 +16,9 @@ rampa pré-código (`aprender-a-aprender`, `contar-e-calcular`,
 geração (Assembly/C/bancada/Python), Parte 3 a algoritmos e teoria,
 Parte 4 a sistemas, Parte 5 a engenharia/web/distribuídos/cloud e
 Parte 6 fecha o atlas (IA, GPU, gráficos, embarcados, mobile, quântico,
-fechamento). Ordem bottom-up, sem atalho: a sequência é sugestão forte,
-não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
+fechamento). Ordem bottom-up, sem atalho: **um passo por vez** — o mapa
+inteiro fica visível, mas só o próximo campo/bloco abre (2026-12-13, pedido
+do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 
 ## Stack e arquitetura
 
@@ -33,37 +34,48 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   contínuo com abas [Estudar | Cartões | Quiz]. Desses
   pilotos ficam as camadas de conteúdo/funcional, reestilizadas nessa paleta:
   backup JSON (`backup.ts`), Margem Viva (`marginalia.ts` + `MarginaliaPanel`,
-  sincronizada com as etapas do verbete), lentes + Mapa Vivo como view
-  secundária de `/campos` (`mapLenses.ts` + `LiveFieldMap`), prompt de IA em
+  sincronizada com as etapas do verbete), lentes + Mapa Vivo (`mapLenses.ts` +
+  `LiveFieldMap`, preservados no repo mas **fora da view principal** de
+  `/campos` desde 2026-12-13), prompt de IA em
   uma linha copiável (`AiLab` enxuto — `aiLab.ts` e `LayerMap` removidos
-  em 2026-12-10 a pedido do dono; localização do bloco mora nos chips/Ficha),
+  em 2026-12-10 a pedido do dono; localização do bloco mora na retranca
+  e nas abas),
   "Rodar no seu PC" do `RebuildHost` e o som tátil (`scrolly.ts`, só alimenta
   o Mapa Vivo). Os tokens `--f-*` desses componentes são mapeados para a
   paleta anterior no fim de `src/app.css` (compatibilidade, não um segundo
   design system). **Sem** scrollytelling obrigatório na home (`ScrollyHome`)
   nem palco canvas no bloco (`BlockScrollyStage`) — removidos.
-- **Home final enxuta (2026-12-10, pedido do dono)**: hero → Próximo passo
-  (revisão vencida vira CTA condicional ali, sem cartão próprio) → índice
-  editorial das 7 Partes em linhas (número serifado, nome, descrição inteira,
-  totais; % só quando há progresso) como fecho (marquee decorativo removido).
-  Nada de Mesa de Estudo (XP/nível/streak já vivem no header), faixa de
-  Pilotos (blocos-modelo estavam bloqueados pra quem começa; a Margem Viva
-  deles vive nos próprios blocos) nem cartão Breve história duplicando o hero.
-- **`/campos` refatorada (2026-12-10, pedido do dono)**: sem billboard do campo
-  em destaque, sem cartão da escada nem barra de nível (o progresso mora no
-  header); cabeçalho compacto (título serifado + próximo passo) → toolbar
-  única (status em chips, Parte e Lente como `<select>`, Galeria/Mapa Vivo) →
-  grade de cartões por nível (Intro/Core/Avançado) com selo “Sua vez” no
-  campo atual, base sugerida explícita nos cartões e **livros por campo**
-  (deduplicados em `static/dados/field-books.json` pelo split; bloco não lista
-  livros nem os conta nos vistos — `resourceCounts` = vídeos+leituras);
-  linha do bloco abre **drawer de prévia** (`BlockPreviewDrawer`: status do
-  quiz/vistos/cartões + atalhos aula/cartões/quiz via `?tab=`, sem listas —
-  fundamentos/materiais moram no bloco, inspiração facul.dev). Mapa Vivo segue como
-  view secundária; âncoras `id="part-N"` discretas mantêm o deep-link da home.
+- **Header enxuto (2026-12-13)**: logo + % (só quando há progresso) + busca +
+  Campos + FAQ + ⚙. Tema, idioma, XP e streak moram dentro do menu ⚙; a barra
+  de progresso do header saiu (o % basta).
+- **Home final enxuta (2026-12-13, pedido do dono)**: só **explicação do
+  projeto** — hero com um único CTA (Continuar/Começar), "O que é", "Como
+  funciona" em 3 passos e "A promessa". **Nenhum índice de campos/Partes**
+  (mapa mora em `/campos`), nenhum card de estatística por Parte, sem
+  Mesa de Estudo nem faixa de Pilotos. Revisão vencida continua como linha
+  discreta sob o CTA. Typewriter removida (palavra estática "fluência.").
+- **`/campos` = estrada (2026-12-13, pedido do dono)**: cabeçalho compacto +
+  cartão "Próximo passo" (único CTA) → campos agrupados por **Parte 0–6** em
+  `<details>` (a Parte do passo atual e as com progresso abrem; o resto fica
+  recolhido) → linha por campo com estado explícito ("Sua vez" / "Aberto" /
+  "Trava com Campo N" / ✓) e progresso. Sem toolbar de filtros, sem seletor de
+  Lente, sem Galeria/Mapa Vivo na view principal (componentes preservados no
+  repo, mas fora do caminho), sem grade de cartões com capa. Campos travados
+  são texto, não link; concluídos e abertos abrem `/campo/[id]`.
+  **Livros por campo** continuam deduplicados em `static/dados/field-books.json`
+  (o bloco não lista livros nem os conta nos vistos — `resourceCounts` =
+  vídeos+leituras) e agora vivem recolhidos na página do campo. O antigo
+  drawer de prévia por bloco saiu da linha (a linha inteira já abre o bloco;
+  `BlockPreviewDrawer.svelte` segue no repo, sem uso).
+- **`/campo/[id]` = trilha (2026-12-13)**: cabeçalho compacto (Campo N · posição,
+  título, tagline, progresso e **espinha** de blocos em barrinhas), cartão único
+  do **passo atual** com CTA, "N concluídos" e "N travados" recolhidos em
+  `<details>`, capa e livros também recolhidos. Só o passo atual é clicável;
+  campo travado visitado por URL mostra tela de cadeado (guard client-side
+  após a hidratação, HTML pré-renderizado intacto).
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
-## Regras de conclusão (sem cadeado — não reintroduzir sem pedir)
+## Regras de conclusão (um passo por vez — 2026-12-13)
 
 - `PASS_SCORE = 100` (`src/lib/progress.ts`). Conclusão plena = quiz 100% **E** todos os
   recursos marcados como vistos. **Desbloqueio parcial (template 2026-09-10)**:
@@ -71,19 +83,24 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   concluído marcado como **parcial** (◐; `isBlockPartial`, `passed_partial`);
   destrava o próximo, sem o carimbo de "dominado". Tentativas viajam em
   `kyc-progress-v2` como prop `tries` (runtime; formalizar em `types.ts` pós-handoff).
-- **Sem cadeado de acesso (2026-12-10, pedido do dono)**: qualquer campo e bloco
-  abre direto — `isFieldOpen`/`isBlockOpen` foram removidos junto com o
-  dev-unlock (`unlock.ts`/`ReviewUnlock`). A fonte viva da ordem continua
-  `FIELDS` (32 campos, Partes 0–6) + `data/requires.json`/`unlockAfter` como
-  **base sugerida** (mostrada em cartões e fichas, sem travar), fiscalizada por
-  `tools/lint_requires.py --ladder` (P1–P8). Dentro do bloco, o ritual segue:
-  quiz libera após marcar os vistos; parcial conta como concluído.
-- Ordem sugerida (nunca bloqueio): Partes 0 → 6; o campo `c1` (matemática) pode
-  correr em paralelo desde o início. Nível `intro`/`core`/`avancado` é selo do
-  campo em `LEVELS` (`src/lib/curriculum.ts`), não a ordem do atlas.
+- **Cadeado sequencial (2026-12-13, pedido do dono — reverteu o "sem cadeado"
+  de 2026-12-10)**: `src/lib/unlock.ts` é a porta única, pura e testada
+  (`unlock.test.ts`): campo abre quando o `unlockAfter` está 100% concluído
+  (`[]` = paralelo, caso de `c1`); bloco abre quando o campo abriu e o degrau
+  anterior do mesmo campo está concluído. `nextOpenBlock()` é o "próximo
+  passo" único das telas. O mapa inteiro continua visível (travados aparecem
+  como nome + motivo), mas só o que já abriu é link. A fonte viva da ordem
+  continua `FIELDS` (32 campos, Partes 0–6) + `data/requires.json`/`unlockAfter`,
+  fiscalizada por `tools/lint_requires.py --ladder` (P1–P8).
+- Dentro do bloco, o ritual segue: quiz libera após marcar os vistos; parcial
+  conta como concluído. Bloco travado visitado por URL direta mostra tela de
+  cadeado (guard client-side depois da hidratação — o HTML pré-renderizado
+  continua sendo o verbete, por SEO/estático).
+- Ordem = Partes 0 → 6, com `c1` (matemática) em paralelo desde o início.
+  Nível `intro`/`core`/`avancado` é selo do campo em `LEVELS`
+  (`src/lib/curriculum.ts`), não a ordem do atlas.
 - Progresso = `% de tópicos concluídos`, global e por nível. Sem ranks
   (removidos: `ranks.ts`, `RankBadge`).
-- Quiz abre após marcar os recursos como vistos (ritual de estudo, não cadeado).
 - Ao navegar entre tópicos, a página volta sempre para a aba Estudar (nunca cai no quiz).
 
 ## Conteúdo bilíngue (contratos rígidos)
@@ -148,8 +165,9 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
 
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
-- Rotas: `/` (home + chamada da Jornada — o bloco 1 é `/bloco/por-que-computar`),
-  `/campos` (holofote dos 32 campos com cadeado), `/faq`,
+- Rotas: `/` (home **explicativa** + CTA do próximo passo — o bloco 1 é
+  `/bloco/por-que-computar`), `/campos` (estrada dos 32 campos com cadeado
+  sequencial), `/faq`,
   `/campo/[id]`, `/bloco/[id]` (pré-renderizadas; `prerender = true` no layout).
   Blocos-âncora da Parte 0/1: `por-que-computar` (abre a Jornada) e
   `da-tecla-ao-pixel` (a tecla vira pixel em 8 estações). Rotas antigas viram
@@ -158,8 +176,8 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id`.
   Rotas mortas removidas em 2026-09-09 (opção B do dono: só Jornada): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
 - Camada de campos: `src/lib/fields.ts` (32 campos Partes 0–6, 380 blocos; funções puras
-  cobertas por `fields.test.ts`, trilho via `fieldOrder`/`blockNeighbors`); palavra rotativa em
-  `Typewriter.svelte` (respeita `prefers-reduced-motion`).
+  cobertas por `fields.test.ts`, trilho via `fieldOrder`/`blockNeighbors`); a porta
+  sequencial em `src/lib/unlock.ts` (`unlock.test.ts`).
 - Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X");
   unidade = **Bloco** (Block, não Aula/Etapa/Tópico); Quiz (não Prova); quiz 3 partes =
   Fundamentos → Aplicação → Armadilhas. "Roadmap"/"fase" não aparecem na UI. PT-BR e EN via `src/lib/i18n.ts` (paridade rígida).
@@ -248,7 +266,7 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
 
 ## Anti-metas (não fazer)
 
-- Sem backend/auth por email agora; sem ranks; sem diagnóstico; sem cadeado de acesso (ordem é sugestão — conclusão marca domínio, não tranca passagem);
+- Sem backend/auth por email agora; sem ranks; sem diagnóstico; **cadeado sequencial é regra** (2026-12-13: só o próximo passo abre — não reintroduzir acesso livre sem pedido do dono);
   cor só didática (âmbar no `why`, caixa O Problema e selo ◐ Parcial) + feedback de quiz;
   sem URL não verificada; sem editar campos gerados de `curriculum.*.json` à mão
   (fontes em `articles`/`quiz-v2`/`videos`/`covers`/`v3-meta`/`requires` +
@@ -295,10 +313,11 @@ não prisão (sem cadeado de acesso: qualquer campo/bloco abre).
   **Mapa do bloco como checklist de fundamentos marcável** (`kyc-fundamentals-v1`,
   entra no backup; marcar fundamento não conclui bloco) + Aprofunde-se como
   lista ordenada de materiais (checkbox sincronizado; livros vivem no campo) + coluna ~75ch (tipografia 1.05rem/1.7)
-  + sidebar sticky (Ficha do Bloco: Campo, Bloco N/M, Recursos, Questões; Nesta página
-  com scrollspy) + Aprofundar em cards (thumbnail, título, fonte, why, toggle visto,
+  + sidebar sticky (Nesta página com scrollspy + cadeia "Base necessária /
+  Prepara você para", com chips travados sem link) + Aprofundar em cards (thumbnail, título, fonte, why, toggle visto,
   grid 2 col) + Auto-checagem 🪞 (3 botões, +5 XP, 1 clique) + CTA único [Fazer o Quiz →]
-  + Anterior/Próximo (sempre navegáveis; sem cadeado). "Como ler" só no 1º
+  + Anterior/Próximo (o próximo só vira link quando este bloco é concluído;
+  travado aparece como cartão com 🔒). "Como ler" só no 1º
   bloco; demais viram `?` na manchete. Fim de campo → popup 1× (`celebrateOnce`).
 - Metodologia: hook antes de conteúdo; narrativa com conflito/fracasso; progressive
   disclosure (H3 puláveis pelo TOC); retrieval practice (🪞 + quiz do porquê);

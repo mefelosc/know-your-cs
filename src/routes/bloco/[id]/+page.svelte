@@ -25,6 +25,7 @@
   } from '$lib/gamification';
   import { review, scheduleDone } from '$lib/review';
   import { celebratedFields, celebrateOnce } from '$lib/celebration';
+  import { blockLock, fieldLock, nextOpenBlock } from '$lib/unlock';
   import { get } from 'svelte/store';
 
   /** Contexto p/ badges derivados: conclusões atuais + tópicos por nível. */
@@ -48,8 +49,7 @@
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
   import { openLightbox } from '$lib/lightbox';
-  import { blockLedger, ledgerTotals } from '$lib/blackboxes';
-  import { asOfStatus, kindLabel, layerLabel, layerName } from '$lib/layers';
+  import { blockLedger } from '$lib/blackboxes';
   import MathJustInTime from '$lib/components/MathJustInTime.svelte';
   import BlackBoxLedger from '$lib/components/BlackBoxLedger.svelte';
   import RebuildHost from '$lib/components/RebuildHost.svelte';
@@ -71,35 +71,6 @@
   let quizKey = 0;
   let showFieldDone = false;
   let mobileTocOpen = false;
-
-  // Cutucada da prova: canto de tela quando tudo é visto (complemento do
-  // botão lá de baixo). Some sozinha, some no ✕, e nunca aparece com 100%.
-  let nudgeOn = false;
-  let nudgedFor = '';
-  let nudgeTimer: ReturnType<typeof setTimeout> | null = null;
-  function hideNudge() {
-    nudgeOn = false;
-    if (nudgeTimer) {
-      clearTimeout(nudgeTimer);
-      nudgeTimer = null;
-    }
-  }
-  function armNudge() {
-    hideNudge();
-    nudgeTimer = setTimeout(() => {
-      nudgeOn = true;
-      if (nudgeTimer) clearTimeout(nudgeTimer);
-      nudgeTimer = setTimeout(() => {
-        nudgeOn = false;
-        nudgeTimer = null;
-      }, 15000);
-    }, 900);
-  }
-  $: if (block && allSeen && best < 100 && tab === 'learn' && nudgedFor !== block.id) {
-    nudgedFor = block.id;
-    armNudge();
-  }
-  onDestroy(hideNudge);
 
   // Na prova a página é curta: marcamos o <html> para o rodapé (que vive no layout)
   // encostar no card em vez de abrir 64px de vão e forçar barra de rolagem à toa.
@@ -126,8 +97,6 @@
     quizKey += 1;
     showFieldDone = false;
     mobileTocOpen = false;
-    hideNudge();
-    nudgedFor = '';
     marginaliaActive = null;
   }
   // Margem Viva (piloto mantido): a nota clicada acende e rola o verbete
@@ -157,37 +126,23 @@
   /** Metadados v3 completos (predecessor/rebuild/aiLab) vêm no topo do payload.
    *  O recorte estrutural (layer/kind/era/asOf) já está no índice leve. */
   $: v3Full = bundle?.v3 ?? null;
-  $: v3Chips = (() => {
-    const chips: { label: string; title: string; amber: boolean }[] = [];
-    const b = found?.block;
-    if (!b) return chips;
-    if (b.kind) chips.push({ label: kindLabel(b.kind, $locale), title: tt($locale, 'v3_chip_kind'), amber: false });
-    if (b.layer !== undefined) {
-      chips.push({ label: layerLabel(b.layer, $locale), title: layerName(b.layer, $locale), amber: false });
-    }
-    if (b.era) chips.push({ label: b.era, title: tt($locale, 'v3_era'), amber: false });
-    if (b.asOf) {
-      const status = asOfStatus(b.asOf);
-      const note =
-        status === 'fresco'
-          ? tt($locale, 'v3_asof_fresh')
-          : status === 'vencido'
-            ? tt($locale, 'v3_asof_stale')
-            : status === 'futuro'
-              ? tt($locale, 'v3_asof_future')
-              : tt($locale, 'v3_asof_invalid');
-      chips.push({ label: `${b.asOf} · ${note}`, title: tt($locale, 'v3_asof'), amber: status !== 'fresco' });
-    }
-    return chips;
-  })();
-  /** Livro-razão do bloco + dívida viva da jornada (decide se o caderno aparece). */
+  /** Livro-razão do bloco (decide se o caderno aparece inline, uma vez só). */
   $: ledgerDone = fieldOrder().filter((bid) => isBlockDone($progress, bid, counts[bid] ?? 0));
   $: ledgerHere = found ? blockLedger(found.block.id, ledgerDone) : { openedHere: [], paidHere: [] };
-  $: ledgerTotalsNow = ledgerTotals(ledgerDone);
-  /** Caderno lateral: promissórias do bloco + dívida viva da jornada. */
-  $: showLedger =
-    ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0 || ledgerTotalsNow.open > 0;
   $: block = found?.block;
+  // A PORTA (2026-12-13): bloco fora de hora não abre. O guard só vale depois
+  // da hidratação — o HTML pré-renderizado segue sendo o verbete (SEO/estático).
+  let mounted = false;
+  onMount(() => (mounted = true));
+  $: gate = block ? blockLock($progress, counts, block.id) : { open: true, reason: null, field: null, missingFields: [], previousId: null };
+  $: blocked = mounted && !gate.open;
+  $: stepId = blocked ? nextOpenBlock($progress, counts) : null;
+  $: stepBlock = stepId ? getBlock($locale, stepId)?.block : undefined;
+  // Depois de fechar o campo, o popup leva ao passo realmente aberto (o DAG
+  // pode exigir mais de um campo antes do próximo da lista).
+  $: afterId = nextOpenBlock($progress, counts);
+  $: afterBlock = afterId ? getBlock($locale, afterId)?.block : undefined;
+  $: gatePrev = gate.previousId ? getBlock($locale, gate.previousId)?.block : undefined;
   // B3: capa-diagrama vai inteira em moldura editorial; fotografia recorta em 21/9.
   $: coverContain = block?.cover ? coverFit(block.cover) === 'contain' : false;
   $: area = found ? getArea($locale, found.area.id) : undefined;
@@ -259,13 +214,20 @@
         : '○';
     return { id: b.id, title: b.title ?? b.id, mark };
   });
+  // Chips de "Prepara você para" só viram link quando o bloco já abriu.
+  $: nextOpenIds = new Set(
+    nextLinks.filter((b) => blockLock($progress, counts, b.id).open).map((b) => b.id)
+  );
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
   $: neighbors = block ? blockNeighbors(block.id) : { prevId: null, nextId: null, index: -1, total: 0 };
   $: prevEntry = neighbors.prevId ? getBlock($locale, neighbors.prevId) : undefined;
   $: nextEntry = neighbors.nextId ? getBlock($locale, neighbors.nextId) : undefined;
+  // O próximo do trilho só é clicável quando a porta abre (concluiu este bloco).
+  $: nextOpen = nextEntry ? blockLock($progress, counts, nextEntry.block.id).open : true;
   // Fase da aula atual + próxima fase (resumo do popup de conclusão)
   $: fieldPos = block ? blockField(block.id) : null;
   $: nextField = fieldPos && fieldPos.fieldIdx < FIELDS.length - 1 ? FIELDS[fieldPos.fieldIdx + 1] : null;
+  $: nextFieldOpen = nextField ? fieldLock($progress, counts, nextField.id).open : false;
   // Base sugerida do campo (unlockAfter): quando o bloco é o primeiro do campo,
   // a referência é o campo da base, não o vizinho linear.
   $: gateDeps = ((): FieldMeta[] => {
@@ -421,7 +383,7 @@
     if (e.key === '1') void setTab('learn');
     else if (e.key === '2') { if (tab !== 'cards') void setTab('cards'); }
     else if (e.key === '3') void setTab('quiz');
-    else if ((e.key === 'n' || e.key === 'N') && nextEntry) void goto(`/bloco/${nextEntry.block.id}`);
+    else if ((e.key === 'n' || e.key === 'N') && nextEntry && nextOpen) void goto(`/bloco/${nextEntry.block.id}`);
     else if ((e.key === 'p' || e.key === 'P') && prevEntry) void goto(`/bloco/${prevEntry.block.id}`);
   }
 
@@ -478,6 +440,33 @@
   <div class="max-w-3xl mx-auto px-4 py-16 text-center">
     <p class="text-stone-600 dark:text-stone-400">Block not found.</p>
     <a href="/" class="text-sm font-semibold underline underline-offset-4">← home</a>
+  </div>
+{:else if blocked}
+  <!-- FORA DE HORA: o bloco existe, mas ainda não é a vez dele. -->
+  <div class="max-w-xl mx-auto px-4 py-16 text-center">
+    <p class="text-3xl" aria-hidden="true">🔒</p>
+    <h1 class="serif text-2xl sm:text-3xl font-bold mt-3">{block.title}</h1>
+    <p class="mt-2 text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">
+      {#if gate.reason === 'field' && gate.missingFields.length}
+        {$locale === 'pt' ? 'Este bloco abre quando você concluir' : 'This block opens once you complete'}
+        {gate.missingFields.map((f) => f[$locale].name).join(', ')}.
+      {:else if gatePrev}
+        {$locale === 'pt' ? 'Primeiro conclua' : 'First complete'}: <span class="font-semibold">{gatePrev.title}</span>.
+      {:else}
+        {$locale === 'pt' ? 'Este bloco ainda não abriu.' : 'This block is not open yet.'}
+      {/if}
+    </p>
+    {#if stepId && stepBlock}
+      <a
+        href={`/bloco/${stepId}`}
+        class="mt-6 inline-block rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
+      >
+        {$locale === 'pt' ? 'Ir para o seu passo' : 'Go to your step'} · {stepBlock.title} →
+      </a>
+    {/if}
+    <p class="mt-4">
+      <a href="/campos" class="text-[13px] font-semibold underline underline-offset-4 text-stone-600 dark:text-stone-400">{tt($locale, 'back_chapters')}</a>
+    </p>
   </div>
 {:else}
   <article class="max-w-6xl 2xl:max-w-[1400px] mx-auto px-4 pt-10 {tab === 'quiz' ? 'pb-2' : 'pb-8'}">
@@ -577,18 +566,6 @@
             {/key}
           {/if}
         {/if}
-        {#if tab === 'learn' && v3Chips.length}
-          <div class="mono mt-3 flex flex-wrap items-center gap-1.5 text-[11px]" role="group" aria-label={$locale === 'pt' ? 'Metadados v3 do bloco' : 'Block v3 metadata'}>
-            {#each v3Chips as chip, i (i)}
-              <span
-                class="rounded-full px-2.5 py-1 ring-1 {chip.amber
-                  ? 'ring-amber-500/60 text-amber-700 dark:text-amber-200'
-                  : 'ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400'}"
-                title={chip.title}
-              >{chip.label}</span>
-            {/each}
-          </div>
-        {/if}
         <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
           {#if tab === 'learn'}
             {#if full}
@@ -599,15 +576,6 @@
             {#if best > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
           {/if}
           <span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
-          {#if tab === 'learn' && resources.length && !allSeen}
-            <button
-              type="button"
-              on:click={toggleAllSeen}
-              class="font-sans text-[11px] font-semibold underline underline-offset-4 hover:opacity-80"
-            >
-              {$locale === 'pt' ? 'Marcar todos como vistos' : 'Mark all as seen'}
-            </button>
-          {/if}
           {#if readMin > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">≈ {readMin} {tt($locale, 'reading_time')}</span>{/if}
           {#if self === 'yes'}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
           {#if neighbors.index !== 0}<span title={tt($locale, 'how_read_d')} class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400 cursor-help">?</span>{/if}
@@ -675,9 +643,7 @@
           <MathJustInTime blockId={block.id} locale={$locale} />
 
           {#if ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0}
-            <div class="lg:hidden">
-              <BlackBoxLedger blockId={block.id} locale={$locale} variant="flow" />
-            </div>
+            <BlackBoxLedger blockId={block.id} locale={$locale} variant="flow" />
           {/if}
 
           <!-- Margem Viva (piloto mantido): tradução direta + notas § e mandato
@@ -697,7 +663,6 @@
             <RebuildHost rebuild={v3Full.rebuild} blockId={block.id} locale={$locale} />
           {/if}
 
-          <AiLab explainPrompt={block.explainPrompt} blockTitle={block.title} locale={$locale} />
 
 
           <div id="go-deeper" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6 border-l-4 border-l-amber-500/50">
@@ -721,9 +686,6 @@
               {/if}
             </div>
             <ResourceCards {resources} blockId={block.id} viewed={$progress.viewed} locale={$locale} onToggle={toggleSeen} />
-            {#if !allSeen}
-              <p class="mono text-[11px] text-stone-600 dark:text-stone-400 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
-            {/if}
           </div>
 
           <div id="explain-check" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
@@ -744,6 +706,8 @@
               <button on:click={() => doSelfCheck('no')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'no' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'cannot')}</button>
             </div>
           </div>
+
+          <AiLab explainPrompt={block.explainPrompt} blockTitle={block.title} locale={$locale} />
         </div>
 
         <!-- Lateral: a ficha fica na posição inicial (rola junto com o texto) e só
@@ -759,17 +723,6 @@
             </div>
           {/if}
 
-          <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm overflow-hidden">
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 px-5 pt-4 mb-3">{tt($locale, 'fact_sheet')}</p>
-            <dl class="text-sm border-t border-stone-100 dark:border-white/5">
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{#if fpos}<a href="/campo/{fpos.field.id}" class="hover:underline underline-offset-2">{area.title} →</a>{:else}{area.title}{/if}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
-              {#if tpos}
-                <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_track')}</dt><dd class="font-semibold text-right">{tpos.trilha[$locale].name}</dd></div>
-              {/if}
-              <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{block.nq} {tt($locale, 'fact_questions')}</dd></div>
-            </dl>
-          </div>
           <!-- CADEIA DO BLOCO: onde pisa e o que destrava, com 1 clique. -->
           {#if baseEntries.length || nextEntries.length || (fpos && fpos.blockIdx === 0 && gateDeps.length) || nextField || block.buildsOn}
             <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
@@ -810,23 +763,38 @@
                   {#if nextEntries.length}
                     <div class="mt-2 flex flex-wrap gap-1.5">
                       {#each nextEntries as entry (entry.id)}
-                        <a
-                          href={`/bloco/${entry.id}`}
-                          title={entry.title}
-                          class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
-                        >
-                          <span aria-hidden="true">{entry.mark}</span> {entry.title}
-                        </a>
+                        {#if nextOpenIds.has(entry.id)}
+                          <a
+                            href={`/bloco/${entry.id}`}
+                            title={entry.title}
+                            class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
+                          >
+                            <span aria-hidden="true">{entry.mark}</span> {entry.title}
+                          </a>
+                        {:else}
+                          <span
+                            title={$locale === 'pt' ? 'Abre quando este bloco for concluído' : 'Opens when this block is completed'}
+                            class="max-w-full rounded-full border border-dashed border-stone-300 dark:border-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words text-stone-500 dark:text-stone-400"
+                          >
+                            🔒 {entry.title}
+                          </span>
+                        {/if}
                       {/each}
                     </div>
                   {:else if nextField}
                     <p class="mt-2">
-                      <a
-                        href={`/campo/${nextField.id}`}
-                        class="inline-block max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
-                      >
-                        {tt($locale, 'next_field')}: {nextField[$locale].name} →
-                      </a>
+                      {#if nextFieldOpen}
+                        <a
+                          href={`/campo/${nextField.id}`}
+                          class="inline-block max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
+                        >
+                          {tt($locale, 'next_field')}: {nextField[$locale].name} →
+                        </a>
+                      {:else}
+                        <span class="inline-block max-w-full rounded-full border border-dashed border-stone-300 dark:border-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words text-stone-500 dark:text-stone-400">
+                          🔒 {tt($locale, 'next_field')}: {nextField[$locale].name}
+                        </span>
+                      {/if}
                     </p>
                   {:else}
                     <p class="mt-2 text-[13px] leading-snug text-stone-600 dark:text-stone-400">{tt($locale, 'ladder_final_step')}</p>
@@ -836,11 +804,6 @@
             </div>
           {/if}
 
-          {#if showLedger}
-            <div class="hidden lg:block">
-              <BlackBoxLedger blockId={block.id} locale={$locale} />
-            </div>
-          {/if}
           {#if toc.length}
             <nav aria-label={tt($locale, 'toc_title')} class="lg:sticky lg:top-20 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
               <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-3">{tt($locale, 'toc_title')}</p>
@@ -880,7 +843,7 @@
             >
               <div slot="actions" class="mt-3 flex flex-wrap gap-2 justify-center">
                 <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
-                {#if neighbors.nextId}
+                {#if neighbors.nextId && nextOpen}
                   <a href="/bloco/{neighbors.nextId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {nextEntry?.block.title} →</a>
                 {/if}
                 <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'back_chapters')}</a>
@@ -894,15 +857,22 @@
       <nav class="mt-10 grid gap-3 sm:grid-cols-2">
         {#if prevEntry}
           <a href="/bloco/{prevEntry.block.id}" class="group rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 hover:shadow-md transition-shadow">
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">← {$locale === 'pt' ? 'Anterior' : 'Previous'} <span class="opacity-60 normal-case">(P)</span></p>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">← {$locale === 'pt' ? 'Anterior' : 'Previous'}</p>
             <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums mr-2">{String(neighbors.index).padStart(2, '0')}</span>{prevEntry.block.title}</p>
           </a>
         {:else}<span></span>{/if}
         {#if nextEntry}
-          <a href="/bloco/{nextEntry.block.id}" class="group rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 text-right hover:shadow-md transition-shadow">
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{tt($locale, 'next_block')} → <span class="opacity-60 normal-case">(N)</span></p>
-            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.block.title} <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums ml-2">{String(neighbors.index + 2).padStart(2, '0')}</span></p>
-          </a>
+          {#if nextOpen}
+            <a href="/bloco/{nextEntry.block.id}" class="group rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 text-right hover:shadow-md transition-shadow">
+              <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{tt($locale, 'next_block')} →</p>
+              <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.block.title} <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums ml-2">{String(neighbors.index + 2).padStart(2, '0')}</span></p>
+            </a>
+          {:else}
+            <div class="rounded-3xl border border-dashed border-stone-300 dark:border-stone-700 p-5 text-right opacity-60" title={$locale === 'pt' ? 'Conclua este bloco para abrir o próximo' : 'Complete this block to unlock the next one'}>
+              <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">🔒 {tt($locale, 'next_block')}</p>
+              <p class="font-semibold text-[15px] mt-1 text-stone-600 dark:text-stone-400">{nextEntry.block.title}</p>
+            </div>
+          {/if}
         {/if}
       </nav>
 
@@ -920,12 +890,12 @@
       <h2 class="serif text-2xl font-bold mt-1.5">{nextField ? tt($locale, 'phase_done_t') : tt($locale, 'phase_done_all_t')}</h2>
       <p class="text-sm text-stone-600 dark:text-stone-300 mt-2 leading-relaxed">{nextField ? tt($locale, 'phase_done_d') : tt($locale, 'phase_done_all_d')}</p>
       <div class="mt-5 grid gap-2">
-        {#if nextField}
+        {#if afterId && afterBlock}
           <a
-            href="/campo/{nextField.id}"
+            href={`/bloco/${afterId}`}
             class="inline-block rounded-lg bg-stone-950 text-stone-50 dark:bg-stone-50 dark:text-stone-950 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
           >
-            {tt($locale, 'phase_done_next')} {nextField[$locale].name} →
+            {tt($locale, 'phase_done_next')} {afterBlock.title} →
           </a>
         {/if}
         <a
@@ -942,40 +912,6 @@
           {tt($locale, 'phase_done_close')}
         </button>
       </div>
-    </div>
-  </div>
-{/if}
-
-<!-- Cutucada da prova: canto inferior esquerdo, some sozinha, nunca com 100% -->
-{#if nudgeOn && tab === 'learn' && allSeen && best < 100 && block}
-  <div class="toast-in fixed bottom-4 left-4 z-40 max-w-[300px] rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-900 glass px-4 py-3 shadow-lg" role="status">
-    <div class="flex items-start gap-2">
-      <div class="min-w-0">
-        <p class="font-bold text-sm leading-snug">{$locale === 'pt' ? 'Tudo visto. Pronto para a prova?' : 'All seen. Ready for the quiz?'}</p>
-        <p class="mono mt-1 text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}</p>
-      </div>
-      <button
-        type="button"
-        on:click={hideNudge}
-        aria-label="✕"
-        class="mono ml-auto w-8 h-8 shrink-0 rounded-md text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-900/5 dark:hover:bg-stone-100/10 transition-colors"
-      >✕</button>
-    </div>
-    <div class="mt-2.5 flex gap-2">
-      <button
-        type="button"
-        on:click={() => { hideNudge(); tab = 'quiz'; window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-        class="flex-1 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-[13px] px-3 py-2.5 hover:opacity-90 transition-opacity"
-      >
-        {$locale === 'pt' ? 'Fazer a prova →' : 'Take the quiz →'}
-      </button>
-      <button
-        type="button"
-        on:click={hideNudge}
-        class="rounded-xl ring-1 ring-stone-300 dark:ring-stone-700 font-semibold text-[13px] px-3 py-2.5 hover:opacity-80 transition-opacity"
-      >
-        {$locale === 'pt' ? 'Depois' : 'Later'}
-      </button>
     </div>
   </div>
 {/if}

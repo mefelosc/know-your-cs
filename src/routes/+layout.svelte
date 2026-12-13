@@ -6,11 +6,12 @@
   import { resetProgress, progress, globalScore } from '$lib/progress';
   import { orderedBlockIds, resourceCounts } from '$lib/curriculum';
   import { gamification, badgeToast, dismissToast, BADGES } from '$lib/gamification';
+  // Header enxuto (2026-12-13): tema/idioma/XP/streak moram no menu ⚙;
+  // na barra ficam só logo, busca, navegação e o % (quando há progresso).
   import { browser } from '$app/environment';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { onDestroy } from 'svelte';
-  import ProgressBar from '$lib/components/ProgressBar.svelte';
   import Lightbox from '$lib/components/Lightbox.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
   import TourGuide from '$lib/components/TourGuide.svelte';
@@ -122,29 +123,14 @@
         </svg>
         <span class="font-bold tracking-tight text-[15px]">KYCS</span>
       </a>
-      <span class="mono hidden md:inline text-[11px] text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'jornada' : 'journey'}</span>
-      {#if $gamification.streak > 0}
-        <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title={$t('streak_title')}><span aria-hidden="true">🔥</span><span>{$gamification.streak}</span></span>
+      <span class="flex-1"></span>
+      {#if gScore > 0}
+        <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]" title="XP {$gamification.xp}">{gScore}%</span>
       {/if}
-      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title="XP"><span aria-hidden="true">⚡</span><span>{$gamification.xp}</span></span>
-      <span class="flex-1 min-w-[100px]"><ProgressBar value={gScore} /></span>
-      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]">{gScore}%</span>
-      <nav class="ml-auto flex flex-wrap justify-end items-center gap-1 text-sm max-w-full">
+      <nav class="flex flex-wrap justify-end items-center gap-1 text-sm max-w-full">
         <SearchPalette />
-        <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
+        <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:hover:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
         <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
-        <button
-          on:click={toggleTheme}
-          class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
-          title={$t('theme')}
-          aria-label={$t('theme')}
-        >{$theme === 'light' ? '◐' : '◑'}</button>
-        <button
-          on:click={toggleLocale}
-          class="mono ml-1 px-2.5 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-xs font-bold hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
-          title={$t('language')}
-          aria-label={$t('language')}
-        >{$locale === 'pt' ? 'BR' : 'EN'}</button>
         <div class="relative" bind:this={menuWrapEl}>
           <button
             type="button"
@@ -160,6 +146,29 @@
               role="menu"
               class="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[248px] rounded-2xl border border-stone-200 bg-[#faf6ee] p-1.5 shadow-xl dark:border-stone-700 dark:bg-stone-900"
             >
+              <button
+                type="button"
+                role="menuitem"
+                on:click={toggleTheme}
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+              >
+                <span>{$theme === 'light' ? '◐' : '◑'} {$t('theme')}</span>
+                <span class="mono text-[11.5px] text-stone-500 dark:text-stone-400">{$theme === 'light' ? ($locale === 'pt' ? 'claro' : 'light') : ($locale === 'pt' ? 'escuro' : 'dark')}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                on:click={toggleLocale}
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+              >
+                <span>{$t('language')}</span>
+                <span class="mono text-[11.5px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'BR' : 'EN'}</span>
+              </button>
+              <p class="flex w-full items-center justify-between gap-4 px-2.5 py-2 text-[13.5px] font-medium text-stone-600 dark:text-stone-400">
+                <span>⚡ XP · {$gamification.xp}</span>
+                <span class="mono text-[11.5px] tabular-nums">{#if $gamification.streak > 0}🔥 {$gamification.streak} · {/if}{gScore}%</span>
+              </p>
+              <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               <button
                 type="button"
                 role="menuitem"

@@ -2,31 +2,58 @@
   import { page } from '$app/stores';
   import { onDestroy, onMount } from 'svelte';
   import { locale, t, tt } from '$lib/i18n';
-  import { progress, isBlockDone, isBlockFull, isBlockPartial, fieldBreakdown } from '$lib/progress';
+  import { progress, isBlockDone, fieldBreakdown } from '$lib/progress';
   import { getBlock, resourceCounts, loadFieldBooks, type FieldBooksFile } from '$lib/curriculum';
-  import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldScore, fieldLabel, isFieldDone, unlockDependencies } from '$lib/fields';
+  import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldLabel } from '$lib/fields';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
-  import { fieldTrilhasProgress } from '$lib/trilhas';
-  import BlockPreviewDrawer from '$lib/components/BlockPreviewDrawer.svelte';
   import { coverFit } from '$lib/media';
   import { openLightbox } from '$lib/lightbox';
+  import { blockLock, fieldLock, nextOpenBlock } from '$lib/unlock';
+  import { trilhaOf } from '$lib/trilhas';
 
   $: fieldId = $page.params.id ?? '';
-  // Campo aposentado na v3 (c0/c4/c4b): página de redirect estático, não 404.
   $: legacy = LEGACY_FIELD_REDIRECTS[fieldId];
   $: legacyDest = legacy ? `/campo/${legacy.to}` : '';
   $: field = getField(fieldId);
   $: idx = FIELDS.findIndex((s) => s.id === fieldId);
   $: counts = resourceCounts($locale);
-  $: sc = field ? fieldScore($progress, counts, field.id) : { done: 0, total: 0 };
   $: bd = field ? fieldBreakdown($progress, counts, field.blockIds) : { full: 0, partial: 0, done: 0, total: 0 };
-  $: pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0;
-  $: prev = idx > 0 ? FIELDS[idx - 1] : null;
-  $: next = idx >= 0 && idx < FIELDS.length - 1 ? FIELDS[idx + 1] : null;
-  $: firstTodo = field?.blockIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
+  $: pct = bd.total ? Math.round((bd.done / bd.total) * 100) : 0;
+  $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
 
-  // Livros do campo (2026-12-11): arquivo único deduplicado por campo, buscado
-  // uma vez ao abrir a página (sem repetir o mesmo livro em cada bloco).
+  // A porta: campo fechado não abre na cara. O guard só vale depois da
+  // hidratação — o HTML pré-renderizado continua sendo o verbete (SEO/estático).
+  let mounted = false;
+  onMount(() => (mounted = true));
+  $: lock = field ? fieldLock($progress, counts, field.id) : { open: true, missing: [] };
+  $: blocked = mounted && !lock.open;
+
+  // Próximo passo da jornada (pode ser de outro campo: ao fechar este, a
+  // estrada aponta para onde continuar).
+  $: nextId = nextOpenBlock($progress, counts);
+  $: nextStop = nextId ? getBlock($locale, nextId)?.block : undefined;
+  $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
+  // Próximo campo da lista (mesmo travado): o rodapé do campo mostra a parada
+  // seguinte do mapa, com cadeado quando não dá para abrir.
+  $: linearNext = idx >= 0 ? FIELDS[idx + 1] ?? null : null;
+  $: linearNextOpen = linearNext ? fieldLock($progress, counts, linearNext.id).open : false;
+
+  // Trilha do campo: concluídos recolhidos, o passo atual em cartaz, o resto
+  // fechado. Só o passo atual é clicável.
+  $: blockRows = field
+    ? field.blockIds.map((bid, i) => {
+        const b = getBlock($locale, bid)?.block;
+        const doneBlock = isBlockDone($progress, bid, counts[bid] ?? 0);
+        const state = doneBlock ? ('done' as const) : blockLock($progress, counts, bid).open ? ('now' as const) : ('locked' as const);
+        return { bid, i, b, state, pos: trilhaOf(bid) };
+      })
+    : [];
+  $: doneRows = blockRows.filter((r) => r.state === 'done');
+  $: nowRow = blockRows.find((r) => r.state === 'now');
+  $: lockedRows = blockRows.filter((r) => r.state === 'locked');
+  $: stateById = new Map(blockRows.map((r) => [r.bid, r.state] as const));
+
+  // Livros do campo (2026-12-11): arquivo único deduplicado por campo.
   let booksFile: FieldBooksFile | null = null;
   onMount(() => {
     loadFieldBooks()
@@ -35,20 +62,9 @@
   });
   $: fieldBooks = field && booksFile ? (booksFile[field.id]?.[$locale] ?? []) : [];
 
-  // Prévia do bloco em overlay (inspiração facul.dev): a linha abre o material
-  // sem sair da lista; a aula completa continua a um clique no título/seta.
-  let previewId: string | null = null;
-
-  // Trilhas do campo em seções verticais (uma por trilha, blocos em lista).
-  $: trilhas = field ? fieldTrilhasProgress($progress, counts, field.id) : [];
-
-  // B3: capa-diagrama do campo (ex.: bloco-diagrama da Apollo, Huffman) inteira na moldura; foto recorta em `cover`.
   $: coverContain = field ? coverFit(field.cover) === 'contain' : false;
-
   $: docTitle = field ? `${field[$locale].name} · Know Your CS` : 'Jornada · Know Your CS';
-  $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
 
-  // Campo cabe na viewport como o quiz: marca o html para o rodapé encostar.
   $: if (typeof document !== 'undefined') document.documentElement.classList.add('kyc-campo');
   onDestroy(() => {
     if (typeof document !== 'undefined') document.documentElement.classList.remove('kyc-campo');
@@ -73,33 +89,160 @@
     </p>
   </div>
 {:else if field}
+  <div class="max-w-4xl mx-auto px-4 pb-16">
+    <a href="/campos" class="inline-block mt-3 text-[13px] text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
 
-  <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
-      <a href="/campos" class="inline-block mt-1 text-[13px] text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
+    <!-- CABEÇALHO COMPACTO: posição, nome, promessa, progresso. Sem billboard grande. -->
+    <header class="mt-2">
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
+          {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num} · {idx + 1}/{FIELDS.length}
+        </p>
+        {#if bd.done === bd.total && bd.total > 0}
+          <span class="mono rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em]">✓ {tt($locale, 'mastered_label')}</span>
+        {:else if bd.done > 0}
+          <span class="mono rounded-full border border-amber-500/50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-700 dark:text-amber-200 tabular-nums">{bd.done}/{bd.total} · {pct}%</span>
+        {/if}
+      </div>
+      <h1 class="serif mt-1.5 text-3xl sm:text-[2.75rem] leading-[1.05] font-bold">{lbl.title}</h1>
+      <p class="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-stone-600 dark:text-stone-400">{field[$locale].tagline}</p>
+      {#if bd.done > 0}
+        <div class="mt-3 max-w-xs"><ProgressBar value={pct} /></div>
+      {/if}
+      <!-- ESPINHA: o campo inteiro num relance (feito · agora · travado). -->
+      {#if blockRows.length > 1}
+        <div class="mt-3 flex flex-wrap gap-1" role="img" aria-label={`${bd.done}/${bd.total} ${$locale === 'pt' ? 'blocos concluídos' : 'blocks done'}`}>
+          {#each blockRows as row (row.bid)}
+            <span
+              class="h-2 rounded-full transition-colors {row.state === 'done'
+                ? 'w-5 bg-stone-900 dark:bg-stone-100'
+                : row.state === 'now'
+                  ? 'w-9 bg-amber-500'
+                  : 'w-5 bg-stone-200 dark:bg-stone-800'}"
+              title={`${row.i + 1}. ${row.b?.title ?? row.bid}`}
+            ></span>
+          {/each}
+        </div>
+      {/if}
+    </header>
 
-      <!-- BRIEFING DO CAMPO: capa como fundo do título (billboard, como na home) -->
-      <header class="mt-2">
-        <div class="relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[130px] sm:min-h-[180px] flex">
-          <img
-            src={field.cover.src}
-            alt={field.cover.alt[$locale]}
-            style={coverContain ? undefined : `object-position: {field.cover.pos ?? '50% 50%'}`}
-            class="absolute inset-0 h-full w-full {coverContain
-              ? 'object-contain p-5 opacity-90 sm:p-8'
-              : 'object-cover opacity-[0.62] transition-opacity duration-500'}"
-          />
-          <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
-          <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
-
-          <div class="relative mt-auto w-full p-4 sm:p-6">
-            <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
-              {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {bd.done}/{bd.total} · {pct}%{#if bd.partial > 0}{' · '}◐ {bd.partial}{/if}{#if bd.total > 0 && bd.full === bd.total}{' · '}✓ {tt($locale, 'mastered_label')}{/if}
-            </p>
-            <h1 class="serif text-2xl sm:text-4xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
-            <p class="hidden sm:block text-sm opacity-80 mt-1 max-w-2xl leading-relaxed line-clamp-2">{field[$locale].tagline}</p>
-            <div class="mt-2 max-w-md"><ProgressBar value={pct} /></div>
+    {#if blocked}
+      <!-- CAMPO FECHADO: a razão e o caminho de volta ao passo atual. -->
+      <div class="mt-8 rounded-2xl border border-stone-300 dark:border-stone-700 px-5 py-8 text-center">
+        <p class="text-2xl" aria-hidden="true">🔒</p>
+        <p class="mt-2 font-bold">{$locale === 'pt' ? 'Este campo ainda não abriu.' : 'This field is not open yet.'}</p>
+        <p class="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+          {$locale === 'pt' ? 'Conclua primeiro' : 'First complete'}
+          {lock.missing.map((m) => fieldLabel(m, $locale).title).join(', ')}.
+        </p>
+        {#if nextId && nextStop}
+          <a
+            href={`/bloco/${nextId}`}
+            class="mt-5 inline-block rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
+          >
+            {$locale === 'pt' ? 'Ir para o seu passo' : 'Go to your step'} · {nextStop.title} →
+          </a>
+        {/if}
+      </div>
+    {:else}
+      <!-- O PASSO ATUAL, sozinho: o resto do campo está recolhido abaixo. -->
+      {#if nowRow}
+        {@const trail = nowRow.pos}
+        <section class="mt-7" aria-label={$locale === 'pt' ? 'Próximo passo' : 'Next step'}>
+          <div class="rounded-2xl border border-amber-500/45 bg-amber-500/[0.06] p-5 sm:p-6">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p class="mono text-[10px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+                {$locale === 'pt' ? 'Próximo passo' : 'Next step'} · {nowRow.i + 1}/{blockRows.length}
+              </p>
+              {#if trail}
+                <p class="mono text-[10px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">{trail.trilha[$locale].name}</p>
+              {/if}
+            </div>
+            <h2 class="serif mt-1.5 text-2xl sm:text-3xl font-bold leading-tight">{nowRow.b?.title ?? nowRow.bid}</h2>
+            {#if nowRow.b?.why}
+              <p class="mt-1.5 text-[14px] leading-relaxed text-stone-700 dark:text-stone-300">{nowRow.b.why}</p>
+            {/if}
+            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <a
+                href={`/bloco/${nowRow.bid}`}
+                class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
+              >
+                {bd.done > 0 ? ($locale === 'pt' ? 'Continuar este bloco' : 'Continue this block') : ($locale === 'pt' ? 'Começar este bloco' : 'Start this block')} →
+              </a>
+              <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                {counts[nowRow.bid] ?? 0} {$locale === 'pt' ? 'recursos' : 'resources'} · {nowRow.b?.nq ?? 0} quiz
+              </span>
+            </div>
           </div>
+        </section>
+      {:else if bd.done === bd.total && bd.total > 0}
+        <section class="mt-7 rounded-2xl border-2 {
+          bd.partial > 0 ? 'border-amber-500/60' : 'border-stone-900 dark:border-stone-100'
+        } p-5 text-center">
+          {#if bd.partial > 0}
+            <p class="font-bold text-amber-700 dark:text-amber-200">◐ {$t('field_complete_partial')} {bd.partial} {$t('partial_blocks')}</p>
+          {:else}
+            <p class="font-bold">✓ {tt($locale, 'mastered_label')} · {field[$locale].name}</p>
+          {/if}
+          <p class="mt-1 text-xs text-stone-600 dark:text-stone-400">{bd.total}/{bd.total} · 100%</p>
+          {#if nextId && nextStop}
+            <a href={`/bloco/${nextId}`} class="mt-4 inline-block rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity">
+              {$locale === 'pt' ? 'Continuar' : 'Continue'} · {nextStop.title} →
+            </a>
+          {/if}
+        </section>
+      {/if}
 
+      <!-- CONCLUÍDOS, recolhidos: revisão, não tarefa. -->
+      {#if doneRows.length}
+        <details class="mt-4 rounded-2xl border border-stone-200 dark:border-stone-800">
+          <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
+            <span class="grid h-6 w-6 place-items-center rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-[11px]" aria-hidden="true">✓</span>
+            {doneRows.length} {$locale === 'pt' ? 'concluídos neste campo' : 'completed in this field'}
+            <span class="mono ml-auto text-[11px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'rever' : 'revisit'} ▸</span>
+          </summary>
+          <ol class="px-2 pb-2">
+            {#each doneRows as row (row.bid)}
+              <li>
+                <a href={`/bloco/${row.bid}`} class="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-stone-100/70 dark:hover:bg-white/5 transition-colors">
+                  <span class="mono w-7 shrink-0 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{String(row.i + 1).padStart(2, '0')}</span>
+                  <span class="min-w-0 flex-1 truncate text-[14px] font-medium text-stone-600 dark:text-stone-400">{row.b?.title ?? row.bid}</span>
+                  <span aria-hidden="true" class="text-stone-400">→</span>
+                </a>
+              </li>
+            {/each}
+          </ol>
+        </details>
+      {/if}
+
+      <!-- RESTANTE TRAVADO: mapa do que vem depois, sem clique. -->
+      {#if lockedRows.length}
+        <details class="mt-2.5 rounded-2xl border border-stone-200 dark:border-stone-800">
+          <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
+            <span class="grid h-6 w-6 place-items-center rounded-lg border border-stone-300 dark:border-stone-700 text-[11px]" aria-hidden="true">🔒</span>
+            {lockedRows.length} {$locale === 'pt' ? 'blocos travados até concluir seu passo' : 'blocks locked until you finish your step'}
+            <span class="mono ml-auto text-[11px] text-stone-400 dark:text-stone-500">{$locale === 'pt' ? 'ver o mapa' : 'see the map'} ▸</span>
+          </summary>
+          <ol class="px-2 pb-2">
+            {#each lockedRows as row (row.bid)}
+              <li class="flex items-center gap-3 px-2 py-2.5 opacity-55">
+                <span class="mono w-7 shrink-0 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{String(row.i + 1).padStart(2, '0')}</span>
+                <span class="min-w-0 flex-1 truncate text-[14px] font-medium">{row.b?.title ?? row.bid}</span>
+                <span class="mono text-[10.5px] text-stone-400 dark:text-stone-500">🔒</span>
+              </li>
+            {/each}
+          </ol>
+        </details>
+      {/if}
+
+      <!-- CAPA E CRÉDITO: referência do tema, sem ocupar o topo. -->
+      <details class="mt-2.5 rounded-2xl border border-stone-200 dark:border-stone-800">
+        <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
+          <span aria-hidden="true">🖼</span>
+          {$locale === 'pt' ? 'A imagem deste campo' : 'This field’s image'}
+          <span class="mono ml-auto text-[11px] text-stone-400 dark:text-stone-500">▸</span>
+        </summary>
+        <figure class="px-4 pb-4">
           <button
             type="button"
             on:click={() =>
@@ -112,162 +255,91 @@
                 creditUrl: field.cover.creditUrl
               })}
             aria-label="{field.cover.alt[$locale]}, {$t('cover_enlarge')}"
-            title={coverContain ? $t('cover_diagram') : $t('cover_enlarge')}
-            class="mono absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1.5 text-[11px] text-white backdrop-blur transition-opacity hover:bg-black/75"
+            class="group relative block w-full overflow-hidden rounded-xl cursor-zoom-in {coverContain ? 'bg-stone-100/80 dark:bg-stone-900/70 p-3' : 'bg-stone-200 dark:bg-stone-800'}"
           >
-            ⤢ {$t('cover_enlarge')}
+            <img
+              src={field.cover.src}
+              alt={field.cover.alt[$locale]}
+              style={coverContain ? undefined : `object-position: {field.cover.pos ?? '50% 50%'}`}
+              class="w-full {coverContain ? 'object-contain max-h-[300px]' : 'aspect-[21/9] object-cover max-h-[280px] transition-transform duration-300 group-hover:scale-[1.02]'}"
+            />
           </button>
-        </div>
-      </header>
+          <figcaption class="mt-2 text-[12px] leading-relaxed text-stone-600 dark:text-stone-400">
+            {field.cover.caption[$locale]}
+            <span class="opacity-80">
+              · {#if field.cover.creditUrl}
+              <a href={field.cover.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2 hover:text-stone-900 dark:hover:text-white">{field.cover.credit}</a>
+            {:else}
+              {field.cover.credit}
+            {/if}
+            </span>
+          </figcaption>
+        </figure>
+      </details>
 
-      <!-- Legenda/crédito da capa fora do hero: em 390px cobria título e progresso. -->
-      <p class="mt-1.5 px-1 text-[12px] leading-relaxed text-stone-600 dark:text-stone-300">
-        {field.cover.caption[$locale]}
-        <span class="opacity-80">
-          · {#if field.cover.creditUrl}
-          <a href={field.cover.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2 hover:text-stone-900 dark:hover:text-white">{field.cover.credit}</a>
-        {:else}
-          {field.cover.credit}
-        {/if}
-        </span>
-      </p>
-
-
-      {#each trilhas as item (item.trilha.id)}
-        <section class="mt-10" aria-label={item.trilha[$locale].name}>
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 class="serif text-xl font-bold leading-tight sm:text-2xl">{item.trilha[$locale].name}</h2>
-            <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-              {#if item.done > 0}
-                {item.done} {$locale === 'pt' ? 'de' : 'of'} {item.total} {$locale === 'pt' ? 'concluídos' : 'done'} · {Math.round((item.done / item.total) * 100)}%
-              {:else}
-                {item.total} {$t('topics')}
-              {/if}
-            </p>
-          </div>
-          <p class="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">{item.trilha[$locale].tagline}</p>
-          {#if item.done > 0}
-            <div class="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
-              <div class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: {Math.round((item.done / item.total) * 100)}%"></div>
-            </div>
-          {/if}
-          <ol class="mt-3 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
-            {#each item.trilha.blockIds as bid (bid)}
-              {@const b = getBlock($locale, bid)?.block}
-              {@const gi = field.blockIds.indexOf(bid)}
-              {@const bFull = isBlockFull($progress, bid, counts[bid] ?? 0)}
-              {@const bPartial = !bFull && isBlockPartial($progress, bid, counts[bid] ?? 0)}
-              {@const bDone = bFull || bPartial}
-              {@const isNow = !bDone && bid === firstTodo}
-              {#if b}
-                <li class="flex items-center gap-1.5">
-                  <a
-                    href="/bloco/{bid}"
-                    class="group flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5 sm:gap-4 sm:px-3 {isNow ? 'bg-amber-500/[0.07]' : ''}"
-                  >
-                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold tabular-nums {bDone
-                      ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                      : isNow
-                        ? 'bg-amber-500 text-stone-950'
-                        : 'border border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300'}">
-                      {bFull ? '✓' : bPartial ? '◐' : isNow ? '▶' : String(gi + 1).padStart(2, '0')}
-                    </span>
-                    <span class="min-w-0 flex-1">
-                      <span class="block truncate text-[15px] font-semibold leading-snug group-hover:underline underline-offset-4 {bFull ? 'text-stone-500 line-through decoration-stone-400 dark:text-stone-400' : ''}">{b.title}</span>
-                      <span class="mt-0.5 block truncate text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">{b.why}</span>
-                    </span>
-                    {#if isNow}
-                      <span class="mono shrink-0 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-950">{$locale === 'pt' ? 'Sua vez' : 'Your turn'}</span>
-                    {/if}
-                    <span class="mono hidden shrink-0 text-[11px] tabular-nums text-stone-500 sm:block dark:text-stone-400">{counts[bid] ?? 0} {$locale === 'pt' ? 'recursos' : 'resources'} · {b.nq} quiz</span>
-                    <span aria-hidden="true" class="shrink-0 font-semibold text-amber-700 dark:text-amber-200">→</span>
-                  </a>
-                  <button
-                    type="button"
-                    on:click={() => (previewId = bid)}
-                    aria-label={`${$locale === 'pt' ? 'Prévia' : 'Preview'}: ${b.title}`}
-                    title={$locale === 'pt' ? 'Prévia do bloco' : 'Block preview'}
-                    class="shrink-0 rounded-full border border-stone-300 px-2.5 py-1.5 text-[11px] font-semibold transition-colors hover:border-stone-500 dark:border-stone-700"
-                  >
-                    👁<span class="hidden sm:inline"> {$locale === 'pt' ? 'Prévia' : 'Preview'}</span>
-                  </button>
-                </li>
-              {/if}
-            {/each}
-          </ol>
-        </section>
-      {/each}
-
+      <!-- LIVROS DO CAMPO: referência, recolhida. -->
       {#if fieldBooks.length}
-        <section class="mt-10" aria-label={$locale === 'pt' ? 'Livros do campo' : 'Field books'}>
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 class="serif text-2xl font-bold">{$locale === 'pt' ? 'Livros do campo' : 'Field books'}</h2>
-            <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-              {fieldBooks.length} {$locale === 'pt' ? 'títulos' : 'titles'}
-            </p>
-          </div>
-          <p class="mt-1 max-w-2xl text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-            {$locale === 'pt'
-              ? 'As referências deste tema, sem repetir o mesmo livro a cada bloco. Cada capítulo aponta o bloco onde ele entra.'
-              : 'This field’s references, without repeating the same book in every block. Each chapter points to the block where it appears.'}
-          </p>
-          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <details class="mt-2.5 rounded-2xl border border-stone-200 dark:border-stone-800">
+          <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
+            <span aria-hidden="true">📚</span>
+            {$locale === 'pt' ? 'Livros do campo' : 'Field books'} · {fieldBooks.length}
+            <span class="mono ml-auto text-[11px] text-stone-400 dark:text-stone-500">▸</span>
+          </summary>
+          <div class="px-4 pb-4 grid gap-3 sm:grid-cols-2">
             {#each fieldBooks as book (book.title + book.author)}
-              <article class="rounded-2xl border border-stone-200 bg-[#faf6ee] glass p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900/40">
-                <h3 class="serif text-[17px] font-bold leading-snug">{book.title}</h3>
+              <article class="rounded-xl border border-stone-200 bg-[#faf6ee] p-3.5 dark:border-stone-800 dark:bg-stone-900/40">
+                <h3 class="serif text-[16px] font-bold leading-snug">{book.title}</h3>
                 {#if book.author}
-                  <p class="mono mt-1 text-[11px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-200">{book.author}</p>
+                  <p class="mono mt-0.5 text-[10.5px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-200">{book.author}</p>
                 {/if}
                 {#if book.refs[0]?.desc}
-                  <p class="mt-2 text-[13px] leading-relaxed text-stone-600 line-clamp-2 dark:text-stone-400">{book.refs[0].desc}</p>
+                  <p class="mt-1.5 text-[12.5px] leading-relaxed text-stone-600 line-clamp-2 dark:text-stone-400">{book.refs[0].desc}</p>
                 {/if}
-                <div class="mt-3 flex flex-wrap gap-1.5">
+                <div class="mt-2 flex flex-wrap gap-1.5">
                   {#each book.refs as ref (ref.blockId + ref.chapter)}
                     {@const bt = getBlock($locale, ref.blockId)?.block.title ?? ref.blockId}
-                    <a
-                      href="/bloco/{ref.blockId}"
-                      class="max-w-full rounded-full border border-stone-300 px-2.5 py-1 text-[11.5px] font-semibold leading-snug break-words transition-colors hover:border-stone-500 dark:border-stone-700"
-                    >
-                      {ref.chapter ? `${ref.chapter} · ` : ''}{bt} →
-                    </a>
+                    {#if stateById.get(ref.blockId) === 'locked'}
+                      <span
+                        title={$locale === 'pt' ? 'Abre junto com o bloco na trilha' : 'Opens with the block in the path'}
+                        class="max-w-full rounded-full border border-dashed border-stone-300 px-2.5 py-1 text-[11px] font-semibold leading-snug break-words text-stone-500 dark:border-stone-700 dark:text-stone-400"
+                      >
+                        🔒 {ref.chapter ? `${ref.chapter} · ` : ''}{bt}
+                      </span>
+                    {:else}
+                      <a
+                        href="/bloco/{ref.blockId}"
+                        class="max-w-full rounded-full border border-stone-300 px-2.5 py-1 text-[11px] font-semibold leading-snug break-words transition-colors hover:border-stone-500 dark:border-stone-700"
+                      >
+                        {ref.chapter ? `${ref.chapter} · ` : ''}{bt} →
+                      </a>
+                    {/if}
                   {/each}
                 </div>
               </article>
             {/each}
           </div>
-        </section>
+        </details>
       {/if}
+    {/if}
 
-      {#if bd.done === bd.total && bd.total > 0}
-        <div class="mt-4 rounded-2xl border-2 {bd.partial > 0 ? 'border-amber-500/60' : 'border-stone-900 dark:border-stone-100'} p-5 text-center">
-          {#if bd.partial > 0}
-            <p class="font-bold text-amber-700 dark:text-amber-200">◐ {$t('field_complete_partial')} {bd.partial} {$t('partial_blocks')}</p>
-            <p class="mt-1 text-xs text-stone-600 dark:text-stone-400">{field[$locale].name} · {bd.done}/{bd.total} · 100%</p>
+    <!-- NAVEGAÇÃO ENTRE CAMPOS: só avança para onde já pode ir. -->
+    <nav class="border-t border-stone-200 dark:border-stone-800 mt-8 pt-3 flex items-center justify-between gap-3 text-[13px]">
+      <a href="/campos" class="font-semibold hover:underline underline-offset-4">← {$t('back_chapters')}</a>
+      <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums">{bd.done}/{bd.total}</span>
+      <span>
+        {#if nextField && nextField.id !== field.id && nextId}
+          <a href={`/campo/${nextField.id}`} class="font-semibold hover:underline underline-offset-4">{nextField[$locale].name} →</a>
+        {:else if linearNext}
+          {#if linearNextOpen}
+            <a href={`/campo/${linearNext.id}`} class="font-semibold hover:underline underline-offset-4">{linearNext[$locale].name} →</a>
           {:else}
-            <p class="font-bold">✓ {$t('mastered_label')} · {field[$locale].name}</p>
-            <p class="mt-1 text-xs text-stone-600 dark:text-stone-400">{bd.total}/{bd.total} · 100%</p>
+            <span class="text-stone-400 dark:text-stone-500" title={$locale === 'pt' ? 'Conclua os campos anteriores para abrir' : 'Complete the previous fields to unlock'}>🔒 {linearNext[$locale].name}</span>
           {/if}
-        </div>
-      {/if}
-
-      <nav class="border-t border-stone-200 dark:border-stone-800 mt-1 pt-2 pb-1 flex items-center justify-between gap-3 text-sm">
-        <span>{#if prev}<a href="/campo/{prev.id}" class="font-semibold hover:underline underline-offset-4">← {prev[$locale].name}</a>{:else}<a href="/campos" class="hover:underline underline-offset-4">{$t('back_chapters')}</a>{/if}</span>
-        <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums">{sc.done}/{sc.total}</span>
-        <span>
-          {#if next}
-            <a href="/campo/{next.id}" class="font-semibold hover:underline underline-offset-4">{next[$locale].name} →</a>
-          {:else}
-            <span class="text-stone-600 dark:text-stone-400">{$t('level_final')}</span>
-          {/if}
-        </span>
-      </nav>
-
-      <BlockPreviewDrawer
-        blockId={previewId ?? ''}
-        open={previewId !== null}
-        locale={$locale}
-        on:close={() => (previewId = null)}
-      />
+        {:else}
+          <span class="text-stone-600 dark:text-stone-400">{$t('level_final')}</span>
+        {/if}
+      </span>
+    </nav>
   </div>
 {/if}
 

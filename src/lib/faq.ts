@@ -141,12 +141,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Preciso seguir tudo em ordem?', en: 'Do I have to follow everything in order?' },
     a: {
       pt: [
-        'Dentro do bloco, sim: a sequência problema → conceito → prática é o que faz o texto colar. Entre blocos, a ordem é a sugestão mais forte que existe, construída sobre os pré-requisitos acima.',
-        'Se você já domina uma parte da base, existe um atalho de revisão para destravar campos à mão. O que eu não recomendo é furar a fila para chegar no assunto bonito: é assim que se cria o buraco que aparece seis meses depois.'
+        'Dentro do bloco, sim: a sequência problema → conceito → prática é o que faz o texto colar. Entre blocos, também: só o próximo passo fica aberto. O mapa inteiro continua visível, mas a porta abre um degrau por vez — concluir o bloco atual destrava o seguinte.',
+        'A exceção é a matemática (`c1`), que corre em paralelo desde o começo para não virar porteira. O objetivo do bloqueio não é punir: é tirar de você a decisão de por onde começar. Você só decide continuar.'
       ],
       en: [
-        'Inside a block, yes: the sequence problem → concept → practice is what makes the text stick. Between blocks, the order is the strongest suggestion there is, built on the prerequisites above.',
-        'If part of the foundation is already yours, there is a review switch to unlock fields by hand. What I do not recommend is cutting the line to reach the fun topic: that is exactly how you dig the hole that shows up six months later.'
+        'Inside a block, yes: the sequence problem → concept → practice is what makes the text stick. Between blocks, also yes: only the next step stays open. The whole map remains visible, but the door opens one step at a time — completing the current block unlocks the next one.',
+        'The exception is mathematics (`c1`), which runs in parallel from the start so it never becomes a gate. The point of the lock is not punishment: it removes from you the decision of where to start. You only decide to continue.'
       ]
     }
   },

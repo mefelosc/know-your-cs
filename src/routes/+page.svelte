@@ -2,84 +2,23 @@
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { resourceCounts, getBlock } from '$lib/curriculum';
-  import { FIELDS, fieldOrder, fieldLabel, blockField, isFieldDone } from '$lib/fields';
-  import { partLabel } from '$lib/layers';
-  import Typewriter from '$lib/components/Typewriter.svelte';
+  import { fieldOrder } from '$lib/fields';
+  import { nextOpenBlock } from '$lib/unlock';
   import { todayLocal } from '$lib/gamification';
   import { review, dueBlocks } from '$lib/review';
-
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
-  $: nextId = allIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
+  $: nextId = nextOpenBlock($progress, counts);
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
-  $: nextPos = nextId ? blockField(nextId) : null;
-  $: nextField = nextPos?.field;
   $: startHref = nextId ? `/bloco/${nextId}` : '/campos';
 
-  // Mapa das 7 Partes (C2): progresso vivo por Parte — blocos e campos concluídos.
-  $: partStats = [0, 1, 2, 3, 4, 5, 6].map((p) => {
-    const fields = FIELDS.filter((f) => f.part === p);
-    const ids = fields.flatMap((f) => f.blockIds);
-    const done = ids.filter((bid) => isBlockDone($progress, bid, counts[bid] ?? 0)).length;
-    const fieldsDone = fields.filter((f) => isFieldDone($progress, counts, f.id)).length;
-    return {
-      p,
-      name: partLabel(p, $locale).split('· ')[1] ?? '',
-      fields: fields.length,
-      fieldsDone,
-      total: ids.length,
-      done,
-      pct: ids.length ? Math.round((done / ids.length) * 100) : 0
-    };
-  });
-  $: words =
-    $locale === 'pt'
-      ? ['fluência.', 'maestria.', 'autonomia.', 'certeza.', 'clareza.']
-      : ['fluency.', 'mastery.', 'autonomy.', 'certainty.', 'clarity.'];
-
-  // Revisão vencida: a única informação da antiga Mesa de Estudo que merecia
-  // a home — vira CTA dentro do cartão Próximo passo, só quando há o que revisar.
+  // Revisão vencida: o único atalho que não é "próximo passo" e ainda merece
+  // a home (vem de concluídos, não abre campo novo).
   $: dueIds = dueBlocks($review, todayLocal());
   $: dueTitle = dueIds[0] ? getBlock($locale, dueIds[0])?.block.title ?? dueIds[0] : '';
 
-  // Descrição das 7 Partes (texto do piloto Gemini, agora no índice editorial).
-  const PART_DESC: { body: { pt: string; en: string }; second: { pt: string; en: string } }[] = [
-    {
-      body: { pt: 'Antes do computador: estudar, contar, representar informação e mapear o todo.', en: 'Before the computer: studying, counting, representing information and mapping the whole.' },
-      second: { pt: 'Sem código ainda: método, contagem e bits apresentados como ideias, não como sintaxe.', en: 'No code yet: method, counting and bits presented as ideas, not syntax.' }
-    },
-    {
-      body: { pt: 'Da física do semicondutor às portas lógicas e ao ciclo de busca e execução.', en: 'From semiconductor physics to logic gates and the fetch–execute cycle.' },
-      second: { pt: 'O sinal vira porta, a porta vira somador, e o somador vira uma máquina que obedece.', en: 'Signal becomes gate, gate becomes adder, and the adder becomes a machine that obeys.' }
-    },
-    {
-      body: { pt: 'Montador, C, bancada de compilação e a transição para linguagens de alto nível.', en: 'Assembler, C, the build bench and the move to high-level languages.' },
-      second: { pt: 'A primeira geração de linguagens troca o mnemônico pela fórmula legível.', en: 'The first generation of languages trades mnemonics for readable formulas.' }
-    },
-    {
-      body: { pt: 'Estruturas de dados em C e Python, limites da computação e semântica.', en: 'Data structures in C and Python, the limits of computation and semantics.' },
-      second: { pt: 'Aqui a pergunta muda: não é só como faz, é quanto custa e o que é impossível.', en: 'Here the question changes: not just how it works, but what it costs and what is impossible.' }
-    },
-    {
-      body: { pt: 'Processos, escalonamento, protocolos, armazenamento e segurança.', en: 'Processes, scheduling, protocols, storage and security.' },
-      second: { pt: 'O gerente invisível decide quem usa a CPU, a memória e o fio.', en: 'The invisible manager decides who gets the CPU, memory and the wire.' }
-    },
-    {
-      body: { pt: 'Arquitetura de software, Web moderna, replicação e nuvem.', en: 'Software architecture, the modern Web, replication and cloud.' },
-      second: { pt: 'Software com gente em volta: times, deploys e máquinas que concordam.', en: 'Software with people around it: teams, deploys and machines that agree.' }
-    },
-    {
-      body: { pt: 'Hardware dedicado, IA, embarcados, computação quântica e projeto final.', en: 'Dedicated hardware, AI, embedded systems, quantum computing and the final project.' },
-      second: { pt: 'O prédio inteiro, outra vez do chão ao topo — agora com dono e endereço.', en: 'The whole building again, floor to roof — now with an owner and an address.' }
-    }
-  ];
-  $: partDesc = PART_DESC.map((d) => ({ body: d.body[$locale], second: d.second[$locale] }));
-
-  // Vitrine (B3): cartaz editorial `/covers/blocks/home-hero.webp` (gerado na
-  // etapa seguinte); enquanto ele não existe, `on:error` cai para a capa de
-  // `por-que-computar` (e, se essa falhar, esconde o <img> — hero limpo em pedra).
   let heroFailed = false;
   $: fallbackCover =
     getBlock($locale, 'por-que-computar')?.block.cover?.src ??
@@ -94,17 +33,32 @@
     (e.currentTarget as HTMLImageElement).style.display = 'none';
   }
 
+  const steps = [
+    {
+      n: '01',
+      pt: ['Ler o bloco', 'Um verbete em seis etapas — história, por dentro, na prática — com vídeos e leituras escolhidos a dedo.'],
+      en: ['Read the block', 'One article in six steps — history, inside, in practice — with hand-picked videos and readings.']
+    },
+    {
+      n: '02',
+      pt: ['Marcar o que viu', 'Cada material tem um visto. Quando todos estão marcados, o quiz daquele bloco abre.'],
+      en: ['Mark what you saw', 'Every resource has a check. When all are marked, that block’s quiz opens.']
+    },
+    {
+      n: '03',
+      pt: ['Passar no quiz', 'Acertar 100% (ou 80% em três tentativas) conclui o bloco e abre o próximo. Sem atalho.'],
+      en: ['Pass the quiz', '100% (or 80% across three tries) completes the block and opens the next one. No shortcuts.']
+    }
+  ];
 </script>
 
 <svelte:head>
   <title>Know Your CS · Atlas da Computação</title>
 </svelte:head>
 
-
-<!-- TESTE vitrine: billboard + fileira (reverte com git se não colar) -->
 <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
-  <header class="pt-6 sm:pt-10">
-    <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[420px] sm:min-h-[480px] flex">
+  <header class="pt-6 sm:pt-8">
+    <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[320px] sm:min-h-[380px] flex">
       {#if heroCover}
         <img
           src={heroCover}
@@ -121,7 +75,7 @@
         <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}</p>
         <h1 class="serif text-4xl sm:text-6xl leading-[1.02] mt-2 font-bold max-w-5xl">
           {$t('circuit_title_a')}<br />{$t('circuit_title_b')}
-          <Typewriter {words} />
+          {$locale === 'pt' ? 'fluência.' : 'fluency.'}
         </h1>
         <p class="mt-3 text-sm sm:text-base opacity-80 leading-relaxed max-w-2xl">{$t('circuit_lede')}</p>
         <div class="mt-5 flex flex-wrap items-center gap-3">
@@ -137,25 +91,16 @@
               href="/campos"
               class="rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
             >
-              {$t('start_circuit')}
+              {$locale === 'pt' ? 'Ver a jornada concluída' : 'See the finished journey'}
             </a>
           {/if}
-          <a
-            href="/campos"
-            class="rounded-xl border border-stone-50/40 font-bold text-sm px-6 py-3 hover:bg-stone-50/10 transition-colors"
-          >
-            {$t('see_plan')}
+          <a href="#como-funciona" class="text-sm font-semibold underline underline-offset-4 opacity-80 hover:opacity-100">
+            {$locale === 'pt' ? 'Como funciona' : 'How it works'}
           </a>
-          <span class="mono text-[11px] uppercase tracking-[0.15em] opacity-70 tabular-nums">
-            {FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')}{#if doneCount > 0} · {doneCount}/{allIds.length}{/if}
-          </span>
         </div>
-        {#if doneCount > 0 && nextField}
-          <!-- Onde o aluno está: Parte + Campo do próximo passo (C2). -->
-          <p class="mono mt-3 text-[11px] uppercase tracking-[0.15em] text-amber-200/90 tabular-nums">
-            {partLabel(nextField.part, $locale)} · {$locale === 'pt' ? 'Campo' : 'Field'} {fieldLabel(nextField, $locale).num} — {fieldLabel(nextField, $locale).title}
-          </p>
-        {/if}
+        <p class="mono mt-4 text-[11px] uppercase tracking-[0.15em] opacity-60 tabular-nums">
+          32 {$locale === 'pt' ? 'campos' : 'fields'} · 380 {$t('topics')} · 3.800 {$locale === 'pt' ? 'questões' : 'questions'}
+        </p>
         {#if dueIds.length && dueIds[0]}
           <p class="mt-2 text-[12px] text-amber-200/90">
             {$locale === 'pt' ? 'Revisão de hoje:' : 'Due for review today:'}
@@ -167,34 +112,69 @@
     </div>
   </header>
 
-
-  <!-- MAPA DAS 7 PARTES (C2): clique → /campos já filtrado na Parte (hash #part-N). -->
-  <section class="mt-12 sm:mt-16 mb-14 sm:mb-20" aria-label={$t('parts_map_title')}>
-    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
-      <h2 class="serif font-bold text-2xl sm:text-3xl">{$t('parts_map_title')}</h2>
-      <p class="mono text-[11px] text-stone-500 dark:text-stone-400">00 → 06</p>
-    </div>
-    <p class="px-1 mt-1.5 text-[13px] text-stone-600 dark:text-stone-400">{$t('parts_map_hint')}</p>
-    <div class="mt-4 border-t border-stone-200 dark:border-stone-800">
-      {#each partStats as s (s.p)}
-        <a
-          href="/campos#part-{s.p}"
-          title={partDesc[s.p]?.second}
-          aria-label={`${partLabel(s.p, $locale)} · ${s.total} ${$t('topics')} · ${s.fields} ${$t('parts_map_fields')}${s.pct ? ` · ${s.pct}%` : ''}`}
-          class="group grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 sm:gap-x-6 border-b border-stone-200 dark:border-stone-800 px-1 py-4 sm:py-5 transition-colors hover:bg-stone-100/60 dark:hover:bg-white/5 hover:no-underline"
-        >
-          <span class="serif text-2xl sm:text-[2rem] font-bold leading-none tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{String(s.p).padStart(2, '0')}</span>
-          <span class="min-w-0">
-            <span class="block text-[15px] sm:text-base font-semibold leading-snug group-hover:underline underline-offset-4">{s.name}</span>
-            <span class="mt-1 block text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">{partDesc[s.p]?.body}</span>
-          </span>
-          <span class="mono whitespace-nowrap text-right text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-            <span class="hidden sm:inline">{s.fields} {$t('parts_map_fields')} · </span>{s.total} {$t('topics')}{#if s.pct} · <span class="font-semibold text-amber-700 dark:text-amber-200">{s.pct}%</span>{/if}
-            <span class="ml-1.5 font-semibold text-amber-700 dark:text-amber-200" aria-hidden="true">→</span>
-          </span>
-        </a>
-      {/each}
+  <!-- O QUE É -->
+  <section class="mt-14 sm:mt-20 max-w-3xl" aria-label={$locale === 'pt' ? 'O que é' : 'What it is'}>
+    <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'O projeto' : 'The project'}</p>
+    <h2 class="serif mt-1.5 text-2xl sm:text-3xl font-bold">{$locale === 'pt' ? 'Um atlas, não uma playlist.' : 'An atlas, not a playlist.'}</h2>
+    <div class="mt-3 space-y-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
+      <p>
+        {$locale === 'pt'
+          ? 'O Know Your CS é um curso de ciência da computação de baixo para cima: história, hardware, bits, matemática, código, sistemas, redes, teoria. A ordem não é decorativa — cada bloco conta com o que veio antes.'
+          : 'Know Your CS is a bottom-up computer science course: history, hardware, bits, math, code, systems, networks, theory. The order is not decorative — every block counts on what came before.'}
+      </p>
+      <p>
+        {$locale === 'pt'
+          ? 'São 32 campos e 380 blocos. Você vê o mapa inteiro, mas estuda um passo por vez: o próximo bloco é o único aberto, e ele só passa a vez quando você conclui o atual. É assim que o atlas deixa de ser um índice bonito e vira um caminho.'
+          : 'There are 32 fields and 380 blocks. You see the whole map, but you study one step at a time: the next block is the only one open, and it only gives way when you complete the current one. That is how the atlas stops being a pretty index and becomes a path.'}
+      </p>
     </div>
   </section>
 
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona" class="mt-14 sm:mt-20 scroll-mt-24" aria-label={$locale === 'pt' ? 'Como funciona' : 'How it works'}>
+    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <div>
+        <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'O método' : 'The method'}</p>
+        <h2 class="serif mt-1.5 text-2xl sm:text-3xl font-bold">{$locale === 'pt' ? 'Como um bloco funciona' : 'How a block works'}</h2>
+      </div>
+      <p class="mono text-[11px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'um passo por vez' : 'one step at a time'}</p>
+    </div>
+    <ol class="mt-4 border-t border-stone-200 dark:border-stone-800">
+      {#each steps as step (step.n)}
+        <li class="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-3 sm:gap-x-6 items-baseline border-b border-stone-200 dark:border-stone-800 py-4 sm:py-5">
+          <span class="serif text-2xl sm:text-[2rem] font-bold leading-none tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{step.n}</span>
+          <span class="min-w-0">
+            <span class="block text-[15px] sm:text-base font-semibold">{step[$locale][0]}</span>
+            <span class="mt-1 block text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{step[$locale][1]}</span>
+          </span>
+        </li>
+      {/each}
+    </ol>
+    <p class="mt-4 max-w-2xl text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+      {$locale === 'pt'
+        ? 'Conclusão é domínio: 100% no quiz e todos os materiais vistos. Três tentativas com 80% avançam em modo parcial (◐), sem o carimbo de dominado.'
+        : 'Completion means mastery: 100% on the quiz and every resource seen. Three tries at 80% advance in partial mode (◐), without the mastered stamp.'}
+    </p>
+  </section>
+
+  <!-- POR QUE ASSIM -->
+  <section class="mt-14 sm:mt-20 mb-16 sm:mb-24 max-w-3xl" aria-label={$locale === 'pt' ? 'Por que assim' : 'Why this way'}>
+    <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'A promessa' : 'The promise'}</p>
+    <h2 class="serif mt-1.5 text-2xl sm:text-3xl font-bold">{$locale === 'pt' ? 'Nada de atalho, nada de porta fechada sem motivo.' : 'No shortcuts, no locked door without a reason.'}</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
+      {$locale === 'pt'
+        ? 'O bloqueio não é castigo: é foco. Em vez de escolher entre 380 blocos, você tem uma decisão por vez — continuar. O mapa continua visível para você saber onde está; o que muda é que só o próximo passo se abre.'
+        : 'The lock is not punishment: it is focus. Instead of choosing among 380 blocks, you make one decision at a time — continue. The map stays visible so you know where you are; what changes is that only the next step opens.'}
+    </p>
+    <div class="mt-6">
+      {#if nextId && nextBlock}
+        <a
+          href={startHref}
+          class="inline-block rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
+        >
+          {doneCount > 0 ? `${$t('continue_cta')} · ${nextBlock.title} →` : $t('start_circuit')}
+        </a>
+      {/if}
+    </div>
+  </section>
 </div>
