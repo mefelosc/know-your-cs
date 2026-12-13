@@ -371,11 +371,12 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   **1 intro por Parte (7)** e **1 "antes de ler" por bloco**, curtos (20–40s),
   sempre com transcrição e créditos; decidir voz (TTS local vs. HeyGen) e
   hospedagem (YouTube não listado) antes de escalar.
-- **Contexto, teste de vozes, opções de placement e próximos passos**:
-  `docs/video-aulas.md` (rodada 3: Zonos3-Mini · Thiago × VoxCPM2 × Chatterbox
-  pt-BR; Qwen3 descartado por sotaque pt-PT; pesquisa de footage e licenças;
-  1 trailer por campo no topo de `/campo/[id]`, link no primeiro bloco;
-  explicadores só em blocos flagship).
+- **Handoff para o desktop:** `docs/handoff-video-aulas.md` (objetivo, estado,
+  comandos do Zonos3/Vulkan, contrato de áudio, footage e falso positivo do
+  GitGuardian). Contexto completo em `docs/video-aulas.md` (rodada 3:
+  Zonos3-Mini · Thiago × VoxCPM2 × Chatterbox pt-BR; Qwen3 descartado por
+  sotaque pt-PT; pesquisa de footage e licenças; 1 trailer por campo no topo de
+  `/campo/[id]`, link no primeiro bloco; explicadores só em blocos flagship).
 
 ## Gamificação, revisão e playgrounds (spec §1–4)
 

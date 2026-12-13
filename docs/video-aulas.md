@@ -4,6 +4,10 @@
 > `AGENTS.md` antes de produzir. O objetivo é uma **série documental sobre
 > ciência da computação**, com episódios curtos que dão overview e desejo antes
 > da leitura — não screencasts do site.
+>
+> **Handoff rápido para o agente do desktop:** `docs/handoff-video-aulas.md`
+> (objetivo, estado, comandos do Zonos3/Vulkan, contrato de áudio, footage e
+> falso positivo do GitGuardian).
 
 ## 1. O que já foi validado
 

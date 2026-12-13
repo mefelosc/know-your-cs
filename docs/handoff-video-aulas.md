@@ -1,0 +1,219 @@
+# Handoff — vídeos de aula (para o agente do desktop)
+
+> Leia junto com `docs/video-aulas.md` e `AGENTS.md`.
+> Última atualização: 2026-12-13, commit `925381d` (master sincronizado com
+> `origin/master`).
+>
+> **Escopo deste handoff:** a série de vídeos documentais do Know Your CS.
+> O site/currículo não muda nesta tarefa; não regenerate `data/curriculum.*.json`
+> nem mexa em `bot/kyc-editor/` sem pedido explícito do dono.
+
+## 1. Objetivo
+
+Produzir uma **série documental curta sobre ciência da computação** para o
+Know Your CS: episódios que dão overview e desejo antes da leitura, no espírito
+“Netflix sobre computação” — motion graphics + narração + footage de arquivo +
+overlays. **Não** são screencasts do site nem aulas expositivas longas.
+
+O primeiro piloto é o **trailer do Campo 1 — Contar e calcular** (60–90s):
+o censo de 1890, Hollerith, a passagem da conta manual para a máquina. O
+formato já foi validado com a demo “Por que computar?” (1min55).
+
+## 2. Decisões já tomadas
+
+- **Formato:** documental, 16:9 1080p30; narração conduz; sem talking head;
+  texto mínimo; identidade visual do site (papel quente, ink, âmbar; Fraunces +
+  Inter + IBM Plex Mono). Legenda/transcrição obrigatórias.
+- **Voz recomendada:** **Zonos3-Mini com a voz Thiago** (masculina, code
+  `pt_br` no runtime, Apache 2.0, ~3,3 GB, runtime C++/ggml com Vulkan/CPU).
+  Foi a que melhor combinou naturalidade, licença e facilidade no 6800 XT.
+- **Alternativas:** **VoxCPM2** (2B, Apache 2.0, 48 kHz, VoiceDesign/clonagem;
+  ~8 GB, exige PyTorch/ROCm 6.4 ou ZLUDA no Windows) e **Chatterbox pt-BR**
+  (MIT, 0,5B, ~3,2 GB; exige referência masculina limpa). **Qwen3-TTS está
+  descartado** para pt-BR: o português sai com sotaque de Portugal.
+- **Placement (proposta, validar com o dono antes de implementar UI):**
+  1 trailer por **campo** (32 vídeos, 60–90s) no topo de `/campo/[id]`, com
+  poster + play; link discreto no primeiro bloco. 7 intros de Parte só como
+  “temporada”. Explicadores de bloco apenas em ~20–30 blocos flagship.
+- **Vídeo não conta como “visto”** e **não trava o quiz**. O texto continua
+  canônico; o vídeo é orientação.
+- **Footage:** só PD/CC claro, com crédito e `creditUrl`; nada de cortes de
+  Netflix/BBC/WGBH. NASA é PD (creditar); Prelinger é por item; CHM e SRI
+  exigem permissão escrita; Internet Archive/Wikimedia são por item. Detalhes
+  em `docs/video-aulas.md` §5.
+- **Sem retratos de pessoas** em `figures`/imagens (regra do projeto); usar
+  objetos, diagramas e footage de época.
+
+## 3. O que já está pronto
+
+- Demo **“Por que computar?”** (1min55, 8 cenas, 1920×1080/30) renderizada:
+  `~/Videos/kyc-aula/kyc-aula-por-que-computar.mp4` + `.srt` +
+  `transcript.md`.
+- Fonte editável HyperFrames da demo: `~/Videos/kyc-aula/source` (HTML/SVG/GSAP,
+  `tts.py`, assets). A narração da demo é **Edge antiga**; ela serve de
+  referência de formato, não de voz final.
+- Página de teste de vozes: `http://127.0.0.1:8098/vozes-3/` (local) e
+  `~/Videos/kyc-aula/vozes-3/`. Amostras: Zonos3 Thiago, VoxCPM2 clone/design,
+  Chatterbox pt-BR.
+- Pesquisa de footage/licenças e ideias por Parte: `docs/video-aulas.md`.
+- Build/teste do Zonos3 nesta máquina (sem GPU) em
+  `/tmp/opencode/hf-lesson/ZONOS3-Mini`; no desktop, refaça o build com Vulkan.
+  No CPU desta máquina: 12,7s de áudio em ~5,4s.
+
+## 4. O que NÃO está no git
+
+Binários e mídia ficam fora do repo, por regra:
+
+- `~/Videos/kyc-aula/` — MP4, SRT, transcript, poster, amostras de voz.
+- `~/Videos/kyc-aula/source/` — projeto HyperFrames da demo.
+- `~/Videos/kyc-aula/vozes-3/` — WAVs/MP3s e página de vozes.
+- Build do Zonos3, GGUFs e modelos: fora do repo (cache/HF).
+- `bot/kyc-editor/.env`, `state.db`, chaves: **nunca** vão para o git.
+
+O que **está** no git: `docs/video-aulas.md`, `docs/handoff-video-aulas.md`
+(este arquivo), `AGENTS.md` e o código do site.
+
+## 5. O que fazer no desktop (6800 XT)
+
+### 5.1 Puxar o estado
+
+```bash
+cd <raiz-do-repo>
+git pull
+git log --oneline -3   # deve conter 925381d ou mais novo
+```
+
+O desktop pode usar Orca normalmente; o repo é o mesmo
+`github.com/mefelosc/know-your-cs` (privado).
+
+### 5.2 Construir o Zonos3 com Vulkan
+
+A 6800 XT é RDNA2 (`gfx1030`), 16 GB. O runtime C++/ggml com **Vulkan** evita
+o ROCm 7.x (que largou `gfx1030`). Instale Vulkan SDK/headers e Rust.
+
+```bash
+git clone --recurse-submodules https://github.com/Zyphra/ZONOS3-Mini.git
+cd ZONOS3-Mini/servers/ggml
+
+cmake -B build-vulkan -DGGML_VULKAN=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build-vulkan -j
+
+hf download Zyphra/ZONOS3-Mini \
+  gguf/backbone-ptq.gguf gguf/zac-keep2.gguf gguf/spk-encoder.gguf \
+  --local-dir .
+hf download Zyphra/ZONOS3-Mini --include 'gguf/voices/*' --local-dir .
+```
+
+No Windows, use `build-vulkan\zonos3-cli.exe` e o Vulkan SDK; no Linux, o
+binário é `build-vulkan/zonos3-cli`.
+
+### 5.3 Gerar a narração
+
+Uma cena = um WAV. Não gere um arquivo gigante; o HyperFrames mede cada
+segmento com `ffprobe`.
+
+```bash
+./build-vulkan/zonos3-cli gguf/backbone-ptq.gguf --gpu \
+  --tts "Em mil oitocentos e noventa, contar a população..." \
+  audio/01-gancho.wav \
+  --speaker-embedding gguf/voices/Portuguese/Thiago_pt_M_1.embedding.npy \
+  --seed 7
+```
+
+Regras de ouro:
+
+- **Escreva números por extenso** no roteiro (“mil oitocentos e noventa”).
+- WAV cru, 44,1 kHz mono; não normalize nem corte na origem.
+- `--seed 7` para reprodutibilidade; se uma cena sair estranha, tente outro
+  seed e guarde o escolhido no manifest.
+- Se o dono rejeitar o Thiago, não troque de voz por conta própria: teste
+  VoxCPM2 (clone/design) ou Chatterbox com referência limpa e mostre as
+  amostras antes de escalar.
+
+### 5.4 Estrutura do projeto do piloto
+
+```text
+~/Videos/kyc-aula/campo-01/
+  audio/
+    01-gancho.wav
+    02-censo.wav
+    03-hollerith.wav
+    ...
+  manifest.json
+  footage.json
+  source/            # projeto HyperFrames (HTML/SVG/GSAP)
+  out/               # MP4, SRT, transcript, poster
+```
+
+`manifest.json` mínimo:
+
+```json
+{
+  "project": "campo-01",
+  "voice": "zonos3-thiago",
+  "seed": 7,
+  "sampleRate": 44100,
+  "segments": [
+    { "id": "01-gancho", "text": "...", "file": "audio/01-gancho.wav", "duration": 8.4 }
+  ]
+}
+```
+
+Meça `duration` com `ffprobe`; o texto do manifest é a fonte do SRT/transcript.
+
+### 5.5 Montar e renderizar
+
+- Copie a estrutura da demo em `~/Videos/kyc-aula/source` como template.
+- 1 cena HyperFrames por segmento; o áudio entra com `data-start`/`duration`.
+- `npx hyperframes check` (0 erros) → `npx hyperframes render` →
+  `ffmpeg -crf 22` para entrega.
+- Gerar `.srt` + `transcript.md`; conferir créditos e licenças.
+- **Vídeo final não entra no git**; vai para `~/Videos/kyc-aula/campo-01/out/`.
+
+## 6. Conteúdo e footage
+
+- O verbete é a fonte de verdade; o vídeo pode enriquecer com fatos
+  verificáveis, mas **nunca inventar** URL, data, número, citação ou clipe.
+- Registrar cada clipe em `footage.json` com `id`, `src`, `license`, `credit`,
+  `creditUrl`, `start`, `end`, `aspect`, `status`, `note`.
+- Só usar `clear` (PD/CC0) ou `license` (CC BY/BY-SA); `permission` só depois
+  do ok escrito; `avoid` para documentário proprietário.
+- Credit roll no vídeo + descrição; guardar comprovante da licença.
+- Não usar footage de documentário protegido, mesmo “só um trechinho”.
+
+## 7. Segurança (GitGuardian)
+
+O GitGuardian acusou 3 tipos de “segredo” em commits antigos. **São falsos
+positivos didáticos**, não credenciais reais:
+
+- `POSTGRES_PASSWORD: app` e `postgresql://app:app@db:5432/app` no exemplo de
+  Docker Compose;
+- `{"usuario":"ana","senha":"segredo"}` no exemplo de `curl` de autenticação;
+- `senha123` no laboratório de hash;
+- `sk-live-9f2b41c7` / `sk-live-abc123456` no bloco de code review (token
+  propositalmente falso para ensinar `HARDCODED_SECRET`).
+
+**Não rotacione nada e não reescreva histórico por causa disso.** No
+GitGuardian, marcar como falso positivo/ignorado com a nota “exemplo didático;
+não é credencial real”. Se um dia limpar os exemplos, trocar por
+`${POSTGRES_PASSWORD}`, `<senha>` e `EXEMPLO_DE_TOKEN`, e adicionar
+`.gitleaks.toml`; isso é cosmético e deve ser um commit separado.
+
+## 8. Estado do repositório
+
+- `master` em `925381d`, sincronizado com `origin/master`.
+- `925381d` contém `AGENTS.md` e `docs/video-aulas.md` da rodada 3 de vozes.
+- Há mudanças **não commitadas** em `bot/kyc-editor/` e
+  `.opencode/opencode.json` nesta máquina. Elas não fazem parte deste handoff e
+  não devem ser commitadas às cegas; se o desktop precisar delas, o dono avisa.
+
+## 9. Próximo passo
+
+1. O dono ouve `~/Videos/kyc-aula/vozes-3/` e confirma o Thiago (ou escolhe
+   VoxCPM2/Chatterbox).
+2. Escrever o roteiro do **Campo 1** em 6–10 segmentos e mostrar ao dono antes
+   de renderizar.
+3. Gerar a narração no desktop, montar `footage.json` com 8–12 clipes
+   verificados, montar as cenas e renderizar o trailer.
+4. Commitar só o que for código/doc; subir o MP4/áudio fora do git; avisar o
+   agente de cá para puxar e integrar no site.
