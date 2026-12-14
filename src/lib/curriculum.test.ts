@@ -43,6 +43,26 @@ describe('curriculum integrity', () => {
     }
   });
 
+  it('aiEra, quando presente, é bilíngue e específico (piloto Campo 1 completo)', () => {
+    for (const [lang, areas] of Object.entries(langs)) {
+      for (const block of areas.flatMap((a) => a.blocks)) {
+        const era = block.aiEra;
+        if (!era) continue;
+        expect(era.pt.length, `${lang}/${block.id} pt`).toBeGreaterThan(160);
+        expect(era.en.length, `${lang}/${block.id} en`).toBeGreaterThan(160);
+        expect(era.pt.length, `${lang}/${block.id} pt`).toBeLessThan(900);
+        expect(era.en.length, `${lang}/${block.id} en`).toBeLessThan(1000);
+      }
+    }
+    for (const fieldId of ['contar-e-calcular', 'aprender-a-aprender']) {
+      const pilot = langs.pt.find((a) => a.id === fieldId)!;
+      for (const block of pilot.blocks) {
+        expect(block.aiEra?.pt, `piloto ${fieldId}/${block.id} pt`).toBeTruthy();
+        expect(block.aiEra?.en, `piloto ${fieldId}/${block.id} en`).toBeTruthy();
+      }
+    }
+  });
+
   it('contagem de recursos é simétrica pt/en em todo bloco (Fase E: 0/388)', () => {
     const byId = (areas: Area[]) => new Map(areas.flatMap((a) => a.blocks).map((b) => [b.id, b] as const));
     const ptById = byId(langs.pt);
@@ -1727,17 +1747,21 @@ describe('curriculum integrity', () => {
           expect(t.quiz.length).toBeGreaterThanOrEqual(3);
           for (const q of t.quiz) {
             const kind = q.kind ?? 'multiple';
-            expect(q.explanation.length).toBeGreaterThan(10);
+            expect((q.question ?? '').trim().length, `${t.id}/${q.id}: question`).toBeGreaterThan(5);
+            expect(q.explanation.length, `${t.id}/${q.id}: explanation`).toBeGreaterThan(10);
             if (kind === 'ordering') {
               expect(q.items?.length ?? 0).toBeGreaterThanOrEqual(2);
+              expect((q.items ?? []).every((item) => item.trim().length > 0), `${t.id}/${q.id}: items`).toBe(true);
             } else if (kind === 'match') {
               expect(q.pairs?.length ?? 0).toBeGreaterThanOrEqual(2);
               expect(new Set((q.pairs ?? []).map((p) => p.id)).size).toBe((q.pairs ?? []).length);
+              expect((q.pairs ?? []).every((p) => p.left.trim().length > 0 && p.right.trim().length > 0), `${t.id}/${q.id}: pairs`).toBe(true);
             } else {
               expect(q.options).toHaveLength(4);
               expect(q.correctIndex).toBeGreaterThanOrEqual(0);
               expect(q.correctIndex).toBeLessThanOrEqual(3);
               expect(new Set(q.options).size).toBe(4);
+              expect(q.options.every((option) => option.trim().length > 0), `${t.id}/${q.id}: options`).toBe(true);
             }
             if (kind === 'visual') {
               expect(q.image?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);

@@ -110,8 +110,9 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   `data/articles.*.json` (verbete), `data/quiz-v2.*.json` (quiz),
   `data/videos.*.json` (aprofundar), `data/covers.json` (capas 16:9, mesmos
   `src` pt/en, `alt/caption` por idioma), `data/v3-meta.json` (metadados v3:
-  `layer`/`part`/`kind`/`rebuild`/`aiLab`/livro-razão), `data/caixas-pretas.json`
-  (36 promissórias quitadas) e `data/requires.json` (pré-requisitos).
+  `layer`/`part`/`kind`/`rebuild`/`aiLab`/`aiEra`/livro-razão),
+  `data/caixas-pretas.json` (36 promissórias quitadas) e
+  `data/requires.json` (pré-requisitos).
   `tools/apply_fields_order.py` é o orquestrador (ordem de `FIELDS` +
   `tools/apply_curriculum.py` + `split_curriculum.py`; idempotente — rodar 2×
   dá `md5sum` igual). `readings`/`books` moram no esqueleto do currículo e são
@@ -126,6 +127,10 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   `qid` é único no currículo inteiro (3.800/3.800 pt e en) e
   `(videos.length, readings.length, books.length)` é idêntico entre idiomas em
   todo bloco — quebrar qualquer um dos dois quebra o índice de vistos.
+- **Camada “IA hoje”**: `aiEra` em `data/v3-meta.json` (PT/EN, 2–4 frases
+  específicas do bloco) vira painel no fim do verbete (`AiEraPanel`), datado por
+  `asOf`; é leitura de 2026, **não** uma sétima etapa da escada. Cobertura,
+  auditoria e ondas em `docs/revisao-conteudo-2026-12.md`.
 - **Vídeos DIFEREM por idioma**: PT = conteúdo brasileiro bem produzido (Manual do Mundo,
   Ciência Todo Dia, UNIVESP/USP, Curso em Vídeo, Bóson, Matemática Rio, Código Fonte TV,
   Live de Python, Otávio Miranda, Gabriel Pato, IA Expert, TecMundo); EN = inglês (CS50,

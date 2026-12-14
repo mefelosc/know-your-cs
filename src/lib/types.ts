@@ -134,6 +134,12 @@ export interface BlockV3Meta {
   predecessor?: BlockPredecessor;
   rebuild?: BlockRebuild;
   aiLab?: BlockAiLab;
+  /**
+   * Conexão com a era da IA (2026): 2–4 frases específicas do bloco, exibidas
+   * como painel "IA hoje" no fim do verbete. Não é uma etapa da escada; é a
+   * leitura contemporânea do conceito, com oportunidade, limite e risco.
+   */
+  aiEra?: L10nText;
   /** Carimbo do conteúdo perecível, `YYYY-MM`; o lint alerta acima de 12 meses. */
   asOf?: string;
   /** Chave do conceito matemático que o bloco cobra do trilho just-in-time. */

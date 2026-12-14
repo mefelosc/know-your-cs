@@ -47,6 +47,7 @@
   }
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
+  import AiEraPanel from '$lib/components/AiEraPanel.svelte';
   import FundamentalsMap from '$lib/components/FundamentalsMap.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
   import { openLightbox } from '$lib/lightbox';
@@ -665,6 +666,9 @@
         {#if topic?.content?.length}
           {#key bodyKey}
             <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede skipOverview blockId={block.id} focusStep={focusActive ? focusStep : null} />
+            {#if v3Full?.aiEra && (!focusActive || currentStepIdx === steps.length - 1)}
+              <AiEraPanel text={v3Full.aiEra[$locale] ?? ''} asOf={v3Full.asOf} locale={$locale} />
+            {/if}
           {/key}
         {:else if topicErr || !bundle}
           <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-600 dark:text-stone-400">

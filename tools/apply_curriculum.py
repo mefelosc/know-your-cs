@@ -96,7 +96,7 @@ def apply_v3_meta(curriculum: list) -> int:
     V3_KEYS = (
         "layer", "part", "kind", "era", "asOf", "mathRole", "mathJustInTime",
         "blackBoxesOpened", "blackBoxesPaid",
-        "predecessor", "rebuild", "aiLab",
+        "predecessor", "rebuild", "aiLab", "aiEra",
     )
     path = ROOT / "data" / "v3-meta.json"
     meta = json.loads(path.read_text()) if path.exists() else {}
