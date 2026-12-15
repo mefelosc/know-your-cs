@@ -1,8 +1,13 @@
 # Handoff — vídeos de aula (para o agente do desktop)
 
 > Leia junto com `docs/video-aulas.md` e `AGENTS.md`.
-> Última atualização: 2026-12-13, commit `925381d` (master sincronizado com
-> `origin/master`).
+> Atualização 2026-12-15: os **32 trailers de campo** (~45s cada, 5 cenas,
+> narração Zonos3 Thiago) estão prontos e integrados no topo de `/campo/[id]`
+> via `FieldTrailer.svelte` + `src/lib/fieldVideos.ts`; fonte em
+> `~/Videos/kyc-aula/campos/source/`, MP4/SRT/VTT em
+> `~/Videos/kyc-aula/campos/out/` e cópia local em `static/videos/campos/`
+> (fora do git). O próximo lote é: 7 intros de Parte, 20–30 explicadores de
+> bloco e narração EN.
 >
 > **Escopo deste handoff:** a série de vídeos documentais do Know Your CS.
 > O site/currículo não muda nesta tarefa; não regenerate `data/curriculum.*.json`

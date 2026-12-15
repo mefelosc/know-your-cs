@@ -372,10 +372,17 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 - Fonte fora do git em `~/Videos/kyc-aula/source` (HTML + assets + `tts.py`);
   vídeo final em `~/Videos/kyc-aula/`. Binário de vídeo continua fora do repo.
 - HyperFrames também aceita `<video>`/`<audio>` com overlays e trilhas — o mesmo
-  contrato serve para misturar footage real com texto animado. Próximo lote:
-  **1 intro por Parte (7)** e **1 "antes de ler" por bloco**, curtos (20–40s),
-  sempre com transcrição e créditos; decidir voz (TTS local vs. HeyGen) e
-  hospedagem (YouTube não listado) antes de escalar.
+  contrato serve para misturar footage real com texto animado.
+- **Trailers de campo (2026-12-15):** os 32 campos têm trailer próprio (~45s,
+  5 cenas) no topo de `/campo/[id]` via `FieldTrailer.svelte` + catálogo gerado
+  `src/lib/fieldVideos.ts` (src `/videos/campos/<id>.mp4`, legenda `.vtt`,
+  duração, transcrição). Fonte HyperFrames por campo em
+  `~/Videos/kyc-aula/campos/source/<id>/`; MP4/SRT/VTT em
+  `~/Videos/kyc-aula/campos/out/` e cópia local em `static/videos/campos/`
+  (gitignored — binário não entra no git). Voz Zonos3-Mini Thiago; narração e
+  legendas em pt-BR; imagem é a capa do campo, creditada.
+- Próximo lote: **1 intro por Parte (7)**, **20–30 explicadores de bloco**
+  (30–60s) e narração EN; footage PD/CC verificado + `footage.json`.
 - **Handoff para o desktop:** `docs/handoff-video-aulas.md` (objetivo, estado,
   comandos do Zonos3/Vulkan, contrato de áudio, footage e falso positivo do
   GitGuardian). Contexto completo em `docs/video-aulas.md` (rodada 3:

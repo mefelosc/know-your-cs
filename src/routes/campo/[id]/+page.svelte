@@ -6,6 +6,7 @@
   import { getBlock, resourceCounts, loadFieldBooks, type FieldBooksFile } from '$lib/curriculum';
   import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldLabel } from '$lib/fields';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
+  import FieldTrailer from '$lib/components/FieldTrailer.svelte';
   import { coverFit } from '$lib/media';
   import { openLightbox } from '$lib/lightbox';
   import { blockLock, fieldLock, nextOpenBlock } from '$lib/unlock';
@@ -125,6 +126,8 @@
         </div>
       {/if}
     </header>
+
+    <FieldTrailer {field} locale={$locale} />
 
     {#if blocked}
       <!-- CAMPO FECHADO: a razão e o caminho de volta ao passo atual. -->

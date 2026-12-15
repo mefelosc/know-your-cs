@@ -97,22 +97,28 @@ clonar uma voz específica, **Chatterbox pt-BR** com referência limpa.
 - Saída do Chatterbox leva marca-d’água **PerTh**; o Zonos3 não. Se o vídeo for
   publicado, a marca é inaudível, mas existe.
 
-## 3. Onde os vídeos entram (proposta a discutir)
+## 3. Onde os vídeos entram (trailers de campo implementados em 2026-12-15)
 
-A unidade natural é o **campo**, não o bloco:
+A unidade natural é o **campo**, não o bloco. A primeira série está **pronta**:
 
-- **1 trailer por campo (32 vídeos, 60–90s)** no topo da página do campo
-  (`/campo/[id]`), com poster + play (nunca autoplay): “o que este campo é, por
-  que importa, o que você vai saber e 3–4 blocos que ele conecta”.
-- **No primeiro bloco do campo**, um link curto “Ver o trailer do campo” — não
-  duplicar o player.
-- **7 intros de Parte** só como abertura de “temporada”/playlist (landing), não
-  como 7 vídeos adicionais redundantes; o trailer de campo já cobre o assunto.
-- **Bloco:** não fazer 388 vídeos. Só **20–30 explicadores de 30–60s** para
-  conceitos difíceis/emblemáticos (ex.: pipeline, cache, consenso, transformer),
-  embutidos no bloco como “Assista antes de ler”.
-- O vídeo **não conta como recurso visto** e **não trava o quiz**; é orientação,
-  com transcrição e créditos. O texto continua canônico.
+- **1 trailer por campo (32 vídeos, ~44–52s)** no topo da página do campo
+  (`/campo/[id]`), com poster + play (nunca autoplay), legenda `.vtt` e
+  transcrição recolhida. Cada trailer tem 5 cenas: gancho, a frase do campo,
+  três paradas, “2026 · IA hoje” e o fecho com o primeiro bloco.
+- **Voz:** Zonos3-Mini, voz Thiago (pt-BR). **Imagem:** capa do campo,
+  creditada na tela e na transcrição.
+- **Dados:** `src/lib/fieldVideos.ts` (gerado com `src`, `captions`, `duration`,
+  `transcript`). **Componente:** `FieldTrailer.svelte`, renderizado logo depois
+  do cabeçalho do campo, inclusive em campo travado (é prévia).
+- **Arquivos:** MP4/VTT/SRT em `~/Videos/kyc-aula/campos/out/`; fonte
+  HyperFrames por campo em `~/Videos/kyc-aula/campos/source/<id>/`; cópia local
+  servida em `static/videos/campos/` (**fora do git**). Para publicar, trocar a
+  base `/videos/campos/` em `fieldVideos.ts` por CDN/YouTube ou subir os MP4s.
+- **Ainda proposto:** link curto no primeiro bloco (“Ver o trailer do campo”),
+  **7 intros de Parte** como abertura de temporada, **20–30 explicadores de
+  bloco** (30–60s) em conceitos emblemáticos e narração em inglês. O vídeo
+  **não conta como recurso visto** e **não trava o quiz**; o texto continua
+  canônico.
 
 Se o dono preferir “um por Parte”, a série fica em 7 episódios mais longos
 (2–4 min) e os campos usam um cartão “Saiba mais neste episódio”. A decisão
@@ -221,39 +227,47 @@ verificáveis, mas nunca inventar URL, data, número, citação ou clipe.
 6. Publicar: YouTube não listado (ou CDN) — **MP4 não entra no git**.
 7. Embutir com poster, play, transcrição e créditos; fora da contagem de vistos.
 
-## 7. Dados/UI (quando aprovar)
+## 7. Dados/UI (implementado em 2026-12-15)
 
-- `data/video-series.json` (ou similar) com `fieldId`, `title`, `src`, `poster`,
-  `duration`, `transcript`, `credits`, `locale`.
-- Componente `FieldTrailer` na página do campo (poster + play + transcrição).
-- Link discreto no primeiro bloco; card “Assista” nos blocos flagship.
-- i18n: pt/en; decidir se a série terá duas narrações ou uma + legendas.
+- `src/lib/fieldVideos.ts` — 32 entradas com `src` (`/videos/campos/<id>.mp4`),
+  `captions` (`/videos/campos/<id>.vtt`), `duration` e `transcript`; gerado a
+  partir de `~/Videos/kyc-aula/campos/source/{scripts.json,projects_timings.json}`.
+- `FieldTrailer.svelte` — player nativo com poster da capa do campo, faixa de
+  legenda `.vtt`, transcrição recolhida e crédito; no topo de `/campo/[id]`,
+  depois do cabeçalho e antes do próximo passo (aparece também em campo travado).
+- **Vídeos fora do git:** `static/videos/` entrou no `.gitignore`; os MP4s
+  finais ficam em `~/Videos/kyc-aula/campos/out/` e a cópia local em
+  `static/videos/campos/`. O build estático copia a cópia local.
+- **i18n:** narração e legendas em pt-BR; na página em inglês o player aparece
+  com o aviso “This trailer is narrated in Portuguese” e a transcrição é
+  identificada como portuguesa. Narração EN fica para a próxima rodada.
+- **Pendente:** link curto no primeiro bloco, card “Assista” nos blocos
+  flagship, intros de Parte e explicadores de bloco.
 
 ## 8. Próximos passos (ordem)
 
-1. Ouvir `/vozes-3/` (Zonos3 Thiago + VoxCPM2 + Chatterbox) e confirmar o
-   timbre; a recomendação é **Zonos3-Mini + Thiago**. Se o dono quiser voz
-   exclusiva, gravar a própria voz (com consentimento) e clonar no VoxCPM2 ou
-   Chatterbox.
-2. Validar a granularidade: **1 por campo** (recomendado) vs. 1 por Parte.
-3. Escolher o piloto: Campo 1 “Contar e calcular” (ábaco/censo/Babbage) ou
-   Campo 5 “Da eletricidade ao chip” (transistor/Bell Labs).
-4. Montar `data/footage.json` com 8–12 clipes verificados do piloto.
-5. Produzir o trailer do campo (60–90s) no formato documental; comparar com a
-   demo de bloco. Escrever números por extenso no roteiro.
-6. Implementar o player e o link no primeiro bloco; medir.
+1. Assistir aos 32 trailers em `/campo/[id]` e ajustar tom/duração se preciso
+   (roteiros em `~/Videos/kyc-aula/campos/source/scripts.json`; render em
+   `npx hyperframes render --quality looks`).
+2. Adicionar o link curto “Ver o trailer do campo” no primeiro bloco.
+3. Decidir e produzir as 7 intros de Parte (2–4 min) e os 20–30 explicadores
+   de bloco (30–60s), agora com footage PD/CC verificado e `footage.json`.
+4. Avaliar narração em inglês (mesmo roteiro, voz EN do Zonos3) e publicação
+   dos MP4s em CDN/YouTube não listado.
 
 ## 9. Prompt para a próxima conversa
 
-> Leia `docs/video-aulas.md` e o `AGENTS.md`. Ouvi `/vozes-3/` e escolhi
-> **[Zonos3-Mini · Thiago — ou VoxCPM2 com referência X / Chatterbox com
-> referência Y]**. Quero o piloto do **Campo [N]**: trailer de 60–90s, formato
-> documental, com footage PD/CC verificado, `data/footage.json` e transcrição.
-> Mostre o roteiro antes de renderizar.
+> Leia `docs/video-aulas.md` e o `AGENTS.md`. Os 32 trailers de campo já estão
+> no topo de `/campo/[id]` (voz Zonos3 Thiago). Quero o próximo lote:
+> **[1 intro de Parte / explicador de bloco]** em formato documental, com
+> footage PD/CC verificado, `footage.json`, legenda e transcrição. Mostre o
+> roteiro antes de renderizar.
 
 ## 10. Referências no repo
 
 - Pipeline resumido: `AGENTS.md` § “Vídeos de aula”.
 - Demo: `~/Videos/kyc-aula/` (MP4, SRT, transcript, source, vozes).
+- Trailers de campo: `~/Videos/kyc-aula/campos/out/`,
+  `~/Videos/kyc-aula/campos/source/` e cópia local em `static/videos/campos/`.
 - Site: `npm run dev` em `http://127.0.0.1:5173`; vídeos servidos em
-  `http://127.0.0.1:8098`.
+  `/videos/campos/` (ou `http://127.0.0.1:8098/` para as amostras de voz).
