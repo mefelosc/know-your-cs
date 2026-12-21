@@ -131,6 +131,9 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   específicas do bloco) vira painel no fim do verbete (`AiEraPanel`), datado por
   `asOf`; é leitura de 2026, **não** uma sétima etapa da escada. Cobertura,
   auditoria e ondas em `docs/revisao-conteudo-2026-12.md`.
+- **Auditoria de cobertura (2026-12):** `docs/auditoria-cobertura-2026-12.md`
+  (matriz OSSU/roadmap.sh/CS2023; lacunas candidatas HCI, RL, paralelismo CPU
+  e requisitos; amostragem de profundidade; decisões antes da v1.0).
 - **Vídeos DIFEREM por idioma**: PT = conteúdo brasileiro bem produzido (Manual do Mundo,
   Ciência Todo Dia, UNIVESP/USP, Curso em Vídeo, Bóson, Matemática Rio, Código Fonte TV,
   Live de Python, Otávio Miranda, Gabriel Pato, IA Expert, TecMundo); EN = inglês (CS50,
