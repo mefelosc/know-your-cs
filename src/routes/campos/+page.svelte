@@ -10,6 +10,7 @@
     fieldLabel
   } from '$lib/fields';
   import { fieldLock, nextOpenBlock } from '$lib/unlock';
+  import { TRACKS, trackEntryField } from '$lib/tracks';
   import { onDestroy, onMount } from 'svelte';
 
   $: counts = resourceCounts($locale);
@@ -112,6 +113,31 @@
       </div>
     {/if}
   </header>
+
+  <section class="mt-8" aria-label={$locale === 'pt' ? 'Portas de entrada' : 'Ways in'}>
+    <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">
+      {$locale === 'pt' ? 'Portas de entrada' : 'Ways in'}
+    </p>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+      {#each TRACKS as track (track.id)}
+        <a
+          href={`/campo/${trackEntryField(track)}`}
+          class="rounded-2xl border border-stone-200 bg-white/60 px-5 py-4 transition-colors hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-500"
+        >
+          <span class="block text-[15px] font-bold leading-snug">{track[$locale].title}</span>
+          <span class="mt-1 block text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{track[$locale].desc}</span>
+          <span class="mono mt-2 block text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+            {track.fieldIds.length} {$locale === 'pt' ? 'campos' : 'fields'} · {$locale === 'pt' ? 'começa em' : 'starts at'} {FIELDS.find((f) => f.id === track.fieldIds[0])?.[$locale].name ?? track.fieldIds[0]} →
+          </span>
+        </a>
+      {/each}
+    </div>
+    <p class="mt-2.5 text-[12px] text-stone-500 dark:text-stone-400">
+      {$locale === 'pt'
+        ? 'Portas orientam; o cadeado continua campo a campo — campo travado abre a tela de cadeado, não o bloco.'
+        : 'Doors orient; the lock stays field by field — a locked field opens the lock screen, not the block.'}
+    </p>
+  </section>
 
   <div class="mt-8 border-t border-stone-200 dark:border-stone-800">
     {#each parts as part (part.p)}
