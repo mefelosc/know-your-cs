@@ -37,7 +37,7 @@ KINDS = ("ideia", "mecanismo", "ferramenta", "teoria", "projeto")
 RUNTIMES = ("js", "cpu-sim", "c-wasm", "pyodide", "sql", "regex", "none")
 META_KEYS = (
     "layer", "kind", "part", "era", "asOf", "mathRole", "mathJustInTime",
-    "blackBoxesOpened", "blackBoxesPaid", "predecessor", "rebuild", "aiLab",
+    "blackBoxesOpened", "blackBoxesPaid", "predecessor", "rebuild", "aiLab", "aiEra",
 )
 # Trilho paralelo de matemática: só c1 pode ser chamado, nunca o próprio bloco.
 MATH_FIELD = "c1"
@@ -376,6 +376,9 @@ def check_meta(
                     )
                 if "verifyCommand" in lab and not isinstance(lab["verifyCommand"], str):
                     erros.append(f"v3-meta[{bid}].aiLab.verifyCommand deve ser texto")
+
+        if "aiEra" in entry:
+            check_l10n(entry["aiEra"], f"v3-meta[{bid}].aiEra", erros)
 
     # lei do degrau nas arestas já migradas
     quedas = 0
