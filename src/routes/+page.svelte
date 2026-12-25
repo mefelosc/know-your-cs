@@ -116,13 +116,13 @@
     <div class="mt-3 space-y-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
       <p>
         {$locale === 'pt'
-          ? 'O Know Your CS é um curso de ciência da computação de baixo para cima: história, hardware, bits, matemática, código, sistemas, redes, teoria. A ordem não é decorativa — cada bloco conta com o que veio antes.'
-          : 'Know Your CS is a bottom-up computer science course: history, hardware, bits, math, code, systems, networks, theory. The order is not decorative — every block counts on what came before.'}
+          ? 'O Know Your CS é um atlas de ciência da computação: reúne os melhores conteúdos da internet e os compila numa trilha própria, de baixo para cima, para você ingerir cada camada no ritmo certo. História, hardware, bits, matemática, código, sistemas, redes e teoria entram na ordem em que cada peça sustenta a seguinte.'
+          : 'Know Your CS is an atlas of computer science: it gathers the best content on the internet and compiles it into its own bottom-up path, so you can take in each layer at the right pace. History, hardware, bits, math, code, systems, networks and theory come in the order where each piece supports the next.'}
       </p>
       <p>
         {$locale === 'pt'
-          ? `São ${FIELDS.length} campos e ${allIds.length} blocos. Você vê o mapa inteiro, mas estuda um passo por vez: o próximo bloco é o único aberto, e ele só passa a vez quando você conclui o atual. É assim que o atlas deixa de ser um índice bonito e vira um caminho.`
-          : `There are ${FIELDS.length} fields and ${allIds.length} blocks. You see the whole map, but you study one step at a time: the next block is the only one open, and it only gives way when you complete the current one. That is how the atlas stops being a pretty index and becomes a path.`}
+          ? `A proposta é aprender de forma gradual e não se perder na era da IA. Aqui a IA não pensa por você: ela potencializa o estudo — explica, gera perguntas, revisa projetos e aponta lacunas — enquanto a compreensão continua sendo sua. São ${FIELDS.length} campos e ${allIds.length} blocos: você enxerga o mapa inteiro, mas estuda um passo por vez.`
+          : `The point is to learn gradually and not get lost in the age of AI. Here AI does not do the thinking for you: it amplifies your study — explaining, asking questions, reviewing projects and pointing out gaps — while understanding stays yours. There are ${FIELDS.length} fields and ${allIds.length} blocks: you see the whole map, but you study one step at a time.`}
       </p>
     </div>
   </section>
