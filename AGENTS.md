@@ -357,7 +357,14 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   com justificativa ou não entra. **Projetos de campo** (`src/lib/projetos.ts`):
   3 sugestões no último bloco do campo, marcáveis como concluídos em
   `kyc-projects-v1` (entra no backup; não mexe em porta/XP).
-  Plano de lançamento v1.0 (31/12/2026): `docs/plano-v1-2026-12-31.md`.
+  **Navegação** em Ajustes ⚙ (`kyc-nav-mode`, `src/lib/navigationMode.ts`):
+  `sequential` (padrão, cadeado manda) ou `free` (tudo aberto; próximo passo
+  segue indicado); vai para o backup. **Revisão espaçada** é funcional em
+  `/revisao` (até 3 questões vencidas, intervalo dobra/volta a 3, +2 XP por
+  acerto). **Certificados**: `/certificado/[campoId]` e `/certificado` (Jornada
+  completa, print/save PDF). **Mídia**: `tools/audit_media.py` (oEmbed +
+  HEAD/GET + capas locais; `--report` JSON). Plano de lançamento v1.0
+  (31/12/2026): `docs/plano-v1-2026-12-31.md`.
 - Pendências pós-handoff (concluídas na v3): `/topic/:id` virou redirect para
   `/bloco/:id`; schema pleno
   problem/answer/concept/terms/practice/resources realizado via `v3-meta.json`

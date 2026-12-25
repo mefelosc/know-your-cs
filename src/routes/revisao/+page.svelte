@@ -131,6 +131,7 @@
         <QuizPlayer
           questions={picks.map((p) => p.question)}
           kicker={$locale === 'pt' ? 'Revisão de hoje' : 'Today’s review'}
+          resultBackLabel={$locale === 'pt' ? 'Voltar ao início' : 'Back home'}
           reviewMode={true}
           reviewLabel={$locale === 'pt' ? 'Voltar ao início' : 'Back home'}
           on:finish={onFinish}

@@ -17,6 +17,8 @@
   export let reviewLabel = 'Revisar o conteúdo';
   /** Texto do topo do resultado; vazio usa "Quiz do bloco". */
   export let kicker = '';
+  /** Rótulo do botão de saída do resultado; vazio usa "Voltar ao conteúdo". */
+  export let resultBackLabel = '';
   /** Revisão espaçada: troca as mensagens de aprovação/erro para o contexto certo. */
   export let reviewMode = false;
   /** O bloco já estava dominado (100%) antes desta rodada. */
@@ -416,7 +418,7 @@
         on:click={() => dispatch('review')}
         class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-4 py-2.5 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
       >
-        {tt($locale, 'back_to_content')}
+        {resultBackLabel || tt($locale, 'back_to_content')}
       </button>
     </div>
     <slot name="actions" />
