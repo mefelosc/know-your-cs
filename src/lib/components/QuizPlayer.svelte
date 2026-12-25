@@ -47,6 +47,16 @@
   let now = Date.now();
   let ticker: ReturnType<typeof setInterval> | null = null;
 
+  // Feedback + avanço automático (2026-12-25): ao responder, abre o texto
+  // "acertou/errou + porquê" e um anel de 3 s ao lado; ao zerar, vai para a
+  // próxima questão. O botão Próxima (ou Enter) pula a espera; no último,
+  // o próximo passo é o resultado da prova.
+  const REVEAL_MS = 3000;
+  const RING_RADIUS = 18;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+  let revealRemaining = 0;
+  let revealTimer: ReturnType<typeof setInterval> | null = null;
+
   function startTicker() {
     if (ticker) return;
     ticker = setInterval(() => {
@@ -54,10 +64,30 @@
     }, 1000);
   }
 
+  function stopReveal() {
+    if (revealTimer) clearInterval(revealTimer);
+    revealTimer = null;
+    revealRemaining = 0;
+  }
+
+  function startRevealCountdown() {
+    stopReveal();
+    const startedAt = Date.now();
+    revealRemaining = REVEAL_MS;
+    revealTimer = setInterval(() => {
+      revealRemaining = Math.max(0, REVEAL_MS - (Date.now() - startedAt));
+      if (revealRemaining <= 0) {
+        stopReveal();
+        next();
+      }
+    }, 40);
+  }
+
   onMount(startTicker);
   onDestroy(() => {
     if (ticker) clearInterval(ticker);
     ticker = null;
+    stopReveal();
   });
 
   // reinicia se o tópico trocar (key muda fora, mas garante estado limpo)
@@ -76,6 +106,9 @@
   $: rights = q && kind === 'match' ? shuffledRights(q) : [];
   $: elapsedSec = Math.max(0, Math.round(((finishedAt ?? now) - startedAt) / 1000));
   $: elapsedLabel = `${String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:${String(elapsedSec % 60).padStart(2, '0')}`;
+  $: countdownRatio = checked ? Math.max(0, Math.min(1, revealRemaining / REVEAL_MS)) : 0;
+  $: ringOffset = RING_CIRCUMFERENCE * (1 - countdownRatio);
+  $: countdownSecs = Math.max(0, Math.ceil(revealRemaining / 1000));
 
   function resetQuestion(nq: QuizQuestion | undefined) {
     selected = null;
@@ -88,6 +121,9 @@
   function choose(i: number) {
     if (checked || finished) return;
     selected = i;
+    // Múltipla escolha, visual e editing respondem ao clicar na opção: o
+    // feedback e o anel de 3 s abrem na hora (ordering/match usam Verificar).
+    if (kind !== 'ordering' && kind !== 'match') check(i);
   }
 
   function moveItem(i: number, dir: -1 | 1) {
@@ -97,23 +133,25 @@
     order = order.map((s, k) => (k === i ? order[j] : k === j ? order[i] : s));
   }
 
-  function currentResponse(): number | string[] | Record<string, string> | null {
-    if (kind === 'ordering') return [...order];
-    if (kind === 'match') return { ...matchSel };
-    return selected;
-  }
-
   $: record = checked
     ? gradeAnswer(q, kind === 'ordering' ? [...order] : kind === 'match' ? { ...matchSel } : selected)
     : null;
   $: isCorrect = record?.ok ?? false;
 
-  function check() {
-    if (!canCheckVal || !q) return;
+  function check(sel: number | null = selected) {
+    if (checked || finished || !q) return;
+    if (kind === 'ordering' || kind === 'match') {
+      if (!canCheckVal) return;
+    } else if (sel === null) {
+      return;
+    }
     checked = true;
-    const rec = gradeAnswer(q, currentResponse());
+    const response =
+      kind === 'ordering' ? [...order] : kind === 'match' ? { ...matchSel } : sel;
+    const rec = gradeAnswer(q, response);
     answers[idx] = rec;
     if (rec.ok) correctCount += 1;
+    startRevealCountdown();
   }
 
   // Teclado no quiz: 1–4/A–D escolhe, Enter confere → avança (botão focado usa o clique nativo).
@@ -135,6 +173,7 @@
   }
 
   function next() {
+    stopReveal();
     if (idx + 1 >= questions.length) {
       finished = true;
       finishedAt = Date.now();
@@ -158,6 +197,7 @@
   }
 
   export function restart() {
+    stopReveal();
     idx = 0;
     correctCount = 0;
     finished = false;
@@ -285,27 +325,57 @@
     {/if}
 
     {#if checked && record}
-      <div class="animate-pop-in mt-4 rounded-xl border px-4 py-3 text-sm {record.ok ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}" role="status" aria-live="polite" aria-atomic="true">
-        <p class="font-semibold mb-1 {record.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
-          {record.ok ? ($locale === 'pt' ? '✓ Certo.' : '✓ Correct.') : ($locale === 'pt' ? '✗ Quase. Por quê:' : '✗ Almost. Why:')}
-        </p>
-        <p class="leading-relaxed text-stone-700 dark:text-stone-300">{q.explanation}</p>
-        {#if !record.ok}
-          <button on:click={() => dispatch('review')} class="mt-2.5 rounded-lg border border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 text-[13px] font-semibold px-3.5 py-2 hover:bg-red-600/10 transition-colors">
-            📖 {reviewLabel}
-          </button>
-        {/if}
+      <div class="animate-pop-in mt-4 flex items-start gap-3">
+        <div
+          class="min-w-0 flex-1 rounded-xl border px-4 py-3 text-sm {record.ok ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <p class="font-semibold mb-1 {record.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
+            {record.ok
+              ? ($locale === 'pt' ? '✓ Você acertou. Por quê:' : '✓ You got it right. Why:')
+              : ($locale === 'pt' ? '✗ Você errou. Por quê:' : '✗ You missed it. Why:')}
+          </p>
+          <p class="leading-relaxed text-stone-700 dark:text-stone-300">{q.explanation}</p>
+          {#if !record.ok}
+            <button on:click={() => dispatch('review')} class="mt-2.5 rounded-lg border border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 text-[13px] font-semibold px-3.5 py-2 hover:bg-red-600/10 transition-colors">
+              📖 {reviewLabel}
+            </button>
+          {/if}
+        </div>
+        <div
+          class="relative grid h-12 w-12 shrink-0 place-items-center"
+          role="timer"
+          aria-label={$locale === 'pt' ? `Próxima questão em ${countdownSecs} s` : `Next question in ${countdownSecs} s`}
+        >
+          <svg viewBox="0 0 44 44" class="h-12 w-12 -rotate-90" aria-hidden="true">
+            <circle cx="22" cy="22" r={RING_RADIUS} fill="none" stroke-width="3.5" class="stroke-stone-200 dark:stroke-stone-700" />
+            <circle
+              cx="22"
+              cy="22"
+              r={RING_RADIUS}
+              fill="none"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              class={record.ok ? 'stroke-emerald-600 dark:stroke-emerald-400' : 'stroke-red-600 dark:stroke-red-400'}
+              stroke-dasharray={RING_CIRCUMFERENCE}
+              stroke-dashoffset={ringOffset}
+            />
+          </svg>
+          <span class="mono absolute text-[12px] font-bold tabular-nums text-stone-700 dark:text-stone-200" aria-hidden="true">{countdownSecs}</span>
+        </div>
       </div>
     {/if}
 
     <div class="mt-4 flex gap-2">
-      {#if !checked}
+      {#if !checked && (kind === 'ordering' || kind === 'match')}
         <button
-          on:click={check}
+          on:click={() => check()}
           disabled={!canCheckVal}
           class="flex-1 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm py-3.5 disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
         >{tt($locale, 'check_answer')}</button>
-      {:else}
+      {:else if checked}
         <button
           on:click={next}
           class="flex-1 rounded-xl border border-stone-900 dark:border-stone-100 font-semibold text-sm py-3.5 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
@@ -314,7 +384,7 @@
     </div>
     {#if kind === 'multiple'}
       <p class="mono mt-3 text-center text-[10px] uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500">
-        1–4 / A–D {$locale === 'pt' ? 'escolhe' : 'choose'} · Enter {$locale === 'pt' ? 'confere e avança' : 'checks & advances'}
+        1–4 / A–D {$locale === 'pt' ? 'responde' : 'answers'} · {$locale === 'pt' ? 'avança em 3 s' : 'advances in 3 s'}
       </p>
     {/if}
   </div>
