@@ -163,9 +163,15 @@
     <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'A promessa' : 'The promise'}</p>
     <h2 class="serif mt-1.5 text-2xl sm:text-3xl font-bold">{$locale === 'pt' ? 'Nada de atalho, nada de porta fechada sem motivo.' : 'No shortcuts, no locked door without a reason.'}</h2>
     <p class="mt-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
-      {$locale === 'pt'
-        ? `O bloqueio não é castigo: é foco. Em vez de escolher entre ${allIds.length} blocos, você tem uma decisão por vez — continuar. O mapa continua visível para você saber onde está; o que muda é que só o próximo passo se abre.`
-        : `The lock is not punishment: it is focus. Instead of choosing among ${allIds.length} blocks, you make one decision at a time — continue. The map stays visible so you know where you are; what changes is that only the next step opens.`}
+      {#if $navigationMode === 'free'}
+        {$locale === 'pt'
+          ? `A navegação livre está ligada em Ajustes ⚙: você abre qualquer um dos ${allIds.length} blocos, e o próximo passo continua destacado como orientação. O cadeado sequencial volta num toque, quando você quiser foco total.`
+          : `Free navigation is on in Settings ⚙: you can open any of the ${allIds.length} blocks, and the next step stays highlighted as guidance. Sequential lock returns with one tap whenever you want full focus.`}
+      {:else}
+        {$locale === 'pt'
+          ? `O bloqueio não é castigo: é foco. Em vez de escolher entre ${allIds.length} blocos, você tem uma decisão por vez — continuar. O mapa continua visível para você saber onde está; o que muda é que só o próximo passo se abre.`
+          : `The lock is not punishment: it is focus. Instead of choosing among ${allIds.length} blocks, you make one decision at a time — continue. The map stays visible so you know where you are; what changes is that only the next step opens.`}
+      {/if}
     </p>
     <div class="mt-6">
       {#if nextId && nextBlock}

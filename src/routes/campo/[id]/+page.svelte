@@ -59,6 +59,7 @@
     : [];
   $: doneRows = blockRows.filter((r) => r.state === 'done');
   $: nowRow = blockRows.find((r) => r.state === 'now');
+  $: otherOpenRows = nowRow ? blockRows.filter((r) => r.state === 'now' && r.bid !== nowRow.bid) : [];
   $: lockedRows = blockRows.filter((r) => r.state === 'locked');
   $: stateById = new Map(blockRows.map((r) => [r.bid, r.state] as const));
 
@@ -221,6 +222,28 @@
           </a>
         {/if}
       </div>
+
+      <!-- OUTROS ABERTOS (modo livre): o campo inteiro continua alcançável. -->
+      {#if otherOpenRows.length}
+        <details open class="mt-2.5 rounded-2xl border border-stone-200 dark:border-stone-800">
+          <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
+            <span class="grid h-6 w-6 place-items-center rounded-lg border border-stone-300 dark:border-stone-700 text-[11px]" aria-hidden="true">▶</span>
+            {otherOpenRows.length} {$locale === 'pt' ? 'blocos abertos neste campo' : 'open blocks in this field'}
+            <span class="mono ml-auto text-[11px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'navegação livre' : 'free navigation'} ▸</span>
+          </summary>
+          <ol class="px-2 pb-2">
+            {#each otherOpenRows as row (row.bid)}
+              <li>
+                <a href={`/bloco/${row.bid}`} class="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-stone-100/70 dark:hover:bg-white/5 transition-colors">
+                  <span class="mono w-7 shrink-0 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{String(row.i + 1).padStart(2, '0')}</span>
+                  <span class="min-w-0 flex-1 truncate text-[14px] font-medium">{row.b?.title ?? row.bid}</span>
+                  <span aria-hidden="true" class="text-stone-400">→</span>
+                </a>
+              </li>
+            {/each}
+          </ol>
+        </details>
+      {/if}
 
       <!-- CONCLUÍDOS, recolhidos: revisão, não tarefa. -->
       {#if doneRows.length}

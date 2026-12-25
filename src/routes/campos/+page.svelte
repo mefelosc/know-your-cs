@@ -86,9 +86,15 @@
     </p>
     <h1 class="serif mt-1.5 text-4xl sm:text-5xl font-bold leading-[1.05]">{$locale === 'pt' ? 'O caminho' : 'The path'}</h1>
     <p class="mt-2.5 max-w-2xl text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">
-      {$locale === 'pt'
-        ? 'Os 32 campos na ordem. Você vê o mapa inteiro; o que abre é só o próximo passo — o resto destrava quando você conclui o atual.'
-        : 'The 32 fields in order. You see the whole map; only the next step opens — the rest unlocks as you complete the current one.'}
+      {#if $navigationMode === 'free'}
+        {$locale === 'pt'
+          ? 'Os 32 campos na ordem. A navegação livre está ligada em Ajustes: todos estão abertos, e o próximo passo segue destacado como orientação.'
+          : 'The 32 fields in order. Free navigation is on in Settings: all are open, and the next step stays highlighted as guidance.'}
+      {:else}
+        {$locale === 'pt'
+          ? 'Os 32 campos na ordem. Você vê o mapa inteiro; o que abre é só o próximo passo — o resto destrava quando você conclui o atual.'
+          : 'The 32 fields in order. You see the whole map; only the next step opens — the rest unlocks as you complete the current one.'}
+      {/if}
     </p>
 
     {#if nextId && nextBlock}
@@ -142,9 +148,15 @@
       {/each}
     </div>
     <p class="mt-2.5 text-[12px] text-stone-500 dark:text-stone-400">
-      {$locale === 'pt'
-        ? 'Portas orientam; o cadeado continua campo a campo — campo travado abre a tela de cadeado, não o bloco.'
-        : 'Doors orient; the lock stays field by field — a locked field opens the lock screen, not the block.'}
+      {#if $navigationMode === 'free'}
+        {$locale === 'pt'
+          ? 'Com a navegação livre, cada porta abre direto o campo escolhido. O próximo passo continua indicado como orientação.'
+          : 'With free navigation, each door opens the chosen field directly. The next step stays marked as guidance.'}
+      {:else}
+        {$locale === 'pt'
+          ? 'Portas orientam; o cadeado continua campo a campo — campo travado abre a tela de cadeado, não o bloco.'
+          : 'Doors orient; the lock stays field by field — a locked field opens the lock screen, not the block.'}
+      {/if}
     </p>
   </section>
 
