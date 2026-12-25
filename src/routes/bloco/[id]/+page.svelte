@@ -59,6 +59,7 @@
   import { keyTermCards } from '$lib/flashcards';
   import MarginaliaPanel from '$lib/components/MarginaliaPanel.svelte';
   import { getMarginalia } from '$lib/marginalia';
+  import { fieldProjects } from '$lib/projetos';
 
   // Deep-link explícito (?tab=quiz, ex.: botão do fechamento) vence o padrão
   // 'learn'; trocar de bloco no meio da visita volta para Estudar.
@@ -135,6 +136,9 @@
   $: topic = payloadFor(bundle, $locale);
   $: fpos = blockField(id);
   $: tpos = trilhaOf(id);
+  // Projetos do campo (seção simples): só no ÚLTIMO bloco do campo.
+  $: lastBlockOfField = !!fpos && fpos.blockIdx === fpos.field.blockIds.length - 1;
+  $: fieldProjectIdeas = lastBlockOfField && fpos ? fieldProjects(fpos.field.id, $locale) : [];
   /** Metadados v3 completos (predecessor/rebuild/aiLab) vêm no topo do payload.
    *  O recorte estrutural (layer/kind/era/asOf) já está no índice leve. */
   $: v3Full = bundle?.v3 ?? null;
@@ -899,6 +903,27 @@
             </div>
           </details>
         </section>
+
+        {#if lastBlockOfField && fieldProjectIdeas.length}
+          <section id="projetos" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800" aria-label={$locale === 'pt' ? 'Projetos para criar neste campo' : 'Projects to build in this field'}>
+            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática do campo' : 'Field practice'}</p>
+            <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Projetos para criar' : 'Projects to build'}</h2>
+            <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+              {$locale === 'pt'
+                ? 'Você chegou ao fim deste campo. Escolha um projeto e construa do seu jeito, sem tutorial passo a passo.'
+                : 'You reached the end of this field. Pick one project and build it your way, with no step-by-step tutorial.'}
+            </p>
+            <ol class="mt-5 grid gap-3 sm:grid-cols-2">
+              {#each fieldProjectIdeas as project, i (project.title)}
+                <li class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 dark:border-stone-800 dark:bg-stone-900/40">
+                  <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{String(i + 1).padStart(2, '0')}</p>
+                  <h3 class="mt-0.5 text-[15px] font-bold leading-snug">{project.title}</h3>
+                  <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{project.desc}</p>
+                </li>
+              {/each}
+            </ol>
+          </section>
+        {/if}
         {/if}
       </div>
 
