@@ -1,7 +1,7 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
-  import { resourceCounts, getBlock, getOrderedBlocks } from '$lib/curriculum';
+  import { resourceCounts, getBlock } from '$lib/curriculum';
   import { FIELDS, fieldOrder } from '$lib/fields';
   import { nextOpenBlock } from '$lib/unlock';
   import { todayLocal } from '$lib/gamification';
@@ -9,7 +9,6 @@
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
-  $: totalQuestions = getOrderedBlocks($locale).reduce((n, e) => n + (e.block.nq ?? 0), 0);
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: nextId = nextOpenBlock($progress, counts);
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
@@ -99,9 +98,6 @@
             {$locale === 'pt' ? 'Como funciona' : 'How it works'}
           </a>
         </div>
-        <p class="mono mt-4 text-[11px] uppercase tracking-[0.15em] opacity-60 tabular-nums">
-          {FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')} · {totalQuestions} {$locale === 'pt' ? 'questões' : 'questions'}
-        </p>
         {#if dueIds.length && dueIds[0]}
           <p class="mt-2 text-[12px] text-amber-200/90">
             {$locale === 'pt' ? 'Revisão de hoje:' : 'Due for review today:'}
