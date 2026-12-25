@@ -441,6 +441,11 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (t?.closest('input, textarea, select, [contenteditable]')) return;
     if (tab === 'quiz') return;
+    if (focusActive && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      goStep(currentStepIdx + (e.key === 'ArrowRight' ? 1 : -1));
+      return;
+    }
     if (e.key === '1') void setTab('learn');
     else if (e.key === '2') void setTab('quiz');
     else if ((e.key === 'n' || e.key === 'N') && nextEntry && nextOpen) void goto(`/bloco/${nextEntry.block.id}`);
@@ -526,6 +531,7 @@
       <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
     {/if}
     {#if tab === 'learn'}
+      {#if !focusActive}
       <!-- ABERTURA: promessa, tempo, primeiro passo. Sem cartão pesado. -->
       <header class="mx-auto mt-6 max-w-[46rem]">
         <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
@@ -594,12 +600,13 @@
           {/if}
         </figure>
       {/if}
+      {/if}
 
       <!-- TRILHO DE ETAPAS: ordem visível, orientação e salto direto. -->
       {#if steps.length > 1}
         <nav
           aria-label={$locale === 'pt' ? 'Etapas do bloco' : 'Block steps'}
-          class="kyc-steprail sticky top-0 z-10 -mx-4 mt-8 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950"
+          class="kyc-steprail sticky top-0 z-10 -mx-4 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950 {focusActive ? 'mt-0' : 'mt-8'}"
         >
           <div class="mx-auto flex max-w-[46rem] items-center gap-2.5 px-4 py-2.5">
             <button
