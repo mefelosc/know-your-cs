@@ -1,103 +1,98 @@
-# know-your-cs
+# Know Your CS
 
-Currículo sequencial de Ciência da Computação — **comece do zero, termine sem dúvida**.
+Atlas de Ciência da Computação em **32 campos · 388 blocos · 3.880 questões**,
+em português e inglês — do alicerce (contar, representar, lógica) à fronteira
+(IA, GPU, distribuídos, quântica), um passo por vez.
 
-Cadeia única de campos e blocos, no espírito de Bottom Up CS, Teach Yourself CS e OSSU. A jornada tem **17 campos e 287 blocos**; o Campo 0 é uma rampa pré-código e o Campo 2 começa o código real. A ordem é sugestão forte: entre blocos, a próxima tarefa concreta depende do que foi dominado antes.
+> v1.0.0 · dados e progresso só no seu navegador (`localStorage`), sem backend.
+> Plano de lançamento: [`docs/plano-v1-2026-12-31.md`](docs/plano-v1-2026-12-31.md).
 
-> Local e privado. Dados só no seu navegador (`localStorage`). Sem backend.
-
-Inspirado em [OSSU](https://github.com/ossu/computer-science), [TeachYourselfCS](https://teachyourselfcs.com/) e [roadmap.sh](https://roadmap.sh/).
+Inspirado em OSSU, TeachYourselfCS, Bottom Up CS e facul.dev no que ajuda o
+estudo (clareza, portas de entrada, hábito); autoral no que sustenta o resto
+(verbetes em seis etapas, pré-requisitos amarrados e portão de domínio).
 
 ## Stack
 
-- **SvelteKit + Svelte 5 + TypeScript**
-- **Tailwind CSS v4** — visual minimalista, **claro + escuro** (toggle no header, `src/lib/theme.ts`, sem flash via script em `src/app.html`)
-- **Conteúdo como dados**: `data/curriculum.pt.json` + `data/curriculum.en.json` — **a ordem do JSON é a ordem do curso** (pré-requisito)
-- **i18n PT-BR/EN** com switch no header (`src/lib/i18n.ts`)
-- **Progresso local**: `src/lib/progress.ts` (`kyc-progress-v2`)
-- **Hero interativo**: `src/lib/components/HeroPlayground.svelte` (byte de 8 bits tocável: dec/bin/char) + lógica pura em `src/lib/bits.ts` (testada). Mantém o minimalismo monocromático.
-- **Testes**: Vitest · **Check**: svelte-check
-- **Docker**: só dev (`Dockerfile.dev` + `docker-compose.yml`)
+- **SvelteKit + Svelte 5 + TypeScript** com `adapter-static`.
+- **Tailwind CSS v4** — editorial monocromático quente, claro/escuro, Fraunces
+  + Inter + IBM Plex Mono.
+- **Conteúdo bilíngue como dados** (`data/curriculum.{pt,en}.json`, gerado a
+  partir de `articles`, `quiz-v2`, `videos`, `covers`, `v3-meta`, `requires`).
+- **Progresso local**: `src/lib/progress.ts` (`kyc-progress-v2`), gamificação
+  (`kyc-gamification-v1`), revisão espaçada (`kyc-review-v1`), projetos
+  (`kyc-projects-v1`) e backup JSON em Ajustes ⚙.
+- **Testes**: Vitest · **Check**: `svelte-check` (0 erros) — 380+ testes.
 
-## Rodar local
+## Rodar
 
 ```bash
-cd know-your-cs
 npm install
-npm run dev      # http://localhost:5173
-npm test         # suíte Vitest (paridade, campos, pré-requisitos e UI)
-npm run check    # 0 erros
-npm run build && npm run preview
+npm run dev      # http://127.0.0.1:5173
+npm test         # Vitest
+npm run check    # svelte-check
+npm run build    # build estático em build/
+npm run preview
 ```
 
-## Regras de progressão (o coração do app)
+## Regras de progressão
 
-Definidas em `src/lib/progress.ts` (puras e testadas):
+- **Cadeado sequencial** (padrão): campo abre quando as dependências de
+  `unlockAfter` fecham; bloco abre quando o campo abriu e o bloco anterior está
+  concluído. `c1` (Matemática) corre em paralelo desde o início.
+- **Ajustes ⚙ → Navegação**: o usuário pode trocar para **Livre** (todos os
+  blocos abertos; o próximo passo continua indicado) — padrão `Sequential`.
+- **Conclusão**: somente **100% no quiz + todos os recursos vistos**. Errou?
+  Revise e refaça o quiz inteiro; não existe nota parcial.
+- **Projetos de campo**: sugestões no último bloco de cada campo; o aluno marca
+  como concluído (não altera cadeado nem XP).
+- **Revisão espaçada**: `/revisao` traz até 3 questões vencidas; acerto dobra o
+  intervalo, erro volta para 3 dias (+2 XP por acerto).
+- **Certificados**: `/certificado/[campoId]` (campo 100%) e `/certificado`
+  (Jornada completa, 32/32), com imprimir/salvar PDF.
 
-- `PASS_SCORE = 100` — conclusão plena exige quiz 100% e todos os recursos vistos
-- `isBlockDone` = 100% + checklist de recursos; após 3 tentativas, 80% pode marcar conclusão **parcial** e liberar a sequência
-- `isBlockOpen` = sequência do campo; `isFieldOpen` exige 100% do campo anterior
-- `globalScore` = % de blocos concluídos; sem rank por área
-- `nextBlockId` = próximo bloco que combina portas, pré-requisitos e progresso
+## Rotas principais
 
-Na página do bloco (`src/routes/bloco/[id]/+page.svelte`):
+| Rota | Papel |
+| --- | --- |
+| `/` | abertura, o projeto, como funciona e próximo passo |
+| `/campos` | estrada dos 32 campos + portas de entrada por objetivo |
+| `/campo/[id]` | próximo passo do campo, trilha, simulado e certificado |
+| `/bloco/[id]` | verbete em 6 etapas + extras, modo foco, prática, fechamento e quiz |
+| `/revisao` | revisão espaçada de hoje |
+| `/simulado/[campoId]` | simulado do campo (treino, não altera progresso) |
+| `/faq` | perguntas frequentes (números conferidos por teste) |
 
-1. Aba **Estudar**: cada recurso tem checkbox de visto; o quiz fica disponível depois do ritual de leitura
-2. Aba **Quiz**: 10 questões em três partes, explicação e revisão; 100% conclui plenamente
-3. A conclusão parcial (80% após três tentativas) destrava a sequência com honestidade
+## Conteúdo e mídia
 
-## Adicionar conteúdo (a cadeia cresce aqui)
-
-Edite `data/curriculum.pt.json` e espelhe os **mesmos IDs** em `curriculum.en.json`.
-**Posição no arquivo = posição na jornada.** Para inserir um passo lógico entre dois tópicos, coloque-o entre eles.
-
-```json
-{
-  "id": "meu-topico",
-  "areaId": "fundamentos",
-  "title": "...",
-  "why": "por que importa",
-  "explainPrompt": "o que deve conseguir explicar em voz alta",
-  "videos": [{ "title": "...", "url": "...", "meta": "duração/fonte" }],
-  "readings": [{ "title": "...", "url": "..." }],
-  "books": [{ "title": "...", "author": "...", "chapter": "...", "url": "..." }],
-  "quiz": [{ "id": "...", "question": "...", "options": ["a", "b", "c", "d"], "correctIndex": 0, "explanation": "..." }]
-}
-```
-
-Contratos: `options` sempre com 4 itens únicos; `correctIndex` 0–3 **distribuído** (teste exige 14–40% por letra); IDs de quiz únicos; contagens pt/en iguais (o checklist de vistos usa índice).
-
-## Lições, quizzes e vídeos: fluxo de conteúdo
-
-- **Lições estilo verbete wiki** (modelo: `historia-da-computacao`): `lede → seis etapas → timeline → keyTerms → figures → vídeo → callout`, com duas imagens verificadas. Fontes `data/articles.{pt,en}.json` + `data/covers.json` → `block.content`/`block.cover` via `python3 tools/apply_curriculum.py`. Blocos: `lede, heading, paragraph, list, image, video, callout, code, timeline, keyTerms, figures, links, svg, interactive, overview`. `ArticleBody.svelte` renderiza o glossário em grade; `orderForLearning` fixa a ordem canônica. Capa 16:9, imagens apenas Commons com crédito. **Embeds seguem o idioma**.
-- **Verbo por idioma**: `data/videos.pt.json` usa conteúdo brasileiro com produtores de qualidade; `data/videos.en.json` usa inglês. Por bloco: explicador moderno e, quando existe, filmagem de época. **Todo ID do YouTube é verificado via oEmbed antes de entrar**.
-- **Quizzes v2** (`data/quiz-v2.*.json`, mesmos IDs, mesmo `correctIndex` pt/en): 10 questões, distratores plausíveis, gabarito distribuído e explicações em ambos os idiomas. A prova mostra três partes, cronômetro e revisão questão por questão.
-- **Campos e trilhas**: `src/lib/fields.ts` é a ordem canônica de runtime; `src/lib/trilhas.ts` agrupa a leitura sem alterar gates. `data/curriculum.*.json`, `src/lib/dados/index.*.json` e `static/dados/t/` são gerados; não edite os derivados à mão.
-
-Cadeia atual (17 campos, 287 blocos): `C0 Pré-requisitos → C1 Matemática → C2 Programação → C3 Algoritmos → C4 Sistemas digitais → C4b Arquitetura → C5 Sistemas operacionais → C6 Redes → C7 Bancos → C8 Linguagens → C9 Engenharia → C10 Teoria → C11 Distribuídos → C12 Segurança → C13 IA → C14 Aplicadas → C15 Fluência`.
+- Fontes em `data/articles.{pt,en}.json`, `data/quiz-v2.{pt,en}.json`,
+  `data/videos.{pt,en}.json`, `data/covers.json`, `data/v3-meta.json`,
+  `data/requires.json`; `readings`/`books` vivem no esqueleto do currículo.
+- **Nunca edite** `data/curriculum.*.json`, `src/lib/dados/index.*.json` ou
+  `static/dados/t/*.json` à mão sem regenerar:
+  `python3 tools/apply_fields_order.py` (apply_curriculum + split + tempos).
+- **Vídeos**: oEmbed confere título/autor; PT = produção brasileira, EN =
+  inglês. **Imagens**: Wikimedia Commons com crédito; larguras da API Commons.
+- Réguas: `python3 tools/lint_didatica.py --strict`,
+  `tools/lint_articles_v3.py`, `tools/lint_ladder.py --strict`,
+  `tools/lint_requires.py --ladder` e `tools/gen_tempos.py --check`.
+- Auditoria de mídia: `python3 tools/audit_media.py --report /tmp/media.json`
+  (oEmbed + HEAD/GET + capas locais).
 
 ## Estrutura
 
 ```
-know-your-cs/
-  data/curriculum.pt.json / curriculum.en.json
-  src/
-    routes/+page.svelte              # vitrine da Jornada
-    routes/campos/+page.svelte       # mapa dos campos e cadeia
-    routes/campo/[id]/+page.svelte   # campo, trilhas e progresso
-    routes/bloco/[id]/+page.svelte   # estudar (verbete + checklist) + quiz
-    lib/progress.ts lib/curriculum.ts lib/fields.ts lib/trilhas.ts
-    lib/components/QuizPlayer.svelte, ArticleBody.svelte, ResourceCards.svelte
+data/                      fontes e currículo gerado (pt/en)
+src/lib/                   progresso, unlock, revisão, projetos, campos, artigo
+src/lib/components/        QuizPlayer, ArticleBody, Article extras, revisão...
+src/lib/dados/             índice leve + tempos por bloco (gerado)
+static/dados/t/            payload de cada bloco (gerado)
+static/covers/             capas editoriais dos blocos e campos
+static/videos/campos/      trailers dos campos (gitignored)
+tools/                     apply_fields_order, split_curriculum, lints, audit_media
+docs/                      plano v1.0, metodologia, curadoria e relatórios
+src/routes/                home, campos, campo, bloco, revisão, simulado, certificados, FAQ
 ```
-
-## Roadmap
-
-- [ ] Expandir tópicos por área (ex: mais CS básico entre `comeco` e `fundamentos`)
-- [ ] Fila de revisão dos erros
-- [ ] Export/import JSON do progresso
-- [ ] PWA offline + streak
-- [ ] Abrir o repo (templates, CoC, CI)
 
 ## Licença
 
-MIT (local por enquanto — repo ainda privado).
+MIT — veja [`LICENSE`](LICENSE).
