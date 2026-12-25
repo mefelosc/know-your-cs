@@ -278,8 +278,6 @@
   $: focusAvailable = focusRailSteps.length > 1;
   $: focusActive = focusMode && focusAvailable;
   $: focusOnQuiz = focusActive && focusStep === focusQuizStep;
-  // O overview (checklist) é a 1ª seção do foco quando existe: desloca os headings.
-  $: focusHeadOffset = focusSectionsList[0]?.kind === 'overview' ? 1 : 0;
   $: railSteps = focusActive
     ? focusRailSteps
     : headingSteps.map((e, i) => ({ ...e, key: '', minutes: stepInfo[i]?.minutes ?? 0 }));
@@ -310,27 +308,11 @@
     focusMode = !focusActive;
     if (browser) localStorage.setItem(FOCUS_KEY, focusMode ? '1' : '0');
     if (focusMode) {
-      // No topo/checklist o foco abre na seção 1; quando a 1ª etapa já cruzou a
-      // linha de leitura, cai na seção correspondente à etapa atual.
-      const firstHeadingTop = headingSteps[0]
-        ? document.getElementById(headingSteps[0].id)?.getBoundingClientRect().top ?? null
-        : null;
-      const beforeFirst =
-        focusHeadOffset > 0 && firstHeadingTop !== null && firstHeadingTop > window.innerHeight * 0.3;
-      focusStep = activeStepIdx + 1 + (beforeFirst ? 0 : focusHeadOffset);
+      focusStep = activeStepIdx + 1;
       if (tab !== 'learn') tab = 'learn';
       await tick();
       document.getElementById(headingSteps[activeStepIdx]?.id ?? '')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }
-
-  /** "Começar a ler" + início do conteúdo: a checklist também entra na rolagem. */
-  function startReading() {
-    const el = document.getElementById('panel-learn');
-    if (!el) return;
-    const rail = document.querySelector<HTMLElement>('.kyc-steprail');
-    const offset = (rail?.offsetHeight ?? 0) + 16;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
   }
 
   /** Voltar do quiz: no foco, retorna ao passo anterior; fora dele, ao estudo. */
@@ -665,7 +647,7 @@
           {#if headingSteps[0]}
             <button
               type="button"
-              on:click={startReading}
+              on:click={() => goStep(0)}
               class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
             >
               {done ? ($locale === 'pt' ? 'Reler o bloco' : 'Read it again') : ($locale === 'pt' ? 'Começar a ler' : 'Start reading')} ↓
@@ -770,10 +752,10 @@
       {/if}
 
       {#if tab === 'learn'}
-      <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem] min-w-0 scroll-mt-24">
+      <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem] min-w-0">
         {#if topic?.content?.length}
           {#key bodyKey}
-            <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede blockId={block.id} focusStep={focusActive ? focusStep : null} />
+            <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede focusStep={focusActive ? focusStep : null} />
             {#if v3Full?.aiEra && (!focusActive || focusStep === focusIndexByKey.iaEra)}
               <AiEraPanel text={v3Full.aiEra[$locale] ?? ''} asOf={v3Full.asOf} locale={$locale} />
             {/if}

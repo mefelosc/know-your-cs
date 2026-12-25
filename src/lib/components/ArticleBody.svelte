@@ -6,12 +6,9 @@
   import InlineSvg from './InlineSvg.svelte';
   import PlaygroundHost from './PlaygroundHost.svelte';
   import CodeBlock from './CodeBlock.svelte';
-  import FundamentalsMap from './FundamentalsMap.svelte';
 
   export let blocks: ContentBlock[] = [];
   export let locale: 'pt' | 'en' = 'pt';
-  /** Bloco dono do verbete; com ele, a checklist de fundamentos fica marcável. */
-  export let blockId: string = '';
   /** O lede sobe para a capa do bloco (page.svelte); aqui só a linha "N passos". */
   export let hideLede = false;
   /** Modo foco: seção 1-based a exibir (Etapas + extras separados); `null` mostra tudo. */
@@ -61,8 +58,6 @@
           {etapaWord}s · {totalSteps} {locale === 'pt' ? 'passos' : 'steps'} · {locale === 'pt' ? 'leia em ordem' : 'read in order'}
         </p>
       {/if}
-    {:else if b.type === 'overview'}
-      <FundamentalsMap items={b.items} {blockId} {locale} />
     {:else if b.type === 'heading'}
       <h2 id={ids[i]} class="scroll-mt-36 mt-16 border-t border-stone-200 pt-9 first:mt-10 first:border-t-0 first:pt-0 dark:border-stone-800 flex items-start gap-4">
         <span class="serif shrink-0 text-[2.35rem] leading-none font-bold tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{etapa}</span>
