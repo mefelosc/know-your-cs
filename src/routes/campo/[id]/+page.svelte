@@ -11,6 +11,7 @@
   import { coverFit } from '$lib/media';
   import { openLightbox } from '$lib/lightbox';
   import { blockLock, fieldLock, nextOpenBlock } from '$lib/unlock';
+  import { navigationMode } from '$lib/navigationMode';
   import { trilhaOf } from '$lib/trilhas';
 
   $: fieldId = $page.params.id ?? '';
@@ -33,18 +34,18 @@
   // hidratação — o HTML pré-renderizado continua sendo o verbete (SEO/estático).
   let mounted = false;
   onMount(() => (mounted = true));
-  $: lock = field ? fieldLock($progress, counts, field.id) : { open: true, missing: [] };
+  $: lock = field ? fieldLock($progress, counts, field.id, $navigationMode) : { open: true, missing: [] };
   $: blocked = mounted && !lock.open;
 
   // Próximo passo da jornada (pode ser de outro campo: ao fechar este, a
   // estrada aponta para onde continuar).
-  $: nextId = nextOpenBlock($progress, counts);
+  $: nextId = nextOpenBlock($progress, counts, $navigationMode);
   $: nextStop = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
   // Próximo campo da lista (mesmo travado): o rodapé do campo mostra a parada
   // seguinte do mapa, com cadeado quando não dá para abrir.
   $: linearNext = idx >= 0 ? FIELDS[idx + 1] ?? null : null;
-  $: linearNextOpen = linearNext ? fieldLock($progress, counts, linearNext.id).open : false;
+  $: linearNextOpen = linearNext ? fieldLock($progress, counts, linearNext.id, $navigationMode).open : false;
 
   // Trilha do campo: concluídos recolhidos, o passo atual em cartaz, o resto
   // fechado. Só o passo atual é clicável.
@@ -52,7 +53,7 @@
     ? field.blockIds.map((bid, i) => {
         const b = getBlock($locale, bid)?.block;
         const doneBlock = isBlockDone($progress, bid, counts[bid] ?? 0);
-        const state = doneBlock ? ('done' as const) : blockLock($progress, counts, bid).open ? ('now' as const) : ('locked' as const);
+        const state = doneBlock ? ('done' as const) : blockLock($progress, counts, bid, $navigationMode).open ? ('now' as const) : ('locked' as const);
         return { bid, i, b, state, pos: trilhaOf(bid) };
       })
     : [];

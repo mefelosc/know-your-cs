@@ -10,6 +10,7 @@
     fieldLabel
   } from '$lib/fields';
   import { fieldLock, nextOpenBlock } from '$lib/unlock';
+  import { navigationMode } from '$lib/navigationMode';
   import { TRACKS, trackEntryField } from '$lib/tracks';
   import { onDestroy, onMount } from 'svelte';
 
@@ -17,7 +18,7 @@
   $: allIds = fieldOrder();
   $: doneAll = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: doneFields = FIELDS.filter((s) => isFieldDone($progress, counts, s.id)).length;
-  $: nextId = nextOpenBlock($progress, counts);
+  $: nextId = nextOpenBlock($progress, counts, $navigationMode);
   $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
 
@@ -29,7 +30,7 @@
   $: rows = FIELDS.map((f) => {
     const bd = fieldBreakdown($progress, counts, f.blockIds);
     const done = bd.total > 0 && bd.done === bd.total;
-    const lock = fieldLock($progress, counts, f.id);
+    const lock = fieldLock($progress, counts, f.id, $navigationMode);
     return {
       f,
       bd,

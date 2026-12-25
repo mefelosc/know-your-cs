@@ -4,13 +4,14 @@
   import { resourceCounts, getBlock } from '$lib/curriculum';
   import { fieldOrder } from '$lib/fields';
   import { nextOpenBlock } from '$lib/unlock';
+  import { navigationMode } from '$lib/navigationMode';
   import { todayLocal } from '$lib/gamification';
   import { review, dueBlocks } from '$lib/review';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
-  $: nextId = nextOpenBlock($progress, counts);
+  $: nextId = nextOpenBlock($progress, counts, $navigationMode);
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: startHref = nextId ? `/bloco/${nextId}` : '/campos';
 

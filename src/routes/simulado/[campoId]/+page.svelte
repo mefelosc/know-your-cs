@@ -2,11 +2,13 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
+  import { get } from 'svelte/store';
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { resourceCounts, loadTopic, payloadFor } from '$lib/curriculum';
   import { getField, fieldLabel } from '$lib/fields';
   import { blockLock, fieldLock } from '$lib/unlock';
+  import { navigationMode } from '$lib/navigationMode';
   import { todayLocal } from '$lib/gamification';
   import { buildExam, type ExamSource } from '$lib/exam';
   import type { QuizQuestion } from '$lib/types';
@@ -19,7 +21,7 @@
 
   let mounted = false;
   onMount(() => (mounted = true));
-  $: lock = field ? fieldLock($progress, counts, field.id) : { open: true, missing: [] };
+  $: lock = field ? fieldLock($progress, counts, field.id, $navigationMode) : { open: true, missing: [] };
   $: blocked = mounted && !lock.open;
 
   // Elegíveis: concluídos + o passo agora aberto do campo (nunca travado).
@@ -28,7 +30,7 @@
   function eligibleBlocks(): string[] {
     if (!field) return [];
     return field.blockIds.filter(
-      (bid) => isBlockDone($progress, bid, counts[bid] ?? 0) || blockLock($progress, counts, bid).open
+      (bid) => isBlockDone($progress, bid, counts[bid] ?? 0) || blockLock($progress, counts, bid, get(navigationMode)).open
     );
   }
 

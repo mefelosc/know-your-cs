@@ -15,7 +15,7 @@
   import { onDestroy } from 'svelte';
   import Lightbox from '$lib/components/Lightbox.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
-  import { soundEnabled, setSoundEnabled } from '$lib/scrolly';
+  import { navigationMode, setNavigationMode } from '$lib/navigationMode';
   import { exportBackupFile, importBackupFile } from '$lib/backup';
 
   $: counts = resourceCounts($locale);
@@ -48,7 +48,7 @@
     if (resetTimer) clearTimeout(resetTimer);
   });
 
-  // Menu ⚙ do header: tema/idioma, som, backup e reset agrupados (a fileira fica limpa).
+  // Menu ⚙ do header: tema/idioma, navegação, backup e reset agrupados (a fileira fica limpa).
   let menuOpen = false;
   let menuWrapEl: HTMLElement | null = null;
   let resetArmed = false;
@@ -218,15 +218,35 @@
                 {/if}
               </div>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
-              <button
-                type="button"
-                role="menuitem"
-                on:click={() => setSoundEnabled(!$soundEnabled)}
-                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
-              >
-                <span>♪ {$t('menu_sound')}</span>
-                <span class="mono text-[11.5px] text-stone-500 dark:text-stone-400">{$soundEnabled ? $t('menu_sound_on') : $t('menu_sound_off')}</span>
-              </button>
+              <div class="px-2.5 pb-2">
+                <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+                  {$t('menu_nav')}
+                </p>
+                <div class="mt-1.5 inline-flex w-full rounded-lg border border-stone-300 p-0.5 text-[12px] font-semibold dark:border-stone-700" role="group" aria-label={$t('menu_nav')}>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={$navigationMode === 'sequential'}
+                    on:click={() => setNavigationMode('sequential')}
+                    class="flex-1 rounded-md px-2 py-1.5 transition-colors {$navigationMode === 'sequential'
+                      ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                      : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
+                  >{$t('menu_nav_seq')}</button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={$navigationMode === 'free'}
+                    on:click={() => setNavigationMode('free')}
+                    class="flex-1 rounded-md px-2 py-1.5 transition-colors {$navigationMode === 'free'
+                      ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                      : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
+                  >{$t('menu_nav_free')}</button>
+                </div>
+                <p class="mt-1.5 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">
+                  {$navigationMode === 'sequential' ? $t('menu_nav_seq_hint') : $t('menu_nav_free_hint')}
+                </p>
+              </div>
+              <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               <button
                 type="button"
                 role="menuitem"

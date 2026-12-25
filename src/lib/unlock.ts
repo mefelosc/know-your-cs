@@ -19,6 +19,7 @@ import {
 } from './fields';
 import { isBlockDone } from './progress';
 import type { ProgressState } from './types';
+import type { NavigationMode } from './navigationMode';
 
 export interface FieldLock {
   open: boolean;
@@ -35,8 +36,10 @@ export interface FieldLock {
 export function fieldLock(
   progress: ProgressState,
   counts: Record<string, number>,
-  fieldId: string
+  fieldId: string,
+  mode: NavigationMode = 'sequential'
 ): FieldLock {
+  if (mode === 'free') return { open: true, missing: [] };
   const field = FIELDS.find((f) => f.id === fieldId);
   if (!field) return { open: true, missing: [] };
   const missing = unlockDependencies(field.id).filter(
@@ -65,13 +68,23 @@ export interface BlockLock {
 export function blockLock(
   progress: ProgressState,
   counts: Record<string, number>,
-  blockId: string
+  blockId: string,
+  mode: NavigationMode = 'sequential'
 ): BlockLock {
   const pos = blockField(blockId);
   if (!pos) {
     return { open: true, reason: null, field: null, missingFields: [], previousId: null };
   }
-  const field = fieldLock(progress, counts, pos.field.id);
+  if (mode === 'free') {
+    return {
+      open: true,
+      reason: null,
+      field: pos.field,
+      missingFields: [],
+      previousId: null
+    };
+  }
+  const field = fieldLock(progress, counts, pos.field.id, mode);
   if (!field.open) {
     return {
       open: false,
@@ -102,11 +115,12 @@ export function blockLock(
  */
 export function nextOpenBlock(
   progress: ProgressState,
-  counts: Record<string, number>
+  counts: Record<string, number>,
+  mode: NavigationMode = 'sequential'
 ): string | null {
   for (const id of fieldOrder()) {
     if (isBlockDone(progress, id, counts[id] ?? 0)) continue;
-    if (blockLock(progress, counts, id).open) return id;
+    if (mode === 'free' || blockLock(progress, counts, id, mode).open) return id;
   }
   return null;
 }

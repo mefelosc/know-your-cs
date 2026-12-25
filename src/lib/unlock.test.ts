@@ -118,6 +118,22 @@ describe('próximo passo', () => {
     expect(nextOpenBlock(p, counts)).toBe('o-que-e-computacao');
   });
 
+  it('modo livre abre todos os campos, blocos e aponta o próximo da ordem', () => {
+    const p = emptyProgress();
+    expect(fieldLock(p, counts, 'contar-e-calcular', 'free').open).toBe(true);
+    expect(fieldLock(p, counts, 'c6', 'free').open).toBe(true);
+    expect(blockLock(p, counts, 'numeros-e-operacoes', 'free')).toEqual({
+      open: true,
+      reason: null,
+      field: FIELDS.find((f) => f.id === 'contar-e-calcular'),
+      missingFields: [],
+      previousId: null
+    });
+    expect(blockLock(p, counts, 'como-estudar', 'free').open).toBe(true);
+    // O próximo passo segue sendo o primeiro não concluído, como orientação.
+    expect(nextOpenBlock(p, counts, 'free')).toBe('por-que-computar');
+  });
+
   it('devolve null quando tudo está concluído', () => {
     const p = emptyProgress();
     for (const f of FIELDS) completeField(p, f.id);

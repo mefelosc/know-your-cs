@@ -24,6 +24,7 @@ export const BACKUP_KEYS = [
   'kyc-celebrated-v1',
   'kyc-lang',
   'kyc-theme',
+  'kyc-nav-mode',
   'kyc-marginalia-v1',
   'kyc-projects-v1',
   // Legado: checklist de fundamentos removida em 2026-12-25; aceita em backups antigos.
