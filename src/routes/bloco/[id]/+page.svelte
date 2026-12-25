@@ -520,7 +520,7 @@
     </p>
   </div>
 {:else}
-  <article class="max-w-4xl mx-auto px-4 overflow-x-clip {tab === 'learn' ? 'pt-6 pb-28' : 'py-2'}">
+  <article class="max-w-4xl mx-auto px-4 overflow-x-clip {tab === 'learn' ? 'pt-6 pb-16' : 'py-2'}">
     <!-- Progresso de leitura (só no estudo: mede o verbete, na prova não diz nada) -->
     {#if tab === 'learn'}
       <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
@@ -795,6 +795,19 @@
               <div class="mt-3">
                 <ResourceCards {resources} blockId={block.id} viewed={$progress.viewed} locale={$locale} onToggle={toggleSeen} />
               </div>
+              {#if quizOpen}
+                <div class="mt-4">
+                  <button
+                    type="button"
+                    on:click={goQuiz}
+                    class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
+                  >
+                    {done
+                      ? ($locale === 'pt' ? 'Refazer o quiz' : 'Retake the quiz')
+                      : ($locale === 'pt' ? 'Fazer o quiz' : 'Take the quiz')} →
+                  </button>
+                </div>
+              {/if}
             </section>
 
             <!-- 2 · fundamentos -->
@@ -1012,27 +1025,6 @@
         {/if}
       </nav>
       {/if}
-
-    {#if tab === 'learn' && (!focusActive || currentStepIdx >= steps.length - 1)}
-      <div class="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-stone-50/95 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95">
-        <div class="mx-auto flex max-w-[46rem] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          {#if done}
-            <p class="min-w-0 flex-1 text-[13px] font-semibold">✓ {$locale === 'pt' ? 'Bloco concluído' : 'Block complete'}<span class="mono ml-2 text-[11px] font-normal text-stone-500 dark:text-stone-400 tabular-nums">{best}%</span></p>
-            {#if neighbors.nextId && nextOpen}
-              <a href={`/bloco/${neighbors.nextId}`} class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity">{$locale === 'pt' ? 'Próximo bloco' : 'Next block'} →</a>
-            {:else}
-              <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-2.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors">{$locale === 'pt' ? 'Voltar ao caminho' : 'Back to the path'}</a>
-            {/if}
-          {:else if quizOpen}
-            <p class="min-w-0 flex-1 text-[13px] font-semibold">{$locale === 'pt' ? 'Estudo concluído · falta a prova.' : 'Study complete · the exam is left.'}</p>
-            <button type="button" on:click={goQuiz} class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity">{$locale === 'pt' ? 'Fazer o quiz' : 'Take the quiz'} →</button>
-          {:else}
-            <p class="min-w-0 flex-1 text-[13px]"><span class="mono tabular-nums">{resCount - seen}</span> {$locale === 'pt' ? (resCount - seen === 1 ? 'material para liberar o quiz' : 'materiais para liberar o quiz') : (resCount - seen === 1 ? 'resource to unlock the quiz' : 'resources to unlock the quiz')}</p>
-            <button type="button" on:click={goMaterials} class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-2.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors">{$locale === 'pt' ? 'Marcar materiais' : 'Mark resources'} ↓</button>
-          {/if}
-        </div>
-      </div>
-    {/if}
 
   </article>
 {/if}
