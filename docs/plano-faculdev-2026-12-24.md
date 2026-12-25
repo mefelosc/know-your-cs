@@ -35,21 +35,24 @@ sem backend).
 3. **Já existia (verificado, sem código novo):** “revisar só os que não
    soube” nos flashcards (`FlashcardDeck`), CTA único de continuar na home,
    busca global (⌘K), progresso só no navegador.
+4. **Simulado por campo** (`src/lib/exam.ts` + rota `/simulado/[campoId]`):
+   até 20 questões dos blocos já abertos do campo (concluídos + passo atual),
+   embaralhadas por seed campo+dia, no `QuizPlayer` de sempre (cronômetro e
+   revisão questão a questão). Treino puro: não mexe em progresso nem no
+   cadeado. Link na página do campo.
+5. **Certificado imprimível por campo** (rota `/certificado/[campoId]`):
+   ao fechar 100% dos blocos do campo, página de certificado gerada no
+   navegador (com nota ◐ se houver bloco parcial) e botão imprimir/PDF.
+   Sem rank, sem conta. Link aparece no campo concluído.
 
 ## Fase 2 (curadoria/dados, um bloco/campo por vez)
 
-- **Simulado por campo** a partir das questões já concluídas do campo
-  (cronômetro + revisão questão a questão, reaproveitando o `QuizPlayer`).
 - **Provas reais curadas** (USP, MIT, Berkeley, CMU) como leituras das
   Partes finais — cada URL conferida (HTTP 200/oEmbed) antes de entrar,
   na régua atual de recursos justificados.
 - **Papers clássicos, talks e posts de engenharia por campo** na seção
   recolhida de livros/recursos do campo, com resumo de uma linha
   (“por que importa”), no mesmo padrão de curadoria dos vídeos.
-- **Certificado imprimível por campo** ao fechar o campo (100% dos blocos),
-  gerado no navegador a partir do progresso local — prova de conclusão,
-  sem rank e sem conta.
-
 ## Não adotar (ferem decisões do dono)
 
 - Diagnóstico pontuado / ranking / placar de volume na home.

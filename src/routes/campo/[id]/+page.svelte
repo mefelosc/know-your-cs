@@ -196,6 +196,23 @@
         </section>
       {/if}
 
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a
+          href={`/simulado/${field.id}`}
+          class="rounded-xl border border-stone-300 px-4 py-2 text-sm font-semibold transition-colors hover:bg-stone-100/70 dark:border-stone-700 dark:hover:bg-white/5"
+        >
+          {$locale === 'pt' ? 'Simulado do campo' : 'Field mock exam'} →
+        </a>
+        {#if bd.total > 0 && bd.done === bd.total}
+          <a
+            href={`/certificado/${field.id}`}
+            class="rounded-xl border border-amber-500/50 bg-amber-500/[0.06] px-4 py-2 text-sm font-semibold transition-colors hover:bg-amber-500/[0.12]"
+          >
+            🏆 {$locale === 'pt' ? 'Certificado do campo' : 'Field certificate'}
+          </a>
+        {/if}
+      </div>
+
       <!-- CONCLUÍDOS, recolhidos: revisão, não tarefa. -->
       {#if doneRows.length}
         <details class="mt-4 rounded-2xl border border-stone-200 dark:border-stone-800">
