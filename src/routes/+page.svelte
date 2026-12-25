@@ -2,7 +2,7 @@
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { resourceCounts, getBlock } from '$lib/curriculum';
-  import { FIELDS, fieldOrder } from '$lib/fields';
+  import { fieldOrder } from '$lib/fields';
   import { nextOpenBlock } from '$lib/unlock';
   import { todayLocal } from '$lib/gamification';
   import { review, dueBlocks } from '$lib/review';
@@ -121,8 +121,8 @@
       </p>
       <p>
         {$locale === 'pt'
-          ? `A proposta é aprender de forma gradual e não se perder na era da IA. Aqui a IA não pensa por você: ela potencializa o estudo — explica, gera perguntas, revisa projetos e aponta lacunas — enquanto a compreensão continua sendo sua. São ${FIELDS.length} campos e ${allIds.length} blocos: você enxerga o mapa inteiro, mas estuda um passo por vez.`
-          : `The point is to learn gradually and not get lost in the age of AI. Here AI does not do the thinking for you: it amplifies your study — explaining, asking questions, reviewing projects and pointing out gaps — while understanding stays yours. There are ${FIELDS.length} fields and ${allIds.length} blocks: you see the whole map, but you study one step at a time.`}
+          ? 'Hoje a IA responde qualquer pergunta em segundos. Entender continua sendo trabalho seu. Este atlas existe para você não confundir resposta boa com conhecimento: use a IA para perguntar, testar e revisar projetos, nunca para pensar no seu lugar.'
+          : 'Today AI answers any question in seconds. Understanding is still your job. This atlas exists so you don’t mistake a good answer for knowledge: use AI to ask, test and review projects, never to do your thinking for you.'}
       </p>
     </div>
   </section>
