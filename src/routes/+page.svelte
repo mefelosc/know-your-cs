@@ -93,6 +93,9 @@
             >
               {$locale === 'pt' ? 'Ver a jornada concluída' : 'See the finished journey'}
             </a>
+            <a href="/certificado" class="text-sm font-semibold underline underline-offset-4 opacity-80 hover:opacity-100">
+              {$locale === 'pt' ? 'Certificado da Jornada →' : 'Journey certificate →'}
+            </a>
           {/if}
           <a href="#como-funciona" class="text-sm font-semibold underline underline-offset-4 opacity-80 hover:opacity-100">
             {$locale === 'pt' ? 'Como funciona' : 'How it works'}

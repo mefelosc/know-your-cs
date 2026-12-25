@@ -113,6 +113,12 @@
         <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400">{$locale === 'pt'
           ? `Todos os ${FIELDS.length} campos e ${allIds.length} blocos fechados. Revisite o que quiser abaixo.`
           : `All ${FIELDS.length} fields and ${allIds.length} blocks closed. Revisit anything below.`}</p>
+        <a
+          href="/certificado"
+          class="mt-3 inline-block rounded-xl bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-900"
+        >
+          🏆 {$locale === 'pt' ? 'Ver certificado da Jornada' : 'See Journey certificate'}
+        </a>
       </div>
     {/if}
   </header>
