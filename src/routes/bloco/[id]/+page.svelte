@@ -68,9 +68,7 @@
     return new URLSearchParams(window.location.search).get('tab') === 'quiz' ? 'quiz' : 'learn';
   })();
   let tab: 'learn' | 'quiz' = initialTab;
-  // O quiz é o portão do bloco: na 1ª vez mostramos a prova do bloco antes
-  // de começar (retentativas caem direto no jogador).
-  let quizLaunched = false;
+  // O quiz é o portão do bloco e abre direto no jogador (sem tela intermediária).
   // Modo foco (2026-12-13): uma etapa por vez; preferência persistida.
   let focusMode = false;
   let focusStep = 1;
@@ -110,7 +108,6 @@
     showFieldDone = false;
     marginaliaActive = null;
     focusStep = 1;
-    quizLaunched = false;
   }
   // Margem Viva (piloto mantido): a nota clicada acende e rola o verbete
   // clássico até a etapa dela (o índice `stepIndex` é o nº da etapa).
@@ -172,7 +169,6 @@
   $: best = block ? ($progress.quizBest[block.id] ?? 0) : 0;
   $: tries = block ? quizTries($progress, block.id) : 0;
   $: partial = block ? isBlockPartial($progress, block.id, resCount) : false;
-  $: showQuizIntro = quizOpen && !done && best === 0 && tries === 0 && !quizLaunched;
   // Wiki-v2: ordem canônica de leitura (etapas → história → atores → termos → vídeo → prática).
   $: orderedBlocks = topic ? orderForLearning(visibleBlocks(topic.content ?? [], $level)) : [];
   $: flashcards = keyTermCards(orderedBlocks);
@@ -471,9 +467,8 @@
     document.getElementById('close-materials')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  /** CTA único do estudo: leva ao portão do quiz (intro na 1ª vez). */
+  /** CTA único do estudo: leva direto ao jogador do quiz. */
   async function goQuiz() {
-    quizLaunched = false;
     await setTab('quiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -954,35 +949,6 @@
               on:click={goLearn}
               class="mt-4 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2 hover:opacity-90 transition-opacity"
             >← {$locale === 'pt' ? 'Voltar ao estudo' : 'Back to study'}</button>
-          </div>
-        {:else if showQuizIntro}
-          <!-- PROVA DO BLOCO: o botão depois do estudo, com as regras na mesa. -->
-          <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 text-center dark:border-stone-800 dark:bg-stone-900/40 sm:p-6">
-            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prova do bloco' : 'Block exam'}</p>
-            <h1 class="serif mt-1.5 text-2xl sm:text-3xl font-bold">{$locale === 'pt' ? 'Agora prove.' : 'Now prove it.'}</h1>
-            <p class="mx-auto mt-2 max-w-lg text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-              {$locale === 'pt'
-                ? 'Você leu, revisou os cartões e marcou os materiais. A prova fecha o bloco.'
-                : 'You read, reviewed the cards and marked the resources. The exam closes the block.'}
-            </p>
-            <div class="mono mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
-              <span>{block.nq} {$locale === 'pt' ? 'questões' : 'questions'}</span>
-              <span>3 {$locale === 'pt' ? 'partes' : 'parts'}</span>
-              <span>{$locale === 'pt' ? 'cronômetro' : 'timer'}</span>
-            </div>
-            <p class="mx-auto mt-3 max-w-md text-[12px] leading-relaxed text-stone-500 dark:text-stone-400">
-              {$locale === 'pt'
-                ? '100% para domínio pleno. 80% em 3 tentativas libera o próximo bloco como parcial (◐).'
-                : '100% for full mastery. 80% across 3 tries unlocks the next block as partial (◐).'}
-            </p>
-            <button
-              type="button"
-              on:click={() => (quizLaunched = true)}
-              class="mt-4 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-[15px] px-7 py-2.5 hover:opacity-90 transition-opacity"
-            >{$locale === 'pt' ? 'Começar o quiz' : 'Start the quiz'} →</button>
-            <p class="mt-3 text-[12px] text-stone-500 dark:text-stone-400">
-              <button type="button" on:click={goLearn} class="font-semibold underline underline-offset-4 hover:opacity-80">{$locale === 'pt' ? 'Rever o bloco antes' : 'Review the block first'}</button>
-            </p>
           </div>
         {:else}
           {#if !done && tries >= PARTIAL_ATTEMPTS}
