@@ -21,12 +21,9 @@ sem backend).
 
 ## Adotado agora
 
-1. **Conceito de hoje** (`src/lib/daily.ts` + `DailyConcept.svelte` na home):
-   1 questão/dia, determinística pela data, sorteada entre blocos concluídos
-   + o próximo passo aberto; 3 tentativas; estado só no navegador
-   (`kyc-daily-v1`). Não mexe em progresso/XP e não abre campo — é
-   aquecimento/retorno, não portão. Discreto, sem placar de volume (decisão
-   do dono, 2026-12-24).
+1. ~~**Conceito de hoje**~~ — **removido em 2026-12-25 a pedido do dono**:
+   o card saiu da home e `src/lib/daily.ts` + `DailyConcept.svelte` foram
+   apagados. A home ficou só com a abertura, o projeto e o método.
 2. **Portas de entrada por objetivo** (`src/lib/tracks.ts`, seção em
    `/campos`): trilhas nomeadas (Base do zero; Entrevista & engenharia;
    Dados & IA; Sistemas, redes & nuvem) que apontam para o primeiro campo.

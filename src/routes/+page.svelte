@@ -1,13 +1,11 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
-  import { resourceCounts, getBlock, getOrderedBlocks } from '$lib/curriculum';
+  import { resourceCounts, getBlock } from '$lib/curriculum';
   import { FIELDS, fieldOrder } from '$lib/fields';
   import { nextOpenBlock } from '$lib/unlock';
   import { todayLocal } from '$lib/gamification';
   import { review, dueBlocks } from '$lib/review';
-  import DailyConcept from '$lib/components/DailyConcept.svelte';
-  import type { DailyItem } from '$lib/daily';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
@@ -20,14 +18,6 @@
   // a home (vem de concluídos, não abre campo novo).
   $: dueIds = dueBlocks($review, todayLocal());
   $: dueTitle = dueIds[0] ? getBlock($locale, dueIds[0])?.block.title ?? dueIds[0] : '';
-
-  // Conceito de hoje: pool = blocos concluídos + o próximo passo aberto
-  // (nunca um bloco travado — o aquecimento não vaza o caminho à frente).
-  $: dailyItems = getOrderedBlocks($locale)
-    .filter(
-      (e) => e.block.id === nextId || isBlockDone($progress, e.block.id, counts[e.block.id] ?? 0)
-    )
-    .map<DailyItem>((e) => ({ blockId: e.block.id, title: e.block.title }));
 
   let heroFailed = false;
   $: fallbackCover =
@@ -118,8 +108,6 @@
       </div>
     </div>
   </header>
-
-  <DailyConcept locale={$locale} items={dailyItems} />
 
   <!-- O QUE É -->
   <section class="mt-14 sm:mt-20 max-w-3xl" aria-label={$locale === 'pt' ? 'O que é' : 'What it is'}>
