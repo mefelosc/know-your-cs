@@ -15,6 +15,10 @@
 
   export let questions: QuizQuestion[];
   export let reviewLabel = 'Revisar o conteúdo';
+  /** Texto do topo do resultado; vazio usa "Quiz do bloco". */
+  export let kicker = '';
+  /** Revisão espaçada: troca as mensagens de aprovação/erro para o contexto certo. */
+  export let reviewMode = false;
   /** O bloco já estava dominado (100%) antes desta rodada. */
   export let alreadyFull = false;
 
@@ -385,11 +389,15 @@
         {/each}
       </div>
     {/if}
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Quiz do bloco' : 'Block quiz'}</p>
+    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{kicker || ($locale === 'pt' ? 'Quiz do bloco' : 'Block quiz')}</p>
     <p class="mono text-5xl font-bold tabular-nums mt-2" role="status" aria-live="polite">{finalScore}%</p>
     <p class="text-sm text-stone-600 dark:text-stone-400 mt-1 tabular-nums">{correctCount}/{questions.length} {$locale === 'pt' ? 'corretas' : 'correct'} · ⏱ {elapsedLabel}</p>
     <p class="text-sm mt-3 font-medium {passed || alreadyFull ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
-      {passed ? tt($locale, 'passed') : alreadyFull ? tt($locale, 'already_mastered') : tt($locale, 'failed')}
+      {passed
+        ? (reviewMode ? tt($locale, 'review_done') : tt($locale, 'passed'))
+        : alreadyFull
+          ? tt($locale, 'already_mastered')
+          : (reviewMode ? tt($locale, 'review_retry') : tt($locale, 'failed'))}
     </p>
     <div class="mt-4 flex flex-wrap gap-2 justify-center">
       <button

@@ -134,6 +134,11 @@ const dict = {
   next_block: { pt: 'Próximo bloco', en: 'Next block' },
   prev_block: { pt: 'Bloco anterior', en: 'Previous block' },
   review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },
+  review_retry: {
+    pt: 'Errou alguma: o intervalo volta para 3 dias. Revise a explicação e tente de novo.',
+    en: 'Missed one: the interval resets to 3 days. Review the explanation and try again.'
+  },
+  review_kicker: { pt: 'Revisão de hoje', en: 'Today’s review' },
   mastered_label: { pt: 'Dominado', en: 'Mastered' },
   start_circuit: { pt: 'Iniciar jornada →', en: 'Start the journey →' },
   start_modal_title: { pt: 'Como a jornada funciona', en: 'How the journey works' },

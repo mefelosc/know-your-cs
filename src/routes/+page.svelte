@@ -18,7 +18,6 @@
   // Revisão vencida: o único atalho que não é "próximo passo" e ainda merece
   // a home (vem de concluídos, não abre campo novo).
   $: dueIds = dueBlocks($review, todayLocal());
-  $: dueTitle = dueIds[0] ? getBlock($locale, dueIds[0])?.block.title ?? dueIds[0] : '';
 
   let heroFailed = false;
   $: fallbackCover =
@@ -101,9 +100,10 @@
         </div>
         {#if dueIds.length && dueIds[0]}
           <p class="mt-2 text-[12px] text-amber-200/90">
-            {$locale === 'pt' ? 'Revisão de hoje:' : 'Due for review today:'}
-            <a href={`/bloco/${dueIds[0]}`} class="font-semibold underline underline-offset-4 hover:opacity-80">{dueTitle} →</a>
-            {#if dueIds.length > 1}<span class="tabular-nums"> (+{dueIds.length - 1})</span>{/if}
+            {$locale === 'pt'
+              ? `Revisão de hoje: ${dueIds.length} ${dueIds.length === 1 ? 'bloco' : 'blocos'} para revisar`
+              : `Due today: ${dueIds.length} ${dueIds.length === 1 ? 'block' : 'blocks'} to review`}
+            <a href="/revisao" class="font-semibold underline underline-offset-4 hover:opacity-80">{$locale === 'pt' ? 'revisar →' : 'review →'}</a>
           </p>
         {/if}
       </div>
