@@ -109,7 +109,9 @@
     {:else}
       <div class="mt-6 rounded-2xl border border-stone-900 dark:border-stone-100 px-5 py-4">
         <p class="font-bold">✓ {$locale === 'pt' ? 'Jornada inteira concluída.' : 'The whole journey is complete.'}</p>
-        <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Todos os 32 campos e 380 blocos fechados. Revisite o que quiser abaixo.' : 'All 32 fields and 380 blocks closed. Revisit anything below.'}</p>
+        <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400">{$locale === 'pt'
+          ? `Todos os ${FIELDS.length} campos e ${allIds.length} blocos fechados. Revisite o que quiser abaixo.`
+          : `All ${FIELDS.length} fields and ${allIds.length} blocks closed. Revisit anything below.`}</p>
       </div>
     {/if}
   </header>
