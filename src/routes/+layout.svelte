@@ -187,7 +187,12 @@
             class="mono ml-1 grid h-9 w-9 place-items-center rounded-md border border-stone-300 text-sm transition-colors hover:bg-stone-200/60 dark:border-stone-700 dark:hover:bg-white/5"
             title={$locale === 'pt' ? 'Configurações' : 'Settings'}
             aria-label={$locale === 'pt' ? 'Configurações' : 'Settings'}
-          >⚙</button>
+          >
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10.11 3V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.01Z" />
+            </svg>
+          </button>
           {#if menuOpen}
             <div
               role="menu"
@@ -247,6 +252,9 @@
                 </p>
               </div>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
+              <p class="px-2.5 pb-1 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">
+                {$t('menu_backup_hint')}
+              </p>
               <button
                 type="button"
                 role="menuitem"
@@ -324,7 +332,7 @@
   <footer class="border-t border-stone-200 dark:border-stone-800 mt-16">
     <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-600 dark:text-stone-400">
       <p>{$t('footer_note')}</p>
-      <p class="mono tabular-nums">Know Your CS · v0.2.0 · MIT</p>
+      <p class="mono tabular-nums">Know Your CS · v1.0.0 · MIT</p>
     </div>
   </footer>
   {/if}

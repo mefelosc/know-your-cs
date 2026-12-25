@@ -385,6 +385,10 @@ const dict = {
     en: 'All blocks stay open. Next step and review stay highlighted.'
   },
   menu_export: { pt: 'Exportar progresso (JSON)', en: 'Export progress (JSON)' },
+  menu_backup_hint: {
+    pt: 'Seu progresso fica só neste navegador. Exporte um backup de vez em quando.',
+    en: 'Your progress lives only in this browser. Export a backup now and then.'
+  },
   menu_import: { pt: 'Importar progresso (JSON)', en: 'Import progress (JSON)' },
   backup_exported: { pt: 'Backup exportado.', en: 'Backup exported.' },
   backup_imported: { pt: 'Backup importado. Recarregando…', en: 'Backup imported. Reloading…' },

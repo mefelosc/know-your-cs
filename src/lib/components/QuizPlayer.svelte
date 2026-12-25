@@ -54,6 +54,8 @@
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
   let revealRemaining = 0;
   let revealTimer: ReturnType<typeof setInterval> | null = null;
+  /** Com prefers-reduced-motion o avanço automático desliga: o aluno decide o ritmo. */
+  let reduceMotion = false;
 
   function startTicker() {
     if (ticker) return;
@@ -70,6 +72,10 @@
 
   function startRevealCountdown() {
     stopReveal();
+    if (reduceMotion) {
+      revealRemaining = REVEAL_MS;
+      return;
+    }
     const startedAt = Date.now();
     revealRemaining = REVEAL_MS;
     revealTimer = setInterval(() => {
@@ -81,7 +87,10 @@
     }, 40);
   }
 
-  onMount(startTicker);
+  onMount(() => {
+    reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    startTicker();
+  });
   onDestroy(() => {
     if (ticker) clearInterval(ticker);
     ticker = null;
@@ -332,27 +341,29 @@
             </button>
           {/if}
         </div>
-        <div
-          class="relative grid h-10 w-10 shrink-0 place-items-center"
-          role="timer"
-          aria-label={$locale === 'pt' ? `Próxima questão em ${countdownSecs} s` : `Next question in ${countdownSecs} s`}
-        >
-          <svg viewBox="0 0 44 44" class="h-10 w-10 -rotate-90" aria-hidden="true">
-            <circle cx="22" cy="22" r={RING_RADIUS} fill="none" stroke-width="3.5" class="stroke-stone-200 dark:stroke-stone-700" />
-            <circle
-              cx="22"
-              cy="22"
-              r={RING_RADIUS}
-              fill="none"
-              stroke-width="3.5"
-              stroke-linecap="round"
-              class={record.ok ? 'stroke-emerald-600 dark:stroke-emerald-400' : 'stroke-red-600 dark:stroke-red-400'}
-              stroke-dasharray={RING_CIRCUMFERENCE}
-              stroke-dashoffset={ringOffset}
-            />
-          </svg>
-          <span class="mono absolute text-[11px] font-bold tabular-nums text-stone-700 dark:text-stone-200" aria-hidden="true">{countdownSecs}</span>
-        </div>
+        {#if !reduceMotion}
+          <div
+            class="relative grid h-10 w-10 shrink-0 place-items-center"
+            role="timer"
+            aria-label={$locale === 'pt' ? `Próxima questão em ${countdownSecs} s` : `Next question in ${countdownSecs} s`}
+          >
+            <svg viewBox="0 0 44 44" class="h-10 w-10 -rotate-90" aria-hidden="true">
+              <circle cx="22" cy="22" r={RING_RADIUS} fill="none" stroke-width="3.5" class="stroke-stone-200 dark:stroke-stone-700" />
+              <circle
+                cx="22"
+                cy="22"
+                r={RING_RADIUS}
+                fill="none"
+                stroke-width="3.5"
+                stroke-linecap="round"
+                class={record.ok ? 'stroke-emerald-600 dark:stroke-emerald-400' : 'stroke-red-600 dark:stroke-red-400'}
+                stroke-dasharray={RING_CIRCUMFERENCE}
+                stroke-dashoffset={ringOffset}
+              />
+            </svg>
+            <span class="mono absolute text-[11px] font-bold tabular-nums text-stone-700 dark:text-stone-200" aria-hidden="true">{countdownSecs}</span>
+          </div>
+        {/if}
       </div>
     {/if}
 
@@ -372,7 +383,7 @@
     </div>
     {#if kind === 'multiple'}
       <p class="mono mt-1.5 text-center text-[10px] uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500">
-        1–4 / A–D {$locale === 'pt' ? 'responde' : 'answers'} · {$locale === 'pt' ? 'avança em 3 s' : 'advances in 3 s'}
+        1–4 / A–D {$locale === 'pt' ? 'responde' : 'answers'} · {#if reduceMotion}{$locale === 'pt' ? 'Próxima pelo botão/Enter' : 'Next via button/Enter'}{:else}{$locale === 'pt' ? 'avança em 3 s' : 'advances in 3 s'}{/if}
       </p>
     {/if}
   </div>

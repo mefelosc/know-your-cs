@@ -158,7 +158,7 @@
         aria-autocomplete="list"
         aria-activedescendant={activeId}
         placeholder={$t('search_placeholder')}
-        class="w-full bg-transparent px-4 py-3.5 text-[15px] outline-none border-b border-stone-200 dark:border-stone-700"
+        class="w-full bg-transparent px-4 py-3.5 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-600 dark:focus-visible:ring-amber-200 border-b border-stone-200 dark:border-stone-700"
       />
       <div id="search-results" role="listbox" aria-label={$t('search_open')} class="max-h-[58vh] overflow-y-auto py-1">
         {#if !query.trim()}
