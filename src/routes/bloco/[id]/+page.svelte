@@ -49,7 +49,6 @@
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import AiEraPanel from '$lib/components/AiEraPanel.svelte';
-  import FundamentalsMap from '$lib/components/FundamentalsMap.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
   import { openLightbox } from '$lib/lightbox';
   import { blockLedger } from '$lib/blackboxes';
@@ -279,6 +278,8 @@
   $: focusAvailable = focusRailSteps.length > 1;
   $: focusActive = focusMode && focusAvailable;
   $: focusOnQuiz = focusActive && focusStep === focusQuizStep;
+  // O overview (checklist) é a 1ª seção do foco quando existe: desloca os headings.
+  $: focusHeadOffset = focusSectionsList[0]?.kind === 'overview' ? 1 : 0;
   $: railSteps = focusActive
     ? focusRailSteps
     : headingSteps.map((e, i) => ({ ...e, key: '', minutes: stepInfo[i]?.minutes ?? 0 }));
@@ -309,11 +310,27 @@
     focusMode = !focusActive;
     if (browser) localStorage.setItem(FOCUS_KEY, focusMode ? '1' : '0');
     if (focusMode) {
-      focusStep = activeStepIdx + 1;
+      // No topo/checklist o foco abre na seção 1; quando a 1ª etapa já cruzou a
+      // linha de leitura, cai na seção correspondente à etapa atual.
+      const firstHeadingTop = headingSteps[0]
+        ? document.getElementById(headingSteps[0].id)?.getBoundingClientRect().top ?? null
+        : null;
+      const beforeFirst =
+        focusHeadOffset > 0 && firstHeadingTop !== null && firstHeadingTop > window.innerHeight * 0.3;
+      focusStep = activeStepIdx + 1 + (beforeFirst ? 0 : focusHeadOffset);
       if (tab !== 'learn') tab = 'learn';
       await tick();
       document.getElementById(headingSteps[activeStepIdx]?.id ?? '')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }
+
+  /** "Começar a ler" + início do conteúdo: a checklist também entra na rolagem. */
+  function startReading() {
+    const el = document.getElementById('panel-learn');
+    if (!el) return;
+    const rail = document.querySelector<HTMLElement>('.kyc-steprail');
+    const offset = (rail?.offsetHeight ?? 0) + 16;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
   }
 
   /** Voltar do quiz: no foco, retorna ao passo anterior; fora dele, ao estudo. */
@@ -324,8 +341,6 @@
     }
     await goLearn();
   }
-  /** O Mapa do bloco sai da abertura e vira recapitulação no fechamento. */
-  $: overviewBlock = orderedBlocks.find((b) => b.type === 'overview');
   $: orderedAll = getOrderedBlocks($locale);
   // Cadeia viva do bloco: "Base necessária" (requires do índice leve; sem
   // requires, o degrau anterior do campo) e "Prepara você para" (filhos do
@@ -650,7 +665,7 @@
           {#if headingSteps[0]}
             <button
               type="button"
-              on:click={() => goStep(0)}
+              on:click={startReading}
               class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
             >
               {done ? ($locale === 'pt' ? 'Reler o bloco' : 'Read it again') : ($locale === 'pt' ? 'Começar a ler' : 'Start reading')} ↓
@@ -755,10 +770,10 @@
       {/if}
 
       {#if tab === 'learn'}
-      <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem] min-w-0">
+      <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem] min-w-0 scroll-mt-24">
         {#if topic?.content?.length}
           {#key bodyKey}
-            <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede skipOverview blockId={block.id} focusStep={focusActive ? focusStep : null} />
+            <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede blockId={block.id} focusStep={focusActive ? focusStep : null} />
             {#if v3Full?.aiEra && (!focusActive || focusStep === focusIndexByKey.iaEra)}
               <AiEraPanel text={v3Full.aiEra[$locale] ?? ''} asOf={v3Full.asOf} locale={$locale} />
             {/if}
@@ -855,14 +870,13 @@
           <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Fechamento' : 'Wrap-up'}</p>
           <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Agora é com você' : 'Now it is your turn'}</h2>
           <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-            {$locale === 'pt' ? 'Dois gestos para fechar o bloco: marcar o que viu e conferir os fundamentos. A prova fecha o resto.' : 'Two gestures close the block: mark what you saw and check the fundamentals. The exam closes the rest.'}
+            {$locale === 'pt' ? 'Marque o que você viu e faça a prova. O quiz fecha o bloco.' : 'Mark what you saw and take the exam. The quiz closes the block.'}
           </p>
 
           <div class="mt-9 grid min-w-0 gap-10">
-            <!-- 1 · materiais -->
+            <!-- materiais -->
             <section aria-labelledby="close-materials" class="min-w-0">
               <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span class="serif text-2xl font-bold leading-none text-amber-700 dark:text-amber-200" aria-hidden="true">1</span>
                 <h3 id="close-materials" class="text-[1.05rem] font-bold">{$locale === 'pt' ? 'Marque o que você viu' : 'Mark what you saw'}</h3>
                 <span class="mono ml-auto text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{seen}/{resCount}</span>
                 {#if resources.length}
@@ -899,30 +913,6 @@
                 </div>
               {/if}
             </section>
-
-            <!-- 2 · fundamentos -->
-            {#if overviewBlock}
-              <section aria-labelledby="close-fundamentals" class="min-w-0">
-                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span class="serif text-2xl font-bold leading-none text-amber-700 dark:text-amber-200" aria-hidden="true">2</span>
-                  <h3 id="close-fundamentals" class="text-[1.05rem] font-bold">{$locale === 'pt' ? 'Confira os fundamentos' : 'Check the fundamentals'}</h3>
-                </div>
-                <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-                  {$locale === 'pt' ? 'Se algum item não fecha, volte à etapa correspondente antes do quiz.' : 'If any item does not close, return to the matching step before the quiz.'}
-                </p>
-                <div class="mt-3">
-                  <FundamentalsMap
-                    items={overviewBlock.items}
-                    blockId={block.id}
-                    locale={$locale}
-                    framed={false}
-                    showTitle={false}
-                    hint={$locale === 'pt' ? 'Se você risca os quatro, o bloco é seu.' : 'If you can tick all four, the block is yours.'}
-                  />
-                </div>
-              </section>
-            {/if}
-
           </div>
 
           <!-- Contexto recolhido: cadeia, dívidas e como ler. -->

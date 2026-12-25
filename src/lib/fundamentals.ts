@@ -1,7 +1,7 @@
 /**
- * FUNDAMENTOS MARCÁVEIS — a lista "O que aprender" do bloco (inspiração
- * facul.dev, 2026-12-11): os itens do Mapa do bloco (overview do verbete)
- * viram uma checklist ordenada que o aluno vai marcando ao estudar.
+ * FUNDAMENTOS MARCÁVEIS — a checklist "O que você vai aprender" que abre o
+ * bloco (inspiração facul.dev, 2026-12-11): os itens do Mapa do bloco
+ * (overview do verbete) são marcados pelo aluno conforme ele avança na leitura.
  *
  * Persistência: `kyc-fundamentals-v1` (entra no backup), chaves
  * `${blockId}#${index}` — o índice é a posição no overview, então vistos de

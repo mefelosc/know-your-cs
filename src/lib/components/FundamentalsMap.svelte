@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
-   * Mapa do bloco (fundamentos) em componente próprio: o ArticleBody usa como
-   * abertura e a página do bloco reusa no fechamento, como recapitulação —
-   * a mesma lista, sem duplicar markup.
+   * "O que você vai aprender": a checklist de fundamentos que abre o bloco
+   * (inspiração facul.dev): o aluno marca cada item conforme domina, ao longo
+   * da leitura. O progresso fica em `kyc-fundamentals-v1` e entra no backup;
+   * marcar não conclui o bloco — a prova continua sendo o portão.
    */
   import type { OverviewItem } from '$lib/types';
   import { renderInline as rt } from '$lib/richtext';
@@ -16,58 +17,31 @@
   export let items: OverviewItem[] = [];
   export let blockId = '';
   export let locale: 'pt' | 'en' = 'pt';
-  /** `false` = sem moldura (a seção que envolve já desenha a própria). */
-  export let framed = true;
-  /** Texto de apoio; por padrão, o de abertura ("o essencial antes de começar"). */
-  export let hint = '';
-  /** `false` quando a seção que envolve já tem título próprio (fechamento). */
-  export let showTitle = true;
 
   $: progress = blockId ? fundamentalsProgress($fundamentals, blockId, items.length) : null;
-  $: text =
-    hint ||
-    (locale === 'pt'
-      ? 'O essencial antes de começar.'
-      : 'The essentials before you start.');
 </script>
 
 <section
-  class={framed
-    ? 'mt-6 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6 border-l-4 border-l-amber-500/60'
-    : ''}
+  class="mt-6 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6 border-l-4 border-l-amber-500/60"
+  aria-label={locale === 'pt' ? 'O que você vai aprender' : 'What you will learn'}
 >
   <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-    {#if showTitle}
-      <h2 class="serif text-xl font-bold">
-        {locale === 'pt' ? 'Mapa do bloco' : 'Block map'}
-      </h2>
-    {/if}
+    <h2 class="serif text-xl font-bold">
+      {locale === 'pt' ? 'O que você vai aprender' : 'What you will learn'}
+    </h2>
     {#if progress}
-      <p class="flex items-center gap-2.5">
-        <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
-          {progress.done} {locale === 'pt' ? 'de' : 'of'} {progress.total}
-          {locale === 'pt' ? 'fundamentos' : 'fundamentals'}
-        </span>
-        {#if progress.done > 0 && !progress.complete}
-          {@const fu = items.findIndex((_, idx) => !isFundamentalDone($fundamentals, blockId, idx))}
-          {#if fu >= 0}
-            <button
-              type="button"
-              on:click={() => document.getElementById(`fund-${fu}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-              class="text-[12px] font-semibold underline underline-offset-4 hover:opacity-80"
-            >
-              {locale === 'pt' ? 'Continuar de onde parei ↓' : 'Continue where I left off ↓'}
-            </button>
-          {/if}
-        {/if}
+      <p class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+        {progress.done} {locale === 'pt' ? 'de' : 'of'} {progress.total}
+        {locale === 'pt' ? 'marcados' : 'ticked'}
       </p>
     {/if}
   </div>
   <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400">
-    {text}
-    {#if blockId}<span class="opacity-80"> {locale === 'pt' ? 'Marque o que já dominou.' : 'Tick off what you have mastered.'}</span>{/if}
+    {locale === 'pt'
+      ? 'Marque conforme avança na leitura. O progresso fica salvo neste navegador.'
+      : 'Tick as you read along. Progress is saved in this browser.'}
   </p>
-  {#if progress && progress.done > 0}
+  {#if progress && progress.total > 0}
     <div class="mt-3 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
       <div class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: {Math.round((progress.done / progress.total) * 100)}%"></div>
     </div>
@@ -77,13 +51,12 @@
       {@const checked = blockId ? isFundamentalDone($fundamentals, blockId, oi) : false}
       <li>
         {#if blockId}
-          <label id={`fund-${oi}`} class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5">
+          <label class="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5">
             <input
               type="checkbox"
               checked={checked}
               on:change={() => fundamentals.update((s) => toggleFundamental(s, blockId, oi))}
               class="h-[18px] w-[18px] shrink-0 accent-stone-900 dark:accent-stone-100"
-              aria-label={`${item.label.replace(/<[^>]+>/g, '')}`}
             />
             {#if item.kind === 'image' && item.src}
               <img src={item.src} alt={item.alt ?? item.label} loading="lazy" class="h-10 w-10 shrink-0 rounded-lg object-cover" />

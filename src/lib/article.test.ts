@@ -185,6 +185,7 @@ describe('focus sections (modo foco com extras separados)', () => {
     const ordered = orderForLearning(make());
     const secs = focusSections(ordered, 'pt');
     expect(secs.map((s) => s.kind)).toEqual([
+      'overview',
       'heading',
       'heading',
       'timeline',
@@ -193,8 +194,9 @@ describe('focus sections (modo foco com extras separados)', () => {
       'video',
       'callout'
     ]);
-    expect(secs.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(secs.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(secs.map((s) => s.title)).toEqual([
+      'O que você vai aprender',
       'Um',
       'Dois',
       'Linha do tempo',
@@ -203,12 +205,13 @@ describe('focus sections (modo foco com extras separados)', () => {
       'Assista para fixar',
       'Para levar'
     ]);
-    expect(secs[0].end).toBe(
+    expect(secs[0].end).toBe(ordered.findIndex((b) => b.type === 'heading'));
+    expect(secs[1].end).toBe(
       ordered.findIndex((b) => b.type === 'heading' && b.text === 'Etapa 2 — Dois')
     );
-    expect(secs[1].end).toBe(ordered.findIndex((b) => b.type === 'timeline'));
-    expect(secs[2].start).toBe(ordered.findIndex((b) => b.type === 'timeline'));
-    expect(secs[6].end).toBe(ordered.length);
+    expect(secs[2].end).toBe(ordered.findIndex((b) => b.type === 'timeline'));
+    expect(secs[3].start).toBe(ordered.findIndex((b) => b.type === 'timeline'));
+    expect(secs[7].end).toBe(ordered.length);
   });
 
   it('callouts repetidos ficam em seções separadas com seus títulos', () => {
@@ -222,18 +225,18 @@ describe('focus sections (modo foco com extras separados)', () => {
     expect(secs.map((s) => s.kind)).toEqual(['heading', 'callout', 'callout']);
   });
 
-  it('focusOfBlock mapeia cada bloco para a sua seção (null antes do 1º heading)', () => {
+  it('focusOfBlock mapeia cada bloco para a sua seção (overview = 1; lede = null)', () => {
     const ordered = orderForLearning(make());
     const map = focusOfBlock(ordered, 'pt');
     expect(map[0]).toBeNull();
-    expect(map[1]).toBeNull();
+    expect(map[1]).toBe(1);
     const at = (type: ContentBlock['type']) => ordered.findIndex((b) => b.type === type);
-    expect(map[at('heading')]).toBe(1);
-    expect(map[at('timeline')]).toBe(3);
-    expect(map[at('keyTerms')]).toBe(4);
-    expect(map[at('figures')]).toBe(5);
-    expect(map[at('video')]).toBe(6);
-    expect(map[at('callout')]).toBe(7);
+    expect(map[at('heading')]).toBe(2);
+    expect(map[at('timeline')]).toBe(4);
+    expect(map[at('keyTerms')]).toBe(5);
+    expect(map[at('figures')]).toBe(6);
+    expect(map[at('video')]).toBe(7);
+    expect(map[at('callout')]).toBe(8);
   });
 
   it('sem heading não há seções de foco', () => {

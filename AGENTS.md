@@ -325,11 +325,13 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   o header global vira estático no modo aula; barra mostra "3/6 · título",
   dots, prev/next e menu com todas as etapas) → verbete em coluna única `max-w-[46rem]` (`ArticleBody` com
   `kyc-reader`: 1.0625rem/1.78, primeiro parágrafo de cada etapa maior, headings
-  com número serifado âmbar e régua) → **Cartões de memória** logo depois do
+  com número serifado âmbar e régua) que abre com a checklist **O que você vai
+  aprender** (`FundamentalsMap`, overview do verbete: marcável conforme avança
+  na leitura, `kyc-fundamentals-v1`, também a 1ª seção do modo foco) → **Cartões de memória** logo depois do
   verbete (mesmo `FlashcardDeck`, `bindKeys={false}`; seção "Revisão ativa",
-  fora da contagem de vistos) → prática (`RebuildHost`) → **Fechamento em 2
-  gestos**: 1 marcar materiais (`ResourceCards`), 2 fundamentos
-  (`FundamentalsMap`, extraído do ArticleBody; o mapa saiu da abertura). A
+  fora da contagem de vistos) → prática (`RebuildHost`) → **Fechamento**:
+  marcar materiais (`ResourceCards`) e CTA do quiz (o checklist de fundamentos
+  saiu do fechamento em 2026-12-25: marcar é durante a leitura). A
   auto-checagem "Explique e prove" e o prompt de IA foram removidos em
   2026-12-13 (layout estourava e não pagava o custo); a prova fica na barra
   fixa e na tela do quiz → contexto em `<details>` (cadeia

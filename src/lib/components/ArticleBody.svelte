@@ -10,12 +10,10 @@
 
   export let blocks: ContentBlock[] = [];
   export let locale: 'pt' | 'en' = 'pt';
-  /** Bloco dono do verbete; com ele, o Mapa do bloco vira checklist marcável. */
+  /** Bloco dono do verbete; com ele, a checklist de fundamentos fica marcável. */
   export let blockId: string = '';
   /** O lede sobe para a capa do bloco (page.svelte); aqui só a linha "N passos". */
   export let hideLede = false;
-  /** O Mapa do bloco sai do corpo (a página o usa no fechamento). */
-  export let skipOverview = false;
   /** Modo foco: seção 1-based a exibir (Etapas + extras separados); `null` mostra tudo. */
   export let focusStep: number | null = null;
 
@@ -64,9 +62,7 @@
         </p>
       {/if}
     {:else if b.type === 'overview'}
-      {#if !skipOverview}
-        <FundamentalsMap items={b.items} {blockId} {locale} />
-      {/if}
+      <FundamentalsMap items={b.items} {blockId} {locale} />
     {:else if b.type === 'heading'}
       <h2 id={ids[i]} class="scroll-mt-36 mt-16 border-t border-stone-200 pt-9 first:mt-10 first:border-t-0 first:pt-0 dark:border-stone-800 flex items-start gap-4">
         <span class="serif shrink-0 text-[2.35rem] leading-none font-bold tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{etapa}</span>

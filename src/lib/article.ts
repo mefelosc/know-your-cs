@@ -293,6 +293,8 @@ function focusSectionTitle(b: ContentBlock, locale: 'pt' | 'en'): string {
   switch (b.type) {
     case 'heading':
       return (b.text ?? '').replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '');
+    case 'overview':
+      return locale === 'pt' ? 'O que você vai aprender' : 'What you will learn';
     case 'timeline':
       return b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline');
     case 'keyTerms':
@@ -340,6 +342,13 @@ export function focusSections(
       minutes
     });
   };
+
+  // O overview (checklist "O que você vai aprender") também é uma seção
+  // própria, logo antes da Etapa 1.
+  const overviewIdx = ordered.findIndex((b) => b.type === 'overview');
+  if (overviewIdx >= 0 && overviewIdx < headings[0]) {
+    add(overviewIdx, headings[0]);
+  }
 
   headings.forEach((h, k) => {
     const nextHeading = headings[k + 1];
