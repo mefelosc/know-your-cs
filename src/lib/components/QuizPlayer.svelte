@@ -231,23 +231,23 @@
   <p class="text-sm text-stone-600 dark:text-stone-400">—</p>
 {:else if !finished}
   <div>
-    <div class="flex items-center gap-3 mb-2">
-      <div class="h-1.5 flex-1 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
+    <div class="flex items-center gap-2.5 mb-1.5">
+      <div class="h-1 flex-1 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
         <div class="h-full rounded-full bg-stone-900 dark:bg-stone-100 transition-all" style="width: {progressPct}%"></div>
       </div>
-      <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums">{idx + 1}/{questions.length}</span>
-      <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums" aria-label={tt($locale, 'elapsed_time')}>⏱ {elapsedLabel}</span>
+      <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{idx + 1}/{questions.length}</span>
+      <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums" aria-label={tt($locale, 'elapsed_time')}>⏱ {elapsedLabel}</span>
       <span class="mono hidden sm:inline text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400 ring-1 ring-stone-300 dark:ring-stone-700 rounded-full px-2 py-0.5 whitespace-nowrap">{$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}</span>
     </div>
-    <p class="mono text-[11px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400 mb-3">{section}</p>
+    <p class="mono text-[10.5px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400 mb-1">{section}</p>
 
-    <h3 class="text-xl font-semibold leading-snug mb-4">{q.question}</h3>
+    <h3 class="text-[16px] sm:text-lg font-semibold leading-snug mb-2">{q.question}</h3>
 
     {#if kind === 'visual' && q.image}
-      <figure class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[560px] mb-4">
-        <img src={q.image.src} alt={q.image.alt} loading="lazy" class="w-full max-h-[320px] object-cover object-top" />
+      <figure class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[460px] mb-2">
+        <img src={q.image.src} alt={q.image.alt} loading="lazy" class="w-full max-h-[150px] sm:max-h-[200px] object-cover object-top" />
         {#if q.image.credit}
-          <figcaption class="px-4 py-2 text-[11px] text-stone-600 dark:text-stone-400">
+          <figcaption class="px-3 py-1 text-[10.5px] text-stone-600 dark:text-stone-400">
             {@html q.image.creditUrl ? `<a href="${q.image.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${q.image.credit}</a>` : q.image.credit}
           </figcaption>
         {/if}
@@ -255,40 +255,40 @@
     {/if}
 
     {#if kind === 'editing' && q.code}
-      <div class="mb-4">
+      <div class="mb-2">
         <CodeBlock code={q.code} language={q.language} locale={$locale} />
       </div>
     {/if}
 
     {#if kind === 'ordering'}
-      <ol class="grid gap-2">
+      <ol class="grid gap-1.5">
         {#each order as item, i}
-          <li class="flex items-center gap-2 rounded-xl border px-3 py-2.5 text-[15px] {checked ? 'border-stone-200 dark:border-stone-800 opacity-80' : 'border-stone-200 dark:border-stone-800 bg-transparent'}">
-            <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums w-6">{i + 1}.</span>
+          <li class="flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[14px] {checked ? 'border-stone-200 dark:border-stone-800 opacity-80' : 'border-stone-200 dark:border-stone-800 bg-transparent'}">
+            <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums w-5">{i + 1}.</span>
             <span class="flex-1 min-w-0">{item}</span>
             {#if !checked}
               <span class="flex gap-1 shrink-0">
-                <button on:click={() => moveItem(i, -1)} disabled={i === 0} aria-label={tt($locale, 'move_up')} class="mono w-11 h-11 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 disabled:opacity-30 transition-colors">↑</button>
-                <button on:click={() => moveItem(i, 1)} disabled={i === order.length - 1} aria-label={tt($locale, 'move_down')} class="mono w-11 h-11 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 disabled:opacity-30 transition-colors">↓</button>
+                <button on:click={() => moveItem(i, -1)} disabled={i === 0} aria-label={tt($locale, 'move_up')} class="mono w-8 h-8 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 disabled:opacity-30 transition-colors">↑</button>
+                <button on:click={() => moveItem(i, 1)} disabled={i === order.length - 1} aria-label={tt($locale, 'move_down')} class="mono w-8 h-8 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 disabled:opacity-30 transition-colors">↓</button>
               </span>
             {/if}
           </li>
         {/each}
       </ol>
       {#if !checked}
-        <p class="mono text-[11px] text-stone-600 dark:text-stone-400 mt-2">{$locale === 'pt' ? 'Ordene com ↑ ↓' : 'Order with ↑ ↓'}</p>
+        <p class="mono text-[10.5px] text-stone-600 dark:text-stone-400 mt-1">{$locale === 'pt' ? 'Ordene com ↑ ↓' : 'Order with ↑ ↓'}</p>
       {/if}
     {:else if kind === 'match'}
-      <div class="grid gap-2">
+      <div class="grid gap-1.5">
         {#each q.pairs ?? [] as p}
-          <label class="flex min-w-0 flex-col gap-2 rounded-xl border border-stone-200 dark:border-stone-800 px-4 py-3 text-[15px] sm:flex-row sm:items-center sm:gap-3 {checked ? 'opacity-80' : ''}">
+          <label class="flex min-w-0 flex-col gap-1.5 rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-[14px] sm:flex-row sm:items-center sm:gap-2 {checked ? 'opacity-80' : ''}">
             <span class="min-w-0 flex-1 font-medium">{p.left}</span>
             <span class="hidden sm:inline text-stone-600 dark:text-stone-400">=</span>
             <select
               bind:value={matchSel[p.id]}
               disabled={checked}
               aria-label={p.left}
-              class="w-full min-w-0 max-w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-transparent px-2 py-2 text-sm sm:w-auto sm:flex-1"
+              class="w-full min-w-0 max-w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-transparent px-2 py-1 text-[13px] sm:w-auto sm:flex-1"
             >
               <option value="">···</option>
               {#each rights as r}
@@ -299,7 +299,7 @@
         {/each}
       </div>
     {:else}
-      <div class="grid gap-2">
+      <div class="grid gap-1.5 sm:grid-cols-2">
         {#each q.options as opt, i}
           {@const isSel = selected === i}
           {@const showRight = checked && i === q.correctIndex}
@@ -307,14 +307,14 @@
           <button
             on:click={() => choose(i)}
             disabled={checked}
-            class="text-left rounded-xl border px-4 py-3.5 text-[15px] transition-colors disabled:cursor-default
+            class="text-left rounded-xl border px-3 py-2 text-[14px] transition-colors disabled:cursor-default
               {showRight ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-stone-950' : ''}
               {showWrong ? 'border-red-600 bg-red-50 text-red-900 dark:border-red-500 dark:bg-red-950 dark:text-red-200' : ''}
               {!checked && isSel ? 'border-stone-900 bg-stone-100 dark:border-stone-100 dark:bg-stone-800' : ''}
               {!checked && !isSel ? 'border-stone-200 bg-transparent hover:border-stone-400 dark:border-stone-800 dark:hover:border-stone-600' : ''}"
           >
-            <span class="inline-flex items-center gap-3">
-              <span class="mono w-6 h-6 rounded border border-current flex items-center justify-center text-xs font-bold shrink-0 opacity-70">
+            <span class="inline-flex items-center gap-2">
+              <span class="mono w-5 h-5 rounded border border-current flex items-center justify-center text-[10px] font-bold shrink-0 opacity-70">
                 {String.fromCharCode(65 + i)}
               </span>
               {opt}
@@ -325,31 +325,31 @@
     {/if}
 
     {#if checked && record}
-      <div class="animate-pop-in mt-4 flex items-start gap-3">
+      <div class="animate-pop-in mt-2.5 flex items-center gap-2.5">
         <div
-          class="min-w-0 flex-1 rounded-xl border px-4 py-3 text-sm {record.ok ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}"
+          class="min-w-0 flex-1 rounded-xl border px-3 py-2 text-[12.5px] {record.ok ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}"
           role="status"
           aria-live="polite"
           aria-atomic="true"
         >
-          <p class="font-semibold mb-1 {record.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
+          <p class="font-semibold mb-0.5 {record.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
             {record.ok
               ? ($locale === 'pt' ? '✓ Você acertou. Por quê:' : '✓ You got it right. Why:')
               : ($locale === 'pt' ? '✗ Você errou. Por quê:' : '✗ You missed it. Why:')}
           </p>
-          <p class="leading-relaxed text-stone-700 dark:text-stone-300">{q.explanation}</p>
+          <p class="leading-snug text-stone-700 dark:text-stone-300">{q.explanation}</p>
           {#if !record.ok}
-            <button on:click={() => dispatch('review')} class="mt-2.5 rounded-lg border border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 text-[13px] font-semibold px-3.5 py-2 hover:bg-red-600/10 transition-colors">
+            <button on:click={() => dispatch('review')} class="mt-1.5 rounded-lg border border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 text-[12px] font-semibold px-3 py-1.5 hover:bg-red-600/10 transition-colors">
               📖 {reviewLabel}
             </button>
           {/if}
         </div>
         <div
-          class="relative grid h-12 w-12 shrink-0 place-items-center"
+          class="relative grid h-10 w-10 shrink-0 place-items-center"
           role="timer"
           aria-label={$locale === 'pt' ? `Próxima questão em ${countdownSecs} s` : `Next question in ${countdownSecs} s`}
         >
-          <svg viewBox="0 0 44 44" class="h-12 w-12 -rotate-90" aria-hidden="true">
+          <svg viewBox="0 0 44 44" class="h-10 w-10 -rotate-90" aria-hidden="true">
             <circle cx="22" cy="22" r={RING_RADIUS} fill="none" stroke-width="3.5" class="stroke-stone-200 dark:stroke-stone-700" />
             <circle
               cx="22"
@@ -363,27 +363,27 @@
               stroke-dashoffset={ringOffset}
             />
           </svg>
-          <span class="mono absolute text-[12px] font-bold tabular-nums text-stone-700 dark:text-stone-200" aria-hidden="true">{countdownSecs}</span>
+          <span class="mono absolute text-[11px] font-bold tabular-nums text-stone-700 dark:text-stone-200" aria-hidden="true">{countdownSecs}</span>
         </div>
       </div>
     {/if}
 
-    <div class="mt-4 flex gap-2">
+    <div class="mt-2.5 flex gap-2">
       {#if !checked && (kind === 'ordering' || kind === 'match')}
         <button
           on:click={() => check()}
           disabled={!canCheckVal}
-          class="flex-1 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm py-3.5 disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+          class="flex-1 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm py-2.5 disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
         >{tt($locale, 'check_answer')}</button>
       {:else if checked}
         <button
           on:click={next}
-          class="flex-1 rounded-xl border border-stone-900 dark:border-stone-100 font-semibold text-sm py-3.5 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+          class="flex-1 rounded-xl border border-stone-900 dark:border-stone-100 font-semibold text-sm py-2.5 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
         >{idx + 1 >= questions.length ? tt($locale, 'finish') : tt($locale, 'next')}</button>
       {/if}
     </div>
     {#if kind === 'multiple'}
-      <p class="mono mt-3 text-center text-[10px] uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500">
+      <p class="mono mt-1.5 text-center text-[10px] uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500">
         1–4 / A–D {$locale === 'pt' ? 'responde' : 'answers'} · {$locale === 'pt' ? 'avança em 3 s' : 'advances in 3 s'}
       </p>
     {/if}

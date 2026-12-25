@@ -76,23 +76,23 @@
   <title>{$locale === 'pt' ? 'Simulado' : 'Mock exam'} · {lbl.title || 'Know Your CS'}</title>
 </svelte:head>
 
-<div class="max-w-4xl mx-auto px-4 pb-20 pt-8 sm:pt-10">
-  <header>
-    <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200 tabular-nums">
+<div class="max-w-4xl mx-auto px-4 pb-3 pt-2 sm:pt-3">
+  <header class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+    <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
       {$locale === 'pt' ? 'Simulado' : 'Mock exam'} · {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
     </p>
-    <h1 class="serif mt-1.5 text-3xl sm:text-4xl font-bold leading-tight">{lbl.title || fieldId}</h1>
-    <p class="mt-2 max-w-2xl text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">
+    <h1 class="serif min-w-0 text-xl sm:text-2xl font-bold leading-tight">{lbl.title || fieldId}</h1>
+    <p class="w-full text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">
       {$locale === 'pt'
-        ? 'Uma prova só, com questões dos blocos que você já abriu neste campo. Treino puro: não mexe no progresso nem no cadeado.'
-        : 'One mixed exam from the blocks you have already opened in this field. Pure practice: it does not touch progress or locks.'}
+        ? 'Questões dos blocos já abertos neste campo. Treino puro: não mexe no progresso nem no cadeado.'
+        : 'Questions from the blocks already opened in this field. Pure practice: it does not touch progress or locks.'}
     </p>
   </header>
 
   {#if !field}
     <p class="mt-8 text-[15px]">{$locale === 'pt' ? 'Campo não encontrado.' : 'Field not found.'}</p>
   {:else if blocked}
-    <div class="mt-8 rounded-2xl border border-stone-300 px-5 py-8 text-center dark:border-stone-700">
+    <div class="mt-4 rounded-2xl border border-stone-300 px-5 py-6 text-center dark:border-stone-700">
       <p class="text-2xl" aria-hidden="true">🔒</p>
       <p class="mt-2 font-bold">{$locale === 'pt' ? 'Este campo ainda não abriu.' : 'This field is not open yet.'}</p>
       <a href="/campos" class="mt-4 inline-block rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-900">
@@ -104,7 +104,7 @@
       {$locale === 'pt' ? 'Montando o simulado…' : 'Building the mock exam…'}
     </p>
   {:else if !exam.length}
-    <div class="mt-8 rounded-2xl border border-stone-200 px-5 py-8 text-center dark:border-stone-800">
+    <div class="mt-4 rounded-2xl border border-stone-200 px-5 py-6 text-center dark:border-stone-800">
       <p class="font-bold">{$locale === 'pt' ? 'Nenhuma questão disponível ainda.' : 'No questions available yet.'}</p>
       <p class="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
@@ -116,10 +116,10 @@
       </a>
     </div>
   {:else}
-    <p class="mono mt-6 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+    <p class="mono mt-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
       {exam.length} {$locale === 'pt' ? 'questões' : 'questions'}
     </p>
-    <div class="mt-3 rounded-2xl border border-stone-200 p-5 dark:border-stone-800 sm:p-6">
+    <div class="mt-1.5 rounded-2xl border border-stone-200 p-3 dark:border-stone-800 sm:p-4">
       {#key examKey}
         <QuizPlayer
           questions={exam}

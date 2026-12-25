@@ -525,7 +525,7 @@
     </p>
   </div>
 {:else}
-  <article class="max-w-4xl mx-auto px-4 pt-6 overflow-x-clip {tab === 'learn' ? 'pb-28' : 'pb-2'}">
+  <article class="max-w-4xl mx-auto px-4 overflow-x-clip {tab === 'learn' ? 'pt-6 pb-28' : 'py-2'}">
     <!-- Progresso de leitura (só no estudo: mede o verbete, na prova não diz nada) -->
     {#if tab === 'learn'}
       <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
@@ -928,47 +928,49 @@
       </div>
 
     {:else}
-      <div id="panel-quiz" class="mx-auto mt-8 max-w-3xl">
-        <button
-          type="button"
-          on:click={goLearn}
-          class="mono mb-3 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 transition-colors"
-        >← {$locale === 'pt' ? 'Voltar ao estudo' : 'Back to study'}</button>
-        <p class="mono mb-3 text-[11px] uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">{block.title}</p>
+      <div id="panel-quiz" class="mx-auto max-w-3xl">
+        <div class="mb-2 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            on:click={goLearn}
+            class="mono inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 transition-colors"
+          >← {$locale === 'pt' ? 'Voltar ao estudo' : 'Back to study'}</button>
+          <p class="mono min-w-0 truncate text-[11px] uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">{block.title}</p>
+        </div>
 
         {#if !allSeen}
           <!-- PORTÃO: o quiz é o fim do estudo, não uma aba para espiar antes. -->
-          <div class="rounded-3xl border border-stone-200 bg-[#faf6ee] p-7 text-center dark:border-stone-800 dark:bg-stone-900/40">
+          <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 text-center dark:border-stone-800 dark:bg-stone-900/40">
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prova do bloco' : 'Block exam'}</p>
-            <h1 class="serif mt-2 text-3xl font-bold">{$locale === 'pt' ? 'Ainda não.' : 'Not yet.'}</h1>
-            <p class="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">
+            <h1 class="serif mt-1.5 text-2xl font-bold">{$locale === 'pt' ? 'Ainda não.' : 'Not yet.'}</h1>
+            <p class="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
               {$locale === 'pt'
                 ? 'O quiz abre quando você terminar o estudo: todos os materiais marcados como vistos.'
                 : 'The quiz opens when you finish studying: every resource marked as seen.'}
             </p>
-            <p class="mono mt-4 text-[12px] tabular-nums text-stone-500 dark:text-stone-400">{seen}/{resCount} {$locale === 'pt' ? 'materiais vistos' : 'resources seen'}</p>
+            <p class="mono mt-3 text-[12px] tabular-nums text-stone-500 dark:text-stone-400">{seen}/{resCount} {$locale === 'pt' ? 'materiais vistos' : 'resources seen'}</p>
             <button
               type="button"
               on:click={goLearn}
-              class="mt-5 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
+              class="mt-4 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2 hover:opacity-90 transition-opacity"
             >← {$locale === 'pt' ? 'Voltar ao estudo' : 'Back to study'}</button>
           </div>
         {:else if showQuizIntro}
           <!-- PROVA DO BLOCO: o botão depois do estudo, com as regras na mesa. -->
-          <div class="rounded-3xl border border-stone-200 bg-[#faf6ee] p-8 text-center dark:border-stone-800 dark:bg-stone-900/40">
+          <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 text-center dark:border-stone-800 dark:bg-stone-900/40 sm:p-6">
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prova do bloco' : 'Block exam'}</p>
-            <h1 class="serif mt-2 text-3xl sm:text-4xl font-bold">{$locale === 'pt' ? 'Agora prove.' : 'Now prove it.'}</h1>
-            <p class="mx-auto mt-3 max-w-lg text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">
+            <h1 class="serif mt-1.5 text-2xl sm:text-3xl font-bold">{$locale === 'pt' ? 'Agora prove.' : 'Now prove it.'}</h1>
+            <p class="mx-auto mt-2 max-w-lg text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
               {$locale === 'pt'
                 ? 'Você leu, revisou os cartões e marcou os materiais. A prova fecha o bloco.'
                 : 'You read, reviewed the cards and marked the resources. The exam closes the block.'}
             </p>
-            <div class="mono mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
+            <div class="mono mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
               <span>{block.nq} {$locale === 'pt' ? 'questões' : 'questions'}</span>
               <span>3 {$locale === 'pt' ? 'partes' : 'parts'}</span>
               <span>{$locale === 'pt' ? 'cronômetro' : 'timer'}</span>
             </div>
-            <p class="mx-auto mt-4 max-w-md text-[12.5px] leading-relaxed text-stone-500 dark:text-stone-400">
+            <p class="mx-auto mt-3 max-w-md text-[12px] leading-relaxed text-stone-500 dark:text-stone-400">
               {$locale === 'pt'
                 ? '100% para domínio pleno. 80% em 3 tentativas libera o próximo bloco como parcial (◐).'
                 : '100% for full mastery. 80% across 3 tries unlocks the next block as partial (◐).'}
@@ -976,17 +978,17 @@
             <button
               type="button"
               on:click={() => (quizLaunched = true)}
-              class="mt-6 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base px-8 py-3.5 hover:opacity-90 transition-opacity"
+              class="mt-4 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-[15px] px-7 py-2.5 hover:opacity-90 transition-opacity"
             >{$locale === 'pt' ? 'Começar o quiz' : 'Start the quiz'} →</button>
-            <p class="mt-4 text-[12px] text-stone-500 dark:text-stone-400">
+            <p class="mt-3 text-[12px] text-stone-500 dark:text-stone-400">
               <button type="button" on:click={goLearn} class="font-semibold underline underline-offset-4 hover:opacity-80">{$locale === 'pt' ? 'Rever o bloco antes' : 'Review the block first'}</button>
             </p>
           </div>
         {:else}
           {#if !done && tries >= PARTIAL_ATTEMPTS}
-            <p class="text-[13px] text-amber-700 dark:text-amber-200/90 mb-3">◐ {tt($locale, 'failed_partial_hint')}</p>
+            <p class="text-[12.5px] text-amber-700 dark:text-amber-200/90 mb-1.5">◐ {tt($locale, 'failed_partial_hint')}</p>
           {/if}
-          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-3 sm:p-4">
             {#key quizKey}
               <QuizPlayer
                 questions={topic?.quiz ?? []}
