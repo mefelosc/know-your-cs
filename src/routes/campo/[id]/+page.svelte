@@ -3,7 +3,8 @@
   import { onDestroy, onMount } from 'svelte';
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockDone, fieldBreakdown } from '$lib/progress';
-  import { getBlock, resourceCounts, loadFieldBooks, type FieldBooksFile } from '$lib/curriculum';
+  import { getBlock, resourceCounts, loadFieldBooks, getOrderedBlocks, type FieldBooksFile } from '$lib/curriculum';
+  import { formatMinutes, paceDays, remainingMinutes } from '$lib/tempo';
   import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldLabel } from '$lib/fields';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import FieldTrailer from '$lib/components/FieldTrailer.svelte';
@@ -20,6 +21,12 @@
   $: counts = resourceCounts($locale);
   $: bd = field ? fieldBreakdown($progress, counts, field.blockIds) : { full: 0, partial: 0, done: 0, total: 0 };
   $: pct = bd.total ? Math.round((bd.done / bd.total) * 100) : 0;
+
+  // Estimador de ritmo do campo: blocos restantes → minutos (leitura + quiz).
+  $: quizCounts = Object.fromEntries(getOrderedBlocks($locale).map((e) => [e.block.id, e.block.nq]));
+  $: fieldRemaining = field ? field.blockIds.filter((bid) => !isBlockDone($progress, bid, counts[bid] ?? 0)) : [];
+  $: fieldMinutesLeft = field ? remainingMinutes(fieldRemaining, $locale, quizCounts) : 0;
+  $: fieldDays25 = paceDays(fieldMinutesLeft, 25);
   $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
 
   // A porta: campo fechado não abre na cara. O guard só vale depois da
@@ -109,6 +116,13 @@
       <p class="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-stone-600 dark:text-stone-400">{field[$locale].tagline}</p>
       {#if bd.done > 0}
         <div class="mt-3 max-w-xs"><ProgressBar value={pct} /></div>
+      {/if}
+      {#if field && fieldRemaining.length > 0 && fieldDays25 > 0}
+        <p class="mono mt-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+          {$locale === 'pt'
+            ? `Faltam ${fieldRemaining.length} blocos · ≈ ${formatMinutes(fieldMinutesLeft)} (leitura + quiz) · a 25 min/dia ≈ ${fieldDays25} dias`
+            : `${fieldRemaining.length} blocks left · ≈ ${formatMinutes(fieldMinutesLeft)} (reading + quiz) · at 25 min/day ≈ ${fieldDays25} days`}
+        </p>
       {/if}
       <!-- ESPINHA: o campo inteiro num relance (feito · agora · travado). -->
       {#if blockRows.length > 1}

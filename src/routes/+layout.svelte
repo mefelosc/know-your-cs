@@ -3,8 +3,9 @@
   import '../app.css';
   import { locale, toggleLocale, t } from '$lib/i18n';
   import { theme, toggleTheme } from '$lib/theme';
-  import { resetProgress, progress, globalScore } from '$lib/progress';
-  import { orderedBlockIds, resourceCounts } from '$lib/curriculum';
+  import { resetProgress, progress, globalScore, isBlockDone } from '$lib/progress';
+  import { orderedBlockIds, resourceCounts, getOrderedBlocks } from '$lib/curriculum';
+  import { formatMinutes, paceDays, remainingMinutes } from '$lib/tempo';
   import { gamification, badgeToast, dismissToast, BADGES } from '$lib/gamification';
   // Header enxuto (2026-12-13): tema/idioma/XP/streak moram no menu ⚙;
   // na barra ficam só logo, busca, navegação e o % (quando há progresso).
@@ -20,6 +21,13 @@
   $: counts = resourceCounts($locale);
   $: allIds = orderedBlockIds($locale);
   $: gScore = globalScore($progress, allIds, counts);
+
+  // Estimador de ritmo (menu ⚙): minutos de leitura + quiz dos blocos restantes.
+  $: quizCounts = Object.fromEntries(getOrderedBlocks($locale).map((e) => [e.block.id, e.block.nq]));
+  $: remainingIds = allIds.filter((id) => !isBlockDone($progress, id, counts[id] ?? 0));
+  $: studyMinutesLeft = remainingMinutes(remainingIds, $locale, quizCounts);
+  $: paceDays25 = paceDays(studyMinutesLeft, 25);
+  $: paceDays60 = paceDays(studyMinutesLeft, 60);
 
   // Toast de conquista some sozinho: 5s após a última chegada.
   // (subscribe explícito de propósito: um `$:` leria toastTimer e
@@ -166,6 +174,26 @@
                 <span>⚡ XP · {$gamification.xp}</span>
                 <span class="mono text-[11.5px] tabular-nums">{#if $gamification.streak > 0}🔥 {$gamification.streak} · {/if}{gScore}%</span>
               </p>
+              <div class="px-2.5 pb-2 text-[12px] leading-snug text-stone-600 dark:text-stone-400">
+                <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+                  {$locale === 'pt' ? 'Ritmo' : 'Pace'}
+                </p>
+                {#if remainingIds.length === 0}
+                  <p class="mt-0.5">{$locale === 'pt' ? 'Jornada concluída.' : 'Journey complete.'}</p>
+                {:else}
+                  <p class="mt-0.5 tabular-nums">
+                    {$locale === 'pt'
+                      ? `${remainingIds.length} blocos restantes · ≈ ${formatMinutes(studyMinutesLeft)} (leitura + quiz)`
+                      : `${remainingIds.length} blocks left · ≈ ${formatMinutes(studyMinutesLeft)} (reading + quiz)`}
+                  </p>
+                  <p class="mt-0.5 tabular-nums text-[11.5px] text-stone-500 dark:text-stone-400">
+                    {$locale === 'pt' ? `25 min/dia → ~${paceDays25} dias` : `25 min/day → ~${paceDays25} days`}
+                  </p>
+                  <p class="tabular-nums text-[11.5px] text-stone-500 dark:text-stone-400">
+                    {$locale === 'pt' ? `1 h/dia → ~${paceDays60} dias` : `1 h/day → ~${paceDays60} days`}
+                  </p>
+                {/if}
+              </div>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               <button
                 type="button"

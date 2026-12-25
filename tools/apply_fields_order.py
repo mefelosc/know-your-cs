@@ -173,10 +173,14 @@ def main() -> int:
     sys.path.insert(0, str(ROOT / "tools"))
     import apply_curriculum  # noqa: E402
     import split_curriculum  # noqa: E402
+    import gen_tempos  # noqa: E402
 
     apply_curriculum.main()
     split_curriculum.main()
-    print("OK — ordem dos campos aplicada (apply_curriculum + split_curriculum).")
+    # Estimador de ritmo: regenera os minutos de leitura por bloco a partir dos
+    # verbetes recém-aplicados (src/lib/dados/tempos.json, fonte leve).
+    gen_tempos.main()
+    print("OK — ordem dos campos aplicada (apply_curriculum + split_curriculum + gen_tempos).")
     return 0
 
 
