@@ -12,7 +12,7 @@
   import { trilhaOf } from '$lib/trilhas';
   import { blockChainLinks } from '$lib/ladder';
   import { level, visibleBlocks } from '$lib/depth';
-  import { orderForLearning, extractTocKind, readingMinutes, articleSteps } from '$lib/article';
+  import { orderForLearning, extractTocKind, readingMinutes, articleSteps, focusSections as buildFocusSections } from '$lib/article';
   import { renderInline as rt } from '$lib/richtext';
   import { progress, recordBlockScore, recordQuizTry, toggleViewed, viewedCount, isBlockDone, isBlockFull, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
   import {
@@ -203,33 +203,61 @@
   })();
   // As etapas do verbete viram o trilho de leitura (sticky): a ordem deixa de
   // ser um índice escondido e passa a ser o próprio caminho da página.
-  $: steps = toc.filter((e) => e.etapa !== null);
+  $: headingSteps = toc.filter((e) => e.etapa !== null);
   $: activeStepIdx = (() => {
     const at = toc.findIndex((e) => e.id === activeId);
     if (at < 0) return 0;
     let last = 0;
     for (let i = 0; i <= at; i++) {
       if (toc[i].etapa === null) continue;
-      const idx = steps.findIndex((s) => s.id === toc[i].id);
+      const idx = headingSteps.findIndex((s) => s.id === toc[i].id);
       if (idx >= 0) last = idx;
     }
     return last;
   })();
   $: stepInfo = articleSteps(orderedBlocks);
-  $: focusAvailable = steps.length > 1;
+  // Modo foco (2026-12-25): além das Etapas, cada extra depois do último
+  // heading (timeline, conceitos, atores, vídeo, callout) é uma seção própria;
+  // o painel "IA hoje" (quando existe) também ganha a sua.
+  $: focusSectionsList = buildFocusSections(orderedBlocks, $locale);
+  $: aiEraFocus = v3Full?.aiEra
+    ? {
+        id: 'focus-ia-hoje',
+        text: $locale === 'pt' ? 'IA hoje' : 'AI today',
+        etapa: focusSectionsList.length + 1,
+        minutes: 1
+      }
+    : null;
+  $: focusRailSteps = [
+    ...focusSectionsList.map((s) => ({
+      id: `focus-${s.n}`,
+      text: s.title,
+      etapa: s.n,
+      minutes: s.minutes
+    })),
+    ...(aiEraFocus ? [aiEraFocus] : [])
+  ];
+  $: focusAvailable = focusRailSteps.length > 1;
   $: focusActive = focusMode && focusAvailable;
+  $: railSteps = focusActive
+    ? focusRailSteps
+    : headingSteps.map((e, i) => ({ ...e, minutes: stepInfo[i]?.minutes ?? 0 }));
   $: currentStepIdx = focusActive
-    ? Math.min(Math.max(focusStep - 1, 0), Math.max(steps.length - 1, 0))
+    ? Math.min(Math.max(focusStep - 1, 0), Math.max(railSteps.length - 1, 0))
     : activeStepIdx;
-  $: currentStepTitle = steps[currentStepIdx]?.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '') ?? '';
+  $: currentStepTitle = (railSteps[currentStepIdx]?.text ?? '').replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '');
   let stepMenuOpen = false;
 
   async function goStep(i: number) {
-    const s = steps[i];
-    if (!s) return;
+    if (i < 0 || i >= railSteps.length) return;
     stepMenuOpen = false;
-    if (focusActive) focusStep = i + 1;
-    await tick();
+    if (focusActive) {
+      focusStep = i + 1;
+      await tick();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const s = railSteps[i];
     document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -240,8 +268,16 @@
     if (focusMode) {
       focusStep = activeStepIdx + 1;
       await tick();
-      document.getElementById(steps[activeStepIdx]?.id ?? '')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById(headingSteps[activeStepIdx]?.id ?? '')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }
+
+  /** Última seção do foco: sai do foco e leva ao fechamento (que fica fora do foco). */
+  async function focusToWrapUp() {
+    focusMode = false;
+    if (browser) localStorage.setItem(FOCUS_KEY, '0');
+    await tick();
+    document.getElementById('pratica')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   /** O Mapa do bloco sai da abertura e vira recapitulação no fechamento. */
   $: overviewBlock = orderedBlocks.find((b) => b.type === 'overview');
@@ -562,7 +598,7 @@
         </div>
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
-          {#if steps[0]}
+          {#if headingSteps[0]}
             <button
               type="button"
               on:click={() => goStep(0)}
@@ -603,7 +639,7 @@
       {/if}
 
       <!-- TRILHO DE ETAPAS: ordem visível, orientação e salto direto. -->
-      {#if steps.length > 1}
+      {#if railSteps.length > 1}
         <nav
           aria-label={$locale === 'pt' ? 'Etapas do bloco' : 'Block steps'}
           class="kyc-steprail sticky top-0 z-10 -mx-4 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950 {focusActive ? 'mt-0' : 'mt-8'}"
@@ -622,10 +658,10 @@
               on:click={() => (stepMenuOpen = !stepMenuOpen)}
               class="mono shrink-0 rounded-md px-1.5 py-1 text-[11px] font-bold tabular-nums text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-white/5"
               title={$locale === 'pt' ? 'Ver todas as etapas' : 'See every step'}
-            >{currentStepIdx + 1}/{steps.length}</button>
+            >{currentStepIdx + 1}/{railSteps.length}</button>
             <span class="min-w-0 flex-1 truncate text-[13px] font-semibold leading-snug">{currentStepTitle}</span>
             <div class="hidden sm:block h-1 w-20 shrink-0 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
-              <div class="h-full rounded-full bg-stone-900 transition-all duration-200 dark:bg-stone-100" style="width: {Math.round(((currentStepIdx + 1) / steps.length) * 100)}%"></div>
+              <div class="h-full rounded-full bg-stone-900 transition-all duration-200 dark:bg-stone-100" style="width: {Math.round(((currentStepIdx + 1) / railSteps.length) * 100)}%"></div>
             </div>
             <button
               type="button"
@@ -639,14 +675,14 @@
             <button
               type="button"
               on:click={() => goStep(currentStepIdx + 1)}
-              disabled={currentStepIdx >= steps.length - 1}
+              disabled={currentStepIdx >= railSteps.length - 1}
               aria-label={$locale === 'pt' ? 'Próxima etapa' : 'Next step'}
               class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm transition-colors disabled:opacity-30 hover:bg-stone-200/60 dark:hover:bg-white/5"
             >→</button>
           </div>
           {#if stepMenuOpen}
             <ol class="mx-auto grid max-w-[46rem] gap-0.5 px-4 pb-3 sm:grid-cols-2">
-              {#each steps as s, si (s.id)}
+              {#each railSteps as s, si (s.id)}
                 <li>
                   <button
                     type="button"
@@ -657,8 +693,8 @@
                       {#if si < currentStepIdx}✓{:else}{String(s.etapa).padStart(2, '0')}{/if}
                     </span>
                     <span class="min-w-0 flex-1">{s.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '')}</span>
-                    {#if stepInfo[si]?.minutes}
-                      <span class="mono shrink-0 text-[10px] tabular-nums opacity-60">{stepInfo[si].minutes} min</span>
+                    {#if s.minutes}
+                      <span class="mono shrink-0 text-[10px] tabular-nums opacity-60">{s.minutes} min</span>
                     {/if}
                   </button>
                 </li>
@@ -672,7 +708,7 @@
         {#if topic?.content?.length}
           {#key bodyKey}
             <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede skipOverview blockId={block.id} focusStep={focusActive ? focusStep : null} />
-            {#if v3Full?.aiEra && (!focusActive || currentStepIdx === steps.length - 1)}
+            {#if v3Full?.aiEra && (!focusActive || focusStep === focusRailSteps.length)}
               <AiEraPanel text={v3Full.aiEra[$locale] ?? ''} asOf={v3Full.asOf} locale={$locale} />
             {/if}
           {/key}
@@ -697,9 +733,9 @@
               class="rounded-xl border border-stone-300 dark:border-stone-700 px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-30 hover:bg-stone-200/60 dark:hover:bg-white/5"
             >← {$locale === 'pt' ? 'Anterior' : 'Previous'}</button>
             <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-              {stepInfo[currentStepIdx]?.minutes ?? 0} min · {currentStepIdx + 1}/{steps.length}
+              {railSteps[currentStepIdx]?.minutes ?? 0} min · {currentStepIdx + 1}/{railSteps.length}
             </p>
-            {#if currentStepIdx < steps.length - 1}
+            {#if currentStepIdx < railSteps.length - 1}
               <button
                 type="button"
                 on:click={() => goStep(currentStepIdx + 1)}
@@ -708,14 +744,14 @@
             {:else}
               <button
                 type="button"
-                on:click={() => document.getElementById('pratica')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                on:click={focusToWrapUp}
                 class="ml-auto rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
               >{$locale === 'pt' ? 'Ir para o fechamento' : 'Go to wrap-up'} ↓</button>
             {/if}
           </div>
         {/if}
 
-        {#if !focusActive || currentStepIdx >= steps.length - 1}
+        {#if !focusActive}
         {#if flashcards.length}
           <section id="cartoes" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800">
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Revisão ativa' : 'Active recall'}</p>
@@ -1000,7 +1036,7 @@
       </div>
     {/if}
       <!-- Anterior / próximo tópico (só no estudo; em foco, só no fecho) -->
-      {#if tab === 'learn' && (!focusActive || currentStepIdx >= steps.length - 1)}
+      {#if tab === 'learn' && !focusActive}
       <nav class="mt-10 grid gap-3 sm:grid-cols-2">
         {#if prevEntry}
           <a href="/bloco/{prevEntry.block.id}" class="group rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 hover:shadow-md transition-shadow">

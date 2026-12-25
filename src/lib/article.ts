@@ -257,7 +257,7 @@ export function articleSteps(ordered: ContentBlock[], wordsPerMinute = 200): Art
 
 /**
  * Etapa de cada bloco no array ordenado (1-based; `null` antes do primeiro
- * heading). É o mapa que o modo foco usa para filtrar sem regroup ar o markup.
+ * heading). Mantém a numeração por headings usada pelo trilho fora do foco.
  */
 export function stepOfBlock(ordered: ContentBlock[]): (number | null)[] {
   let n = 0;
@@ -265,4 +265,98 @@ export function stepOfBlock(ordered: ContentBlock[]): (number | null)[] {
     if (b.type === 'heading') n += 1;
     return n === 0 ? null : n;
   });
+}
+
+/** Seção do modo foco (2026-12-25): além das Etapas (headings), cada bloco
+ *  extra depois do último heading (timeline, termos, atores, vídeo, callout)
+ *  vira uma seção própria — e múltiplos callouts ficam separados um a um. */
+export interface FocusSection {
+  /** Nº 1-based da seção no modo foco. */
+  n: number;
+  kind: ContentBlock['type'];
+  /** Rótulo já localizado e sem o prefixo "Etapa N — ". */
+  title: string;
+  start: number;
+  end: number;
+  minutes: number;
+}
+
+const FOCUS_EXTRA_KINDS = new Set<ContentBlock['type']>([
+  'timeline',
+  'keyTerms',
+  'figures',
+  'video',
+  'callout'
+]);
+
+function focusSectionTitle(b: ContentBlock, locale: 'pt' | 'en'): string {
+  switch (b.type) {
+    case 'heading':
+      return (b.text ?? '').replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '');
+    case 'timeline':
+      return b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline');
+    case 'keyTerms':
+      return b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts');
+    case 'figures':
+      return b.title ?? (locale === 'pt' ? 'Atores' : 'People');
+    case 'video':
+      return locale === 'pt' ? 'Assista para fixar' : 'Watch to lock it in';
+    case 'callout':
+      return b.title ?? (locale === 'pt' ? 'Para levar' : 'Takeaway');
+    default:
+      return '';
+  }
+}
+
+export function focusSections(
+  ordered: ContentBlock[],
+  locale: 'pt' | 'en' = 'pt',
+  wordsPerMinute = 200
+): FocusSection[] {
+  const headings: number[] = [];
+  ordered.forEach((b, i) => {
+    if (b.type === 'heading') headings.push(i);
+  });
+  if (headings.length === 0) return [];
+
+  const lastHeading = headings[headings.length - 1];
+  const extras: number[] = [];
+  for (let i = lastHeading + 1; i < ordered.length; i++) {
+    if (FOCUS_EXTRA_KINDS.has(ordered[i].type)) extras.push(i);
+  }
+
+  const out: FocusSection[] = [];
+  const add = (start: number, end: number) => {
+    const b = ordered[start];
+    const words = articleWordCount(ordered.slice(start, end));
+    const minutes =
+      words === 0 || wordsPerMinute <= 0 ? 0 : Math.max(1, Math.round(words / wordsPerMinute));
+    out.push({
+      n: out.length + 1,
+      kind: b.type,
+      title: focusSectionTitle(b, locale),
+      start,
+      end,
+      minutes
+    });
+  };
+
+  headings.forEach((h, k) => {
+    const nextHeading = headings[k + 1];
+    const end = nextHeading ?? extras[0] ?? ordered.length;
+    add(h, end);
+  });
+  extras.forEach((e, j) => {
+    add(e, extras[j + 1] ?? ordered.length);
+  });
+  return out;
+}
+
+/** Índice 1-based da seção de foco de cada bloco (null antes do 1º heading). */
+export function focusOfBlock(ordered: ContentBlock[], locale: 'pt' | 'en' = 'pt'): (number | null)[] {
+  const out: (number | null)[] = ordered.map(() => null);
+  for (const s of focusSections(ordered, locale)) {
+    for (let i = s.start; i < s.end; i++) out[i] = s.n;
+  }
+  return out;
 }
