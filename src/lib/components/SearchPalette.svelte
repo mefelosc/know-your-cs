@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount, tick } from 'svelte';
+  import { onDestroy, tick } from 'svelte';
   import { goto } from '$app/navigation';
   import { browser } from '$app/environment';
   import { locale, t, tt } from '$lib/i18n';
@@ -12,14 +12,9 @@
   let open = false;
   let query = '';
   let active = 0;
-  let mac = false;
   let inputEl: HTMLInputElement | null = null;
   let triggerEl: HTMLButtonElement | null = null;
   let dialogEl: HTMLElement | null = null;
-
-  onMount(() => {
-    mac = /Mac|iPhone|iPad/.test(navigator.platform);
-  });
 
   $: counts = resourceCounts($locale);
   $: index = buildSearchIndex($locale);
@@ -42,7 +37,6 @@
     return { ...item, status, statusText, statusIcon };
   });
   $: activeId = decorated[active] ? `search-opt-${decorated[active].id}` : undefined;
-  $: hint = mac ? '⌘K' : tt($locale, 'search_hint');
 
   async function openPalette() {
     open = true;
@@ -133,14 +127,13 @@
   on:click={openPalette}
   class="inline-flex items-center gap-2 rounded-md border border-stone-300 dark:border-stone-700 px-2.5 h-9 text-sm text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-white/5 hover:text-stone-950 dark:hover:text-white transition-colors"
   aria-label={$t('search_open')}
-  title="{$t('search_open')} · {hint}"
+  title={$t('search_open')}
 >
   <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
     <circle cx="11" cy="11" r="6"></circle>
     <path d="m16 16 4 4"></path>
   </svg>
   <span class="hidden sm:inline">{$t('search_open')}</span>
-  <kbd class="mono hidden md:inline rounded border border-stone-300 dark:border-stone-700 px-1.5 py-0.5 text-[10px] text-stone-600 dark:text-stone-400">{hint}</kbd>
 </button>
 
 {#if open}

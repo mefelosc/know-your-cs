@@ -137,6 +137,47 @@
         <SearchPalette />
         <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:hover:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
         <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
+        <div class="ml-1 inline-flex h-9 items-center rounded-md border border-stone-300 p-0.5 text-[11px] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
+          <button
+            type="button"
+            on:click={() => $locale !== 'pt' && toggleLocale()}
+            aria-pressed={$locale === 'pt'}
+            class="h-full rounded px-1.5 transition-colors {$locale === 'pt' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
+          >PT</button>
+          <button
+            type="button"
+            on:click={() => $locale !== 'en' && toggleLocale()}
+            aria-pressed={$locale === 'en'}
+            class="h-full rounded px-1.5 transition-colors {$locale === 'en' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
+          >EN</button>
+        </div>
+        <div class="inline-flex h-9 items-center gap-0.5" role="group" aria-label={$t('theme')}>
+          <button
+            type="button"
+            on:click={() => $theme === 'dark' && toggleTheme()}
+            aria-pressed={$theme === 'light'}
+            aria-label={$locale === 'pt' ? 'Tema claro' : 'Light theme'}
+            title={$locale === 'pt' ? 'Tema claro' : 'Light theme'}
+            class="grid h-9 w-8 place-items-center rounded-md transition-colors {$theme === 'light' ? 'text-stone-900 dark:text-stone-100' : 'text-stone-400 hover:text-stone-700 dark:text-stone-500 dark:hover:text-stone-300'}"
+          >
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5" />
+              <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            on:click={() => $theme === 'light' && toggleTheme()}
+            aria-pressed={$theme === 'dark'}
+            aria-label={$locale === 'pt' ? 'Tema escuro' : 'Dark theme'}
+            title={$locale === 'pt' ? 'Tema escuro' : 'Dark theme'}
+            class="grid h-9 w-8 place-items-center rounded-md transition-colors {$theme === 'dark' ? 'text-stone-900 dark:text-stone-100' : 'text-stone-400 hover:text-stone-700 dark:text-stone-500 dark:hover:text-stone-300'}"
+          >
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+            </svg>
+          </button>
+        </div>
         <div class="relative" bind:this={menuWrapEl}>
           <button
             type="button"
@@ -152,24 +193,6 @@
               role="menu"
               class="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[248px] rounded-2xl border border-stone-200 bg-[#faf6ee] p-1.5 shadow-xl dark:border-stone-700 dark:bg-stone-900"
             >
-              <button
-                type="button"
-                role="menuitem"
-                on:click={toggleTheme}
-                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
-              >
-                <span>{$theme === 'light' ? '◐' : '◑'} {$t('theme')}</span>
-                <span class="mono text-[11.5px] text-stone-500 dark:text-stone-400">{$theme === 'light' ? ($locale === 'pt' ? 'claro' : 'light') : ($locale === 'pt' ? 'escuro' : 'dark')}</span>
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                on:click={toggleLocale}
-                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
-              >
-                <span>{$t('language')}</span>
-                <span class="mono text-[11.5px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'BR' : 'EN'}</span>
-              </button>
               <p class="flex w-full items-center justify-between gap-4 px-2.5 py-2 text-[13.5px] font-medium text-stone-600 dark:text-stone-400">
                 <span>⚡ XP · {$gamification.xp}</span>
                 <span class="mono text-[11.5px] tabular-nums">{#if $gamification.streak > 0}🔥 {$gamification.streak} · {/if}{gScore}%</span>
