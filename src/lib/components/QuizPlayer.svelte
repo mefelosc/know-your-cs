@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { QuizQuestion } from '$lib/types';
   import { locale, tt } from '$lib/i18n';
-  import { PASS_SCORE, PARTIAL_SCORE, PARTIAL_ATTEMPTS } from '$lib/progress';
+  import { PASS_SCORE } from '$lib/progress';
   import { quizSection } from '$lib/article';
   import {
     initialOrder,
@@ -15,14 +15,8 @@
 
   export let questions: QuizQuestion[];
   export let reviewLabel = 'Revisar o conteúdo';
-  /** Tentativas anteriores a esta rodada (o pai conta no finish). */
-  export let attempts = 0;
-  /** Melhor nota já registrada para o bloco (retentativas não apagam o domínio). */
-  export let bestScore = 0;
   /** O bloco já estava dominado (100%) antes desta rodada. */
   export let alreadyFull = false;
-  /** A prova só abre com tudo visto; o parcial exige esse ritual cumprido. */
-  export let allSeen = true;
 
   const dispatch = createEventDispatcher<{
     finish: { score: number; correct: number; total: number; errors: number; results: boolean[] };
@@ -213,16 +207,6 @@
 
   $: finalScore = questions.length ? Math.round((correctCount / questions.length) * 100) : 0;
   $: passed = finalScore >= PASS_SCORE;
-  // Parcial: 80%+ na 3ª tentativa (ou depois), com todos os recursos vistos.
-  // O pai grava a tentativa no `finish`; o prop `attempts` já chega atualizado
-  // quando o resultado renderiza (por isso `>=`, sem somar de novo).
-  // `bestScore`/`alreadyFull` evitam a contradição em retentativas: uma nota
-  // pior não apaga um bloco já parcial ou já dominado.
-  $: partialPass =
-    !passed &&
-    allSeen &&
-    attempts >= PARTIAL_ATTEMPTS &&
-    (finalScore >= PARTIAL_SCORE || bestScore >= PARTIAL_SCORE);
 </script>
 
 <svelte:window on:keydown={onQuizKey} />
@@ -404,8 +388,8 @@
     <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Quiz do bloco' : 'Block quiz'}</p>
     <p class="mono text-5xl font-bold tabular-nums mt-2" role="status" aria-live="polite">{finalScore}%</p>
     <p class="text-sm text-stone-600 dark:text-stone-400 mt-1 tabular-nums">{correctCount}/{questions.length} {$locale === 'pt' ? 'corretas' : 'correct'} · ⏱ {elapsedLabel}</p>
-    <p class="text-sm mt-3 font-medium {passed || alreadyFull ? 'text-emerald-700 dark:text-emerald-300' : partialPass ? 'text-amber-700 dark:text-amber-200' : 'text-red-700 dark:text-red-300'}">
-      {passed ? tt($locale, 'passed') : alreadyFull ? tt($locale, 'already_mastered') : partialPass ? `◐ ${tt($locale, 'passed_partial')}` : tt($locale, 'failed')}
+    <p class="text-sm mt-3 font-medium {passed || alreadyFull ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
+      {passed ? tt($locale, 'passed') : alreadyFull ? tt($locale, 'already_mastered') : tt($locale, 'failed')}
     </p>
     <div class="mt-4 flex flex-wrap gap-2 justify-center">
       <button

@@ -9,7 +9,7 @@
   import { createEventDispatcher } from 'svelte';
   import { browser } from '$app/environment';
   import { locale as localeStore } from '$lib/i18n';
-  import { progress, isBlockFull, isBlockPartial } from '$lib/progress';
+  import { progress, isBlockFull } from '$lib/progress';
   import { getBlock, loadTopic, payloadFor, resourceCounts } from '$lib/curriculum';
   import { blockField } from '$lib/fields';
   import { keyTermCards } from '$lib/flashcards';
@@ -43,7 +43,6 @@
   $: blk = entry?.block;
   $: best = blockId ? ($progress.quizBest[blockId] ?? 0) : 0;
   $: full = blk ? isBlockFull($progress, blockId, resCount) : false;
-  $: partial = blk ? !full && isBlockPartial($progress, blockId, resCount) : false;
   $: cardsCount = payload ? keyTermCards(payload.content).length : 0;
   $: seenCount = Object.keys($progress.viewed).filter((k) => k.startsWith(`${blockId}#`)).length;
 
@@ -87,13 +86,11 @@
         <p class="mono mt-3 text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
           {full
             ? `✓ ${pt ? 'Concluído (quiz 100%)' : 'Done (quiz 100%)'}`
-            : partial
-              ? `◐ ${pt ? 'Parcial' : 'Partial'} · quiz ${best}%`
-              : best > 0
-                ? `quiz ${best}%`
-                : pt
-                  ? 'Ainda não concluído'
-                  : 'Not done yet'}
+            : best > 0
+              ? `quiz ${best}%`
+              : pt
+                ? 'Ainda não concluído'
+                : 'Not done yet'}
           · {seenCount}/{resCount} {pt ? 'vistos' : 'seen'}
           {#if cardsCount}· 🃏 {cardsCount} {pt ? 'cartões' : 'cards'}{/if}
         </p>

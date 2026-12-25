@@ -19,7 +19,7 @@
   $: field = getField(fieldId);
   $: idx = FIELDS.findIndex((s) => s.id === fieldId);
   $: counts = resourceCounts($locale);
-  $: bd = field ? fieldBreakdown($progress, counts, field.blockIds) : { full: 0, partial: 0, done: 0, total: 0 };
+  $: bd = field ? fieldBreakdown($progress, counts, field.blockIds) : { full: 0, done: 0, total: 0 };
   $: pct = bd.total ? Math.round((bd.done / bd.total) * 100) : 0;
 
   // Estimador de ritmo do campo: blocos restantes → minutos (leitura + quiz).
@@ -193,14 +193,8 @@
           </div>
         </section>
       {:else if bd.done === bd.total && bd.total > 0}
-        <section class="mt-7 rounded-2xl border-2 {
-          bd.partial > 0 ? 'border-amber-500/60' : 'border-stone-900 dark:border-stone-100'
-        } p-5 text-center">
-          {#if bd.partial > 0}
-            <p class="font-bold text-amber-700 dark:text-amber-200">◐ {$t('field_complete_partial')} {bd.partial} {$t('partial_blocks')}</p>
-          {:else}
-            <p class="font-bold">✓ {tt($locale, 'mastered_label')} · {field[$locale].name}</p>
-          {/if}
+        <section class="mt-7 rounded-2xl border-2 border-stone-900 dark:border-stone-100 p-5 text-center">
+          <p class="font-bold">✓ {tt($locale, 'mastered_label')} · {field[$locale].name}</p>
           <p class="mt-1 text-xs text-stone-600 dark:text-stone-400">{bd.total}/{bd.total} · 100%</p>
           {#if nextId && nextStop}
             <a href={`/bloco/${nextId}`} class="mt-4 inline-block rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity">

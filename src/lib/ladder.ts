@@ -59,8 +59,8 @@ export type FieldFilter = 'all' | 'started' | 'done';
 /**
  * Filtra campos para a barra de foco (sem cadeado desde 2026-12-10: todo campo
  * abre; o filtro separa por progresso, não por permissão):
- * - `started`: tem bloco concluído (pleno ou parcial) mas o campo não fechou;
- * - `done`: 100% concluídos (pleno ou parcial, a mesma régua da conclusão);
+ * - `started`: tem bloco concluído mas o campo não fechou;
+ * - `done`: 100% concluídos (a mesma régua da conclusão);
  * - `all`: todos, na ordem da jornada.
  */
 export function filterFieldsByStatus(

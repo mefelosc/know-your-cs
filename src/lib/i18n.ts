@@ -38,10 +38,10 @@ const dict = {
     pt: 'Marque os recursos como vistos para liberar o quiz. É o ritual de estudo, não um cadeado escondido.',
     en: 'Mark the resources as seen to unlock the quiz. It is a study ritual, not a hidden lock.'
   },
-  how_3_t: { pt: '3. 100% ou parcial', en: '3. 100% or partial' },
+  how_3_t: { pt: '3. 100% no quiz', en: '3. 100% on the quiz' },
   how_3_d: {
-    pt: '100% nos dois é domínio pleno. Após 3 tentativas, 80% conclui como parcial e também destrava o próximo.',
-    en: '100% on both is full mastery. After 3 tries, 80% closes the block as partial and unlocks the next one too.'
+    pt: '100% no quiz + todos os recursos vistos é domínio pleno. Errou? Revise e refaça o quiz inteiro: sem média e sem meio-termo.',
+    en: '100% on the quiz + every resource seen is full mastery. Missed one? Review and retake the whole quiz: no averages, no partial credit.'
   },
   topics: { pt: 'blocos', en: 'blocks' },
   trilhas_title: { pt: 'Trilhas do campo', en: 'Field tracks' },
@@ -72,14 +72,11 @@ const dict = {
   retry: { pt: 'Refazer o quiz', en: 'Retake the quiz' },
   passed: { pt: '100%, bloco dominado.', en: '100%, block mastered.' },
   already_mastered: { pt: 'Bloco já dominado com 100% numa tentativa anterior; esta rodada não apaga o carimbo.', en: 'Block already mastered at 100% on a previous try; this round does not erase the mark.' },
-  passed_partial: { pt: '80%+ após 3 tentativas, bloco parcial, pode avançar.', en: '80%+ after 3 tries, partial block, you may move on.' },
-  failed: { pt: 'Precisa de 100%. Revise e tente de novo.', en: 'You need 100%. Review and retry.' },
-  failed_partial_hint: { pt: 'Após 3 tentativas, 80% libera o próximo como parcial.', en: 'After 3 tries, 80% unlocks the next as partial.' },
+  failed: { pt: 'Precisa de 100%. Revise e refaça o quiz inteiro.', en: 'You need 100%. Review and retake the whole quiz.' },
   reset: { pt: 'Zerar progresso local', en: 'Reset local progress' },
   language: { pt: 'Idioma', en: 'Language' },
   theme: { pt: 'Tema', en: 'Theme' },
   done_label: { pt: 'Concluído', en: 'Done' },
-  partial_label: { pt: 'Parcial', en: 'Partial' },
   seen_of: { pt: 'vistos', en: 'seen' },
   quiz_locked_hint: {
     pt: 'Marque tudo como visto e o quiz libera.',
@@ -98,8 +95,8 @@ const dict = {
   },
   tips_3_t: { pt: 'Recordação ativa', en: 'Active recall' },
   tips_3_d: {
-    pt: 'Quiz 100% para domínio pleno; após três tentativas, 80% marca uma conclusão parcial. Explique em voz alta: o esforço de lembrar é o que fixa.',
-    en: 'A 100% quiz means full mastery; after three attempts, 80% marks partial completion. Explain out loud: retrieval effort is what sticks.'
+    pt: 'Quiz 100% para concluir. Errou? Revise e refaça o quiz inteiro. Explique em voz alta: o esforço de lembrar é o que fixa.',
+    en: 'A 100% quiz closes the block. Missed one? Review and retake the whole quiz. Explain out loud: retrieval effort is what sticks.'
   },
   tips_4_t: { pt: 'Constância vence intensidade', en: 'Consistency beats intensity' },
   tips_4_d: {
@@ -115,11 +112,11 @@ const dict = {
   fact_exam: { pt: 'Quiz', en: 'Quiz' },
   fact_questions: { pt: 'questões', en: 'questions' },
   exam_title: { pt: 'Quiz do bloco', en: 'Block quiz' },
-  exam_sub: { pt: '100% é domínio pleno; 80% após três tentativas libera a sequência como parcial.', en: '100% is full mastery; 80% after three attempts unlocks the sequence as partial.' },
+  exam_sub: { pt: '100% é domínio pleno: erre uma e refaça o quiz.', en: '100% is full mastery: miss one and retake the quiz.' },
   start_exam: { pt: 'Fazer o quiz (100% para domínio) →', en: 'Take the quiz (100% for mastery) →' },
   footer_note: {
-    pt: 'Cada bloco pede recursos vistos + 100% para domínio pleno; após três tentativas, 80% libera como parcial.',
-    en: 'Each block asks for seen resources + 100% for full mastery; after three attempts, 80% unlocks it as partial.'
+    pt: 'Cada bloco pede recursos vistos + 100% no quiz para concluir. Errou? Revise e refaça.',
+    en: 'Each block asks for seen resources + a 100% quiz to complete. Missed one? Review and retake.'
   },
   circuit_kicker: { pt: 'Jornada · do alicerce à fluência', en: 'Journey · from bedrock to fluency' },
   circuit_title_a: { pt: 'A Ciência da Computação inteira,', en: 'All of computer science,' },
@@ -129,8 +126,8 @@ const dict = {
     en: 'From the abacus to the learning machine: each block opens the next, and you only move on when you truly master it. Made for everyone who wants to know, for real.'
   },
   chapters_sub: {
-    pt: 'Conclua cada bloco para desbloquear o próximo. 100% é domínio pleno; 80% após três tentativas é avanço parcial.',
-    en: 'Complete each block to unlock the next. 100% is full mastery; 80% after three attempts is partial progress.'
+    pt: 'Conclua cada bloco para desbloquear o próximo: 100% no quiz e todos os recursos vistos.',
+    en: 'Complete each block to unlock the next: 100% on the quiz and every resource seen.'
   },
   back_chapters: { pt: '← Todos os campos', en: '← All fields' },
   block_not_found: { pt: 'Bloco inexistente', en: 'Block not found' },
@@ -141,8 +138,8 @@ const dict = {
   start_circuit: { pt: 'Iniciar jornada →', en: 'Start the journey →' },
   start_modal_title: { pt: 'Como a jornada funciona', en: 'How the journey works' },
   start_modal_body: {
-    pt: 'Três regras, sem beco sem saída: a base abre em paralelo, o quiz libera depois dos vistos e o parcial destrava o próximo.',
-    en: 'Three rules, no dead ends: the base opens in parallel, the quiz unlocks after seen resources, and partial progress unlocks the next block.'
+    pt: 'Três regras, sem beco sem saída: a base abre em paralelo, o quiz libera depois dos vistos e 100% no quiz destrava o próximo.',
+    en: 'Three rules, no dead ends: the base opens in parallel, the quiz unlocks after seen resources, and a 100% quiz unlocks the next block.'
   },
   start_modal_go: { pt: 'Ver meu próximo passo →', en: 'See my next step →' },
   start_modal_back: { pt: 'Fechar', en: 'Close' },
@@ -178,8 +175,6 @@ const dict = {
   reading_time: { pt: 'min de leitura', en: 'min read' },
   elapsed_time: { pt: 'Tempo decorrido', en: 'Elapsed time' },
   toc_sections: { pt: 'seções', en: 'sections' },
-  field_complete_partial: { pt: 'Campo concluído com', en: 'Field complete with' },
-  partial_blocks: { pt: 'blocos parciais', en: 'partial blocks' },
   search_open: { pt: 'Pesquisar', en: 'Search' },
   search_placeholder: { pt: 'Pesquisar bloco, termo ou campo…', en: 'Search blocks, terms or fields…' },
   search_empty: { pt: 'Nada encontrado. Tente outro termo.', en: 'Nothing found. Try another term.' },
@@ -194,8 +189,8 @@ const dict = {
   skip_to_content: { pt: 'Pular para o conteúdo', en: 'Skip to content' },
   phase_done_t: { pt: 'Fim do campo!', en: 'Field complete!' },
   phase_done_d: {
-    pt: 'Contato fechado: todos os blocos concluídos, com domínio pleno ou parcial. Respire e energize o próximo.',
-    en: 'Closed contact: every block is complete, with full or partial mastery. Breathe, then power up the next one.'
+    pt: 'Contato fechado: todos os blocos concluídos, com 100% no quiz e todos os recursos vistos. Respire e siga para o próximo campo.',
+    en: 'Closed contact: every block complete, with a 100% quiz and every resource seen. Breathe, then move to the next field.'
   },
   phase_done_next: { pt: 'Ver próximo campo →', en: 'See next field →' },
   phase_done_all_t: { pt: 'Jornada fechada!', en: 'Journey closed!' },
@@ -210,8 +205,8 @@ const dict = {
   exp_title_a: { pt: 'Do alicerce', en: 'From bedrock' },
   exp_title_b: { pt: 'à fluência.', en: 'to fluency.' },
   exp_lede: {
-    pt: 'Um campo por vez. Domínio pleno ou parcial para avançar.',
-    en: 'One field at a time. Full or partial mastery to move on.'
+    pt: 'Um campo por vez. 100% no quiz e todos os recursos vistos para avançar.',
+    en: 'One field at a time. 100% on the quiz and every resource seen to move on.'
   },
   exp_next: { pt: 'Continuar', en: 'Continue' },
   briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },
@@ -352,7 +347,6 @@ const dict = {
   },
   math_jit_progress: { pt: 'concluídas', en: 'done' },
   math_jit_status_full: { pt: 'concluída (100%)', en: 'done (100%)' },
-  math_jit_status_partial: { pt: 'concluída como parcial (◐)', en: 'done as partial (◐)' },
   math_jit_status_open: { pt: 'aberta, ainda não concluída', en: 'open, not done yet' },
   /* --- B3/C1/C2: capas, cards de recurso e mapa das Partes --- */
   res_video: { pt: 'Aula em vídeo', en: 'Video lesson' },

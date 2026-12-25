@@ -77,12 +77,11 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 
 ## Regras de conclusão (um passo por vez — 2026-12-13)
 
-- `PASS_SCORE = 100` (`src/lib/progress.ts`). Conclusão plena = quiz 100% **E** todos os
-  recursos marcados como vistos. **Desbloqueio parcial (template 2026-09-10)**:
-  3+ tentativas (`PARTIAL_ATTEMPTS`) com 80%+ (`PARTIAL_SCORE`) + tudo visto =
-  concluído marcado como **parcial** (◐; `isBlockPartial`, `passed_partial`);
-  destrava o próximo, sem o carimbo de "dominado". Tentativas viajam em
-  `kyc-progress-v2` como prop `tries` (runtime; formalizar em `types.ts` pós-handoff).
+- `PASS_SCORE = 100` (`src/lib/progress.ts`). Conclusão = quiz 100% **E** todos os
+  recursos marcados como vistos. **Sem parcial (2026-12-25, pedido do dono)**:
+  o antigo 80% em 3 tentativas (`PARTIAL_*`, `isBlockPartial`, selo ◐) foi
+  removido; errou → revise e refaça o quiz inteiro. `tries` legado é ignorado
+  na carga (`migrateProgress`).
 - **Cadeado sequencial (2026-12-13, pedido do dono — reverteu o "sem cadeado"
   de 2026-12-10)**: `src/lib/unlock.ts` é a porta única, pura e testada
   (`unlock.test.ts`): campo abre quando o `unlockAfter` está 100% concluído
@@ -92,8 +91,8 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   como nome + motivo), mas só o que já abriu é link. A fonte viva da ordem
   continua `FIELDS` (32 campos, Partes 0–6) + `data/requires.json`/`unlockAfter`,
   fiscalizada por `tools/lint_requires.py --ladder` (P1–P8).
-- Dentro do bloco, o ritual segue: quiz libera após marcar os vistos; parcial
-  conta como concluído. Bloco travado visitado por URL direta mostra tela de
+- Dentro do bloco, o ritual segue: quiz libera após marcar os vistos; só 100% no
+  quiz + todos os vistos conclui. Bloco travado visitado por URL direta mostra tela de
   cadeado (guard client-side depois da hidratação — o HTML pré-renderizado
   continua sendo o verbete, por SEO/estático).
 - Ordem = Partes 0 → 6, com `c1` (matemática) em paralelo desde o início.
@@ -275,7 +274,7 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 ## Anti-metas (não fazer)
 
 - Sem backend/auth por email agora; sem ranks; sem diagnóstico; **cadeado sequencial é regra** (2026-12-13: só o próximo passo abre — não reintroduzir acesso livre sem pedido do dono);
-  cor só didática (âmbar no `why`, caixa O Problema e selo ◐ Parcial) + feedback de quiz;
+  cor só didática (âmbar no `why`, caixa O Problema e feedback de quiz — sem selo ◐ parcial desde 2026-12-25);
   sem URL não verificada; sem editar campos gerados de `curriculum.*.json` à mão
   (fontes em `articles`/`quiz-v2`/`videos`/`covers`/`v3-meta`/`requires` +
   `readings`/`books` do esqueleto; regenere com `tools/apply_fields_order.py`);
@@ -344,8 +343,8 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   página"); o quiz tem cabeçalho compacto próprio e não mostra a nav (cartões
   vivem no estudo).
   **Quiz é o portão** (2026-12-13): é uma tela do bloco com "← Voltar ao
-  estudo" (sem aba); mostra 🔒 até `allSeen`; a 1ª visita abre uma prova do
-  bloco ("Agora prove.": 10 questões, 3 partes, 100%/80% em 3) antes do jogador;
+  estudo" (sem aba); mostra 🔒 até `allSeen`; 10 questões, 3 partes, só 100%
+  conclui (errou → refaz o quiz inteiro, sem parcial);
   o próximo bloco só abre com o quiz (isBlockDone), e a nav travada vira CTA
   "Faça o quiz para abrir". Barra fixa do estudo mostra o estado (faltam
   materiais · estudo concluído · bloco concluído) e o botão "Fazer o quiz" /
@@ -354,10 +353,13 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   Fim de campo → popup 1× (`celebrateOnce`).
 - Metodologia: hook antes de conteúdo; narrativa com conflito/fracasso; progressive
   disclosure (H3 puláveis pelo TOC); retrieval practice (cartões + quiz do porquê);
-  spaced repetition (+3d); mastery gate 100% com parcial 80%/3 tries; todo recurso
-  com justificativa ou não entra.
+  spaced repetition (+3d); mastery gate 100% (sem parcial); todo recurso
+  com justificativa ou não entra. **Projetos de campo** (`src/lib/projetos.ts`):
+  3 sugestões no último bloco do campo, marcáveis como concluídos em
+  `kyc-projects-v1` (entra no backup; não mexe em porta/XP).
+  Plano de lançamento v1.0 (31/12/2026): `docs/plano-v1-2026-12-31.md`.
 - Pendências pós-handoff (concluídas na v3): `/topic/:id` virou redirect para
-  `/bloco/:id`; `tries` formalizado em `types.ts`; schema pleno
+  `/bloco/:id`; schema pleno
   problem/answer/concept/terms/practice/resources realizado via `v3-meta.json`
   (`layer`/`kind`/`part`/`rebuild`/`aiLab`) mantendo `ContentBlock` como storage.
   Resta a curadoria progressiva (1 bloco = 1 commit).

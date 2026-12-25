@@ -3,11 +3,11 @@
   import { goto } from '$app/navigation';
   import { browser } from '$app/environment';
   import { locale, t, tt } from '$lib/i18n';
-  import { progress, isBlockFull, isBlockPartial } from '$lib/progress';
+  import { progress, isBlockFull } from '$lib/progress';
   import { resourceCounts } from '$lib/curriculum';
   import { buildSearchIndex, searchIndex, searchPaletteOpen } from '$lib/search';
 
-  type Status = 'done' | 'partial' | 'open';
+  type Status = 'done' | 'open';
 
   let open = false;
   let query = '';
@@ -22,18 +22,9 @@
   // Status derivado de valores reativos (nunca função que esconde estado no template).
   $: decorated = results.map((item) => {
     const n = counts[item.id] ?? 0;
-    const status: Status = isBlockFull($progress, item.id, n)
-      ? 'done'
-      : isBlockPartial($progress, item.id, n)
-        ? 'partial'
-        : 'open';
-    const statusText =
-      status === 'done'
-        ? tt($locale, 'done_label')
-        : status === 'partial'
-          ? tt($locale, 'partial_label')
-          : tt($locale, 'continue_here');
-    const statusIcon = status === 'done' ? '✓' : status === 'partial' ? '◐' : '→';
+    const status: Status = isBlockFull($progress, item.id, n) ? 'done' : 'open';
+    const statusText = status === 'done' ? tt($locale, 'done_label') : tt($locale, 'continue_here');
+    const statusIcon = status === 'done' ? '✓' : '→';
     return { ...item, status, statusText, statusIcon };
   });
   $: activeId = decorated[active] ? `search-opt-${decorated[active].id}` : undefined;

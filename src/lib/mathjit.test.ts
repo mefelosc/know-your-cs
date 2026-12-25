@@ -8,12 +8,11 @@ const vazio: ProgressState = { quizBest: {}, selfCheck: {}, viewed: {} };
 
 /** Funde dois recortes de progresso sem perder mapa nenhum. */
 function fundir(...estados: ProgressState[]): ProgressState {
-  const saida: ProgressState = { quizBest: {}, selfCheck: {}, viewed: {}, tries: {} };
+  const saida: ProgressState = { quizBest: {}, selfCheck: {}, viewed: {} };
   for (const estado of estados) {
     Object.assign(saida.quizBest, estado.quizBest);
     Object.assign(saida.selfCheck, estado.selfCheck);
     Object.assign(saida.viewed, estado.viewed);
-    Object.assign(saida.tries!, estado.tries ?? {});
   }
   return saida;
 }
@@ -44,11 +43,11 @@ function pleno(id: string, n: number): ProgressState {
   return { ...vazio, viewed, quizBest: { [id]: 100 } };
 }
 
-/** Progresso parcial: 3 tentativas com 80% e tudo visto. */
-function parcial(id: string, n: number): ProgressState {
+/** Progresso com nota baixa (80%) e tudo visto: não conclui. */
+function notaBaixa(id: string, n: number): ProgressState {
   const viewed: Record<string, true> = {};
   for (let i = 0; i < n; i += 1) viewed[`${id}#${i}`] = true;
-  return { ...vazio, viewed, quizBest: { [id]: 80 }, tries: { [id]: 3 } };
+  return { ...vazio, viewed, quizBest: { [id]: 80 } };
 }
 
 describe('trilho de matemática just-in-time (c1)', () => {
@@ -80,15 +79,15 @@ describe('trilho de matemática just-in-time (c1)', () => {
     expect(links.usedBy).toEqual([]);
   });
 
-  it('marca 100% como ✓, 80% com 3 tentativas como ◐ e o resto como ○', () => {
-    const progresso = fundir(pleno('big-o', 3), parcial('prob-estatistica', 3));
+  it('marca 100% como ✓ e o resto (inclusive 80%) como ○', () => {
+    const progresso = fundir(pleno('big-o', 3), notaBaixa('prob-estatistica', 3));
     const links = mathTrackLinks('ordenacao', CATALOGO, CONTAGENS, progresso);
     const porId = Object.fromEntries(links.uses.map((l) => [l.id, l]));
     expect(porId['big-o'].mark).toBe('✓');
     expect(porId['big-o'].done).toBe(true);
-    expect(porId['prob-estatistica'].mark).toBe('◐');
-    expect(porId['prob-estatistica'].done).toBe(true);
-    expect(links.usesDone).toBe(2);
+    expect(porId['prob-estatistica'].mark).toBe('○');
+    expect(porId['prob-estatistica'].done).toBe(false);
+    expect(links.usesDone).toBe(1);
   });
 
   it('conta o concluído do outro lado da relação', () => {

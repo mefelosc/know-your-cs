@@ -128,11 +128,11 @@ export const FAQ: FaqItem[] = [
     a: {
       pt: [
         'Porque 100% é o critério de domínio (mastery learning): só avança quem erra zero. Com 70% você não passou, você foi aprovado por média, e a média esconde exatamente o buraco que vai te travar três blocos depois.',
-        'E ninguém fica preso: após 3 tentativas, 80% destrava o próximo bloco com o selo **◐ parcial**, honesto com você e com o mapa: você seguiu, mas não dominou.'
+        'Errou uma questão? O bloco não fecha: releia a explicação, volte à etapa correspondente, refaça o quiz inteiro e acerte todas. Sem média, sem limite de tentativas e sem meio-termo.'
       ],
       en: [
         'Because 100% is the mastery criterion: only those who miss zero move on. At 70% you did not pass, you were passed by an average, and the average hides precisely the hole that will block you three blocks later.',
-        'And nobody gets stuck: after 3 attempts, 80% unlocks the next block with the **◐ partial** seal, honest with you and with the map: you moved on, but you did not master it.'
+        'Missed a question? The block does not close: reread the explanation, go back to the matching step, retake the whole quiz and get every answer right. No averaging, no attempt cap, no middle ground.'
       ]
     }
   },

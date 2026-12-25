@@ -2,19 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { get } from 'svelte/store';
 import {
   PASS_SCORE,
-  PARTIAL_SCORE,
-  PARTIAL_ATTEMPTS,
   isBlockDone,
   isBlockFull,
-  isBlockPartial,
-  quizTries,
   globalScore,
   viewedCount,
   fieldBreakdown,
   resetProgress,
   progress
 } from '$lib/progress';
-import { migrateProgress, triesOf } from '$lib/progress';
+import { migrateProgress } from '$lib/progress';
 import { celebratedFields } from '$lib/celebration';
 import type { ProgressState } from '$lib/types';
 
@@ -52,46 +48,35 @@ describe('block completion (no locks: order is suggestion)', () => {
     expect(globalScore(stateWith('a', 2), ids, counts)).toBe(33);
   });
 
-  it('desbloqueio parcial: 3 tentativas + 80% + vistos = concluído (marcado parcial)', () => {
-    expect(PARTIAL_SCORE).toBe(80);
-    expect(PARTIAL_ATTEMPTS).toBe(3);
+  it('sem 100% não há conclusão: 80% mesmo com vários tries fica de fora', () => {
     const seen: Record<string, true> = { 'a#0': true, 'a#1': true };
-    const two = { quizBest: { a: 85 }, selfCheck: {}, viewed: seen };
-    expect(quizTries(two, 'a')).toBe(0);
-    expect(isBlockPartial(two, 'a', 2)).toBe(false);
-    expect(isBlockDone(two, 'a', 2)).toBe(false);
-    const three = { ...two, tries: { a: 3 } } as unknown as ProgressState;
-    expect(quizTries(three, 'a')).toBe(3);
-    expect(isBlockPartial(three, 'a', 2)).toBe(true);
-    expect(isBlockFull(three, 'a', 2)).toBe(false);
-    expect(isBlockDone(three, 'a', 2)).toBe(true);
-    // 100% nunca é parcial
-    expect(isBlockPartial(stateWith('a', 2), 'a', 2)).toBe(false);
-    // sem vistos, sem parcial
-    const noSeen = { quizBest: { a: 90 }, selfCheck: {}, viewed: {}, tries: { a: 5 } } as unknown as ProgressState;
-    expect(isBlockPartial(noSeen, 'a', 2)).toBe(false);
-    // abaixo de 80%, sem parcial
-    const low = { quizBest: { a: 79 }, selfCheck: {}, viewed: seen, tries: { a: 9 } } as unknown as ProgressState;
-    expect(isBlockPartial(low, 'a', 2)).toBe(false);
+    const eighty = { quizBest: { a: 80 }, selfCheck: {}, viewed: seen } as unknown as ProgressState;
+    expect(isBlockDone(eighty, 'a', 2)).toBe(false);
+    expect(isBlockFull(eighty, 'a', 2)).toBe(false);
+    // tries legados no storage não destravam nada
+    const legacy = { ...eighty, tries: { a: 9 } } as unknown as ProgressState;
+    expect(isBlockDone(legacy, 'a', 2)).toBe(false);
+    // 100% sem vistos também não conclui
+    expect(isBlockDone({ ...blank, quizBest: { a: 100 } }, 'a', 2)).toBe(false);
+    // 100% + todos os vistos conclui
+    expect(isBlockDone(stateWith('a', 2), 'a', 2)).toBe(true);
   });
 
   it('viewedCount counts seen items', () => {
     expect(viewedCount({ ...blank, viewed: { 'a#0': true } }, 'a', 3)).toBe(1);
   });
 
-  it('fieldBreakdown separa pleno de parcial', () => {
+  it('fieldBreakdown conta só blocos plenos (100% + vistos)', () => {
     const seen = (id: string) => ({ [`${id}#0`]: true as const, [`${id}#1`]: true as const });
     const state = {
       quizBest: { a: 100, b: 80 },
       selfCheck: {},
-      viewed: { ...seen('a'), ...seen('b') },
-      tries: { b: 3 }
+      viewed: { ...seen('a'), ...seen('b') }
     } as unknown as ProgressState;
     const counts = { a: 2, b: 2, c: 2 };
     const bd = fieldBreakdown(state, counts, ['a', 'b', 'c']);
-    expect(bd).toEqual({ full: 1, partial: 1, done: 2, total: 3 });
-    // parcial conta na porta mas nunca vira full
-    expect(isBlockDone(state, 'b', 2)).toBe(true);
+    expect(bd).toEqual({ full: 1, done: 1, total: 3 });
+    expect(isBlockDone(state, 'b', 2)).toBe(false);
     expect(isBlockFull(state, 'b', 2)).toBe(false);
   });
 
@@ -114,7 +99,8 @@ describe('block completion (no locks: order is suggestion)', () => {
     expect(migrated.quizBest).toEqual({ 'da-tecla-ao-pixel': 100 });
     expect(migrated.selfCheck).toEqual({ 'da-tecla-ao-pixel': 'yes' });
     expect(migrated.viewed).toEqual({ 'da-tecla-ao-pixel#0': true, 'da-tecla-ao-pixel#1': true });
-    expect(triesOf(migrated)).toEqual({ 'da-tecla-ao-pixel': 3 });
+    // `tries` legado é descartado na migração (conclusão é só 100%)
+    expect('tries' in migrated).toBe(false);
     // o id novo já basta para concluir o bloco depois da migração
     expect(isBlockDone(migrated, 'da-tecla-ao-pixel', 2)).toBe(true);
     // idempotente: migrar de novo não muda nada
@@ -131,6 +117,5 @@ describe('block completion (no locks: order is suggestion)', () => {
     const migrated = migrateProgress(mixed);
     expect(migrated.quizBest).toEqual({ 'da-tecla-ao-pixel': 100 });
     expect(migrated.viewed).toEqual({ 'da-tecla-ao-pixel#0': true });
-    expect(triesOf(migrated)).toEqual({ 'da-tecla-ao-pixel': 9 });
   });
 });

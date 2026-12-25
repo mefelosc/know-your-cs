@@ -46,8 +46,8 @@
     },
     {
       n: '03',
-      pt: ['Passar no quiz', 'Acertar 100% (ou 80% em três tentativas) conclui o bloco e abre o próximo. Sem atalho.'],
-      en: ['Pass the quiz', '100% (or 80% across three tries) completes the block and opens the next one. No shortcuts.']
+      pt: ['Passar no quiz', 'Acertar 100% conclui o bloco e abre o próximo. Errou? Revise e refaça o quiz inteiro, sem média.'],
+      en: ['Pass the quiz', 'Getting 100% completes the block and opens the next one. Missed one? Review and retake the whole quiz, no averages.']
     }
   ];
 </script>
@@ -149,8 +149,8 @@
     </ol>
     <p class="mt-4 max-w-2xl text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
       {$locale === 'pt'
-        ? 'Conclusão é domínio: 100% no quiz e todos os materiais vistos. Três tentativas com 80% avançam em modo parcial (◐), sem o carimbo de dominado.'
-        : 'Completion means mastery: 100% on the quiz and every resource seen. Three tries at 80% advance in partial mode (◐), without the mastered stamp.'}
+        ? 'Conclusão é domínio: 100% no quiz e todos os materiais vistos. Errou? Revise e refaça o quiz inteiro — sem média, sem meio-termo.'
+        : 'Completion means mastery: 100% on the quiz and every resource seen. Missed one? Review and retake the whole quiz — no averages, no middle ground.'}
     </p>
   </section>
 

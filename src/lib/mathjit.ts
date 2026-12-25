@@ -9,11 +9,10 @@
  *
  * Aqui só há pergunta e resposta: o cartão "Matemática usada aqui" e o seu
  * inverso "Onde você usa esta matemática" desenham o que estas funções dizem.
- * O status usa a régua da conclusão (`isBlockFull` / `isBlockPartial`):
- * parcial conta como feito. Sem cadeado (2026-12-10): todo link é clicável;
- * a marca só diz quanto já foi feito do outro lado.
+ * O status usa a régua da conclusão (`isBlockFull`). Sem cadeado (2026-12-10):
+ * todo link é clicável; a marca só diz quanto já foi feito do outro lado.
  */
-import { isBlockFull, isBlockPartial } from './progress';
+import { isBlockFull } from './progress';
 import type { ProgressState } from './types';
 
 /** Forma mínima de um bloco para resolver o trilho (SlimBlock satisfaz). */
@@ -23,15 +22,15 @@ export interface MathLinkBlock {
   mathJustInTime?: string[];
 }
 
-/** Marca do estado: ✓ pleno · ◐ parcial · ○ ainda não feito. */
-export type MathMark = '✓' | '◐' | '○';
+/** Marca do estado: ✓ concluído (100%) · ○ ainda não feito. */
+export type MathMark = '✓' | '○';
 
 export interface MathLink {
   id: string;
   title: string;
   /** Símbolo exibido (o template não chama função). */
   mark: MathMark;
-  /** Concluído pela régua da conclusão (pleno ou parcial). */
+  /** Concluído pela régua da conclusão (100% + vistos). */
   done: boolean;
 }
 
@@ -56,13 +55,11 @@ export function mathLinkOf(
 ): MathLink {
   const total = counts[block.id] ?? 0;
   const full = isBlockFull(progress, block.id, total);
-  const partial = !full && isBlockPartial(progress, block.id, total);
-  const mark: MathMark = full ? '✓' : partial ? '◐' : '○';
   return {
     id: block.id,
     title: block.title ?? block.id,
-    mark,
-    done: full || partial
+    mark: full ? '✓' : '○',
+    done: full
   };
 }
 

@@ -11,7 +11,7 @@
   $: field = getField(fieldId);
   $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
   $: counts = resourceCounts($locale);
-  $: bd = field ? fieldBreakdown($progress, counts, field.blockIds) : { full: 0, partial: 0, done: 0, total: 0 };
+  $: bd = field ? fieldBreakdown($progress, counts, field.blockIds) : { full: 0, done: 0, total: 0 };
   $: done = bd.total > 0 && bd.done === bd.total;
 
   let mounted = false;
@@ -60,14 +60,9 @@
       </h1>
       <p class="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
         {$locale === 'pt'
-          ? `concluiu todos os ${bd.total} blocos deste campo do Know Your CS — materiais vistos e quiz aprovado em cada um.`
-          : `completed all ${bd.total} blocks of this Know Your CS field — every resource seen and quiz passed in each.`}
+          ? `concluiu todos os ${bd.total} blocos deste campo do Know Your CS — materiais vistos e quiz 100% em cada um.`
+          : `completed all ${bd.total} blocks of this Know Your CS field — every resource seen and a 100% quiz in each.`}
       </p>
-      {#if bd.partial > 0}
-        <p class="mt-2 text-[13px] font-semibold text-amber-700 dark:text-amber-200">
-          ◐ {$locale === 'pt' ? `${bd.partial} ${bd.partial === 1 ? 'bloco' : 'blocos'} em modo parcial (80% em três tentativas)` : `${bd.partial} ${bd.partial === 1 ? 'block' : 'blocks'} in partial mode (80% across three tries)`}
-        </p>
-      {/if}
       <div class="mx-auto mt-8 h-px w-56 bg-stone-300 dark:bg-stone-700" aria-hidden="true"></div>
       <p class="mono mt-3 text-[12px] tabular-nums text-stone-500 dark:text-stone-400">
         Know Your CS · {certDate} · {bd.total}/{bd.total} · 100%

@@ -123,10 +123,7 @@
       {#key examKey}
         <QuizPlayer
           questions={exam}
-          attempts={0}
-          bestScore={0}
           alreadyFull={false}
-          allSeen={true}
           reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo do campo' : 'Review the field content'}
           on:review={backToField}
         >

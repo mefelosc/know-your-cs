@@ -27,7 +27,6 @@
   /** Rótulo do estado, já traduzido (o template não chama função). */
   function statusText(link: MathLink): string {
     if (link.mark === '✓') return tt(locale, 'math_jit_status_full');
-    if (link.mark === '◐') return tt(locale, 'math_jit_status_partial');
     return tt(locale, 'math_jit_status_open');
   }
 

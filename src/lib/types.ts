@@ -320,6 +320,4 @@ export interface ProgressState {
   quizBest: Record<string, number>; // blockId -> best score 0..100
   selfCheck: Record<string, SelfCheck>;
   viewed: Record<string, true>; // `${blockId}#${resourceIndex}` -> visto
-  /** Tentativas de quiz por bloco; ausência em dados antigos = 0. */
-  tries?: Record<string, number>;
 }

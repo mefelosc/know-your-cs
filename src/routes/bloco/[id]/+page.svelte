@@ -15,7 +15,7 @@
   import { orderForLearning, extractTocKind, readingMinutes, articleSteps, focusSections as buildFocusSections } from '$lib/article';
   import { hasMathTrack, mathTrackLinks } from '$lib/mathjit';
   import { renderInline as rt } from '$lib/richtext';
-  import { progress, recordBlockScore, recordQuizTry, toggleViewed, viewedCount, isBlockDone, isBlockFull, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
+  import { progress, recordBlockScore, toggleViewed, viewedCount, isBlockDone, isBlockFull } from '$lib/progress';
   import {
     gamification,
     applyActivity,
@@ -60,6 +60,12 @@
   import MarginaliaPanel from '$lib/components/MarginaliaPanel.svelte';
   import { getMarginalia } from '$lib/marginalia';
   import { fieldProjects } from '$lib/projetos';
+  import {
+    projectProgress,
+    toggleProject,
+    isProjectDone,
+    fieldProjectsProgress
+  } from '$lib/projectProgress';
 
   // Deep-link explícito (?tab=quiz, ex.: botão do fechamento) vence o padrão
   // 'learn'; trocar de bloco no meio da visita volta para Estudar.
@@ -136,6 +142,9 @@
   // Projetos do campo (seção simples): só no ÚLTIMO bloco do campo.
   $: lastBlockOfField = !!fpos && fpos.blockIdx === fpos.field.blockIds.length - 1;
   $: fieldProjectIdeas = lastBlockOfField && fpos ? fieldProjects(fpos.field.id, $locale) : [];
+  $: fieldProjectMarks = fpos
+    ? fieldProjectsProgress($projectProgress, fpos.field.id, fieldProjectIdeas.length)
+    : { done: 0, total: 0, complete: false };
   /** Metadados v3 completos (predecessor/rebuild/aiLab) vêm no topo do payload.
    *  O recorte estrutural (layer/kind/era/asOf) já está no índice leve. */
   $: v3Full = bundle?.v3 ?? null;
@@ -167,8 +176,6 @@
   $: done = block ? isBlockDone($progress, block.id, resCount) : false;
   $: full = block ? isBlockFull($progress, block.id, resCount) : false;
   $: best = block ? ($progress.quizBest[block.id] ?? 0) : 0;
-  $: tries = block ? quizTries($progress, block.id) : 0;
-  $: partial = block ? isBlockPartial($progress, block.id, resCount) : false;
   // Wiki-v2: ordem canônica de leitura (etapas → história → atores → termos → vídeo → prática).
   $: orderedBlocks = topic ? orderForLearning(visibleBlocks(topic.content ?? [], $level)) : [];
   $: flashcards = keyTermCards(orderedBlocks);
@@ -335,20 +342,12 @@
   $: nextLinks = chain.children.length ? chain.children : chain.next ? [chain.next] : [];
   $: baseEntries = baseLinks.map((b) => {
     const n = counts[b.id] ?? 0;
-    const mark = isBlockFull($progress, b.id, n)
-      ? '✓'
-      : isBlockPartial($progress, b.id, n)
-        ? '◐'
-        : '○';
+    const mark = isBlockFull($progress, b.id, n) ? '✓' : '○';
     return { id: b.id, title: b.title ?? b.id, mark };
   });
   $: nextEntries = nextLinks.map((b) => {
     const n = counts[b.id] ?? 0;
-    const mark = isBlockFull($progress, b.id, n)
-      ? '✓'
-      : isBlockPartial($progress, b.id, n)
-        ? '◐'
-        : '○';
+    const mark = isBlockFull($progress, b.id, n) ? '✓' : '○';
     return { id: b.id, title: b.title ?? b.id, mark };
   });
   // Chips de "Prepara você para" só viram link quando o bloco já abriu.
@@ -451,7 +450,6 @@
     const prevBest = $progress.quizBest[block.id] ?? 0;
     const prevAttempts = $gamification.quizAttempts[block.id] ?? 0;
     recordBlockScore(block.id, e.detail.score);
-    recordQuizTry(block.id);
     const today = todayLocal();
     gamification.update((g) =>
       applyActivity(
@@ -466,11 +464,9 @@
         today
       )
     );
-    // conclusão (quiz + vistos): 100% = pleno; 3+ tentativas com 80%+ = parcial (avança marcado)
-    const triesNow = quizTries(get(progress), block.id);
+    // conclusão (quiz 100% + vistos): erro obriga a refazer, sem meio-termo
     const mastered = e.detail.score >= 100;
-    const partialNow = !mastered && triesNow >= PARTIAL_ATTEMPTS && e.detail.score >= PARTIAL_SCORE && allSeen;
-    if ((mastered || partialNow) && allSeen) {
+    if (mastered && allSeen) {
       gamification.update((g) => markBlockDone(g, block.id, $locale, today));
       review.update((r) => scheduleDone(r, block.id, today));
       gamification.update((g) => {
@@ -637,8 +633,6 @@
           <span>{block.nq} {tt($locale, 'fact_questions')}</span>
           {#if full}
             <span class="font-bold text-stone-900 dark:text-stone-100">✓ {tt($locale, 'mastered_label')}</span>
-          {:else if partial}
-            <span class="font-bold text-amber-700 dark:text-amber-200">◐ {tt($locale, 'partial_label')}</span>
           {/if}
           {#if best > 0}<span>quiz {best}%</span>{/if}
         </div>
@@ -978,18 +972,39 @@
         {#if lastBlockOfField && fieldProjectIdeas.length && (!focusActive || focusStep === focusIndexByKey.projects)}
           <section id="projetos" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800" aria-label={$locale === 'pt' ? 'Projetos para criar neste campo' : 'Projects to build in this field'}>
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática do campo' : 'Field practice'}</p>
-            <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Projetos para criar' : 'Projects to build'}</h2>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Projetos para criar' : 'Projects to build'}</h2>
+              {#if fpos}
+                <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                  {fieldProjectMarks.done} { $locale === 'pt' ? 'de' : 'of' } {fieldProjectMarks.total}
+                  {$locale === 'pt' ? 'concluídos' : 'completed'}
+                </span>
+              {/if}
+            </div>
             <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
               {$locale === 'pt'
-                ? 'Você chegou ao fim deste campo. Escolha um projeto e construa do seu jeito, sem tutorial passo a passo.'
-                : 'You reached the end of this field. Pick one project and build it your way, with no step-by-step tutorial.'}
+                ? 'Você chegou ao fim deste campo. Escolha um projeto, construa do seu jeito e marque quando concluir — sem tutorial passo a passo.'
+                : 'You reached the end of this field. Pick a project, build it your way and tick it when done — no step-by-step tutorial.'}
             </p>
             <ol class="mt-5 grid gap-3 sm:grid-cols-2">
               {#each fieldProjectIdeas as project, i (project.title)}
-                <li class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 dark:border-stone-800 dark:bg-stone-900/40">
-                  <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{String(i + 1).padStart(2, '0')}</p>
-                  <h3 class="mt-0.5 text-[15px] font-bold leading-snug">{project.title}</h3>
-                  <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{project.desc}</p>
+                {@const done = fpos ? isProjectDone($projectProgress, fpos.field.id, i) : false}
+                <li>
+                  <label class="flex h-full cursor-pointer flex-col rounded-2xl border p-5 transition-colors {done
+                    ? 'border-stone-300 bg-stone-100/60 dark:border-stone-700 dark:bg-stone-900/60'
+                    : 'border-stone-200 bg-[#faf6ee] hover:bg-stone-100/70 dark:border-stone-800 dark:bg-stone-900/40 dark:hover:bg-white/5'}">
+                    <span class="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={done}
+                        on:change={() => fpos && projectProgress.update((s) => toggleProject(s, fpos.field.id, i))}
+                        class="h-[18px] w-[18px] shrink-0 accent-stone-900 dark:accent-stone-100"
+                      />
+                      <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{String(i + 1).padStart(2, '0')}</span>
+                    </span>
+                    <span class="mt-1.5 block text-[15px] font-bold leading-snug {done ? 'text-stone-500 line-through decoration-stone-400 dark:text-stone-400' : ''}">{project.title}</span>
+                    <span class="mt-1 block text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{project.desc}</span>
+                  </label>
                 </li>
               {/each}
             </ol>
@@ -1028,17 +1043,11 @@
             >← {$locale === 'pt' ? (focusActive ? 'Seção anterior' : 'Voltar ao estudo') : (focusActive ? 'Previous section' : 'Back to study')}</button>
           </div>
         {:else}
-          {#if !done && tries >= PARTIAL_ATTEMPTS}
-            <p class="text-[12.5px] text-amber-700 dark:text-amber-200/90 mb-1.5">◐ {tt($locale, 'failed_partial_hint')}</p>
-          {/if}
           <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-3 sm:p-4">
             {#key quizKey}
               <QuizPlayer
                 questions={topic?.quiz ?? []}
-                attempts={tries}
-                bestScore={best}
                 alreadyFull={full}
-                allSeen={allSeen}
                 reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste bloco' : 'Review this block’s content'}
                 on:finish={onFinish}
                 on:review={quizBack}
