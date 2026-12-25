@@ -13,6 +13,7 @@
   import { blockChainLinks } from '$lib/ladder';
   import { level, visibleBlocks } from '$lib/depth';
   import { orderForLearning, extractTocKind, readingMinutes, articleSteps, focusSections as buildFocusSections } from '$lib/article';
+  import { hasMathTrack, mathTrackLinks } from '$lib/mathjit';
   import { renderInline as rt } from '$lib/richtext';
   import { progress, recordBlockScore, recordQuizTry, toggleViewed, viewedCount, isBlockDone, isBlockFull, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
   import {
@@ -216,32 +217,71 @@
     return last;
   })();
   $: stepInfo = articleSteps(orderedBlocks);
-  // Modo foco (2026-12-25): além das Etapas, cada extra depois do último
-  // heading (timeline, conceitos, atores, vídeo, callout) é uma seção própria;
-  // o painel "IA hoje" (quando existe) também ganha a sua.
+  $: hasMarginalia = block ? !!getMarginalia(block.id, $locale) : false;
+
+  // Modo foco (2026-12-25): é o modo de visualização do bloco inteiro. Além
+  // das Etapas e dos extras do verbete (timeline, conceitos, atores, vídeo,
+  // callout), cada seção seguinte vira um passo próprio: IA hoje, cartões,
+  // matemática paralela, margem viva, prática, fechamento, projetos e quiz.
   $: focusSectionsList = buildFocusSections(orderedBlocks, $locale);
-  $: aiEraFocus = v3Full?.aiEra
-    ? {
-        id: 'focus-ia-hoje',
-        text: $locale === 'pt' ? 'IA hoje' : 'AI today',
-        etapa: focusSectionsList.length + 1,
-        minutes: 1
-      }
-    : null;
+  $: mathLinks = block
+    ? mathTrackLinks(block.id, getOrderedBlocks($locale).map((e) => e.block), counts, $progress)
+    : { uses: [], usedBy: [], usesDone: 0, usedByDone: 0 };
+  $: hasMathHere = hasMathTrack(mathLinks);
+  $: focusTailParts = [
+    ...(v3Full?.aiEra
+      ? [{ key: 'iaEra', text: $locale === 'pt' ? 'IA hoje' : 'AI today', minutes: 1 }]
+      : []),
+    ...(flashcards.length
+      ? [{ key: 'cards', text: $locale === 'pt' ? 'Cartões de memória' : 'Flashcards', minutes: 2 }]
+      : []),
+    ...(hasMathHere
+      ? [{
+          key: 'math',
+          text: mathLinks.uses.length
+            ? tt($locale, 'math_jit_title')
+            : tt($locale, 'math_jit_called_by_title'),
+          minutes: 1
+        }]
+      : []),
+    ...(hasMarginalia
+      ? [{ key: 'marginalia', text: $locale === 'pt' ? 'Margem viva' : 'Living marginalia', minutes: 1 }]
+      : []),
+    ...(v3Full?.rebuild
+      ? [{ key: 'rebuild', text: $locale === 'pt' ? 'Coloque em prática' : 'Put it to work', minutes: 1 }]
+      : []),
+    { key: 'practice', text: $locale === 'pt' ? 'Fechamento' : 'Wrap-up', minutes: 2 },
+    ...(lastBlockOfField && fieldProjectIdeas.length
+      ? [{ key: 'projects', text: $locale === 'pt' ? 'Projetos para criar' : 'Projects to build', minutes: 1 }]
+      : []),
+    { key: 'quiz', text: $locale === 'pt' ? 'Quiz do bloco' : 'Block quiz', minutes: 2 }
+  ];
   $: focusRailSteps = [
     ...focusSectionsList.map((s) => ({
       id: `focus-${s.n}`,
+      key: '',
       text: s.title,
       etapa: s.n,
       minutes: s.minutes
     })),
-    ...(aiEraFocus ? [aiEraFocus] : [])
+    ...focusTailParts.map((p, i) => ({
+      id: `focus-${p.key}`,
+      key: p.key,
+      text: p.text,
+      etapa: focusSectionsList.length + i + 1,
+      minutes: p.minutes
+    }))
   ];
+  $: focusIndexByKey = Object.fromEntries(
+    focusRailSteps.filter((s) => s.key).map((s) => [s.key, s.etapa])
+  ) as Record<string, number>;
+  $: focusQuizStep = focusIndexByKey.quiz ?? 0;
   $: focusAvailable = focusRailSteps.length > 1;
   $: focusActive = focusMode && focusAvailable;
+  $: focusOnQuiz = focusActive && focusStep === focusQuizStep;
   $: railSteps = focusActive
     ? focusRailSteps
-    : headingSteps.map((e, i) => ({ ...e, minutes: stepInfo[i]?.minutes ?? 0 }));
+    : headingSteps.map((e, i) => ({ ...e, key: '', minutes: stepInfo[i]?.minutes ?? 0 }));
   $: currentStepIdx = focusActive
     ? Math.min(Math.max(focusStep - 1, 0), Math.max(railSteps.length - 1, 0))
     : activeStepIdx;
@@ -253,6 +293,9 @@
     stepMenuOpen = false;
     if (focusActive) {
       focusStep = i + 1;
+      const toQuiz = i + 1 === focusQuizStep;
+      if (toQuiz && tab !== 'quiz') tab = 'quiz';
+      else if (!toQuiz && tab !== 'learn') tab = 'learn';
       await tick();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -267,21 +310,22 @@
     if (browser) localStorage.setItem(FOCUS_KEY, focusMode ? '1' : '0');
     if (focusMode) {
       focusStep = activeStepIdx + 1;
+      if (tab !== 'learn') tab = 'learn';
       await tick();
       document.getElementById(headingSteps[activeStepIdx]?.id ?? '')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
-  /** Última seção do foco: sai do foco e leva ao fechamento (que fica fora do foco). */
-  async function focusToWrapUp() {
-    focusMode = false;
-    if (browser) localStorage.setItem(FOCUS_KEY, '0');
-    await tick();
-    document.getElementById('pratica')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /** Voltar do quiz: no foco, retorna ao passo anterior; fora dele, ao estudo. */
+  async function quizBack() {
+    if (focusActive && currentStepIdx > 0) {
+      await goStep(currentStepIdx - 1);
+      return;
+    }
+    await goLearn();
   }
   /** O Mapa do bloco sai da abertura e vira recapitulação no fechamento. */
   $: overviewBlock = orderedBlocks.find((b) => b.type === 'overview');
-  $: hasMarginalia = block ? !!getMarginalia(block.id, $locale) : false;
   $: orderedAll = getOrderedBlocks($locale);
   // Cadeia viva do bloco: "Base necessária" (requires do índice leve; sem
   // requires, o degrau anterior do campo) e "Prepara você para" (filhos do
@@ -377,6 +421,7 @@
     // idioma do visitante não é PT, forçamos a re-renderização completa do corpo.
     if ($locale !== 'pt') bodyKey = 1;
     focusMode = localStorage.getItem(FOCUS_KEY) === '1';
+    if (focusMode && initialTab === 'quiz') focusStep = focusQuizStep || focusRailSteps.length;
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
@@ -476,12 +521,12 @@
     const t = e.target as HTMLElement | null;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (t?.closest('input, textarea, select, [contenteditable]')) return;
-    if (tab === 'quiz') return;
     if (focusActive && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
-      goStep(currentStepIdx + (e.key === 'ArrowRight' ? 1 : -1));
+      void goStep(currentStepIdx + (e.key === 'ArrowRight' ? 1 : -1));
       return;
     }
+    if (tab === 'quiz') return;
     if (e.key === '1') void setTab('learn');
     else if (e.key === '2') void setTab('quiz');
     else if ((e.key === 'n' || e.key === 'N') && nextEntry && nextOpen) void goto(`/bloco/${nextEntry.block.id}`);
@@ -498,6 +543,10 @@
   async function setTab(next: 'learn' | 'quiz') {
     scrollByTab[tab] = window.scrollY;
     tab = next;
+    if (focusActive) {
+      if (next === 'quiz') focusStep = focusQuizStep;
+      else if (focusStep === focusQuizStep) focusStep = Math.max(1, focusQuizStep - 1);
+    }
     await tick();
     window.scrollTo({ top: scrollByTab[next] ?? 0, behavior: 'smooth' });
   }
@@ -637,9 +686,10 @@
         </figure>
       {/if}
       {/if}
+    {/if}
 
       <!-- TRILHO DE ETAPAS: ordem visível, orientação e salto direto. -->
-      {#if railSteps.length > 1}
+      {#if railSteps.length > 1 && (tab === 'learn' || focusOnQuiz)}
         <nav
           aria-label={$locale === 'pt' ? 'Etapas do bloco' : 'Block steps'}
           class="kyc-steprail sticky top-0 z-10 -mx-4 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950 {focusActive ? 'mt-0' : 'mt-8'}"
@@ -704,11 +754,12 @@
         </nav>
       {/if}
 
+      {#if tab === 'learn'}
       <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem] min-w-0">
         {#if topic?.content?.length}
           {#key bodyKey}
             <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede skipOverview blockId={block.id} focusStep={focusActive ? focusStep : null} />
-            {#if v3Full?.aiEra && (!focusActive || focusStep === focusRailSteps.length)}
+            {#if v3Full?.aiEra && (!focusActive || focusStep === focusIndexByKey.iaEra)}
               <AiEraPanel text={v3Full.aiEra[$locale] ?? ''} asOf={v3Full.asOf} locale={$locale} />
             {/if}
           {/key}
@@ -741,18 +792,11 @@
                 on:click={() => goStep(currentStepIdx + 1)}
                 class="ml-auto rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
               >{$locale === 'pt' ? 'Próxima etapa' : 'Next step'} →</button>
-            {:else}
-              <button
-                type="button"
-                on:click={focusToWrapUp}
-                class="ml-auto rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
-              >{$locale === 'pt' ? 'Ir para o fechamento' : 'Go to wrap-up'} ↓</button>
             {/if}
           </div>
         {/if}
 
-        {#if !focusActive}
-        {#if flashcards.length}
+        {#if flashcards.length && (!focusActive || focusStep === focusIndexByKey.cards)}
           <section id="cartoes" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800">
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Revisão ativa' : 'Active recall'}</p>
             <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Cartões de memória' : 'Flashcards'}</h2>
@@ -768,9 +812,11 @@
         {/if}
 
         <!-- Trilho paralelo de matemática (quando o bloco tem vínculo com c1). -->
-        <MathJustInTime blockId={block.id} locale={$locale} />
+        {#if !focusActive || focusStep === focusIndexByKey.math}
+          <MathJustInTime blockId={block.id} locale={$locale} />
+        {/if}
 
-        {#if hasMarginalia}
+        {#if hasMarginalia && (!focusActive || focusStep === focusIndexByKey.marginalia)}
           <details id="margem-viva" class="mt-12 scroll-mt-36 rounded-2xl border border-stone-200 dark:border-stone-800">
             <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
               <span aria-hidden="true">§</span>
@@ -790,7 +836,7 @@
         {/if}
 
         <!-- PRÁTICA: onde a leitura vira mão na massa. -->
-        {#if v3Full?.rebuild}
+        {#if v3Full?.rebuild && (!focusActive || focusStep === focusIndexByKey.rebuild)}
           <section id="rebuild" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800">
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática' : 'Practice'}</p>
             <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Coloque em prática' : 'Put it to work'}</h2>
@@ -804,6 +850,7 @@
         {/if}
 
         <!-- FECHAMENTO: dois gestos; a prova fecha o bloco. -->
+        {#if !focusActive || focusStep === focusIndexByKey.practice}
         <section id="pratica" class="mt-16 scroll-mt-36 border-t-2 border-stone-900/80 pt-9 dark:border-stone-100/80">
           <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Fechamento' : 'Wrap-up'}</p>
           <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Agora é com você' : 'Now it is your turn'}</h2>
@@ -954,8 +1001,9 @@
             </div>
           </details>
         </section>
+        {/if}
 
-        {#if lastBlockOfField && fieldProjectIdeas.length}
+        {#if lastBlockOfField && fieldProjectIdeas.length && (!focusActive || focusStep === focusIndexByKey.projects)}
           <section id="projetos" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800" aria-label={$locale === 'pt' ? 'Projetos para criar neste campo' : 'Projects to build in this field'}>
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática do campo' : 'Field practice'}</p>
             <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Projetos para criar' : 'Projects to build'}</h2>
@@ -975,11 +1023,11 @@
             </ol>
           </section>
         {/if}
-        {/if}
       </div>
 
     {:else}
-      <div id="panel-quiz" class="mx-auto max-w-3xl">
+      <div id="panel-quiz" class="mx-auto max-w-3xl {focusActive ? 'mt-4' : ''}">
+        {#if !focusActive}
         <div class="mb-2 flex items-center justify-between gap-3">
           <button
             type="button"
@@ -988,6 +1036,7 @@
           >← {$locale === 'pt' ? 'Voltar ao estudo' : 'Back to study'}</button>
           <p class="mono min-w-0 truncate text-[11px] uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">{block.title}</p>
         </div>
+        {/if}
 
         {#if !allSeen}
           <!-- PORTÃO: o quiz é o fim do estudo, não uma aba para espiar antes. -->
@@ -1002,9 +1051,9 @@
             <p class="mono mt-3 text-[12px] tabular-nums text-stone-500 dark:text-stone-400">{seen}/{resCount} {$locale === 'pt' ? 'materiais vistos' : 'resources seen'}</p>
             <button
               type="button"
-              on:click={goLearn}
+              on:click={quizBack}
               class="mt-4 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2 hover:opacity-90 transition-opacity"
-            >← {$locale === 'pt' ? 'Voltar ao estudo' : 'Back to study'}</button>
+            >← {$locale === 'pt' ? (focusActive ? 'Seção anterior' : 'Voltar ao estudo') : (focusActive ? 'Previous section' : 'Back to study')}</button>
           </div>
         {:else}
           {#if !done && tries >= PARTIAL_ATTEMPTS}
@@ -1020,7 +1069,7 @@
                 allSeen={allSeen}
                 reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste bloco' : 'Review this block’s content'}
                 on:finish={onFinish}
-                on:review={goLearn}
+                on:review={quizBack}
               >
                 <div slot="actions" class="mt-3 flex flex-wrap gap-2 justify-center">
                   <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
