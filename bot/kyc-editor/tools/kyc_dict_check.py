@@ -31,6 +31,7 @@ LANGS = ("pt", "en")
 # ---------- allowlists (motivo obrigatorio) ----------
 CJK_ALLOW = {
     "strings-e-texto": "exemplo intencional de kana/ideograma no verbete de Unicode",
+    "numeros-codigos": "exemplo intencional de UTF-8 (U+3042 = 'あ') no bloco de código",
 }
 FFFD_ALLOW = {
     "bits-bytes": "exemplo intencional do caractere de substituicao (encoding errada)",
@@ -43,6 +44,8 @@ ACCENT_ALLOW_TOKENS = {
     "géométrie", "arithmétique", "língua", "Ã©", "Ã",
     # Emprestimos/termos tecnicos correntes em ingles (grafia canonica com acento).
     "bézier", "moiré",
+    # Nome próprio frances (identidade de Bézout) citado no verbete EN de RSA.
+    "bézout",
     # Nome proprio citado no verbete de animacao.
     "holmér",
     # Nomes proprios (pai de Pascal, cidade de Kepler) de contar-e-calcular.
