@@ -1,13 +1,15 @@
 /**
- * PORTA — a regra de acesso da Jornada (2026-12-13, pedido do dono):
- * um passo por vez. O campo abre quando as dependências de `unlockAfter`
- * fecham 100%; o bloco abre quando o campo abriu e o bloco anterior do mesmo
- * campo está concluído. A matemática (`c1`, `unlockAfter: []`) corre em
- * paralelo desde o começo, como sempre esteve na ordem.
+ * PORTA — a regra fixa de acesso da Jornada (um passo por vez, sem modo livre):
+ * - O campo abre quando as dependências de `unlockAfter` fecham 100%;
+ * - Dentro do campo, o bloco abre quando o campo abriu e o bloco anterior do
+ *   mesmo campo está concluído;
+ * - EXCEÇÃO (prateleira sob demanda): Matemática (`c1`) é paralela e todos os
+ *   seus 17 blocos ficam abertos desde o início, para qualquer link de
+ *   "Matemática usada aqui" (`MathJustInTime`) funcionar sem tela de cadeado.
+ *   `nextOpenBlock()` percorre primeiro a trilha principal e só cai em `c1`
+ *   quando todo o restante da Jornada já foi concluído.
  *
- * Tudo aqui é função pura sobre `ProgressState` + contagem de recursos: a UI
- * só pergunta "posso abrir?" e nunca guarda lista paralela. O resto da tela
- * continua visível como *mapa* — o que muda é que só o próximo passo é clicável.
+ * Tudo aqui é função pura sobre `ProgressState` + contagem de recursos.
  */
 import {
   FIELDS,
@@ -19,7 +21,13 @@ import {
 } from './fields';
 import { isBlockDone } from './progress';
 import type { ProgressState } from './types';
-import type { NavigationMode } from './navigationMode';
+
+/** Campos de prateleira sob demanda: abertos inteiros, fora da fila linear. */
+export const ON_DEMAND_FIELD_IDS = new Set<string>(['c1']);
+
+export function isOnDemandField(fieldId: string): boolean {
+  return ON_DEMAND_FIELD_IDS.has(fieldId);
+}
 
 export interface FieldLock {
   open: boolean;
@@ -30,18 +38,16 @@ export interface FieldLock {
 /**
  * Estado de acesso de um campo: `unlockAfter` 100% concluído (ou `[]`).
  * Campos que já têm bloco concluído continuam abertos mesmo com dependência
- * em falta: progresso antigo (de antes da porta, ou de outra máquina) não é
- * confiscado — o cadeado só impede começar um campo novo fora de hora.
+ * em falta (grandfathering de progresso antigo).
  */
 export function fieldLock(
   progress: ProgressState,
   counts: Record<string, number>,
-  fieldId: string,
-  mode: NavigationMode = 'sequential'
+  fieldId: string
 ): FieldLock {
-  if (mode === 'free') return { open: true, missing: [] };
   const field = FIELDS.find((f) => f.id === fieldId);
   if (!field) return { open: true, missing: [] };
+  if (isOnDemandField(field.id)) return { open: true, missing: [] };
   const missing = unlockDependencies(field.id).filter(
     (dep) => !isFieldDone(progress, counts, dep.id)
   );
@@ -62,29 +68,23 @@ export interface BlockLock {
 }
 
 /**
- * Estado de acesso de um bloco. Ids desconhecidos abrem (rota antiga/redirect
- * não pode virar tela de bloqueio).
+ * Estado de acesso de um bloco.
+ * - Ids desconhecidos abrem (rota antiga/redirect não vira tela de bloqueio).
+ * - Campos sob demanda (`c1` Matemática) abrem todos os blocos livremente.
  */
 export function blockLock(
   progress: ProgressState,
   counts: Record<string, number>,
-  blockId: string,
-  mode: NavigationMode = 'sequential'
+  blockId: string
 ): BlockLock {
   const pos = blockField(blockId);
   if (!pos) {
     return { open: true, reason: null, field: null, missingFields: [], previousId: null };
   }
-  if (mode === 'free') {
-    return {
-      open: true,
-      reason: null,
-      field: pos.field,
-      missingFields: [],
-      previousId: null
-    };
+  if (isOnDemandField(pos.field.id)) {
+    return { open: true, reason: null, field: pos.field, missingFields: [], previousId: null };
   }
-  const field = fieldLock(progress, counts, pos.field.id, mode);
+  const field = fieldLock(progress, counts, pos.field.id);
   if (!field.open) {
     return {
       open: false,
@@ -110,17 +110,25 @@ export function blockLock(
 }
 
 /**
- * O próximo passo da jornada: o primeiro bloco, na ordem dos campos, que ainda
- * não foi concluído e está aberto. `null` = jornada inteira concluída.
+ * O próximo passo da jornada: primeiro percorre a trilha sequencial principal
+ * (pulando campos sob demanda como `c1`, para não interromper a rampa nem a
+ * estrada com 17 blocos de matemática). Quando toda a trilha principal fecha,
+ * cai nos blocos restantes dos campos sob demanda. `null` = 100% concluído.
  */
 export function nextOpenBlock(
   progress: ProgressState,
-  counts: Record<string, number>,
-  mode: NavigationMode = 'sequential'
+  counts: Record<string, number>
 ): string | null {
+  for (const field of FIELDS) {
+    if (isOnDemandField(field.id)) continue;
+    for (const id of field.blockIds) {
+      if (isBlockDone(progress, id, counts[id] ?? 0)) continue;
+      if (blockLock(progress, counts, id).open) return id;
+    }
+  }
   for (const id of fieldOrder()) {
     if (isBlockDone(progress, id, counts[id] ?? 0)) continue;
-    if (mode === 'free' || blockLock(progress, counts, id, mode).open) return id;
+    if (blockLock(progress, counts, id).open) return id;
   }
   return null;
 }

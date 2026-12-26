@@ -9,47 +9,54 @@
     fieldOrder,
     fieldLabel
   } from '$lib/fields';
-  import { fieldLock, nextOpenBlock } from '$lib/unlock';
-  import { navigationMode } from '$lib/navigationMode';
-  import { TRACKS, trackEntryField } from '$lib/tracks';
+  import { fieldLock, isOnDemandField, nextOpenBlock } from '$lib/unlock';
   import { onDestroy, onMount } from 'svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
   $: doneAll = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: doneFields = FIELDS.filter((s) => isFieldDone($progress, counts, s.id)).length;
-  $: nextId = nextOpenBlock($progress, counts, $navigationMode);
+  $: nextId = nextOpenBlock($progress, counts);
   $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
 
   /**
-   * A ESTRADA (2026-12-13): cada campo é uma parada com estado explícito.
-   * Só o próximo campo é clicável; concluídos podem ser revisitados; travados
-   * aparecem como mapa (nome + por que estão fechados), sem abrir.
+   * A ESTRADA (2026-12-26): 32 campos em 7 Partes estritamente monotônicas
+   * (0→31, Parte 0→6). Só o próximo campo destrava; Matemática (c1) fica aberta
+   * sob demanda para consulta imediata; cada linha traz miniatura da capa do
+   * campo para equilibrar clareza editorial e apelo visual.
    */
   $: rows = FIELDS.map((f) => {
     const bd = fieldBreakdown($progress, counts, f.blockIds);
     const done = bd.total > 0 && bd.done === bd.total;
-    const lock = fieldLock($progress, counts, f.id, $navigationMode);
+    const lock = fieldLock($progress, counts, f.id);
     return {
       f,
       bd,
       done,
       lock,
+      onDemand: isOnDemandField(f.id),
       hasProgress: bd.done > 0,
       isNext: nextField?.id === f.id,
       pct: bd.total ? Math.round((bd.done / bd.total) * 100) : 0
     };
   });
 
-  $: parts = partsInBlocks(FIELDS).map((p) => ({
-    p,
-    label: partLabel(p, $locale),
-    fields: rows.filter((r) => r.f.part === p)
-  }));
+  $: parts = partsInBlocks(FIELDS).map((p) => {
+    const fields = rows.filter((r) => r.f.part === p);
+    const doneBlocks = fields.reduce((n, r) => n + r.bd.done, 0);
+    const totalBlocks = fields.reduce((n, r) => n + r.bd.total, 0);
+    return {
+      p,
+      label: partLabel(p, $locale),
+      fields,
+      doneBlocks,
+      totalBlocks,
+      pct: totalBlocks ? Math.round((doneBlocks / totalBlocks) * 100) : 0
+    };
+  });
 
-  // Parte aberta por padrão: a do próximo passo (e as que já têm progresso).
-  // O resto fica recolhido — é mapa, não tarefa.
+  // Parte aberta por padrão: a do próximo passo e as que já têm progresso.
   $: openParts = new Set(
     nextField
       ? parts
@@ -59,7 +66,6 @@
   );
 
   onMount(() => {
-    // Deep-link antigo (/campos#part-N) continua abrindo a Parte certa.
     const m = /^#part-(\d)$/.exec(window.location.hash);
     if (m) {
       const el = document.getElementById(`part-${m[1]}`);
@@ -80,21 +86,25 @@
 
 <div class="max-w-4xl mx-auto px-4 pb-16">
   <header class="pt-8 sm:pt-10">
-    <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200 tabular-nums">
-      {$locale === 'pt' ? 'Jornada' : 'Journey'} · {doneFields}/{FIELDS.length}
-      {$locale === 'pt' ? 'campos' : 'fields'}{#if doneAll > 0} · {doneAll}/{allIds.length} {$t('topics')}{/if}
-    </p>
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200 tabular-nums">
+        {$locale === 'pt' ? 'Jornada' : 'Journey'} · {doneFields}/{FIELDS.length}
+        {$locale === 'pt' ? 'campos' : 'fields'}{#if doneAll > 0} · {doneAll}/{allIds.length} {$t('topics')}{/if}
+      </p>
+      {#if doneAll > 0}
+        <a
+          href="/progresso"
+          class="text-[13px] font-semibold underline underline-offset-4 text-stone-700 hover:text-stone-950 dark:text-stone-300 dark:hover:text-white"
+        >
+          {$t('nav_progress')} →
+        </a>
+      {/if}
+    </div>
     <h1 class="serif mt-1.5 text-4xl sm:text-5xl font-bold leading-[1.05]">{$locale === 'pt' ? 'O caminho' : 'The path'}</h1>
     <p class="mt-2.5 max-w-2xl text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">
-      {#if $navigationMode === 'free'}
-        {$locale === 'pt'
-          ? 'Os 32 campos na ordem. A navegação livre está ligada em Ajustes: todos estão abertos, e o próximo passo segue destacado como orientação.'
-          : 'The 32 fields in order. Free navigation is on in Settings: all are open, and the next step stays highlighted as guidance.'}
-      {:else}
-        {$locale === 'pt'
-          ? 'Os 32 campos na ordem. Você vê o mapa inteiro; o que abre é só o próximo passo — o resto destrava quando você conclui o atual.'
-          : 'The 32 fields in order. You see the whole map; only the next step opens — the rest unlocks as you complete the current one.'}
-      {/if}
+      {$locale === 'pt'
+        ? 'Os 32 campos na ordem exata de dependência. Você vê o mapa inteiro; só o próximo passo abre — e Matemática (Campo 3) fica aberta sob demanda sempre que um bloco precisar dela.'
+        : 'All 32 fields in true dependency order. You see the whole map; only the next step opens — and Mathematics (Field 3) stays open on demand whenever a block calls for it.'}
     </p>
 
     {#if nextId && nextBlock}
@@ -129,75 +139,57 @@
     {/if}
   </header>
 
-  <section class="mt-8" aria-label={$locale === 'pt' ? 'Portas de entrada' : 'Ways in'}>
-    <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">
-      {$locale === 'pt' ? 'Portas de entrada' : 'Ways in'}
-    </p>
-    <div class="mt-3 grid gap-3 sm:grid-cols-2">
-      {#each TRACKS as track (track.id)}
-        <a
-          href={`/campo/${trackEntryField(track)}`}
-          class="rounded-2xl border border-stone-200 bg-white/60 px-5 py-4 transition-colors hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-500"
-        >
-          <span class="block text-[15px] font-bold leading-snug">{track[$locale].title}</span>
-          <span class="mt-1 block text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{track[$locale].desc}</span>
-          <span class="mono mt-2 block text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-            {track.fieldIds.length} {$locale === 'pt' ? 'campos' : 'fields'} · {$locale === 'pt' ? 'começa em' : 'starts at'} {FIELDS.find((f) => f.id === track.fieldIds[0])?.[$locale].name ?? track.fieldIds[0]} →
-          </span>
-        </a>
-      {/each}
-    </div>
-    <p class="mt-2.5 text-[12px] text-stone-500 dark:text-stone-400">
-      {#if $navigationMode === 'free'}
-        {$locale === 'pt'
-          ? 'Com a navegação livre, cada porta abre direto o campo escolhido. O próximo passo continua indicado como orientação.'
-          : 'With free navigation, each door opens the chosen field directly. The next step stays marked as guidance.'}
-      {:else}
-        {$locale === 'pt'
-          ? 'Portas orientam; o cadeado continua campo a campo — campo travado abre a tela de cadeado, não o bloco.'
-          : 'Doors orient; the lock stays field by field — a locked field opens the lock screen, not the block.'}
-      {/if}
-    </p>
-  </section>
-
   <div class="mt-8 border-t border-stone-200 dark:border-stone-800">
     {#each parts as part (part.p)}
       <details id="part-{part.p}" open={openParts.has(part.p)} class="group border-b border-stone-200 dark:border-stone-800">
-        <summary class="cursor-pointer list-none py-4 flex items-baseline gap-3 sm:gap-5 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors px-1">
+        <summary class="cursor-pointer list-none py-4 flex items-center gap-3 sm:gap-5 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors px-1">
           <span class="serif text-xl sm:text-2xl font-bold leading-none tabular-nums text-amber-700 dark:text-amber-200 shrink-0" aria-hidden="true">{String(part.p).padStart(2, '0')}</span>
           <span class="min-w-0 flex-1">
             <span class="block text-[15px] sm:text-base font-semibold leading-snug">{part.label.split('· ')[1] ?? part.label}</span>
-            <span class="mono mt-0.5 block text-[11px] text-stone-500 dark:text-stone-400 tabular-nums">
-              {part.fields.length} {$locale === 'pt' ? 'campos' : 'fields'} ·
-              {part.fields.reduce((n, r) => n + r.bd.done, 0)}/{part.fields.reduce((n, r) => n + r.bd.total, 0)} {$t('topics')}
+            <span class="mono mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-stone-500 dark:text-stone-400 tabular-nums">
+              <span>{part.fields.length} {$locale === 'pt' ? 'campos' : 'fields'}</span>
+              <span>·</span>
+              <span>{part.doneBlocks}/{part.totalBlocks} {$t('topics')}</span>
+              {#if part.doneBlocks > 0}
+                <span class="hidden sm:inline-block h-1.5 w-16 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800 align-middle" aria-hidden="true">
+                  <span class="block h-full rounded-full bg-stone-900 dark:bg-stone-100" style="width: {part.pct}%"></span>
+                </span>
+              {/if}
             </span>
           </span>
           <span class="mono shrink-0 text-[11px] text-stone-400 dark:text-stone-500 transition-transform group-open:rotate-90" aria-hidden="true">▸</span>
         </summary>
 
-        <ol class="pb-3">
+        <ol class="pb-3 space-y-1">
           {#each part.fields as row (row.f.id)}
             {@const lbl = fieldLabel(row.f, $locale)}
             {#if row.done || row.lock.open}
               <li>
                 <a
                   href={`/campo/${row.f.id}`}
-                  class="group/row grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 sm:gap-x-4 rounded-xl px-1.5 py-3 transition-colors hover:bg-stone-100/70 dark:hover:bg-white/5"
+                  class="group/row grid grid-cols-[4.75rem_minmax(0,1fr)_auto] sm:grid-cols-[5.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5 sm:gap-x-4 rounded-2xl p-2 transition-colors hover:bg-stone-100/80 dark:hover:bg-white/5 {row.isNext ? 'bg-amber-500/[0.05] ring-1 ring-amber-500/30' : ''}"
                 >
-                  <span class="grid h-10 w-10 place-items-center rounded-xl text-sm font-bold tabular-nums {row.done
-                    ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                    : row.isNext
-                      ? 'bg-amber-500 text-stone-950'
-                      : 'border border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300'}">
-                    {row.done ? '✓' : row.isNext ? '▶' : lbl.num}
-                  </span>
+                  <div class="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
+                    <img
+                      src={row.f.cover.src}
+                      alt=""
+                      loading="lazy"
+                      class="h-full w-full object-cover transition-transform duration-300 group-hover/row:scale-[1.05]"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/65 via-transparent to-transparent"></div>
+                    <span class="mono absolute bottom-1 left-1.5 rounded bg-stone-950/75 px-1.5 py-0.5 text-[9.5px] font-bold tabular-nums text-stone-100">
+                      {row.done ? '✓' : lbl.num}
+                    </span>
+                  </div>
                   <span class="min-w-0">
                     <span class="block text-[15px] font-semibold leading-snug group-hover/row:underline underline-offset-4">{lbl.title}</span>
                     <span class="mt-0.5 block line-clamp-2 text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">{row.f[$locale].tagline}</span>
                   </span>
-                  <span class="flex items-center gap-2 shrink-0">
+                  <span class="flex items-center gap-2 shrink-0 pr-1">
                     {#if row.isNext}
                       <span class="mono rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-950">{$locale === 'pt' ? 'Sua vez' : 'Your turn'}</span>
+                    {:else if row.onDemand && !row.done}
+                      <span class="mono rounded-full border border-stone-300 bg-white/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300">{$locale === 'pt' ? 'Sob demanda' : 'On demand'}</span>
                     {:else if row.hasProgress && !row.done}
                       <span class="mono rounded-full border border-amber-500/50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-700 dark:text-amber-200 tabular-nums">{row.pct}%</span>
                     {:else if !row.done}
@@ -212,19 +204,30 @@
               {@const missing = row.lock.missing.map((m) => fieldLabel(m, $locale))}
               <li>
                 <div
-                  class="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 sm:gap-x-4 rounded-xl px-1.5 py-3 opacity-60"
+                  class="grid grid-cols-[4.75rem_minmax(0,1fr)_auto] sm:grid-cols-[5.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5 sm:gap-x-4 rounded-2xl p-2 opacity-60"
                   title={$locale === 'pt'
                     ? `Trava até concluir: ${missing.map((m) => m.title).join(', ')}`
                     : `Unlocks after: ${missing.map((m) => m.title).join(', ')}`}
                 >
-                  <span class="grid h-10 w-10 place-items-center rounded-xl border border-stone-300 text-sm text-stone-500 dark:border-stone-700 dark:text-stone-400" aria-hidden="true">🔒</span>
+                  <div class="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-stone-200 dark:bg-stone-800">
+                    <img
+                      src={row.f.cover.src}
+                      alt=""
+                      loading="lazy"
+                      class="h-full w-full object-cover grayscale opacity-60"
+                    />
+                    <div class="absolute inset-0 bg-stone-950/35"></div>
+                    <span class="mono absolute bottom-1 left-1.5 rounded bg-stone-950/75 px-1.5 py-0.5 text-[9.5px] tabular-nums text-stone-200" aria-hidden="true">
+                      🔒 {lbl.num}
+                    </span>
+                  </div>
                   <span class="min-w-0">
                     <span class="block text-[15px] font-semibold leading-snug">{lbl.title}</span>
                     <span class="mt-0.5 block line-clamp-2 text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">
-                      {$locale === 'pt' ? 'Trava com' : 'Locked by'} {missing.map((m) => `${$locale === 'pt' ? 'Campo' : 'Field'} ${m.num}`).join(' + ')}
+                      {$locale === 'pt' ? 'Abre após' : 'Unlocks after'} {missing.map((m) => `${$locale === 'pt' ? 'Campo' : 'Field'} ${m.num}`).join(' + ')}
                     </span>
                   </span>
-                  <span class="hidden sm:block mono text-[11px] tabular-nums text-stone-400 dark:text-stone-500">{row.bd.total} {$t('topics')}</span>
+                  <span class="hidden sm:block mono pr-1 text-[11px] tabular-nums text-stone-400 dark:text-stone-500">{row.bd.total} {$t('topics')}</span>
                 </div>
               </li>
             {/if}

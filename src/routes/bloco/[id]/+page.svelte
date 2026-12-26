@@ -27,7 +27,7 @@
   import { review, scheduleDone } from '$lib/review';
   import { celebratedFields, celebrateOnce } from '$lib/celebration';
   import { blockLock, fieldLock, nextOpenBlock } from '$lib/unlock';
-  import { navigationMode } from '$lib/navigationMode';
+  import { readingMode } from '$lib/readingMode';
   import { get } from 'svelte/store';
 
   /** Contexto p/ badges derivados: conclusões atuais + tópicos por nível. */
@@ -76,10 +76,9 @@
   })();
   let tab: 'learn' | 'quiz' = initialTab;
   // O quiz é o portão do bloco e abre direto no jogador (sem tela intermediária).
-  // Modo foco (2026-12-13): uma etapa por vez; preferência persistida.
-  let focusMode = false;
-  let focusStep = 1;
-  const FOCUS_KEY = 'kyc-focus-v1';
+  // Modo foco é o padrão (2026-12-26): 0 = Abertura (título, promessa e capa),
+  // 1..N = etapas do verbete, extras e quiz. Leitura contínua só em Ajustes ⚙.
+  let focusStep = 0;
   let marginaliaActive: string | null = null;
   let quizKey = 0;
   let showFieldDone = false;
@@ -114,12 +113,17 @@
     quizKey += 1;
     showFieldDone = false;
     marginaliaActive = null;
-    focusStep = 1;
+    focusStep = 0;
   }
-  // Margem Viva (piloto mantido): a nota clicada acende e rola o verbete
-  // clássico até a etapa dela (o índice `stepIndex` é o nº da etapa).
+  // Margem Viva (piloto mantido): a nota clicada acende e leva o verbete
+  // até a etapa dela (o índice `stepIndex` é o nº da etapa).
   function onMarginaliaSelect(e: CustomEvent<{ marker: string; stepIndex: number }>) {
     marginaliaActive = e.detail.marker;
+    if (focusActive) {
+      const targetIdx = Math.min(Math.max(e.detail.stepIndex, 1), focusSectionsList.length);
+      void goStep(targetIdx);
+      return;
+    }
     const entry =
       toc.find((t) => t.etapa === e.detail.stepIndex) ??
       toc[e.detail.stepIndex - 1] ??
@@ -157,13 +161,13 @@
   // da hidratação — o HTML pré-renderizado segue sendo o verbete (SEO/estático).
   let mounted = false;
   onMount(() => (mounted = true));
-  $: gate = block ? blockLock($progress, counts, block.id, $navigationMode) : { open: true, reason: null, field: null, missingFields: [], previousId: null };
+  $: gate = block ? blockLock($progress, counts, block.id) : { open: true, reason: null, field: null, missingFields: [], previousId: null };
   $: blocked = mounted && !gate.open;
-  $: stepId = blocked ? nextOpenBlock($progress, counts, $navigationMode) : null;
+  $: stepId = blocked ? nextOpenBlock($progress, counts) : null;
   $: stepBlock = stepId ? getBlock($locale, stepId)?.block : undefined;
   // Depois de fechar o campo, o popup leva ao passo realmente aberto (o DAG
   // pode exigir mais de um campo antes do próximo da lista).
-  $: afterId = nextOpenBlock($progress, counts, $navigationMode);
+  $: afterId = nextOpenBlock($progress, counts);
   $: afterBlock = afterId ? getBlock($locale, afterId)?.block : undefined;
   $: gatePrev = gate.previousId ? getBlock($locale, gate.previousId)?.block : undefined;
   // B3: capa-diagrama vai inteira em moldura editorial; fotografia recorta em 21/9.
@@ -264,6 +268,13 @@
     { key: 'quiz', text: $locale === 'pt' ? 'Quiz do bloco' : 'Block quiz', minutes: 2 }
   ];
   $: focusRailSteps = [
+    {
+      id: 'focus-intro',
+      key: 'intro',
+      text: $locale === 'pt' ? 'Abertura' : 'Opening',
+      etapa: 0,
+      minutes: 1
+    },
     ...focusSectionsList.map((s) => ({
       id: `focus-${s.n}`,
       key: '',
@@ -283,14 +294,15 @@
     focusRailSteps.filter((s) => s.key).map((s) => [s.key, s.etapa])
   ) as Record<string, number>;
   $: focusQuizStep = focusIndexByKey.quiz ?? 0;
-  $: focusAvailable = focusRailSteps.length > 1;
-  $: focusActive = focusMode && focusAvailable;
+  $: focusAvailable = focusRailSteps.length > 2;
+  $: focusActive = $readingMode === 'focus' && focusAvailable;
+  $: focusOnIntro = focusActive && focusStep === 0;
   $: focusOnQuiz = focusActive && focusStep === focusQuizStep;
   $: railSteps = focusActive
     ? focusRailSteps
     : headingSteps.map((e, i) => ({ ...e, key: '', minutes: stepInfo[i]?.minutes ?? 0 }));
   $: currentStepIdx = focusActive
-    ? Math.min(Math.max(focusStep - 1, 0), Math.max(railSteps.length - 1, 0))
+    ? Math.min(Math.max(focusStep, 0), Math.max(railSteps.length - 1, 0))
     : activeStepIdx;
   $: currentStepTitle = (railSteps[currentStepIdx]?.text ?? '').replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '');
   let stepMenuOpen = false;
@@ -299,8 +311,8 @@
     if (i < 0 || i >= railSteps.length) return;
     stepMenuOpen = false;
     if (focusActive) {
-      focusStep = i + 1;
-      const toQuiz = i + 1 === focusQuizStep;
+      focusStep = i;
+      const toQuiz = i === focusQuizStep;
       if (toQuiz && tab !== 'quiz') tab = 'quiz';
       else if (!toQuiz && tab !== 'learn') tab = 'learn';
       await tick();
@@ -309,18 +321,6 @@
     }
     const s = railSteps[i];
     document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  async function toggleFocus() {
-    if (!focusAvailable) return;
-    focusMode = !focusActive;
-    if (browser) localStorage.setItem(FOCUS_KEY, focusMode ? '1' : '0');
-    if (focusMode) {
-      focusStep = activeStepIdx + 1;
-      if (tab !== 'learn') tab = 'learn';
-      await tick();
-      document.getElementById(headingSteps[activeStepIdx]?.id ?? '')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   }
 
   /** Voltar do quiz: no foco, retorna ao passo anterior; fora dele, ao estudo. */
@@ -353,18 +353,18 @@
   });
   // Chips de "Prepara você para" só viram link quando o bloco já abriu.
   $: nextOpenIds = new Set(
-    nextLinks.filter((b) => blockLock($progress, counts, b.id, $navigationMode).open).map((b) => b.id)
+    nextLinks.filter((b) => blockLock($progress, counts, b.id).open).map((b) => b.id)
   );
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
   $: neighbors = block ? blockNeighbors(block.id) : { prevId: null, nextId: null, index: -1, total: 0 };
   $: prevEntry = neighbors.prevId ? getBlock($locale, neighbors.prevId) : undefined;
   $: nextEntry = neighbors.nextId ? getBlock($locale, neighbors.nextId) : undefined;
   // O próximo do trilho só é clicável quando a porta abre (concluiu este bloco).
-  $: nextOpen = nextEntry ? blockLock($progress, counts, nextEntry.block.id, $navigationMode).open : true;
+  $: nextOpen = nextEntry ? blockLock($progress, counts, nextEntry.block.id).open : true;
   // Fase da aula atual + próxima fase (resumo do popup de conclusão)
   $: fieldPos = block ? blockField(block.id) : null;
   $: nextField = fieldPos && fieldPos.fieldIdx < FIELDS.length - 1 ? FIELDS[fieldPos.fieldIdx + 1] : null;
-  $: nextFieldOpen = nextField ? fieldLock($progress, counts, nextField.id, $navigationMode).open : false;
+  $: nextFieldOpen = nextField ? fieldLock($progress, counts, nextField.id).open : false;
   // Base sugerida do campo (unlockAfter): quando o bloco é o primeiro do campo,
   // a referência é o campo da base, não o vizinho linear.
   $: gateDeps = ((): FieldMeta[] => {
@@ -417,8 +417,9 @@
     // do verbete usa {@html}, que a hidratação não reconcilia — então, quando o
     // idioma do visitante não é PT, forçamos a re-renderização completa do corpo.
     if ($locale !== 'pt') bodyKey = 1;
-    focusMode = localStorage.getItem(FOCUS_KEY) === '1';
-    if (focusMode && initialTab === 'quiz') focusStep = focusQuizStep || focusRailSteps.length;
+    if (get(readingMode) === 'focus' && initialTab === 'quiz') {
+      focusStep = focusQuizStep || Math.max(0, focusRailSteps.length - 1);
+    }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
@@ -539,7 +540,7 @@
     tab = next;
     if (focusActive) {
       if (next === 'quiz') focusStep = focusQuizStep;
-      else if (focusStep === focusQuizStep) focusStep = Math.max(1, focusQuizStep - 1);
+      else if (focusStep === focusQuizStep) focusStep = Math.max(0, focusQuizStep - 1);
     }
     await tick();
     window.scrollTo({ top: scrollByTab[next] ?? 0, behavior: 'smooth' });
@@ -604,13 +605,70 @@
     </p>
   </div>
 {:else}
-  <article class="max-w-4xl mx-auto px-4 overflow-x-clip {tab === 'learn' ? 'pt-6 pb-16' : 'py-2'}">
-    <!-- Progresso de leitura (só no estudo: mede o verbete, na prova não diz nada) -->
-    {#if tab === 'learn'}
+  <article class="max-w-4xl mx-auto px-4 overflow-x-clip {tab === 'learn' ? (focusActive ? 'pt-0 pb-16' : 'pt-6 pb-16') : 'py-2'}">
+    <!-- Progresso de leitura (só no modo contínuo; no foco o trilho já mede a etapa) -->
+    {#if tab === 'learn' && !focusActive}
       <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
     {/if}
-    {#if tab === 'learn'}
-      {#if !focusActive}
+
+    <!-- TRILHO DE ETAPAS NO TOPO (modo foco padrão) -->
+    {#if focusActive && railSteps.length > 1 && (tab === 'learn' || focusOnQuiz)}
+      <nav
+        aria-label={$locale === 'pt' ? 'Etapas do bloco' : 'Block steps'}
+        class="kyc-steprail sticky top-0 z-10 -mx-4 mt-0 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950"
+      >
+        <div class="mx-auto flex max-w-[46rem] items-center gap-2.5 px-4 py-2.5">
+          <button
+            type="button"
+            on:click={() => goStep(currentStepIdx - 1)}
+            disabled={currentStepIdx <= 0}
+            aria-label={$locale === 'pt' ? 'Etapa anterior' : 'Previous step'}
+            class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm transition-colors disabled:opacity-30 hover:bg-stone-200/60 dark:hover:bg-white/5"
+          >←</button>
+          <button
+            type="button"
+            aria-expanded={stepMenuOpen}
+            on:click={() => (stepMenuOpen = !stepMenuOpen)}
+            class="mono shrink-0 rounded-md px-1.5 py-1 text-[11px] font-bold tabular-nums text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-white/5"
+            title={$locale === 'pt' ? 'Ver todas as etapas' : 'See every step'}
+          >{currentStepIdx + 1}/{railSteps.length}</button>
+          <span class="min-w-0 flex-1 truncate text-[13px] font-semibold leading-snug">{currentStepTitle}</span>
+          <div class="hidden sm:block h-1 w-24 shrink-0 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
+            <div class="h-full rounded-full bg-stone-900 transition-all duration-200 dark:bg-stone-100" style="width: {Math.round(((currentStepIdx + 1) / railSteps.length) * 100)}%"></div>
+          </div>
+          <button
+            type="button"
+            on:click={() => goStep(currentStepIdx + 1)}
+            disabled={currentStepIdx >= railSteps.length - 1}
+            aria-label={$locale === 'pt' ? 'Próxima etapa' : 'Next step'}
+            class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm transition-colors disabled:opacity-30 hover:bg-stone-200/60 dark:hover:bg-white/5"
+          >→</button>
+        </div>
+        {#if stepMenuOpen}
+          <ol class="mx-auto grid max-w-[46rem] gap-0.5 px-4 pb-3 sm:grid-cols-2">
+            {#each railSteps as s, si (s.id)}
+              <li>
+                <button
+                  type="button"
+                  on:click={() => goStep(si)}
+                  class="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] leading-snug transition-colors {si === currentStepIdx ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-700 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-white/5'}"
+                >
+                  <span class="mono shrink-0 text-[11px] tabular-nums opacity-70">
+                    {#if si < currentStepIdx}✓{:else}{String(si + 1).padStart(2, '0')}{/if}
+                  </span>
+                  <span class="min-w-0 flex-1">{s.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '')}</span>
+                  {#if s.minutes}
+                    <span class="mono shrink-0 text-[10px] tabular-nums opacity-60">{s.minutes} min</span>
+                  {/if}
+                </button>
+              </li>
+            {/each}
+          </ol>
+        {/if}
+      </nav>
+    {/if}
+
+    {#if tab === 'learn' && (!focusActive || focusOnIntro)}
       <!-- ABERTURA: promessa, tempo, primeiro passo. Sem cartão pesado. -->
       <header class="mx-auto mt-6 max-w-[46rem]">
         <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
@@ -639,7 +697,18 @@
         </div>
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
-          {#if headingSteps[0]}
+          {#if focusActive}
+            <button
+              type="button"
+              on:click={() => goStep(1)}
+              class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
+            >
+              {done ? ($locale === 'pt' ? 'Reler o bloco' : 'Read it again') : ($locale === 'pt' ? 'Começar leitura' : 'Start reading')} →
+            </button>
+            <span class="mono text-[11px] text-stone-500 dark:text-stone-400">
+              {$locale === 'pt' ? 'use ← → no teclado' : 'use ← → keys'}
+            </span>
+          {:else if headingSteps[0]}
             <button
               type="button"
               on:click={() => goStep(0)}
@@ -647,22 +716,8 @@
             >
               {done ? ($locale === 'pt' ? 'Reler o bloco' : 'Read it again') : ($locale === 'pt' ? 'Começar a ler' : 'Start reading')} ↓
             </button>
-            <button
-              type="button"
-              on:click={toggleFocus}
-              aria-pressed={focusMode}
-              title={$locale === 'pt' ? 'Modo foco: uma etapa por vez, com setas ← →' : 'Focus mode: one step at a time, with ← → arrows'}
-              class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/60 bg-amber-500/[0.06] px-4 py-2.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-500/[0.12] dark:border-amber-400/50 dark:text-amber-200"
-            >
-              <span aria-hidden="true">◎</span> {$locale === 'pt' ? 'Ler no modo foco' : 'Read in focus mode'}
-            </button>
           {/if}
         </div>
-        <p class="mt-3 max-w-xl text-[12.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-          {$locale === 'pt'
-            ? 'Duas formas de ler: contínua (o bloco inteiro na página) ou foco (uma etapa por vez, setas ← → e trilho no topo). Dá para alternar no trilho a qualquer momento.'
-            : 'Two ways to read: continuous (the whole block on the page) or focus (one step at a time, ← → arrows and a top rail). Switch in the rail at any time.'}
-        </p>
       </header>
 
       {#if block.cover}
@@ -691,14 +746,13 @@
           {/if}
         </figure>
       {/if}
-      {/if}
     {/if}
 
-      <!-- TRILHO DE ETAPAS: ordem visível, orientação e salto direto. -->
-      {#if railSteps.length > 1 && (tab === 'learn' || focusOnQuiz)}
+      <!-- TRILHO DE ETAPAS (modo contínuo: gruda abaixo da abertura). -->
+      {#if !focusActive && railSteps.length > 1 && tab === 'learn'}
         <nav
           aria-label={$locale === 'pt' ? 'Etapas do bloco' : 'Block steps'}
-          class="kyc-steprail sticky top-0 z-10 -mx-4 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950 {focusActive ? 'mt-0' : 'mt-8'}"
+          class="kyc-steprail sticky top-0 z-10 -mx-4 mt-8 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950"
         >
           <div class="mx-auto flex max-w-[46rem] items-center gap-2.5 px-4 py-2.5">
             <button
@@ -716,27 +770,9 @@
               title={$locale === 'pt' ? 'Ver todas as etapas' : 'See every step'}
             >{currentStepIdx + 1}/{railSteps.length}</button>
             <span class="min-w-0 flex-1 truncate text-[13px] font-semibold leading-snug">{currentStepTitle}</span>
-            <div class="hidden sm:block h-1 w-20 shrink-0 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
+            <div class="hidden sm:block h-1 w-24 shrink-0 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
               <div class="h-full rounded-full bg-stone-900 transition-all duration-200 dark:bg-stone-100" style="width: {Math.round(((currentStepIdx + 1) / railSteps.length) * 100)}%"></div>
             </div>
-            <button
-              type="button"
-              aria-pressed={focusActive}
-              aria-label={focusActive
-                ? ($locale === 'pt' ? 'Sair do modo foco' : 'Exit focus mode')
-                : ($locale === 'pt' ? 'Modo foco: uma etapa por vez' : 'Focus mode: one step at a time')}
-              on:click={toggleFocus}
-              title={focusActive
-                ? ($locale === 'pt' ? 'Sair do modo foco e voltar à leitura contínua' : 'Exit focus mode and return to continuous reading')
-                : ($locale === 'pt' ? 'Modo foco: uma etapa por vez, setas ← →' : 'Focus mode: one step at a time, ← → arrows')}
-              class="mono inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] transition-colors {focusActive
-                ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                : 'border-amber-500/60 bg-amber-500/[0.06] text-amber-800 hover:bg-amber-500/[0.14] dark:border-amber-400/50 dark:text-amber-200'}"
-            ><span aria-hidden="true">◎</span><span class="hidden sm:inline">{focusActive
-                ? ($locale === 'pt' ? 'Sair do foco' : 'Exit focus')
-                : ($locale === 'pt' ? 'Modo foco' : 'Focus mode')}</span><span class="sm:hidden">{focusActive
-                ? ($locale === 'pt' ? 'Sair' : 'Exit')
-                : ($locale === 'pt' ? 'Foco' : 'Focus')}</span></button>
             <button
               type="button"
               on:click={() => goStep(currentStepIdx + 1)}
@@ -755,7 +791,7 @@
                     class="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] leading-snug transition-colors {si === currentStepIdx ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-700 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-white/5'}"
                   >
                     <span class="mono shrink-0 text-[11px] tabular-nums opacity-70">
-                      {#if si < currentStepIdx}✓{:else}{String(s.etapa).padStart(2, '0')}{/if}
+                      {#if si < currentStepIdx}✓{:else}{String(si + 1).padStart(2, '0')}{/if}
                     </span>
                     <span class="min-w-0 flex-1">{s.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '')}</span>
                     {#if s.minutes}
@@ -769,7 +805,7 @@
         </nav>
       {/if}
 
-      {#if tab === 'learn'}
+      {#if tab === 'learn' && !focusOnIntro}
       <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem] min-w-0">
         {#if topic?.content?.length}
           {#key bodyKey}
@@ -1036,7 +1072,7 @@
         {/if}
       </div>
 
-    {:else}
+    {:else if tab === 'quiz'}
       <div id="panel-quiz" class="mx-auto max-w-3xl {focusActive ? 'mt-4' : ''}">
         {#if !focusActive}
         <div class="mb-2 flex items-center justify-between gap-3">

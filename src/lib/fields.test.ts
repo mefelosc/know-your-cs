@@ -69,11 +69,11 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       'controle-versao',
       'c2',
       'c3',
+      'c10',
+      'c8',
       'c5',
       'c6',
       'c7',
-      'c10',
-      'c8',
       'c12',
       'c9',
       'c14',
@@ -154,11 +154,11 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       'controle-versao': ['bancada'],
       c2: ['bancada'],
       c3: ['c2'],
+      c10: ['c3'],
+      c8: ['c10'],
       c5: ['c3'],
       c6: ['c5', 'controle-versao'],
       c7: ['c5'],
-      c10: ['c3'],
-      c8: ['c10', 'c5'],
       c12: ['c6'],
       c9: ['c6', 'c7', 'controle-versao'],
       c14: ['c6', 'c2'],
@@ -170,9 +170,20 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       c17: ['c18'],
       mobile: ['c14', 'c5'],
       'computacao-quantica': ['c18', 'c10'],
-      c15: ['c16', 'computacao-quantica', 'c13']
+      c15: ['c8', 'c16', 'embarcados-iot', 'c17', 'mobile', 'computacao-quantica']
     };
     for (const f of FIELDS) expect(f.unlockAfter, f.id).toEqual(ladder[f.id]);
+  });
+
+  it('Partes 0→6 são estritamente monotônicas e nenhum campo depende de Parte posterior', () => {
+    let maxPart = 0;
+    for (const f of FIELDS) {
+      expect(f.part, `${f.id} caiu de Parte`).toBeGreaterThanOrEqual(maxPart);
+      maxPart = f.part;
+      for (const dep of unlockDependencies(f.id)) {
+        expect(dep.part, `${f.id} (P${f.part}) depende de ${dep.id} (P${dep.part})`).toBeLessThanOrEqual(f.part);
+      }
+    }
   });
 
   it('Parte 6 ganha embarcados, mobile e quântica antes do Fechamento renumerado', () => {
@@ -236,7 +247,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     expect(unlockDependencies('controle-versao').map((f) => f.id)).toEqual(['bancada']);
     expect(unlockDependencies('c5').map((f) => f.id)).toEqual(['c3']);
     expect(unlockDependencies('c10').map((f) => f.id)).toEqual(['c3']);
-    expect(unlockDependencies('c8').map((f) => f.id)).toEqual(['c10', 'c5']);
+    expect(unlockDependencies('c8').map((f) => f.id)).toEqual(['c10']);
     expect(unlockDependencies('nope')).toEqual([]);
     for (const f of FIELDS) {
       expect(f.unlockAfter, f.id).toBeDefined();
@@ -257,7 +268,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       blockIdx: getField('logica-e-informacao')!.blockIds.indexOf('bits-bytes')
     });
     expect(blockField('sockets-pratica')).toMatchObject({
-      fieldIdx: 16,
+      fieldIdx: 18,
       blockIdx: getField('c6')!.blockIds.indexOf('sockets-pratica')
     });
     expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 27, blockIdx: 2 });
@@ -305,10 +316,11 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       title: 'O computador de programa armazenado'
     });
     expect(fieldLabel(getField('c3')!, 'pt')).toEqual({ num: '14', title: 'Algoritmos e estruturas' });
-    expect(fieldLabel(getField('c10')!, 'pt')).toEqual({ num: '18', title: 'Teoria' });
-    expect(fieldLabel(getField('c8')!, 'pt')).toEqual({ num: '19', title: 'Linguagens e compiladores' });
-    expect(fieldLabel(getField('c6')!, 'pt')).toEqual({ num: '16', title: 'Redes' });
-    expect(fieldLabel(getField('c7')!, 'pt')).toEqual({ num: '17', title: 'Bancos de dados' });
+    expect(fieldLabel(getField('c10')!, 'pt')).toEqual({ num: '15', title: 'Teoria' });
+    expect(fieldLabel(getField('c8')!, 'pt')).toEqual({ num: '16', title: 'Linguagens e compiladores' });
+    expect(fieldLabel(getField('c5')!, 'pt')).toEqual({ num: '17', title: 'Sistemas operacionais' });
+    expect(fieldLabel(getField('c6')!, 'pt')).toEqual({ num: '18', title: 'Redes' });
+    expect(fieldLabel(getField('c7')!, 'pt')).toEqual({ num: '19', title: 'Bancos de dados' });
     expect(fieldLabel(getField('c14')!, 'pt')).toEqual({ num: '22', title: 'Web' });
     expect(fieldLabel(getField('c14')!, 'en')).toEqual({ num: '22', title: 'Web' });
     expect(fieldLabel(getField('c18')!, 'pt')).toEqual({ num: '27', title: 'GPU e paralelismo' });

@@ -569,7 +569,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'controle-versao',
-    part: 4,
+    part: 2,
     level: 'core',
     unlockAfter: ['bancada'],
     icon: '🌿',
@@ -656,84 +656,6 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c5',
-    part: 4,
-    level: 'core',
-    unlockAfter: ['c3'],
-    icon: '⚙️',
-    blockIds: ['so-processos', 'chamadas-sistema', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'permissoes-e-usuarios', 'escalonador-de-brinquedo', 'drivers-modulos', 'sistemas-arquivos', 'linux-admin'],
-    pt: {
-      name: 'Campo 15 — Sistemas operacionais',
-      tagline: 'Lote, tempo compartilhado, Unix, Linux: processo, memória, arquivo.',
-      milestone: '1969 · Unix: quase tudo é arquivo'
-    },
-    en: {
-      name: 'Field 15 — Operating systems',
-      tagline: 'Batch, time-sharing, Unix, Linux: process, memory, file.',
-      milestone: '1969 · Unix: almost everything is a file'
-    },
-    cover: {
-      src: '/covers/fields/c5.webp',
-      fit: 'cover',
-      alt: { pt: 'Minicomputador PDP-11 em museu, com grandes unidades de disco, painéis de controle e terminal', en: 'PDP-11 minicomputer in a museum, with large disk units, control panels and a terminal' },
-      caption: { pt: 'O sistema operacional mora no ferro: processo, memória e arquivo começam nesta máquina.', en: 'The operating system lives in the metal: process, memory and file start on this machine.' },
-      credit: 'Loz Pycock, CC BY-SA 2.0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Pdp-11-at-tnmoc.jpg'
-    }
-  },
-  {
-    id: 'c6',
-    part: 4,
-    level: 'core',
-    unlockAfter: ['c5', 'controle-versao'],
-    icon: '🌐',
-    blockIds: ['modelos-osi', 'telegrafo-arpanet', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'quic-e-http3', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
-    pt: {
-      name: 'Campo 16 — Redes',
-      tagline: 'Telégrafo, ARPANET, TCP/IP, DNS, HTTP, TLS: o caminho do pacote.',
-      milestone: '1983 · TCP/IP: a internet liga'
-    },
-    en: {
-      name: 'Field 16 — Networks',
-      tagline: 'Telegraph, ARPANET, TCP/IP, DNS, HTTP, TLS: the packet’s path.',
-      milestone: '1983 · TCP/IP: the internet switches on'
-    },
-    cover: {
-      src: '/covers/fields/c6.webp',
-      fit: 'cover',
-      alt: { pt: 'Feixes de cabos de fibra óptica amarelos saindo de conectores pretos enfileirados em equipamento', en: 'Bundles of yellow optical fiber cables leaving black connectors lined up in equipment' },
-      caption: { pt: 'Rede é acordo sobre o fio: a luz nestes cabos carrega os pacotes entre continentes.', en: 'A network is an agreement about the wire: light in these cables carries packets between continents.' },
-      credit: 'Syced, CC0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Fujikura_optic_fiber_at_Science_Museum.jpg'
-    }
-  },
-  {
-    id: 'c7',
-    part: 4,
-    level: 'core',
-    unlockAfter: ['c5'],
-    icon: '🗄️',
-    blockIds: ['arquivos-e-registros', 'modelagem', 'normalizacao', 'sql-basico', 'sql-avancado', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'mvcc-e-isolamento', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'new-sql-distribuido', 'engenharia-dados', 'consultas-em-sql'],
-    pt: {
-      name: 'Campo 17 — Bancos de dados',
-      tagline: 'Arquivo, Codd 1970, SQL, NoSQL: log, B-tree e transação.',
-      milestone: '1970 · Codd: o modelo relacional'
-    },
-    en: {
-      name: 'Field 17 — Databases',
-      tagline: 'File, Codd 1970, SQL, NoSQL: log, B-tree and transaction.',
-      milestone: '1970 · Codd: the relational model'
-    },
-    cover: {
-      src: '/covers/fields/c7.webp',
-      fit: 'cover',
-      alt: { pt: 'Gaveta aberta de catálogo de fichas de biblioteca com cartões catalográficos em ordem', en: 'Open library card catalog drawer with catalog cards in order' },
-      caption: { pt: 'Banco de dados antes do banco: milhões de fichas ordenadas para achar pelo nome.', en: 'A database before databases: millions of ordered cards to find by name.' },
-      credit: 'TBurmeister (WMF), CC BY-SA 4.0, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Card_catalog_at_the_Indiana_State_Library_-_interior_view_of_catalog_cards.jpg'
-    }
-  },
-  {
     id: 'c10',
     part: 3,
     level: 'core',
@@ -754,12 +676,12 @@ export const FIELDS: FieldMeta[] = [
       'teoria-da-informacao'
     ],
     pt: {
-      name: 'Campo 18 — Teoria',
+      name: 'Campo 15 — Teoria',
       tagline: 'Autômatos, Turing, computabilidade, P vs NP: os limites da máquina.',
       milestone: '1936 · Turing: o que dá para decidir'
     },
     en: {
-      name: 'Field 18 — Theory',
+      name: 'Field 15 — Theory',
       tagline: 'Automata, Turing, computability, P vs NP: the limits of the machine.',
       milestone: '1936 · Turing: what can be decided'
     },
@@ -776,16 +698,16 @@ export const FIELDS: FieldMeta[] = [
     id: 'c8',
     part: 3,
     level: 'core',
-    unlockAfter: ['c10', 'c5'],
+    unlockAfter: ['c10'],
     icon: '🔤',
     blockIds: ['sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'otimizacao-de-compilador', 'sistemas-tipos', 'genericidade-traits', 'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros', 'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl', 'verificacao-de-tipos-pratica', 'interpretador-proprio'],
     pt: {
-      name: 'Campo 19 — Linguagens e compiladores',
+      name: 'Campo 16 — Linguagens e compiladores',
       tagline: 'Parsing, tipos, paradigmas e VM: um compilador de verdade, pequeno.',
       milestone: '1958 · Lisp: código é dado'
     },
     en: {
-      name: 'Field 19 — Languages and compilers',
+      name: 'Field 16 — Languages and compilers',
       tagline: 'Parsing, types, paradigms and VM: a real compiler, small.',
       milestone: '1958 · Lisp: code is data'
     },
@@ -796,6 +718,84 @@ export const FIELDS: FieldMeta[] = [
       caption: { pt: 'Compiladores leem posição: cada coluna tinha significado fixo no cartão perfurado.', en: 'Compilers read position: each column had fixed meaning on the punched card.' },
       credit: 'Tangopaso, public domain, via Wikimedia Commons',
       creditUrl: 'https://commons.wikimedia.org/wiki/File:Punch_card_with_Fortran_-_20091211.jpg'
+    }
+  },
+  {
+    id: 'c5',
+    part: 4,
+    level: 'core',
+    unlockAfter: ['c3'],
+    icon: '⚙️',
+    blockIds: ['so-processos', 'chamadas-sistema', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'permissoes-e-usuarios', 'escalonador-de-brinquedo', 'drivers-modulos', 'sistemas-arquivos', 'linux-admin'],
+    pt: {
+      name: 'Campo 17 — Sistemas operacionais',
+      tagline: 'Lote, tempo compartilhado, Unix, Linux: processo, memória, arquivo.',
+      milestone: '1969 · Unix: quase tudo é arquivo'
+    },
+    en: {
+      name: 'Field 17 — Operating systems',
+      tagline: 'Batch, time-sharing, Unix, Linux: process, memory, file.',
+      milestone: '1969 · Unix: almost everything is a file'
+    },
+    cover: {
+      src: '/covers/fields/c5.webp',
+      fit: 'cover',
+      alt: { pt: 'Minicomputador PDP-11 em museu, com grandes unidades de disco, painéis de controle e terminal', en: 'PDP-11 minicomputer in a museum, with large disk units, control panels and a terminal' },
+      caption: { pt: 'O sistema operacional mora no ferro: processo, memória e arquivo começam nesta máquina.', en: 'The operating system lives in the metal: process, memory and file start on this machine.' },
+      credit: 'Loz Pycock, CC BY-SA 2.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Pdp-11-at-tnmoc.jpg'
+    }
+  },
+  {
+    id: 'c6',
+    part: 4,
+    level: 'core',
+    unlockAfter: ['c5', 'controle-versao'],
+    icon: '🌐',
+    blockIds: ['modelos-osi', 'telegrafo-arpanet', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'quic-e-http3', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
+    pt: {
+      name: 'Campo 18 — Redes',
+      tagline: 'Telégrafo, ARPANET, TCP/IP, DNS, HTTP, TLS: o caminho do pacote.',
+      milestone: '1983 · TCP/IP: a internet liga'
+    },
+    en: {
+      name: 'Field 18 — Networks',
+      tagline: 'Telegraph, ARPANET, TCP/IP, DNS, HTTP, TLS: the packet’s path.',
+      milestone: '1983 · TCP/IP: the internet switches on'
+    },
+    cover: {
+      src: '/covers/fields/c6.webp',
+      fit: 'cover',
+      alt: { pt: 'Feixes de cabos de fibra óptica amarelos saindo de conectores pretos enfileirados em equipamento', en: 'Bundles of yellow optical fiber cables leaving black connectors lined up in equipment' },
+      caption: { pt: 'Rede é acordo sobre o fio: a luz nestes cabos carrega os pacotes entre continentes.', en: 'A network is an agreement about the wire: light in these cables carries packets between continents.' },
+      credit: 'Syced, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Fujikura_optic_fiber_at_Science_Museum.jpg'
+    }
+  },
+  {
+    id: 'c7',
+    part: 4,
+    level: 'core',
+    unlockAfter: ['c5'],
+    icon: '🗄️',
+    blockIds: ['arquivos-e-registros', 'modelagem', 'normalizacao', 'sql-basico', 'sql-avancado', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'mvcc-e-isolamento', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'new-sql-distribuido', 'engenharia-dados', 'consultas-em-sql'],
+    pt: {
+      name: 'Campo 19 — Bancos de dados',
+      tagline: 'Arquivo, Codd 1970, SQL, NoSQL: log, B-tree e transação.',
+      milestone: '1970 · Codd: o modelo relacional'
+    },
+    en: {
+      name: 'Field 19 — Databases',
+      tagline: 'File, Codd 1970, SQL, NoSQL: log, B-tree and transaction.',
+      milestone: '1970 · Codd: the relational model'
+    },
+    cover: {
+      src: '/covers/fields/c7.webp',
+      fit: 'cover',
+      alt: { pt: 'Corredor de gabinetes de madeira de catálogo de fichas com uma gaveta aberta exibindo cartões indexados', en: 'Row of wooden library card catalog cabinets with an open drawer showing indexed cards' },
+      caption: { pt: 'Banco de dados antes do banco: fileiras de gavetas indexadas para achar qualquer registro pelo nome.', en: 'A database before databases: rows of indexed drawers to find any record by name.' },
+      credit: 'Michael Holley, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Copyright_Card_Catalog_Files.jpg'
     }
   },
   {
@@ -974,10 +974,10 @@ export const FIELDS: FieldMeta[] = [
     cover: {
       src: '/covers/fields/c13.webp',
       fit: 'cover',
-      alt: { pt: 'Painel do Perceptron Mark I de 1958, com a grade de fotocélulas e potenciômetros de ajuste', en: 'Panel of the 1958 Mark I Perceptron, with the photocell grid and adjustment potentiometers' },
-      caption: { pt: 'IA é a pirâmide que aprende pesos: a máquina de 1958 que ajustava pesos a partir de exemplos.', en: 'AI is the pyramid that learns weights: the 1958 machine that adjusted weights from examples.' },
-      credit: 'National Museum of the U.S. Navy, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:330-PSA-80-60_(USN_710739)_(20897323365).jpg'
+      alt: { pt: 'Diagrama fotográfico do Mark I Perceptron de 1960 com câmera, painel de estímulos e unidades de associação', en: 'Photographic diagram of the 1960 Mark I Perceptron showing camera, stimulus switches and association units' },
+      caption: { pt: 'IA é a máquina que ajusta pesos a partir de exemplos: o Mark I Perceptron de 1960 em escala real.', en: 'AI is the machine that adjusts weights from examples: the 1960 Mark I Perceptron in full scale.' },
+      credit: 'John C. Hay & Albert E. Murray (Cornell Aeronautical Laboratory, 1960), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Mark_I_Perceptron,_Figure_2_of_operator%27s_manual.png'
     }
   },
   {
@@ -1089,7 +1089,7 @@ export const FIELDS: FieldMeta[] = [
     part: 6,
     level: 'avancado',
     papel: 'final',
-    unlockAfter: ['c16', 'computacao-quantica', 'c13'],
+    unlockAfter: ['c8', 'c16', 'embarcados-iot', 'c17', 'mobile', 'computacao-quantica'],
     icon: '🎓',
     blockIds: ['projeto-final', 'portfolio-github', 'comunicacao-tecnica', 'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior', 'open-source-e-carreira', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {

@@ -24,10 +24,11 @@ export const BACKUP_KEYS = [
   'kyc-celebrated-v1',
   'kyc-lang',
   'kyc-theme',
-  'kyc-nav-mode',
+  'kyc-reading-mode',
   'kyc-marginalia-v1',
   'kyc-projects-v1',
-  // Legado: checklist de fundamentos removida em 2026-12-25; aceita em backups antigos.
+  // Legados: modo de navegação livre e checklist de fundamentos removidos; aceitos em backups antigos.
+  'kyc-nav-mode',
   'kyc-fundamentals-v1'
 ] as const;
 

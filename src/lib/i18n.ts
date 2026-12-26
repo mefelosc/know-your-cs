@@ -27,6 +27,7 @@ export function toggleLocale() {
 
 const dict = {
   nav_path: { pt: 'Jornada', en: 'Journey' },
+  nav_progress: { pt: 'Meu progresso', en: 'My progress' },
   nav_faq: { pt: 'FAQ', en: 'FAQ' },
   how_1_t: { pt: '1. A base abre em paralelo', en: '1. The base opens in parallel' },
   how_1_d: {
@@ -372,17 +373,17 @@ const dict = {
   parts_map_fields: { pt: 'campos', en: 'fields' },
   cover_enlarge: { pt: 'ampliar', en: 'enlarge' },
   cover_diagram: { pt: 'Diagrama — exibido inteiro, sem corte', en: 'Diagram — shown whole, uncropped' },
-  /* --- Shell enxuto (Spec A): menu ⚙, navegação e backup --- */
-  menu_nav: { pt: 'Navegação', en: 'Navigation' },
-  menu_nav_seq: { pt: 'Sequencial', en: 'Sequential' },
-  menu_nav_free: { pt: 'Livre', en: 'Free' },
-  menu_nav_seq_hint: {
-    pt: 'Só o próximo passo abre. Recomendado para aprender do zero.',
-    en: 'Only the next step opens. Recommended when learning from zero.'
+  /* --- Shell enxuto (Spec A): menu ⚙, modo de leitura e backup --- */
+  menu_reading: { pt: 'Modo de leitura', en: 'Reading mode' },
+  menu_reading_focus: { pt: 'Foco', en: 'Focus' },
+  menu_reading_full: { pt: 'Página inteira', en: 'Full page' },
+  menu_reading_focus_hint: {
+    pt: 'Padrão: uma etapa por vez, com setas ← → e trilho no topo.',
+    en: 'Default: one step at a time, with ← → arrows and a top rail.'
   },
-  menu_nav_free_hint: {
-    pt: 'Todos os blocos ficam abertos. O próximo passo e a revisão seguem indicados.',
-    en: 'All blocks stay open. Next step and review stay highlighted.'
+  menu_reading_full_hint: {
+    pt: 'Exibe o bloco inteiro aberto na página para rolar direto.',
+    en: 'Shows the whole block open on the page for continuous scrolling.'
   },
   menu_export: { pt: 'Exportar progresso (JSON)', en: 'Export progress (JSON)' },
   menu_backup_hint: {

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { FIELDS } from './fields';
 import { resourceCounts } from './curriculum';
 import type { ProgressState } from './types';
-import { blockLock, fieldLock, nextOpenBlock } from './unlock';
+import { blockLock, fieldLock, isOnDemandField, nextOpenBlock } from './unlock';
 
 const counts = resourceCounts('pt');
 
 function emptyProgress(): ProgressState {
-  return { viewed: {}, quizBest: {}, selfCheck: {}, celebrated: [] } as unknown as ProgressState;
+  return { viewed: {}, quizBest: {}, selfCheck: {} };
 }
 
 function completeField(progress: ProgressState, fieldId: string): void {
@@ -21,10 +21,12 @@ function completeField(progress: ProgressState, fieldId: string): void {
 }
 
 describe('porta da jornada — campo', () => {
-  it('abre só a rampa e a matemática (c1) com progresso vazio', () => {
+  it('abre só a rampa e a matemática sob demanda (c1) com progresso vazio', () => {
     const p = emptyProgress();
     expect(fieldLock(p, counts, 'aprender-a-aprender').open).toBe(true);
     expect(fieldLock(p, counts, 'c1').open).toBe(true);
+    expect(isOnDemandField('c1')).toBe(true);
+    expect(isOnDemandField('aprender-a-aprender')).toBe(false);
     const segundo = fieldLock(p, counts, 'contar-e-calcular');
     expect(segundo.open).toBe(false);
     expect(segundo.missing.map((f) => f.id)).toEqual(['aprender-a-aprender']);
@@ -34,7 +36,6 @@ describe('porta da jornada — campo', () => {
     const p = emptyProgress();
     completeField(p, 'aprender-a-aprender');
     expect(fieldLock(p, counts, 'contar-e-calcular').open).toBe(true);
-    // Um campo aberto não abre o seguinte sem ele mesmo fechar.
     expect(fieldLock(p, counts, 'logica-e-informacao').open).toBe(false);
   });
 
@@ -51,28 +52,37 @@ describe('porta da jornada — campo', () => {
 
   it('progresso antigo num campo travado não é confiscado (grandfathering)', () => {
     const p = emptyProgress();
-    // Sem concluir a rampa, o aluno já tinha um bloco do campo seguinte.
     p.quizBest['o-que-e-computacao'] = 100;
     for (let i = 0; i < (counts['o-que-e-computacao'] ?? 0); i++) {
       p.viewed[`o-que-e-computacao#${i}`] = true;
     }
     expect(fieldLock(p, counts, 'contar-e-calcular').open).toBe(true);
-    // Campo aberto por progresso antigo continua abrindo o degrau seguinte.
     expect(blockLock(p, counts, 'historia-da-computacao').open).toBe(true);
-    // Um campo sem nenhum progresso segue fechado.
     expect(fieldLock(p, counts, 'logica-e-informacao').open).toBe(false);
   });
 });
 
 describe('porta da jornada — bloco', () => {
-  it('só o primeiro bloco do campo aberto está destravado', () => {
+  it('só o primeiro bloco do campo sequencial aberto está destravado', () => {
     const p = emptyProgress();
-    const primeiro = blockLock(p, counts, 'por-que-computar');
-    expect(primeiro.open).toBe(true);
+    expect(blockLock(p, counts, 'por-que-computar').open).toBe(true);
     const segundo = blockLock(p, counts, 'como-estudar');
     expect(segundo.open).toBe(false);
     expect(segundo.reason).toBe('previous');
     expect(segundo.previousId).toBe('por-que-computar');
+  });
+
+  it('todos os 17 blocos de Matemática (c1) ficam abertos sob demanda para MathJustInTime', () => {
+    const p = emptyProgress();
+    const mathField = FIELDS.find((f) => f.id === 'c1')!;
+    for (const bid of mathField.blockIds) {
+      expect(blockLock(p, counts, bid).open, bid).toBe(true);
+    }
+    // Em especial blocos lá no fim de c1 chamados por c3, c10, c12, c13:
+    expect(blockLock(p, counts, 'big-o').open).toBe(true);
+    expect(blockLock(p, counts, 'prob-estatistica').open).toBe(true);
+    expect(blockLock(p, counts, 'algebra-linear').open).toBe(true);
+    expect(blockLock(p, counts, 'calculo-otimizacao').open).toBe(true);
   });
 
   it('bloco de campo fechado responde com reason "field" e dependências', () => {
@@ -112,29 +122,23 @@ describe('próximo passo', () => {
     expect(nextOpenBlock(p, counts)).toBe('como-estudar');
   });
 
-  it('com a rampa fechada aponta para o primeiro bloco do campo seguinte (c1 fica em paralelo)', () => {
+  it('pula Matemática sob demanda (c1) ao terminar Campo 2 e segue direto para O mapa (Campo 4)', () => {
     const p = emptyProgress();
     completeField(p, 'aprender-a-aprender');
-    expect(nextOpenBlock(p, counts)).toBe('o-que-e-computacao');
+    completeField(p, 'contar-e-calcular');
+    completeField(p, 'logica-e-informacao');
+    expect(nextOpenBlock(p, counts)).toBe('da-tecla-ao-pixel');
   });
 
-  it('modo livre abre todos os campos, blocos e aponta o próximo da ordem', () => {
+  it('cai nos blocos restantes de c1 apenas quando toda a trilha principal termina', () => {
     const p = emptyProgress();
-    expect(fieldLock(p, counts, 'contar-e-calcular', 'free').open).toBe(true);
-    expect(fieldLock(p, counts, 'c6', 'free').open).toBe(true);
-    expect(blockLock(p, counts, 'numeros-e-operacoes', 'free')).toEqual({
-      open: true,
-      reason: null,
-      field: FIELDS.find((f) => f.id === 'contar-e-calcular'),
-      missingFields: [],
-      previousId: null
-    });
-    expect(blockLock(p, counts, 'como-estudar', 'free').open).toBe(true);
-    // O próximo passo segue sendo o primeiro não concluído, como orientação.
-    expect(nextOpenBlock(p, counts, 'free')).toBe('por-que-computar');
+    for (const f of FIELDS) {
+      if (f.id !== 'c1') completeField(p, f.id);
+    }
+    expect(nextOpenBlock(p, counts)).toBe('fracoes-razoes-porcentagem');
   });
 
-  it('devolve null quando tudo está concluído', () => {
+  it('devolve null quando tudo (inclusive c1) está concluído', () => {
     const p = emptyProgress();
     for (const f of FIELDS) completeField(p, f.id);
     expect(nextOpenBlock(p, counts)).toBeNull();

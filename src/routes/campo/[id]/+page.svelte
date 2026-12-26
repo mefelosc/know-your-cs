@@ -10,8 +10,7 @@
   import FieldTrailer from '$lib/components/FieldTrailer.svelte';
   import { coverFit } from '$lib/media';
   import { openLightbox } from '$lib/lightbox';
-  import { blockLock, fieldLock, nextOpenBlock } from '$lib/unlock';
-  import { navigationMode } from '$lib/navigationMode';
+  import { blockLock, fieldLock, nextOpenBlock, isOnDemandField } from '$lib/unlock';
   import { trilhaOf } from '$lib/trilhas';
 
   $: fieldId = $page.params.id ?? '';
@@ -34,26 +33,27 @@
   // hidratação — o HTML pré-renderizado continua sendo o verbete (SEO/estático).
   let mounted = false;
   onMount(() => (mounted = true));
-  $: lock = field ? fieldLock($progress, counts, field.id, $navigationMode) : { open: true, missing: [] };
+  $: lock = field ? fieldLock($progress, counts, field.id) : { open: true, missing: [] };
   $: blocked = mounted && !lock.open;
+  $: onDemand = field ? isOnDemandField(field.id) : false;
 
   // Próximo passo da jornada (pode ser de outro campo: ao fechar este, a
   // estrada aponta para onde continuar).
-  $: nextId = nextOpenBlock($progress, counts, $navigationMode);
+  $: nextId = nextOpenBlock($progress, counts);
   $: nextStop = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
   // Próximo campo da lista (mesmo travado): o rodapé do campo mostra a parada
   // seguinte do mapa, com cadeado quando não dá para abrir.
   $: linearNext = idx >= 0 ? FIELDS[idx + 1] ?? null : null;
-  $: linearNextOpen = linearNext ? fieldLock($progress, counts, linearNext.id, $navigationMode).open : false;
+  $: linearNextOpen = linearNext ? fieldLock($progress, counts, linearNext.id).open : false;
 
   // Trilha do campo: concluídos recolhidos, o passo atual em cartaz, o resto
-  // fechado. Só o passo atual é clicável.
+  // fechado. Em campos sob demanda (c1 Matemática), todos abrem livremente.
   $: blockRows = field
     ? field.blockIds.map((bid, i) => {
         const b = getBlock($locale, bid)?.block;
         const doneBlock = isBlockDone($progress, bid, counts[bid] ?? 0);
-        const state = doneBlock ? ('done' as const) : blockLock($progress, counts, bid, $navigationMode).open ? ('now' as const) : ('locked' as const);
+        const state = doneBlock ? ('done' as const) : blockLock($progress, counts, bid).open ? ('now' as const) : ('locked' as const);
         return { bid, i, b, state, pos: trilhaOf(bid) };
       })
     : [];
@@ -223,13 +223,13 @@
         {/if}
       </div>
 
-      <!-- OUTROS ABERTOS (modo livre): o campo inteiro continua alcançável. -->
+      <!-- OUTROS ABERTOS (prateleira sob demanda, ex.: Matemática): todos os blocos alcançáveis. -->
       {#if otherOpenRows.length}
         <details open class="mt-2.5 rounded-2xl border border-stone-200 dark:border-stone-800">
           <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
             <span class="grid h-6 w-6 place-items-center rounded-lg border border-stone-300 dark:border-stone-700 text-[11px]" aria-hidden="true">▶</span>
-            {otherOpenRows.length} {$locale === 'pt' ? 'blocos abertos neste campo' : 'open blocks in this field'}
-            <span class="mono ml-auto text-[11px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'navegação livre' : 'free navigation'} ▸</span>
+            {otherOpenRows.length} {$locale === 'pt' ? 'outros blocos abertos neste campo' : 'other open blocks in this field'}
+            <span class="mono ml-auto text-[11px] text-stone-500 dark:text-stone-400">{onDemand ? ($locale === 'pt' ? 'sob demanda' : 'on demand') : ($locale === 'pt' ? 'abertos' : 'open')} ▸</span>
           </summary>
           <ol class="px-2 pb-2">
             {#each otherOpenRows as row (row.bid)}

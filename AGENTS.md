@@ -48,25 +48,27 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 - **Header enxuto (2026-12-13)**: logo + % (só quando há progresso) + busca +
   Campos + FAQ + ⚙. Tema, idioma, XP e streak moram dentro do menu ⚙; a barra
   de progresso do header saiu (o % basta).
-- **Home final enxuta (2026-12-13, pedido do dono)**: só **explicação do
-  projeto** — hero com um único CTA (Continuar/Começar), "O que é", "Como
-  funciona" em 3 passos e "A promessa". **Nenhum índice de campos/Partes**
-  (mapa mora em `/campos`), nenhum card de estatística por Parte, sem
-  Mesa de Estudo nem faixa de Pilotos. Revisão vencida continua como linha
-  discreta sob o CTA. Typewriter removida (palavra estática "fluência.").
-- **`/campos` = estrada (2026-12-13, pedido do dono)**: cabeçalho compacto +
-  cartão "Próximo passo" (único CTA) → campos agrupados por **Parte 0–6** em
-  `<details>` (a Parte do passo atual e as com progresso abrem; o resto fica
-  recolhido) → linha por campo com estado explícito ("Sua vez" / "Aberto" /
-  "Trava com Campo N" / ✓) e progresso. Sem toolbar de filtros, sem seletor de
-  Lente, sem Galeria/Mapa Vivo na view principal (componentes preservados no
-  repo, mas fora do caminho), sem grade de cartões com capa. Campos travados
-  são texto, não link; concluídos e abertos abrem `/campo/[id]`.
-  **Livros por campo** continuam deduplicados em `static/dados/field-books.json`
-  (o bloco não lista livros nem os conta nos vistos — `resourceCounts` =
-  vídeos+leituras) e agora vivem recolhidos na página do campo. O antigo
-  drawer de prévia por bloco saiu da linha (a linha inteira já abre o bloco;
-  `BlockPreviewDrawer.svelte` segue no repo, sem uso).
+- **Home vitrine pública (2026-12-26, pedido do dono)**: meio termo entre
+  facul.dev e Netflix — hero leve nativo em HTML/SVG (`AtlasStackHero`, corte
+  vertical das 8 camadas do silício à IA, sem foto genérica) com tese de Atlas
+  de CS na era da IA + 1 CTA principal → fita horizontal infinita dos 32 campos
+  com modal de prévia clicável (`FieldShowcase`, capas locais `/covers/fields/*`)
+  → 1 seção única "O Atlas" (sem tutorial gigante de 3 passos nem duplicação).
+- **`/progresso` ("Meu progresso", 2026-12-26, pedido do dono)**: guia pessoal
+  visível apenas após concluir ≥1 bloco (link no badge de progresso da top bar
+  e no menu ⚙; lógica pura em `src/lib/progressView.ts`). Mostra próximo passo,
+  revisão vencida, streak 7 dias, XP/ritmo, corte das 8 camadas, mapa dos 32
+  campos em 7 Partes, **Radar de lacunas** (blocos começados, matemática
+  chamada e pendente, caixas-pretas abertas, projetos pendentes), certificados
+  e conquistas.
+- **`/campos` = estrada visual (2026-12-26, pedido do dono)**: cabeçalho
+  compacto + cartão "Próximo passo" → 32 campos agrupados por **Parte 0–6** em
+  ordem estritamente monotônica (0→31 e Parte 0→6, sem inversões entre Partes;
+  `controle-versao` na Parte 2; `c10`/`c8` na Parte 3 sem depender de `c5`;
+  `c5`/`c6`/`c7`/`c12` na Parte 4). Cada linha traz miniatura da capa do campo
+  e estado explícito ("Sua vez" / "Sob demanda" / "Aberto" / "Abre após Campo N" / ✓).
+  Sem "Portas de entrada" (quebravam sob cadeado fixo). **Livros por campo**
+  seguem em `static/dados/field-books.json`, recolhidos em `/campo/[id]`.
 - **`/campo/[id]` = trilha (2026-12-13)**: cabeçalho compacto (Campo N · posição,
   título, tagline, progresso e **espinha** de blocos em barrinhas), cartão único
   do **passo atual** com CTA, "N concluídos" e "N travados" recolhidos em
@@ -82,15 +84,16 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   o antigo 80% em 3 tentativas (`PARTIAL_*`, `isBlockPartial`, selo ◐) foi
   removido; errou → revise e refaça o quiz inteiro. `tries` legado é ignorado
   na carga (`migrateProgress`).
-- **Cadeado sequencial (2026-12-13, pedido do dono — reverteu o "sem cadeado"
-  de 2026-12-10)**: `src/lib/unlock.ts` é a porta única, pura e testada
-  (`unlock.test.ts`): campo abre quando o `unlockAfter` está 100% concluído
-  (`[]` = paralelo, caso de `c1`); bloco abre quando o campo abriu e o degrau
-  anterior do mesmo campo está concluído. `nextOpenBlock()` é o "próximo
-  passo" único das telas. O mapa inteiro continua visível (travados aparecem
-  como nome + motivo), mas só o que já abriu é link. A fonte viva da ordem
-  continua `FIELDS` (32 campos, Partes 0–6) + `data/requires.json`/`unlockAfter`,
-  fiscalizada por `tools/lint_requires.py --ladder` (P1–P8).
+- **Cadeado sequencial fixo + Matemática sob demanda (2026-12-26, pedido do dono)**:
+  `src/lib/unlock.ts` é a porta única, pura e testada (`unlock.test.ts`), **sem
+  modo livre** (`navigationMode.ts` removido): campo abre quando `unlockAfter`
+  fecha 100%; bloco abre quando o campo abriu e o anterior do campo fechou.
+  **Exceção (`ON_DEMAND_FIELD_IDS` = `c1` Matemática):** todos os 17 blocos de
+  `c1` ficam abertos sob demanda para que os 36 links "Matemática usada aqui"
+  (`MathJustInTime`) nunca batam em tela de cadeado; `nextOpenBlock()` percorre
+  primeiro a trilha sequencial principal e só cai em `c1` ao fim de tudo.
+  Partes 0–6 e Campos 0–31 são estritamente monotônicos (testado em `fields.test.ts`
+  e fiscalizado por `tools/lint_requires.py --ladder`).
 - Dentro do bloco, o ritual segue: quiz libera após marcar os vistos; só 100% no
   quiz + todos os vistos conclui. Bloco travado visitado por URL direta mostra tela de
   cadeado (guard client-side depois da hidratação — o HTML pré-renderizado
@@ -335,24 +338,19 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   2026-12-13 (layout estourava e não pagava o custo); a prova fica na barra
   fixa e na tela do quiz → contexto em `<details>` (cadeia
   base/prepara com chips travados sem link, livro-razão, "como ler") →
-  **modo foco** (`kyc-focus-v1`, persistido; descoberta discreta desde
-  2026-12-25: botão "Ler no modo foco" na abertura do bloco + controle
-  "Modo foco / Sair do foco" sempre rotulado no trilho; home só com uma
-  frase curta nos 3 passos): uma etapa por vez no `ArticleBody`
-  (`focusStep` + `stepOfBlock`), prática/fechamento só na última etapa, footer
-  Anterior/Próxima com minutos da etapa; o menu do trilho mostra minutos
-  (`articleSteps`) e ✓ nas etapas já passadas →
-  Anterior/Próximo só no estudo. **Sem sidebar** (o trilho substitui o "Nesta
-  página"); o quiz tem cabeçalho compacto próprio e não mostra a nav (cartões
-  vivem no estudo).
+  **modo foco como padrão (2026-12-26, pedido do dono)**: `src/lib/readingMode.ts`
+  (`kyc-reading-mode`, entra no backup JSON): todo bloco abre em modo foco com
+  **Etapa 0 — Abertura** (título, promessa, meta, capa e "Começar leitura →"),
+  seguida pelas etapas do verbete, extras e quiz via setas `← →` e trilho no
+  topo; a opção **Página inteira** (`continuous`) fica apenas em Configurações ⚙
+  (no lugar do antigo modo livre). Sem botões ou avisos de "dois modos" na
+  abertura nem no trilho.
   **Quiz é o portão** (2026-12-13): é uma tela do bloco com "← Voltar ao
   estudo" (sem aba); mostra 🔒 até `allSeen`; 10 questões, 3 partes, só 100%
   conclui (errou → refaz o quiz inteiro, sem parcial);
   o próximo bloco só abre com o quiz (isBlockDone), e a nav travada vira CTA
-  "Faça o quiz para abrir". Barra fixa do estudo mostra o estado (faltam
-  materiais · estudo concluído · bloco concluído) e o botão "Fazer o quiz" /
-  "Próximo bloco". A chave legada `kyc-fundamentals-v1` segue aceita no
-  backup por compatibilidade (feature removida).
+  "Faça o quiz para abrir". A chave legada `kyc-fundamentals-v1` e `kyc-nav-mode`
+  seguem aceitas no backup por compatibilidade (features removidas).
   Fim de campo → popup 1× (`celebrateOnce`).
 - Metodologia: hook antes de conteúdo; narrativa com conflito/fracasso; progressive
   disclosure (H3 puláveis pelo TOC); retrieval practice (cartões + quiz do porquê);
@@ -360,9 +358,9 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   com justificativa ou não entra. **Projetos de campo** (`src/lib/projetos.ts`):
   3 sugestões no último bloco do campo, marcáveis como concluídos em
   `kyc-projects-v1` (entra no backup; não mexe em porta/XP).
-  **Navegação** em Ajustes ⚙ (`kyc-nav-mode`, `src/lib/navigationMode.ts`):
-  `sequential` (padrão, cadeado manda) ou `free` (tudo aberto; próximo passo
-  segue indicado); vai para o backup. **Revisão espaçada** é funcional em
+  **Modo de leitura** em Ajustes ⚙ (`kyc-reading-mode`, `src/lib/readingMode.ts`):
+  `focus` (padrão, uma etapa por vez) ou `continuous` (página inteira); vai para
+  o backup. **Revisão espaçada** é funcional em
   `/revisao` (até 3 questões vencidas, intervalo dobra/volta a 3, +2 XP por
   acerto). **Certificados**: `/certificado/[campoId]` e `/certificado` (Jornada
   completa, print/save PDF). **Mídia**: `tools/audit_media.py` (oEmbed +

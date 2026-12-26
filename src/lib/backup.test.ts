@@ -117,13 +117,15 @@ describe('backup JSON', () => {
     if (r.ok) expect(r.entries).toEqual({});
   });
 
-  it('navegação, projetos e marcas de fundamento antigas preservam compatibilidade', () => {
+  it('modo de leitura, projetos e chaves legadas preservam compatibilidade', () => {
     const src = memoryStorage({
+      'kyc-reading-mode': 'continuous',
       'kyc-nav-mode': 'free',
       'kyc-projects-v1': JSON.stringify({ 'c1#0': true }),
       'kyc-fundamentals-v1': JSON.stringify({ 'c1#0': true })
     });
     const payload = buildBackupPayload(src.storage);
+    expect(payload.entries['kyc-reading-mode']).toBe('continuous');
     expect(payload.entries['kyc-nav-mode']).toBe('free');
     expect(payload.entries['kyc-projects-v1']).toEqual({ 'c1#0': true });
     expect(payload.entries['kyc-fundamentals-v1']).toEqual({ 'c1#0': true });
@@ -132,6 +134,7 @@ describe('backup JSON', () => {
     if (!parsed.ok) return;
     const dst = memoryStorage();
     expect(applyBackupEntries(parsed.entries, dst.storage)).toBe(true);
+    expect(dst.data['kyc-reading-mode']).toBe('continuous');
     expect(dst.data['kyc-nav-mode']).toBe('free');
     expect(dst.data['kyc-projects-v1']).toBe(JSON.stringify({ 'c1#0': true }));
     expect(dst.data['kyc-fundamentals-v1']).toBe(JSON.stringify({ 'c1#0': true }));

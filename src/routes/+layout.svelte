@@ -15,11 +15,12 @@
   import { onDestroy } from 'svelte';
   import Lightbox from '$lib/components/Lightbox.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
-  import { navigationMode, setNavigationMode } from '$lib/navigationMode';
+  import { readingMode, setReadingMode } from '$lib/readingMode';
   import { exportBackupFile, importBackupFile } from '$lib/backup';
 
   $: counts = resourceCounts($locale);
   $: allIds = orderedBlockIds($locale);
+  $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: gScore = globalScore($progress, allIds, counts);
 
   // Estimador de ritmo (menu ⚙): minutos de leitura + quiz dos blocos restantes.
@@ -130,8 +131,16 @@
         <span class="font-bold tracking-tight text-[15px]">KYCS</span>
       </a>
       <span class="flex-1"></span>
-      {#if gScore > 0}
-        <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]" title="XP {$gamification.xp}">{gScore}%</span>
+      {#if doneCount > 0}
+        <a
+          href="/progresso"
+          aria-current={$page.url.pathname === '/progresso' ? 'page' : undefined}
+          class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] transition-colors hover:border-amber-500/70 {$page.url.pathname === '/progresso' ? 'border-stone-900 dark:border-stone-100' : ''}"
+          title={$locale === 'pt' ? `Meu progresso · ${doneCount}/${allIds.length} blocos · XP ${$gamification.xp}` : `My progress · ${doneCount}/${allIds.length} blocks · XP ${$gamification.xp}`}
+        >
+          <span class="hidden sm:inline font-semibold text-[12px] text-stone-600 dark:text-stone-300">{$t('nav_progress')}</span>
+          <span>{gScore > 0 ? `${gScore}%` : `${doneCount}/${allIds.length}`}</span>
+        </a>
       {/if}
       <nav class="flex flex-wrap justify-end items-center gap-1 text-sm max-w-full">
         <SearchPalette />
@@ -223,32 +232,44 @@
                 {/if}
               </div>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
+              {#if doneCount > 0}
+                <a
+                  href="/progresso"
+                  role="menuitem"
+                  on:click={closeMenu}
+                  class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-semibold transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+                >
+                  <span>{$t('nav_progress')}</span>
+                  <span aria-hidden="true" class="text-amber-700 dark:text-amber-200">→</span>
+                </a>
+                <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
+              {/if}
               <div class="px-2.5 pb-2">
                 <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
-                  {$t('menu_nav')}
+                  {$t('menu_reading')}
                 </p>
-                <div class="mt-1.5 inline-flex w-full rounded-lg border border-stone-300 p-0.5 text-[12px] font-semibold dark:border-stone-700" role="group" aria-label={$t('menu_nav')}>
+                <div class="mt-1.5 inline-flex w-full rounded-lg border border-stone-300 p-0.5 text-[12px] font-semibold dark:border-stone-700" role="group" aria-label={$t('menu_reading')}>
                   <button
                     type="button"
                     role="menuitemradio"
-                    aria-checked={$navigationMode === 'sequential'}
-                    on:click={() => setNavigationMode('sequential')}
-                    class="flex-1 rounded-md px-2 py-1.5 transition-colors {$navigationMode === 'sequential'
+                    aria-checked={$readingMode === 'focus'}
+                    on:click={() => setReadingMode('focus')}
+                    class="flex-1 rounded-md px-2 py-1.5 transition-colors {$readingMode === 'focus'
                       ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
                       : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
-                  >{$t('menu_nav_seq')}</button>
+                  >{$t('menu_reading_focus')}</button>
                   <button
                     type="button"
                     role="menuitemradio"
-                    aria-checked={$navigationMode === 'free'}
-                    on:click={() => setNavigationMode('free')}
-                    class="flex-1 rounded-md px-2 py-1.5 transition-colors {$navigationMode === 'free'
+                    aria-checked={$readingMode === 'continuous'}
+                    on:click={() => setReadingMode('continuous')}
+                    class="flex-1 rounded-md px-2 py-1.5 transition-colors {$readingMode === 'continuous'
                       ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
                       : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
-                  >{$t('menu_nav_free')}</button>
+                  >{$t('menu_reading_full')}</button>
                 </div>
                 <p class="mt-1.5 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">
-                  {$navigationMode === 'sequential' ? $t('menu_nav_seq_hint') : $t('menu_nav_free_hint')}
+                  {$readingMode === 'focus' ? $t('menu_reading_focus_hint') : $t('menu_reading_full_hint')}
                 </p>
               </div>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>

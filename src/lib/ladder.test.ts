@@ -69,7 +69,7 @@ describe('fieldGraphLinks', () => {
     expect(engine.unlocksFields.map((f) => f.id)).toEqual(['c16']);
     const so = fieldGraphLinks('c5');
     expect(so.unlocksFields.map((f) => f.id)).toEqual(
-      expect.arrayContaining(['c6', 'c7', 'c8', 'c11', 'embarcados-iot', 'mobile'])
+      expect.arrayContaining(['c6', 'c7', 'c11', 'embarcados-iot', 'mobile'])
     );
     const cloud = fieldGraphLinks('c16');
     expect(cloud.unlocksFields.map((f) => f.id)).toEqual(

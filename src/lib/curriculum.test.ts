@@ -291,7 +291,7 @@ describe('curriculum integrity', () => {
     // a ordem plana do campo é a mesma dos dados: sem buraco e sem bloco fora
     expect(FIELDS.find((x) => x.id === 'c10')!.blockIds).toEqual(ids);
     // o campo seguinte continua atrás de Teoria inteira
-    expect(FIELDS.find((x) => x.id === 'c8')!.unlockAfter).toEqual(['c10', 'c5']);
+    expect(FIELDS.find((x) => x.id === 'c8')!.unlockAfter).toEqual(['c10']);
   });
 
   it('c8 fecha a Parte 3 em dezessete blocos, do parsing ao interpretador próprio (B32)', () => {
@@ -452,7 +452,7 @@ describe('curriculum integrity', () => {
     for (const id of ids) {
       const block = f.blocks.find((b) => b.id === id)!;
       expect(block.kind, id).toBeTruthy();
-      expect(block.part, id).toBe(4);
+      expect(block.part, id).toBe(2);
       expect(block.layer, id).toBe(6);
       expect(block.asOf, id).toBe('2026-12');
       expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
@@ -1068,7 +1068,14 @@ describe('curriculum integrity', () => {
       expect(block.depth, id).toBeLessThanOrEqual(4);
     }
     expect(FIELDS.find((x) => x.id === 'c15')!.blockIds).toEqual(ids);
-    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16', 'computacao-quantica', 'c13']);
+    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual([
+      'c8',
+      'c16',
+      'embarcados-iot',
+      'c17',
+      'mobile',
+      'computacao-quantica'
+    ]);
   });
 
   it('C16 fecha a Parte 5 em catorze blocos, do CP-40 à plataforma interna (reformed 2026-12-09)', () => {

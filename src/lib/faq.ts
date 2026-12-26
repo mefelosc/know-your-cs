@@ -141,12 +141,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Preciso seguir tudo em ordem?', en: 'Do I have to follow everything in order?' },
     a: {
       pt: [
-        'Dentro do bloco, sim: a sequência problema → conceito → prática é o que faz o texto colar. Entre blocos, também: só o próximo passo fica aberto. O mapa inteiro continua visível, mas a porta abre um degrau por vez — concluir o bloco atual destrava o seguinte.',
-        'A exceção é a matemática (`c1`), que corre em paralelo desde o começo para não virar porteira. O objetivo do bloqueio não é punir: é tirar de você a decisão de por onde começar. Você só decide continuar.'
+        'Sim. Dentro do bloco, a leitura abre em modo foco (uma etapa por vez; a página inteira pode ser ativada em Configurações ⚙). Entre blocos e campos, o cadeado é fixo: só o próximo passo abre, na ordem real de dependência do atlas.',
+        'A exceção é a Matemática (`c1`), que fica aberta sob demanda em todos os seus 17 blocos para você consultar na hora em que um bloco de código ou teoria cobrar a conta. Quando concluir seu primeiro bloco, a página **Meu progresso** abre para acompanhar domínio e lacunas.'
       ],
       en: [
-        'Inside a block, yes: the sequence problem → concept → practice is what makes the text stick. Between blocks, also yes: only the next step stays open. The whole map remains visible, but the door opens one step at a time — completing the current block unlocks the next one.',
-        'The exception is mathematics (`c1`), which runs in parallel from the start so it never becomes a gate. The point of the lock is not punishment: it removes from you the decision of where to start. You only decide to continue.'
+        'Yes. Inside a block, reading opens in focus mode by default (one step at a time; full-page scrolling can be enabled in Settings ⚙). Between blocks and fields, the lock stays on: only the next step opens, in the atlas’s true dependency order.',
+        'The exception is Mathematics (`c1`), whose 17 blocks stay open on demand so you can open any math topic right when code or theory calls for it. Once you finish your first block, the **My progress** page opens to track mastery and gaps.'
       ]
     }
   },
