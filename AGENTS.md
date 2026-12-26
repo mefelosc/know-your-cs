@@ -335,10 +335,10 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   2026-12-13 (layout estourava e não pagava o custo); a prova fica na barra
   fixa e na tela do quiz → contexto em `<details>` (cadeia
   base/prepara com chips travados sem link, livro-razão, "como ler") →
-  **modo foco** (`kyc-focus-v1`, persistido; descoberta visível desde 2026-12-25:
-  botão "Ler no modo foco" na abertura do bloco + explicação "Duas formas de
-  ler" na home + controle "Modo foco / Sair do foco" sempre rotulado no
-  trilho): uma etapa por vez no `ArticleBody`
+  **modo foco** (`kyc-focus-v1`, persistido; descoberta discreta desde
+  2026-12-25: botão "Ler no modo foco" na abertura do bloco + controle
+  "Modo foco / Sair do foco" sempre rotulado no trilho; home só com uma
+  frase curta nos 3 passos): uma etapa por vez no `ArticleBody`
   (`focusStep` + `stepOfBlock`), prática/fechamento só na última etapa, footer
   Anterior/Próxima com minutos da etapa; o menu do trilho mostra minutos
   (`articleSteps`) e ✓ nas etapas já passadas →
