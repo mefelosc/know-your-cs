@@ -29,11 +29,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'O que é o Know Your CS?', en: 'What is Know Your CS?' },
     a: {
       pt: [
-        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **32 campos** e **388 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs, gráficos, embarcados, mobile e computação quântica.',
+        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **32 campos** e **393 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs, gráficos, embarcados, mobile e computação quântica.',
         'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
-        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **32 fields** and **388 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs, graphics, embedded systems, mobile and quantum computing.',
+        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **32 fields** and **393 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs, graphics, embedded systems, mobile and quantum computing.',
         'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
@@ -155,11 +155,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **388 blocos**, cerca de **662 mil palavras** em português, **3.880 questões** de quiz e **2.307 recursos** recomendados (913 vídeos, 861 websites, 533 livros). O ajuste de ritmo no menu ⚙ já mostra suas horas restantes de leitura + quiz.',
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **393 blocos**, cerca de **670 mil palavras** em português, **3.930 questões** de quiz e **2.327 recursos** recomendados (918 vídeos, 871 websites, 538 livros). O ajuste de ritmo no menu ⚙ já mostra suas horas restantes de leitura + quiz.',
         'Traduzindo: no ritmo de um bloco por dia, dá pouco mais de um ano. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
-        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **388 blocks**, roughly **662 thousand words** in Portuguese, **3,880 quiz questions** and **2,307 recommended resources** (913 videos, 861 websites, 533 books). The pace estimate in the ⚙ menu already shows your remaining reading + quiz hours.',
+        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **393 blocks**, roughly **670 thousand words** in Portuguese, **3,930 quiz questions** and **2,327 recommended resources** (918 videos, 871 websites, 538 books). The pace estimate in the ⚙ menu already shows your remaining reading + quiz hours.',
         'In plain terms: at one block per day, just over a year. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
       ]
     }
@@ -253,12 +253,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Tem app? Funciona offline?', en: 'Is there an app? Does it work offline?' },
     a: {
       pt: [
-        'Não há app para instalar: é um site, e funciona em qualquer navegador, no computador ou no celular. Offline ainda não, o site depende de rede para abrir os blocos novos e para tocar os vídeos.',
-        'A leitura offline está na lista de ideias (junto com trilhas por objetivo, tipo "entrevista" e "dados"). Está anotada, não prometida com data.'
+        'Você pode instalar o site direto do navegador (PWA) no computador ou no celular. Um service worker faz cache do aplicativo e dos blocos que você já abriu para leitura offline (apenas vídeos externos do YouTube dependem de rede).',
+        'A página **Meu progresso** também traz **trilhas por objetivo** (Entrevista técnica, Backend & sistemas, Engenharia de dados e IA aplicada) para acompanhar sua evolução por foco de carreira seguindo a ordem sequencial da Jornada.'
       ],
       en: [
-        'There is no app to install: it is a website, and it runs in any browser, on desktop or phone. Offline is not there yet, the site needs a connection to open new blocks and to play videos.',
-        'Offline reading sits on the ideas list (next to goal-based tracks such as "interviews" and "data"). It is written down, not promised with a date.'
+        'You can install the site directly from your browser as a PWA on desktop or phone. A service worker caches the app shell and blocks you have opened for offline reading (only external YouTube videos require a connection).',
+        'The **My progress** page also includes **tracks by goal** (Technical interviews, Backend & systems, Data engineering and Applied AI) to track career-focused milestones while following the sequential Journey.'
       ]
     }
   }

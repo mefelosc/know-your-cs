@@ -43,6 +43,10 @@ import AttentionWeightsViz from './AttentionWeightsViz.svelte';
 import TriangleRasterizer3D from './TriangleRasterizer3D.svelte';
 import CPointersViz from './CPointersViz.svelte';
 import VirtualPagingViz from './VirtualPagingViz.svelte';
+import CircuitBreakerSim from './CircuitBreakerSim.svelte';
+import DeadlockCycleSim from './DeadlockCycleSim.svelte';
+import QLearningGrid from './QLearningGrid.svelte';
+import AmdahlSpeedupSim from './AmdahlSpeedupSim.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -79,5 +83,9 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'attention-weights-viz': AttentionWeightsViz,
   'triangle-rasterizer-3d': TriangleRasterizer3D,
   'c-pointers-viz': CPointersViz,
-  'virtual-paging-viz': VirtualPagingViz
+  'virtual-paging-viz': VirtualPagingViz,
+  'circuit-breaker-sim': CircuitBreakerSim,
+  'deadlock-cycle-sim': DeadlockCycleSim,
+  'qlearning-grid': QLearningGrid,
+  'amdahl-speedup-sim': AmdahlSpeedupSim
 };

@@ -43,10 +43,10 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('aiEra cobre 100% dos 388 blocos, é bilíngue, específico e sem travessão', () => {
+  it('aiEra cobre 100% dos 393 blocos, é bilíngue, específico e sem travessão', () => {
     for (const [lang, areas] of Object.entries(langs)) {
       const blocks = areas.flatMap((a) => a.blocks);
-      expect(blocks.length, `${lang} total de blocos`).toBe(388);
+      expect(blocks.length, `${lang} total de blocos`).toBe(393);
       for (const block of blocks) {
         const era = block.aiEra;
         expect(era?.pt, `${lang}/${block.id} sem aiEra.pt`).toBeTruthy();
@@ -77,11 +77,11 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('contagem de recursos é simétrica pt/en em todo bloco (Fase E: 0/388)', () => {
+  it('contagem de recursos é simétrica pt/en em todo bloco (Fase E: 0/393)', () => {
     const byId = (areas: Area[]) => new Map(areas.flatMap((a) => a.blocks).map((b) => [b.id, b] as const));
     const ptById = byId(langs.pt);
     const enById = byId(langs.en);
-    expect(ptById.size).toBe(388);
+    expect(ptById.size).toBe(393);
     for (const [id, ptBlock] of ptById) {
       const enBlock = enById.get(id)!;
       expect(enBlock.videos.length, `${id} videos`).toBe(ptBlock.videos.length);
@@ -167,10 +167,10 @@ describe('curriculum integrity', () => {
     );
   });
 
-  it('C9 abre a Parte 5 em dezessete blocos, da crise de 1968 ao agente (reformed 2026-12-09)', () => {
+  it('C9 abre a Parte 5 em dezoito blocos, da crise de 1968 ao agente (CS2023 + requisitos)', () => {
     const f = langs.pt.find((a) => a.id === 'c9')!;
     const ids = [
-      'crise-do-software-1968', 'clean-code', 'refatoracao-legado', 'design-patterns',
+      'crise-do-software-1968', 'requisitos-e-especificacao', 'clean-code', 'refatoracao-legado', 'design-patterns',
       'testes-avancados', 'testes-de-contrato', 'arquitetura-software', 'adr-e-documentacao',
       'code-review-com-ia', 'apis-web', 'caching-estrategias', 'mensageria-eventos',
       'system-design', 'cicd-deploy', 'observabilidade-sre', 'monorepo-e-build',
@@ -203,14 +203,14 @@ describe('curriculum integrity', () => {
     expect(pc('monorepo-e-build')).toEqual(['observabilidade-sre']);
     expect(pc('desenvolvimento-com-agentes')).toEqual(['monorepo-e-build']);
     const layers: Record<string, number> = {
-      'crise-do-software-1968': 6, 'clean-code': 6, 'refatoracao-legado': 6, 'design-patterns': 6,
+      'crise-do-software-1968': 6, 'requisitos-e-especificacao': 7, 'clean-code': 6, 'refatoracao-legado': 6, 'design-patterns': 6,
       'testes-avancados': 6, 'testes-de-contrato': 6, 'arquitetura-software': 6, 'adr-e-documentacao': 6,
       'code-review-com-ia': 6, 'apis-web': 7, 'caching-estrategias': 7, 'mensageria-eventos': 7,
       'system-design': 7, 'cicd-deploy': 7, 'observabilidade-sre': 7, 'monorepo-e-build': 7,
       'desenvolvimento-com-agentes': 7
     };
     const kinds: Record<string, string> = {
-      'crise-do-software-1968': 'ideia', 'clean-code': 'ideia', 'refatoracao-legado': 'ferramenta',
+      'crise-do-software-1968': 'ideia', 'requisitos-e-especificacao': 'ideia', 'clean-code': 'ideia', 'refatoracao-legado': 'ferramenta',
       'design-patterns': 'ideia', 'testes-avancados': 'ferramenta', 'testes-de-contrato': 'ferramenta',
       'arquitetura-software': 'ideia', 'adr-e-documentacao': 'ideia', 'code-review-com-ia': 'ferramenta',
       'apis-web': 'ferramenta', 'caching-estrategias': 'ideia', 'mensageria-eventos': 'mecanismo',
@@ -737,10 +737,10 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c5', 'c7', 'c14']);
   });
 
-  it('C18 fecha em dez blocos: da arquitetura ao WebGPU, com a promissoria da memoria paga (v3 2026-12-09)', () => {
+  it('C18 fecha em onze blocos: da arquitetura ao WebGPU + paralelismo CPU (CS2023)', () => {
     const c18 = langs.pt.find((a) => a.id === 'c18')!;
     const ids = [
-      'arquitetura-gpu', 'gpu-vs-cpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight',
+      'arquitetura-gpu', 'gpu-vs-cpu', 'programacao-paralela-cpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight',
       'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm', 'webgpu-kernels'
     ];
     expect(c18.blocks.map((b) => b.id)).toEqual(ids);
@@ -760,7 +760,7 @@ describe('curriculum integrity', () => {
     expect(pc('inferencia-vllm')).toEqual(['treino-distribuido', 'rag-avaliacao-llm']);
     expect(pc('webgpu-kernels')).toEqual(['inferencia-vllm']);
     const kinds: Record<string, string> = {
-      'arquitetura-gpu': 'mecanismo', 'gpu-vs-cpu': 'ideia', 'cuda-fundamentos': 'ferramenta',
+      'arquitetura-gpu': 'mecanismo', 'gpu-vs-cpu': 'ideia', 'programacao-paralela-cpu': 'mecanismo', 'cuda-fundamentos': 'ferramenta',
       'memoria-gpu-otimizacao': 'mecanismo', 'profiling-nsight': 'ferramenta', 'tensor-cores-precisao': 'mecanismo',
       'triton-kernels': 'ferramenta', 'treino-distribuido': 'ferramenta', 'inferencia-vllm': 'ferramenta',
       'webgpu-kernels': 'ferramenta'
@@ -801,11 +801,12 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c18')!.unlockAfter).toEqual(['c13']);
   });
 
-  it('C17 fecha em oito blocos: do pixel ao visor, com a algebra sob demanda (v3 2026-12-09)', () => {
+  it('C17 fecha em dez blocos: do pixel ao visor + HCI completo (CS2023)', () => {
     const c17 = langs.pt.find((a) => a.id === 'c17')!;
     const ids = [
       'graficos-rasterizacao', 'graficos-pipeline-3d', 'iluminacao-texturas',
-      'ray-tracing', 'shaders-webgl', 'animacao-interpolacao', 'hci-e-usabilidade', 'realidade-virtual-e-ar'
+      'ray-tracing', 'shaders-webgl', 'animacao-interpolacao', 'hci-e-usabilidade',
+      'design-de-interacao', 'usabilidade-testes', 'realidade-virtual-e-ar'
     ];
     expect(c17.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'c17')!.blocks.map((b) => b.id)).toEqual(ids);
@@ -821,7 +822,7 @@ describe('curriculum integrity', () => {
     const kinds: Record<string, string> = {
       'graficos-rasterizacao': 'mecanismo', 'graficos-pipeline-3d': 'mecanismo', 'iluminacao-texturas': 'mecanismo',
       'ray-tracing': 'mecanismo', 'shaders-webgl': 'ferramenta', 'animacao-interpolacao': 'mecanismo',
-      'hci-e-usabilidade': 'ideia', 'realidade-virtual-e-ar': 'ferramenta'
+      'hci-e-usabilidade': 'ideia', 'design-de-interacao': 'ideia', 'usabilidade-testes': 'ferramenta', 'realidade-virtual-e-ar': 'ferramenta'
     };
     const semRebuild: string[] = [];
     for (const id of ids) {
@@ -1172,11 +1173,11 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c3', 'c12']);
   });
 
-  it('c13 fecha a Parte 6 em vinte blocos, do perceptron ao mini-GPT (reformed 2026-12-09)', () => {
+  it('c13 fecha a Parte 6 em vinte e um blocos, do perceptron ao mini-GPT + RL (CS2023)', () => {
     const c13 = langs.pt.find((a) => a.id === 'c13')!;
     const ids = [
       'ia-ml', 'perceptron-e-invernos', 'features-avaliacao', 'regressao-regularizacao',
-      'arvores-boosting', 'ml-probabilistico', 'deep-learning', 'otimizacao-ml', 'visao-cnn',
+      'arvores-boosting', 'ml-probabilistico', 'aprendizado-por-reforco', 'deep-learning', 'otimizacao-ml', 'visao-cnn',
       'nlp-embeddings', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-alinhamento',
       'difusao-e-multimodal', 'interpretabilidade', 'evals-e-benchmarks', 'rag-avaliacao-llm',
       'agentes-seguranca-mlops', 'mlops-e-deploy', 'mini-gpt'
@@ -1208,7 +1209,7 @@ describe('curriculum integrity', () => {
     const kinds: Record<string, string> = {
       'ia-ml': 'ideia', 'perceptron-e-invernos': 'ideia', 'features-avaliacao': 'ideia',
       'regressao-regularizacao': 'mecanismo', 'arvores-boosting': 'mecanismo',
-      'ml-probabilistico': 'mecanismo', 'deep-learning': 'mecanismo', 'otimizacao-ml': 'mecanismo',
+      'ml-probabilistico': 'mecanismo', 'aprendizado-por-reforco': 'mecanismo', 'deep-learning': 'mecanismo', 'otimizacao-ml': 'mecanismo',
       'visao-cnn': 'mecanismo', 'nlp-embeddings': 'mecanismo', 'atencao-transformer': 'mecanismo',
       'bert-gpt-pretraining': 'mecanismo', 'finetuning-alinhamento': 'mecanismo',
       'difusao-e-multimodal': 'mecanismo', 'interpretabilidade': 'ideia',

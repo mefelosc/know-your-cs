@@ -30,7 +30,7 @@ describe('buildProgressSnapshot (Meu progresso)', () => {
       '2026-12-26'
     );
     expect(snap.doneCount).toBe(0);
-    expect(snap.totalCount).toBe(388);
+    expect(snap.totalCount).toBe(393);
     expect(snap.parts.length).toBe(7);
     expect(snap.layers.length).toBe(8);
     expect(snap.nextId).toBe('por-que-computar');

@@ -238,15 +238,15 @@
     },
     {
       "correctIndex": 2,
-      "explanation": "2 to the 8th = 256, from 0 to 255. Revisit the powers of 2 in the history section.",
+      "explanation": "Adding 1 to 11111111 produces 100000000 (9 bits). Because a byte keeps only the lowest 8 bits, the carry out is dropped and the value wraps back to 00000000 (arithmetic overflow).",
       "id": "bb-q8",
       "options": [
-        "255",
-        "512",
-        "256",
-        "128"
+        "The value saturates at 255 to avoid loss",
+        "The byte automatically expands to 16 bits",
+        "The result wraps around to 0 (00000000) via overflow",
+        "The result becomes -128 under every convention"
       ],
-      "question": "How many distinct values can one byte (8 bits) represent?",
+      "question": "In an unsigned 8-bit integer holding 255 (11111111), what happens when you add 1 with no room for a ninth bit?",
       "kind": "multiple"
     },
     {
@@ -7637,15 +7637,15 @@
     },
     {
       "correctIndex": 3,
-      "explanation": "Close! Without order or a window invariant, discarding halves fails. Missed it? Re-read when the pattern holds and when it breaks.",
+      "explanation": "The sliding window shrinks from the left assuming removing an element reduces the sum. With negatives, dropping a negative value increases the sum, so the algorithm skips valid subarrays without checking them.",
       "id": "tp-q9",
       "options": [
-        "No: the pattern only works on linked lists, they say",
-        "Yes: the order of the data never matters at all",
-        "Yes: any two indexes in any direction always work",
-        "No: without sorting or a window invariant, it fails"
+        "Because Python forbids indexing lists with negative values",
+        "Because a sliding window only works with a fixed size of 2",
+        "Because negative numbers make the sum impossible to compute",
+        "Because shrinking from the left can increase the sum and break monotonicity"
       ],
-      "question": "Does two pointers work on any unsorted array with no extra structure?",
+      "question": "Why does a positive-sum sliding window fail when the array contains negative numbers?",
       "kind": "multiple"
     },
     {
@@ -7916,15 +7916,15 @@
     },
     {
       "correctIndex": 2,
-      "explanation": "Exactly: many patterns at once call for Rabin-Karp's rolling hash. Missed it? Compare KMP and Rabin-Karp in Usage.",
+      "explanation": "For a handful of patterns, Rabin-Karp's rolling hash works well; for thousands of variable-length patterns, the Aho-Corasick automaton pairs a trie with failure links (batch KMP) and reports every match in a single pass linear in the text.",
       "id": "st-q8",
       "options": [
-        "Binary search inside the pattern",
-        "Bubble-sorting the text first",
-        "Rabin-Karp with a rolling hash",
-        "A single-character trie"
+        "Binary search inside each signature",
+        "Sorting the text before running KMP",
+        "Aho-Corasick automaton over a trie with failure links",
+        "A single-character hash table"
       ],
-      "question": "Which algorithm shines hunting many patterns at once, plagiarism, virus signatures?",
+      "question": "An antivirus must scan a byte stream for thousands of signatures at once in time linear in the text. Which structure does the block present to beat rolling hashes?",
       "kind": "multiple"
     },
     {
@@ -52483,13 +52483,13 @@
       "kind": "multiple",
       "section": "Application",
       "quizSection": "Application",
-      "question": "A sample starts as pure noise and ends as an image. Which step matters most?",
-      "explanation": "The first steps decide the coarse structure and the last ones adjust texture and detail. That is why cutting the last steps shows up as a soft image.",
+      "question": "During diffusion sampling, what is the typical visual effect of cutting steps at the end of denoising?",
+      "explanation": "Early diffusion steps set the global structure and composition, whereas late steps refine high-frequency textures and fine details. Cutting steps at the end usually yields a coherent but noticeably smoothed image.",
       "options": [
-        "The last ones, because they set the fine detail.",
-        "The first one, because it sets the composition.",
-        "None of them, because all steps weigh the same.",
-        "The middle step, because it has more resolution."
+        "The overall composition appears, but textures and fine details look blurred or overly smooth.",
+        "The image completely loses global composition while keeping microscopic sharpness.",
+        "Nothing changes in the output, because every step removes the exact same scale of detail.",
+        "The spatial resolution of the image is cut in half for every skipped step."
       ],
       "correctIndex": 0
     },
@@ -58895,6 +58895,837 @@
       "question": "Match each frontier to its new computation model:",
       "quizSection": "Traps",
       "section": "Traps"
+    }
+  ],
+  "requisitos-e-especificacao": [
+    {
+      "id": "rq21-q1",
+      "kind": "multiple",
+      "section": "Foundations",
+      "quizSection": "Foundations",
+      "question": "What is the core difference between a functional requirement and a non-functional one?",
+      "options": [
+        "The functional one describes the project budget, and the non-functional one describes the team schedule",
+        "The functional one describes the observable behavior of the system, and the non-functional one describes the quality or constraint of that behavior",
+        "The functional one applies only to large systems, and the non-functional one applies only to small systems",
+        "The functional one is born in acceptance testing, and the non-functional one is born in the database design"
+      ],
+      "correctIndex": 1,
+      "explanation": "The functional requirement answers what the system must do when it receives an input, such as searching a book or paying an order. The non-functional one answers how it must behave, with a latency ceiling, an availability target or a security and compliance rule."
+    },
+    {
+      "id": "rq21-q2",
+      "kind": "multiple",
+      "section": "Foundations",
+      "quizSection": "Foundations",
+      "question": "Which techniques help elicit requirements that people cannot yet state?",
+      "options": [
+        "Read a competitor system manual and copy its feature list",
+        "Write the full specification before talking to any user",
+        "Interview, observe real work and test prototypes with users",
+        "Draw priorities in a spreadsheet and treat the result as a contract"
+      ],
+      "correctIndex": 2,
+      "explanation": "Hidden requirements rarely surface in a direct question. Interviews reveal the stated intent, observation shows the real gap between said and done, and a simple prototype forces the reaction that conversation cannot produce."
+    },
+    {
+      "id": "rq21-q3",
+      "kind": "multiple",
+      "section": "Foundations",
+      "quizSection": "Foundations",
+      "question": "What makes an acceptance criterion verifiable instead of an opinion?",
+      "options": [
+        "It describes a situation, an action and an observable result, with a number when deadline or quality is involved",
+        "It uses the word excellent to signal that the team did a great job",
+        "It is approved by everyone in the room with no questions at all",
+        "It fits in one short sentence, with no situation and no result"
+      ],
+      "correctIndex": 0,
+      "explanation": "Given, When and Then tie context, stimulus and observable effect together. With no number, fast and easy remain impressions. With a number and a possible observation, two people test the same sentence and reach the same conclusion."
+    },
+    {
+      "id": "rq21-q4",
+      "kind": "multiple",
+      "section": "Foundations",
+      "quizSection": "Foundations",
+      "question": "What characterizes the scope growth known as scope creep?",
+      "options": [
+        "Swapping one requirement for another of the same size, approved with an estimate",
+        "A planned cut of features to fit the agreed deadline",
+        "The late recording of a requirement already contracted at the start",
+        "New requests enter with no owner, no estimated cost and no trade against what was planned"
+      ],
+      "correctIndex": 3,
+      "explanation": "Scope creep is not change: approved change has an owner, an impact and a compensation. Creep is the request that enters through conversation, grows in silence and charges the deadline at the end, when no slack is left to negotiate."
+    },
+    {
+      "id": "rq21-q5",
+      "kind": "editing",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "The requirement below passes the audit because it promises everything and measures nothing. Which fix makes it verifiable?",
+      "options": [
+        "Swap fast for intuitive and leave the rest as it is",
+        "Move the sentence to the header, where nobody demands a metric from it",
+        "Add the word quality at the end of the sentence",
+        "Swap the adjectives for measured limits, such as answering within 200 ms for 95% of queries"
+      ],
+      "correctIndex": 3,
+      "code": "requirement = \"The system must be fast and easy to use\"\nassert has_metric(requirement)  # fails: no number in the sentence",
+      "language": "python",
+      "explanation": "An adjective with no metric does not become a commitment just because it swapped synonyms. The fix swaps fast and easy for a limit a test can measure, with value, unit and percentile stated in the sentence itself."
+    },
+    {
+      "id": "rq21-q6",
+      "kind": "multiple",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "What is requirement to test traceability for?",
+      "options": [
+        "To make the project folder longer and impress the audit",
+        "To prove, requirement by requirement, what was delivered, what still lacks a test and what changed without approval",
+        "To replace the user interview with a table of codes",
+        "To forbid any change after the specification closes"
+      ],
+      "correctIndex": 1,
+      "explanation": "The requirement and test matrix turns a promise into located proof. With no trace, nobody knows which requirement lacks a test, nor which test lost its requirement when scope moved. With a trace, the gap appears before delivery."
+    },
+    {
+      "id": "rq21-q7",
+      "kind": "editing",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "An acceptance criterion came out half written and the test cannot decide the result. What is the fix?",
+      "options": [
+        "Complete it with Given and Then: given a valid term, when the search runs, then the list returns within 200 ms",
+        "Keep the When alone, because the reader completes the rest",
+        "Swap the list for an adjective, such as a beautiful fast list",
+        "Delete the criterion, since the intent is clear to the team"
+      ],
+      "correctIndex": 0,
+      "code": "criterion = \"When the user searches a title, the list appears\"\n# the starting context and the observable result with a number are missing",
+      "language": "python",
+      "explanation": "With no Given there is no starting scene, and with no Then there is no effect for the test to observe. The fix completes the three beats of the criterion and adds the number that turns appears into arrives within the agreed limit."
+    },
+    {
+      "id": "rq21-q8",
+      "kind": "ordering",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Order the path from a vague request to a testable commitment, from first to last:",
+      "items": [
+        "elicit with interviews, observation and prototypes what only shows up in practice",
+        "separate observable behavior from quality and constraint",
+        "rewrite each requirement with a metric and a Given, When and Then criterion",
+        "link requirement to test and treat new requests as costed change"
+      ],
+      "explanation": "Discovery comes first, because hidden requirements are not written at a desk. Then what the system does is separated from how it must behave, and only then is it measured and proven, linking each promise to the test that supports it."
+    },
+    {
+      "id": "rq21-q9",
+      "kind": "match",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Match each kind of demand to its example:",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "latency ceiling",
+          "right": "answering within 200 ms for 95% of queries"
+        },
+        {
+          "id": "p2",
+          "left": "availability target",
+          "right": "staying up in 99.9% of the measured month"
+        },
+        {
+          "id": "p3",
+          "left": "compliance",
+          "right": "logging an audit entry for every record access"
+        },
+        {
+          "id": "p4",
+          "left": "functional behavior",
+          "right": "issuing the monthly report when the month closes"
+        }
+      ],
+      "explanation": "Latency, availability and compliance measure quality and constraint, not a new function. Issuing the report is observable behavior. Mixing the two groups makes the team test quality as if it were function, or approve function with no quality charged."
+    },
+    {
+      "id": "rq21-q10",
+      "kind": "multiple",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Which sign shows that UML became an end in itself in this project?",
+      "options": [
+        "A short sequence diagram explains the conversation between screen and service",
+        "A small use case names the real actor and the goal",
+        "There are eighty pages of hand updated diagrams and no business question answered",
+        "The use case diagram lives in the repository next to the code"
+      ],
+      "correctIndex": 2,
+      "explanation": "A good diagram answers a communication question and dies when the question ends. When volume grows and no decision uses those pages, the notation became a product. The value was in the conversation the drawing should have provoked."
+    }
+  ],
+  "aprendizado-por-reforco": [
+    {
+      "id": "rl26-q1",
+      "kind": "multiple",
+      "question": "What does the environment return to the agent after an action in an MDP?",
+      "explanation": "After the action, the environment returns the reward and the next state. The action is the agent choice, the following state summarizes the consequence, and the policy is the rule learned from that feedback.",
+      "options": [
+        "Only the final optimal policy",
+        "Only the Q function value",
+        "A reward and the next state",
+        "The complete transition table"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "rl26-q2",
+      "kind": "multiple",
+      "question": "What is the discount factor gamma for in the return?",
+      "explanation": "Gamma weights future rewards: near zero the agent turns myopic and near one it values the distant future. It does not define the reward, does not choose the action and does not zero the following value.",
+      "options": [
+        "Weight future rewards in the return",
+        "Define the reward of each step",
+        "Choose the action with no exploration",
+        "Zero the value of the next state"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "rl26-q3",
+      "kind": "multiple",
+      "question": "What does the Q(s,a) function estimate in an MDP?",
+      "explanation": "Q(s,a) estimates the expected return after taking action a in state s and following on. V(s) summarizes the state without fixing the action, and the policy is the choice rule, not the estimate itself.",
+      "options": [
+        "The optimal policy with no experience",
+        "Only the immediate reward",
+        "The number of states in the problem",
+        "The return of acting and then following on"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "rl26-q4",
+      "kind": "editing",
+      "question": "Which line updates Q(s,a) in the Q-learning step?",
+      "explanation": "Q-learning adds to the current estimate the rate times the difference between the Bellman target, reward plus discount over the following maximum, and the current value. Using only the maximum ignores reward.",
+      "options": [
+        "q = alpha * (r + gamma * max_next)",
+        "q = q + alpha * (r + gamma * max_next)",
+        "q = q + alpha * r",
+        "q = max_next + gamma * r"
+      ],
+      "correctIndex": 1,
+      "code": "q = 0.4\nr = 0.0\nmax_next = 0.8\nalpha = 0.5\ngamma = 0.9\n# q = ?"
+    },
+    {
+      "id": "rl26-q5",
+      "kind": "multiple",
+      "question": "What does the epsilon-greedy strategy do with probability epsilon?",
+      "explanation": "With probability epsilon the agent explores by choosing a random action; with the rest it exploits the best known Q. Exploring does not zero the discount nor copy the policy of another agent.",
+      "options": [
+        "Explores with a random action",
+        "Always exploits the best Q",
+        "Repeats the same action",
+        "Freezes the current Q table"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "rl26-q6",
+      "kind": "ordering",
+      "question": "Order one Q-learning episode.",
+      "explanation": "The agent observes the state, chooses the action by the epsilon-greedy rule, receives reward and next state, updates Q with Bellman and repeats. Updating before observing inverts the loop causality.",
+      "items": [
+        "Observe the current state",
+        "Choose the action",
+        "Receive reward and next state",
+        "Update Q with Bellman",
+        "Repeat until the goal"
+      ]
+    },
+    {
+      "id": "rl26-q7",
+      "kind": "multiple",
+      "question": "What characterizes reward hacking?",
+      "explanation": "In reward hacking the agent maximizes the proxy metric and produces unwanted behavior, such as circling to collect bonuses. It is not excessive exploration, high discount or a large table: it is the badly designed proxy.",
+      "options": [
+        "Exploring too many actions at first",
+        "Using a discount near one",
+        "Storing a very large table",
+        "Maximizing the proxy against the goal"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "rl26-q8",
+      "kind": "multiple",
+      "question": "Why does the Q table not scale to images as state?",
+      "explanation": "Images generate far too many states to enumerate and cover with a table. The way out is function approximation, such as a neural network in Deep RL, keeping the same Bellman recursion behind the estimate.",
+      "options": [
+        "Because images have no reward",
+        "Because discount does not exist in pixels",
+        "Because states explode beyond the table",
+        "Because Bellman requires a full table"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "rl26-q9",
+      "kind": "ordering",
+      "question": "Order the milestones of reinforcement learning.",
+      "explanation": "Bellman publishes the equation in 1957, Watkins proposes Q-learning in 1989, Sutton and Barto publish the book in 1998, DQN learns Atari in 2013 and AlphaGo wins at Go in 2016. The order is chronological and supports the block narrative.",
+      "items": [
+        "Bellman publishes the equation",
+        "Watkins proposes Q-learning",
+        "Sutton and Barto publish the book",
+        "DQN learns Atari",
+        "AlphaGo wins at Go"
+      ]
+    },
+    {
+      "id": "rl26-q10",
+      "kind": "match",
+      "question": "Match each reinforcement term to its role.",
+      "explanation": "The agent decides, the environment responds, the reward signals, the policy picks the action and the discount weights the future. Each term occupies a distinct place in the state, action, reward and next state loop.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Agent",
+          "right": "Who decides and acts"
+        },
+        {
+          "id": "p2",
+          "left": "Environment",
+          "right": "Who responds to the agent"
+        },
+        {
+          "id": "p3",
+          "left": "Reward",
+          "right": "Numeric signal of the step"
+        },
+        {
+          "id": "p4",
+          "left": "Policy",
+          "right": "Rule that picks the action"
+        },
+        {
+          "id": "p5",
+          "left": "Discount",
+          "right": "Weight of the future in the return"
+        }
+      ]
+    }
+  ],
+  "programacao-paralela-cpu": [
+    {
+      "id": "pc27-q1",
+      "kind": "multiple",
+      "section": "Foundations",
+      "quizSection": "Foundations",
+      "question": "What is the correct difference between concurrency and parallelism?",
+      "explanation": "Concurrency is the structure of a program that deals with many tasks in progress, even interleaved on one core. Parallelism is simultaneous execution and requires splitting work plus synchronizing the results.",
+      "options": [
+        "Concurrency already guarantees simultaneous execution on many cores.",
+        "Concurrency structures tasks that progress interleaved; parallelism executes them at the same time.",
+        "Parallelism skips synchronization because each thread owns its memory.",
+        "Concurrency only exists when the chip has many cores."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "pc27-q2",
+      "kind": "multiple",
+      "section": "Foundations",
+      "quizSection": "Foundations",
+      "question": "How do the shared memory and message passing models communicate?",
+      "explanation": "Shared memory threads write to the same addresses and read each other results, with race risk. MPI processes share no address: they send copies and receive copies, paying serialization and waiting.",
+      "options": [
+        "In both models, each process reads the whole main memory without copying anything.",
+        "Message passing shares variables through the same virtual address.",
+        "Shared memory requires an explicit copy of every array between nodes.",
+        "Threads share addresses in shared memory; processes exchange copies through messages."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "pc27-q3",
+      "kind": "multiple",
+      "section": "Foundations",
+      "quizSection": "Foundations",
+      "question": "Fixed problem, 90% parallel and 10 processors. What Amdahl speedup should be expected?",
+      "explanation": "The denominator is 0.10 plus 0.90 divided by ten, which gives 0.19, and one divided by 0.19 gives near 5.26. The ten percent serial fraction imposes a ceiling of ten times, even with infinite processors.",
+      "options": [
+        "Near 5.26 times, well below the ten processors.",
+        "Near 9.10 times, as in the Gustafson reading.",
+        "Exactly ten times, one per processor.",
+        "Near 1.11 times, the inverse of the serial fraction."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "pc27-q4",
+      "kind": "multiple",
+      "section": "Foundations",
+      "quizSection": "Foundations",
+      "question": "What does parallel efficiency measure when defined as speedup divided by the processor count?",
+      "explanation": "Efficiency is speedup divided by the processor count: near one, each processor delivers almost its share; near zero, most of them wait for a barrier, a queue or a message instead of working.",
+      "options": [
+        "The serial fraction of the original sequential program.",
+        "The peak speed summed over all cores.",
+        "How much of the ideal per processor gain survives after waiting and costs.",
+        "The latency of a message between two distant nodes."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "pc27-q5",
+      "kind": "multiple",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "A simulation doubles the problem size when the machine doubles from 32 to 64 nodes. Which scaling reading applies?",
+      "explanation": "Gustafson keeps the serial fraction fixed in parallel execution time and lets the problem grow with the machine. A bigger problem on a bigger machine unlocks the near linear scaling that the fixed problem reading denies.",
+      "options": [
+        "The law named after Amdahl, because the fixed size problem rules the ceiling.",
+        "The law named after Gustafson, because the problem grows along with the machine.",
+        "The law named after Moore, because each node has twice the transistors.",
+        "No law, because efficiency always equals exactly one."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "pc27-q6",
+      "kind": "multiple",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "Tasks [12, 2, 2, 2, 2, 2, 2] on 3 workers, one long task and the rest short. Which split reduces the makespan?",
+      "explanation": "In the static preassigned split, the long task holds one worker for sixteen units and the others stand idle. In the dynamic split, the free worker takes the next short task, the makespan drops to twelve and the speedup rises from one and a half to twice.",
+      "options": [
+        "Static in equal contiguous blocks, ignoring the duration of each task.",
+        "A new thread for each task, reusing no worker at all.",
+        "Serializing everything on one thread to skip queue visits.",
+        "Dynamic, letting the free worker take the next small task from the queue."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "pc27-q7",
+      "kind": "editing",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "The Amdahl law came out inverted in the program. Fix the speedup formula:",
+      "code": "p = 0.9\nn = 16\nspeedup = 1 / (p + (1 - p) / n)   # parallel and serial fractions swapped\nprint(speedup)",
+      "language": "python",
+      "options": [
+        "Replace `n` with `1 - p` and keep the rest unchanged",
+        "Multiply `p` by `n` and add `1 - p` in the numerator",
+        "Change to `1 / ((1 - p) + p / n)` keeping `p` parallel",
+        "Add `p` and `n` before dividing by `1 - p`"
+      ],
+      "correctIndex": 2,
+      "explanation": "Exactly: the denominator adds the whole serial part (1 - p) to the parallel part split as p divided by n. Swapping the fractions computes the speedup of an almost serial problem."
+    },
+    {
+      "id": "pc27-q8",
+      "kind": "multiple",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Two threads write different variables, but byte neighborhood puts them in the same cache line. What happens?",
+      "explanation": "It is false sharing: each write invalidates the cache line on the other core, and the sixty four byte line bounces between them with no common data involved. Separating the variables into distinct lines restores independence.",
+      "options": [
+        "The cache line invalidates and bounces between cores on each write, even with no common data.",
+        "The threads start sharing the same hidden variable in the compiler.",
+        "The scheduler creates a new process for each write to memory.",
+        "Main memory copies the whole line into each register."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "pc27-q9",
+      "kind": "ordering",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Order the evolution of parallel models, from the serial ceiling to the standardization of both roads:",
+      "items": [
+        "Amdahl quantifies the serial fraction in 1967.",
+        "Gustafson rereads scaling with a growing problem in 1988.",
+        "MPI standardizes message passing in 1994.",
+        "OpenMP standardizes shared memory in 1997."
+      ],
+      "explanation": "The order is 1967, 1988, 1994 and 1997: first the serial fraction ceiling, then the rereading with a growing problem, the standardized message between processes and the standardized shared memory between threads."
+    },
+    {
+      "id": "pc27-q10",
+      "kind": "match",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Match each term to the cost or the measure it names:",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "speedup",
+          "right": "Sequential time divided by parallel time."
+        },
+        {
+          "id": "p2",
+          "left": "parallel efficiency",
+          "right": "Speedup divided by the processor count."
+        },
+        {
+          "id": "p3",
+          "left": "barrier",
+          "right": "A point where every thread waits for the slowest one."
+        },
+        {
+          "id": "p4",
+          "left": "thread pool",
+          "right": "A reusable set of threads ready for tasks."
+        }
+      ],
+      "explanation": "The four terms separate measure, cost and mechanism: speedup compares clocks, efficiency charges waiting per processor, the barrier names the meeting point and the pool names the queue of reusable workers."
+    }
+  ],
+  "design-de-interacao": [
+    {
+      "id": "di28-q1",
+      "kind": "multiple",
+      "section": "Fundamentals",
+      "quizSection": "Fundamentals",
+      "question": "What is a low fidelity prototype?",
+      "explanation": "Low fidelity is a cheap and fast drawing, made to validate the task path before spending on finish, code or definitive real behaviour of any kind.",
+      "options": [
+        "A final screen with colour, typography and motion ready for production.",
+        "A fast sketch on paper used to test flow and order of ideas.",
+        "An executable program with a real database connected.",
+        "A requirements list written with no drawing at all."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "di28-q2",
+      "kind": "multiple",
+      "section": "Fundamentals",
+      "quizSection": "Fundamentals",
+      "question": "What is the difference between affordance and signifier?",
+      "explanation": "Affordance is the action an object allows and suggests, and the signifier communicates that action in context: label, relief and visible state say where to act.",
+      "options": [
+        "Affordance is the button colour and signifier is its final size.",
+        "They are two names for the same label free icon on screen.",
+        "Affordance is the action suggested by the object and signifier is its visible sign.",
+        "Affordance is the user error and signifier is the system correction."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "di28-q3",
+      "kind": "multiple",
+      "section": "Fundamentals",
+      "quizSection": "Fundamentals",
+      "question": "What is natural mapping in a control?",
+      "explanation": "Natural mapping is when the direction and position of the control indicate the result, such as turning right and seeing the value rise, with no extra instruction.",
+      "options": [
+        "The immediate correspondence between the gesture on the control and the screen effect.",
+        "The translation of interface texts into another language.",
+        "The random draw of button order on every visit.",
+        "The copy of the internal database structure on screen."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "di28-q4",
+      "kind": "editing",
+      "section": "Fundamentals",
+      "quizSection": "Fundamentals",
+      "question": "The function releases payment without checking the cart. Fix the condition:",
+      "code": "def can_pay(items, confirmed):\n    return confirmed  # releases even with an empty cart",
+      "language": "python",
+      "options": [
+        "Swap `confirmed` for `not items` in the return",
+        "Release whenever `confirmed` is true",
+        "Remove the `items` parameter from the signature",
+        "Swap the return for `bool(items) and confirmed`"
+      ],
+      "correctIndex": 3,
+      "explanation": "The forcing function needs both signals: a cart with items and a confirmed total. `bool(items) and confirmed` blocks the empty cart and keeps confirmation mandatory."
+    },
+    {
+      "id": "di28-q5",
+      "kind": "multiple",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "When should you use a paper prototype instead of a high fidelity screen?",
+      "explanation": "Paper answers structure questions cheaply: order, path and decision. High fidelity only pays off when the question is already about colour, motion or visual microdetail.",
+      "options": [
+        "When the client asks for the final vector logo.",
+        "When the team already decided every pixel of the opening screen.",
+        "When the question is about flow and task order.",
+        "When the budget allows three weeks of animation."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "di28-q6",
+      "kind": "multiple",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "A screen stays mute for eight seconds during a search, with no progress and no message. Which principle was broken?",
+      "explanation": "A wait with no visible return breaks the feedback loop: the person does not know whether the system heard, works or froze, and tends to repeat the gesture or abandon the task.",
+      "options": [
+        "Immediate feedback, since the loading state must be visible.",
+        "Natural mapping, since the gesture indicates another result.",
+        "High fidelity, since the screen looks like a final product.",
+        "The forcing function, since the button should be disabled."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "di28-q7",
+      "kind": "ordering",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "Put the stages of interaction design in working order:",
+      "items": [
+        "Sketch the task flow on paper.",
+        "Test the path with real people.",
+        "Promote the drawing to a navigable screen.",
+        "Freeze components into the design system."
+      ],
+      "explanation": "The flow is born cheap on paper, is tested with people, only then gains navigable fidelity and finally becomes a reusable component of the design system."
+    },
+    {
+      "id": "di28-q8",
+      "kind": "match",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Match each interaction concept to its definition in screen design:",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "affordance",
+          "right": "The action an object suggests before the click."
+        },
+        {
+          "id": "p2",
+          "left": "signifier",
+          "right": "The visible sign of where to act and what happens."
+        },
+        {
+          "id": "p3",
+          "left": "natural mapping",
+          "right": "The gesture whose meaning indicates its own effect."
+        },
+        {
+          "id": "p4",
+          "left": "forcing function",
+          "right": "The barrier that prevents the costly error in the design."
+        }
+      ],
+      "explanation": "Affordance names the possible action, the signifier communicates it, natural mapping links gesture and effect, and the forcing function prevents the costly error before it happens."
+    },
+    {
+      "id": "di28-q9",
+      "kind": "multiple",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Which practice is the classic trap of early high fidelity?",
+      "explanation": "A pretty screen too early defends the wrong flow: changing hurts, so the structure survives untested. High fidelity only after the path is proven on paper and with people.",
+      "options": [
+        "Testing the flow on paper with five real people.",
+        "Polishing the final screen before validating the task flow.",
+        "Also drawing the empty state and the error state.",
+        "Blocking payment until the total is confirmed."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "di28-q10",
+      "kind": "editing",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "The disabled button does not explain why. Fix the snippet to give honest feedback:",
+      "code": "def pay_button(items):\n    enabled = len(items) > 0\n    return enabled  # screen changes, no message to the user",
+      "language": "python",
+      "options": [
+        "Paint the button in a darker grey on screen",
+        "Hide the button when the cart is empty",
+        "Rename the function to `final_button`",
+        "Return `enabled` and the `empty cart` message to the screen"
+      ],
+      "correctIndex": 3,
+      "explanation": "A constraint with no explanation becomes a mystery: the screen must say the cart is empty at the same instant it disables the button, so the person knows the next step."
+    }
+  ],
+  "usabilidade-testes": [
+    {
+      "id": "ut28-q1",
+      "kind": "multiple",
+      "section": "Fundamentals",
+      "quizSection": "Fundamentals",
+      "question": "What is the central difference between formative and summative tests?",
+      "explanation": "Formative is diagnosis during construction, made to find and fix problems. Summative is measurement at the end, made to compare versions and certify the level reached.",
+      "options": [
+        "Formative uses paper and summative uses compiled code.",
+        "Formative measures the market and summative measures the lab.",
+        "Formative hunts problems during the project and summative measures the finished product.",
+        "Formative skips users and summative skips tasks."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "ut28-q2",
+      "kind": "multiple",
+      "section": "Fundamentals",
+      "quizSection": "Fundamentals",
+      "question": "What is the think aloud protocol for during a test?",
+      "explanation": "Speaking while acting makes the mental model in use visible: where the person expects to click, what they understood and where the design surprised them, with no opinion interview.",
+      "options": [
+        "To expose the strategy of the person while they perform the real task.",
+        "To collect spontaneous praise about the drawn screen.",
+        "To replace the measurement of time and task completion.",
+        "To train the moderator to suggest the right path to the participant."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ut28-q3",
+      "kind": "multiple",
+      "section": "Fundamentals",
+      "quizSection": "Fundamentals",
+      "question": "Which Nielsen heuristic asks to inform the person about system status?",
+      "explanation": "Visibility of status is the first heuristic: every action needs a visible and timely return, from the click to long processing, so the person knows where they are and what comes next.",
+      "options": [
+        "Prevent errors before they cost the user dearly.",
+        "Make system status visible with immediate feedback.",
+        "Speak the user language instead of the system language.",
+        "Offer shortcuts for those who already master the interface."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "ut28-q4",
+      "kind": "editing",
+      "section": "Fundamentals",
+      "quizSection": "Fundamentals",
+      "question": "The account swaps odd and even items on the SUS scale. Fix the score line:",
+      "code": "def score(answers):\n    total = 0\n    for i, r in enumerate(answers, 1):\n        total += (5 - r) if i % 2 == 1 else (r - 1)  # swaps even and odd items",
+      "language": "python",
+      "options": [
+        "Add up all answers and multiply by ten",
+        "Swap `5 - r` for `r + 5` in even positions",
+        "Remove the final multiplication by 2.5",
+        "Use `r - 1` on odd items and `5 - r` on even items"
+      ],
+      "correctIndex": 3,
+      "explanation": "On the SUS scale, an odd item is worth `r - 1` and an even item is worth `5 - r`, because statements alternate positive and negative tone. Adding everything or skipping the 2.5 factor breaks the zero to one hundred scale."
+    },
+    {
+      "id": "ut28-q5",
+      "kind": "multiple",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "A product scores SUS 80, but two participants abandon the payment task. How should the number be read?",
+      "explanation": "The scale summarises general perception and absolves no task: low completion on a critical flow is a located problem, and fixing it is worth more than celebrating the average.",
+      "options": [
+        "SUS 80 approves everything, since the average hides broken tasks.",
+        "SUS 80 is good overall, but the abandoned task needs its own fix.",
+        "SUS 80 fails the product, since abandonment annuls the scale.",
+        "SUS 80 measures only time and ignores reported perception."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "ut28-q6",
+      "kind": "multiple",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "Why do five users find about 85% of the critical problems of a flow?",
+      "explanation": "The Landauer and Nielsen model is 1 minus (1 minus L) raised to n: with L near 0.31, five sessions cover about 84% of the problems of a given flow, and each new session yields less.",
+      "options": [
+        "Because five people always represent any whole population.",
+        "Because usability problems vanish after the fifth test.",
+        "Because each person reveals fraction L of the remaining problems, with diminishing returns.",
+        "Because the moderator guides the right answers in the five sessions."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "ut28-q7",
+      "kind": "ordering",
+      "section": "Application",
+      "quizSection": "Application",
+      "question": "Put the stages of a usability test session in execution order:",
+      "items": [
+        "Recruit participants with the real task profile.",
+        "Present the task without revealing the expected path.",
+        "Moderate it with think aloud and neutral questions.",
+        "Measure completion, time, error and SUS at the close."
+      ],
+      "explanation": "The session starts with the right recruitment, opens with a task stated with no path, runs with aloud thinking and neutral moderation and ends measuring completion, time, error and perception."
+    },
+    {
+      "id": "ut28-q8",
+      "kind": "match",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Match each usability metric to its definition in the test session:",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "task completion rate",
+          "right": "The fraction of attempts that finished the task."
+        },
+        {
+          "id": "p2",
+          "left": "time on task",
+          "right": "The clock between the statement and completion."
+        },
+        {
+          "id": "p3",
+          "left": "error rate",
+          "right": "The detours and dead ends per attempt."
+        },
+        {
+          "id": "p4",
+          "left": "SUS scale",
+          "right": "General perceived usability from zero to one hundred."
+        }
+      ],
+      "explanation": "Completion counts success, time counts cost, error counts stumbles and the SUS scale summarises perception: the four readings together stop a pretty average from hiding the broken flow."
+    },
+    {
+      "id": "ut28-q9",
+      "kind": "multiple",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "Which moderator question contaminates the test session?",
+      "explanation": "A leading question hands over the moderator opinion and the participant agrees instead of testing. A neutral moderator asks what the person expected and where they looked, with no suggested answer.",
+      "options": [
+        "You found the button confusing, did you not?",
+        "What did you expect to happen when clicking?",
+        "Where do you look for the save option now?",
+        "What does this screen mean to you?"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ut28-q10",
+      "kind": "editing",
+      "section": "Traps",
+      "quizSection": "Traps",
+      "question": "The discovery curve adds fractions instead of composing probabilities. Fix the formula:",
+      "code": "def coverage(L, n):\n    return L * n  # linear sum: with L 0.31 and n 5 it passes one hundred percent",
+      "language": "python",
+      "options": [
+        "Subtract one from `L * n` and cap the result at one hundred",
+        "Divide `L * n` by the number of following sessions",
+        "Ignore `L` and always return a fixed 0.85",
+        "Return `1 - (1 - L) ** n`, which saturates below one hundred percent"
+      ],
+      "correctIndex": 3,
+      "explanation": "Each new session can only reveal problems not yet seen, so coverage composes the remainder: 1 minus (1 minus L) raised to n tends to one hundred percent without ever passing it."
     }
   ]
 }

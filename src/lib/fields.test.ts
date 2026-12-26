@@ -49,7 +49,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(flat.length).toBe(388);
+    expect(flat.length).toBe(393);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {
@@ -271,7 +271,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
       fieldIdx: 18,
       blockIdx: getField('c6')!.blockIds.indexOf('sockets-pratica')
     });
-    expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 27, blockIdx: 2 });
+    expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 27, blockIdx: 3 });
     expect(blockField('unix-e-o-c')).toMatchObject({ fieldIdx: 10, blockIdx: 0 });
     expect(blockField('c-ponteiros-memoria')).toMatchObject({ fieldIdx: 10, blockIdx: 1 });
     expect(blockField('c-em-2026')).toMatchObject({ fieldIdx: 10, blockIdx: 11 });
