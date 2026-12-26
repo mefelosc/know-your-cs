@@ -48,12 +48,13 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 - **Header enxuto (2026-12-13)**: logo + % (só quando há progresso) + busca +
   Campos + FAQ + ⚙. Tema, idioma, XP e streak moram dentro do menu ⚙; a barra
   de progresso do header saiu (o % basta).
-- **Home vitrine pública (2026-12-26, pedido do dono)**: meio termo entre
-  facul.dev e Netflix — hero leve nativo em HTML/SVG (`AtlasStackHero`, corte
-  vertical das 8 camadas do silício à IA, sem foto genérica) com tese de Atlas
-  de CS na era da IA + 1 CTA principal → fita horizontal infinita dos 32 campos
-  com modal de prévia clicável (`FieldShowcase`, capas locais `/covers/fields/*`)
-  → 1 seção única "O Atlas" (sem tutorial gigante de 3 passos nem duplicação).
+- **Home vitrine pública (2026-12-26, pedido do dono)**: estética de atlas de
+  museu × catálogo Netflix — hero editorial centralizado em cor única (sem foto
+  genérica, sem caixa lateral, sem contagem intimidadora) com 1 CTA principal +
+  faixa de 3 perguntas puramente tipográficas sem spoiler → fita horizontal
+  infinita dos 32 campos em pôster limpo 16:10 (`FieldShowcase`) com modal de
+  prévia clicável (`FieldPreviewModal`, capas locais `/covers/fields/*`) →
+  1 seção única "O Atlas" (sem tutorial gigante de 3 passos nem duplicação).
 - **`/progresso` ("Meu progresso", 2026-12-26, pedido do dono)**: guia pessoal
   visível apenas após concluir ≥1 bloco (link no badge de progresso da top bar
   e no menu ⚙; lógica pura em `src/lib/progressView.ts`). Mostra próximo passo,

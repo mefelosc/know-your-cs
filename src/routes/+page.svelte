@@ -2,10 +2,10 @@
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { resourceCounts, getBlock } from '$lib/curriculum';
-  import { fieldOrder } from '$lib/fields';
+  import { fieldOrder, type FieldMeta } from '$lib/fields';
   import { nextOpenBlock } from '$lib/unlock';
-  import AtlasStackHero from '$lib/components/AtlasStackHero.svelte';
   import FieldShowcase from '$lib/components/FieldShowcase.svelte';
+  import FieldPreviewModal from '$lib/components/FieldPreviewModal.svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
@@ -14,38 +14,59 @@
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: startHref = nextId ? `/bloco/${nextId}` : '/campos';
 
+  let previewField: FieldMeta | null = null;
+
+  // 3 perguntas puramente tipográficas: deixam a dúvida viva sem entregar spoiler.
+  const questions = [
+    {
+      n: 'I',
+      pt: 'Como eletricidade vira pensamento?',
+      en: 'How does electricity turn into thought?'
+    },
+    {
+      n: 'II',
+      pt: 'Como a internet funciona de verdade?',
+      en: 'How does the internet actually work?'
+    },
+    {
+      n: 'III',
+      pt: 'Como a IA aprende?',
+      en: 'How does AI learn?'
+    }
+  ];
+
   const pillars = [
     {
       n: '01',
       pt: [
-        'Ordem sem buracos',
-        'Cada campo só abre quando a base fecha. Sem escolher entre centenas de abas soltas: você vê o mapa inteiro e só decide o próximo passo. Matemática fica aberta sob demanda quando um bloco cobra a conta.'
+        'Ordem que faz sentido',
+        'Cada tema só abre quando a base está firme. Você vê o mapa inteiro, mas nunca precisa adivinhar o que estudar depois — só continuar.'
       ],
       en: [
-        'Order with no gaps',
-        'Each field opens once its base closes. No picking among hundreds of loose tabs: you see the whole map and only decide the next step. Mathematics stays open on demand whenever a block calls for it.'
+        'An order that makes sense',
+        'Each topic opens once its foundation is solid. You see the whole map, yet never have to guess what to study next — just keep going.'
       ]
     },
     {
       n: '02',
       pt: [
-        'Domínio em 100%',
-        'Leitura em modo foco (uma etapa por vez), prática concreta e quiz de fechamento. Errou uma? Revise e refaça inteiro — sem nota média, sem atalho.'
+        'Aprender de verdade',
+        'Leitura em modo foco (uma etapa por vez), prática real e quiz para provar domínio em 100%. Errou? Revise e tente de novo, sem nota média.'
       ],
       en: [
-        '100% mastery',
-        'Focus-mode reading (one step at a time), hands-on practice and a closing quiz. Missed one? Review and retake it whole — no averages, no shortcuts.'
+        'Learn for real',
+        'Focus-mode reading (one step at a time), hands-on practice and a quiz to prove 100% mastery. Missed one? Review and try again, no averages.'
       ]
     },
     {
       n: '03',
       pt: [
-        'Cientista da computação na era da IA',
-        'IA é alavanca, não muleta. Você aprende cada camada por dentro e como usar IA para investigar, testar e construir sistemas mais fundos — sem perder o controle.'
+        'Potencializado pela IA',
+        'A IA não substitui entender — ela multiplica quem entende. O atlas ensina a computação por dentro e como usar IA para ir ainda mais longe.'
       ],
       en: [
-        'Computer scientist in the AI era',
-        'AI is leverage, not a crutch. You learn every layer from the inside and how to use AI to probe, test and build deeper systems — without losing control.'
+        'Supercharged by AI',
+        'AI does not replace understanding — it multiplies those who understand. The atlas teaches computing from the inside and how to use AI to go even further.'
       ]
     }
   ];
@@ -56,80 +77,82 @@
 </svelte:head>
 
 <div class="pb-16 sm:pb-24">
-  <!-- HERO VITRINE: luz editorial sutil, manchete forte, 1 CTA e Raio-X vivo de uma tecla -->
-  <header class="kyc-hero-glow">
-    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 pt-7 sm:pt-12 pb-2">
-      <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.05fr)] lg:gap-12">
-        <div>
-          <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-300">
-            {$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}
-          </p>
-          <h1 class="serif mt-3 text-[2.6rem] sm:text-[3.75rem] lg:text-[4.25rem] font-bold leading-[0.99] tracking-[-0.025em]">
-            {#if $locale === 'pt'}
-              Ciência da Computação,<br />
-              <em class="italic font-medium text-amber-700 dark:text-amber-300">do silício à IA.</em>
-            {:else}
-              Computer science,<br />
-              <em class="italic font-medium text-amber-700 dark:text-amber-300">from silicon to AI.</em>
-            {/if}
-          </h1>
-          <p class="mt-4 max-w-xl text-[15.5px] sm:text-[17px] leading-relaxed text-stone-700 dark:text-stone-300">
-            {$locale === 'pt'
-              ? 'Entenda de verdade o que acontece por baixo de cada linha de código — de baixo para cima, um passo por vez, potencializado pela IA.'
-              : 'Truly understand what happens beneath every line of code — from the ground up, one step at a time, supercharged by AI.'}
-          </p>
+  <!-- BLOCO 1: HERO EDITORIAL CENTRALIZADO + 3 PERGUNTAS PURAMENTE TIPOGRÁFICAS -->
+  <header class="max-w-3xl mx-auto px-4 pt-12 sm:pt-20 text-center">
+    <p class="mono text-[11px] uppercase tracking-[0.26em] text-amber-700 dark:text-amber-200">
+      {$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}
+    </p>
+    <h1 class="serif mt-3 text-[2.55rem] sm:text-[4rem] font-bold leading-[1.03] tracking-[-0.02em]">
+      {$locale === 'pt'
+        ? 'Entenda a computação, do zero à IA.'
+        : 'Understand computing, from zero to AI.'}
+    </h1>
+    <p class="mx-auto mt-4 max-w-xl text-[15.5px] sm:text-[17px] leading-relaxed text-stone-600 dark:text-stone-300">
+      {$locale === 'pt'
+        ? 'Um atlas gratuito que abre o computador camada por camada — na ordem certa, um passo por vez, usando a IA para aprender mais fundo.'
+        : 'A free atlas that opens the computer layer by layer — in the right order, one step at a time, using AI to learn more deeply.'}
+    </p>
 
-          <div class="mt-7 flex flex-wrap items-center gap-4">
-            {#if nextId && nextBlock}
-              <a
-                href={startHref}
-                class="group inline-flex items-center gap-2 rounded-xl bg-stone-900 px-6 py-3.5 text-sm font-bold text-stone-50 shadow-sm transition-all hover:opacity-92 dark:bg-stone-100 dark:text-stone-950"
-              >
-                <span>{doneCount > 0 ? `${$t('continue_cta')} · ${nextBlock.title}` : ($locale === 'pt' ? 'Começar pelo primeiro passo' : 'Start with step one')}</span>
-                <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
-              </a>
-            {:else}
-              <a
-                href="/certificado"
-                class="inline-flex items-center rounded-xl bg-stone-900 px-6 py-3.5 text-sm font-bold text-stone-50 transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-950"
-              >
-                🏆 {$locale === 'pt' ? 'Ver certificado da Jornada →' : 'See Journey certificate →'}
-              </a>
-            {/if}
-            {#if doneCount > 0}
-              <a
-                href="/progresso"
-                class="text-sm font-semibold underline underline-offset-4 text-stone-700 hover:text-stone-950 dark:text-stone-300 dark:hover:text-white"
-              >
-                {$t('nav_progress')} →
-              </a>
-            {/if}
-          </div>
-
-          <p class="mt-4 text-[12.5px] text-stone-500 dark:text-stone-400">
-            {$locale === 'pt'
-              ? 'Gratuito · sem conta · primeiro passo em 5 min'
-              : 'Free · no login · first step takes 5 min'}
-          </p>
-        </div>
-
-        <!-- Demonstração viva interativa: Raio-X de uma tecla (silício → bits → CPU → pixel & IA) -->
-        <AtlasStackHero locale={$locale} />
-      </div>
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-4">
+      {#if nextId && nextBlock}
+        <a
+          href={startHref}
+          class="group inline-flex items-center gap-2 rounded-xl bg-stone-900 px-6 py-3.5 text-sm font-bold text-stone-50 transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-950"
+        >
+          <span>{doneCount > 0 ? `${$t('continue_cta')} · ${nextBlock.title}` : ($locale === 'pt' ? 'Começar a jornada' : 'Start the journey')}</span>
+          <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+        </a>
+      {:else}
+        <a
+          href="/certificado"
+          class="inline-flex items-center rounded-xl bg-stone-900 px-6 py-3.5 text-sm font-bold text-stone-50 transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-950"
+        >
+          🏆 {$locale === 'pt' ? 'Ver certificado da Jornada →' : 'See Journey certificate →'}
+        </a>
+      {/if}
+      {#if doneCount > 0}
+        <a
+          href="/progresso"
+          class="text-sm font-semibold underline underline-offset-4 text-stone-700 hover:text-stone-950 dark:text-stone-300 dark:hover:text-white"
+        >
+          {$t('nav_progress')} →
+        </a>
+      {/if}
     </div>
+
+    <p class="mt-3.5 text-[12.5px] text-stone-500 dark:text-stone-400">
+      {$locale === 'pt' ? 'Gratuito · sem conta · no seu ritmo' : 'Free · no login · at your own pace'}
+    </p>
   </header>
 
-  <!-- VITRINE HORIZONTAL INFINITA + MODAL DE PRÉVIA DOS CAMPOS -->
-  <FieldShowcase />
+  <!-- 3 perguntas em aberto (sem foto, sem clique, sem spoiler) -->
+  <section
+    class="max-w-5xl mx-auto px-4 mt-12 sm:mt-16"
+    aria-label={$locale === 'pt' ? 'Perguntas que o atlas responde' : 'Questions the atlas answers'}
+  >
+    <ul class="grid border-y border-stone-200 dark:border-stone-800 sm:grid-cols-3 sm:divide-x divide-y sm:divide-y-0 divide-stone-200 dark:divide-stone-800">
+      {#each questions as q (q.n)}
+        <li class="px-2 py-5 sm:px-6 sm:py-6 text-center">
+          <span class="mono block text-[10.5px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200" aria-hidden="true">{q.n}</span>
+          <p class="serif mt-1.5 text-[1.15rem] sm:text-[1.25rem] font-medium leading-snug text-stone-800 dark:text-stone-100">
+            {q[$locale]}
+          </p>
+        </li>
+      {/each}
+    </ul>
+  </section>
 
-  <!-- SEÇÃO ÚNICA: O ATLAS (funde projeto, filosofia de foco e papel da IA) -->
+  <!-- BLOCO 2: FITA HORIZONTAL INFINITA DOS 32 CAMPOS (PÔSTER NETFLIX + MODAL) -->
+  <FieldShowcase onSelectField={(f) => (previewField = f)} />
+
+  <!-- BLOCO 3: O ATLAS (FECHAMENTO ENXUTO EM 1 FAIXA) -->
   <section
     class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 mt-16 sm:mt-24"
     aria-label={$locale === 'pt' ? 'Sobre o atlas' : 'About the atlas'}
   >
     <div class="grid gap-10 border-t border-stone-200 pt-12 dark:border-stone-800 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
       <div>
-        <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-300">
+        <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">
           {$locale === 'pt' ? 'O atlas' : 'The atlas'}
         </p>
         <h2 class="serif mt-2 text-3xl sm:text-4xl font-bold leading-[1.08]">
@@ -139,8 +162,8 @@
         </h2>
         <p class="mt-4 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
           {$locale === 'pt'
-            ? 'Material bom existe em todo lugar, mas solto vira barulho. O Know Your CS organiza a Ciência da Computação inteira em ordem de dependência real: você vê o mapa completo, mas avança camada por camada — do bit e do transistor ao sistema operacional, redes, bancos de dados, distribuídos e modelos de IA.'
-            : 'Good material exists everywhere, yet scattered it becomes noise. Know Your CS arranges all of Computer Science in true dependency order: you see the whole map, yet advance layer by layer — from bits and transistors to operating systems, networks, databases, distributed systems and AI models.'}
+            ? 'Material bom existe em todo lugar, mas solto vira barulho. O Know Your CS organiza a Ciência da Computação inteira na ordem em que cada peça sustenta a próxima — da primeira ideia até construir seus próprios sistemas na era da IA.'
+            : 'Good material exists everywhere, yet scattered it becomes noise. Know Your CS arranges all of Computer Science in the order where each piece supports the next — from the first idea to building your own systems in the AI era.'}
         </p>
         <div class="mt-6 flex flex-wrap items-center gap-4 text-[13.5px]">
           <a
@@ -161,7 +184,7 @@
       <ol class="border-t border-stone-200 dark:border-stone-800 lg:border-t-0">
         {#each pillars as item (item.n)}
           <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-b border-stone-200 py-4 first:pt-4 lg:first:pt-0 dark:border-stone-800">
-            <span class="serif text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-300" aria-hidden="true">{item.n}</span>
+            <span class="serif text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{item.n}</span>
             <div class="min-w-0">
               <p class="text-[15px] font-bold leading-snug">{item[$locale][0]}</p>
               <p class="mt-1 text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">{item[$locale][1]}</p>
@@ -172,3 +195,5 @@
     </div>
   </section>
 </div>
+
+<FieldPreviewModal field={previewField} onClose={() => (previewField = null)} />
