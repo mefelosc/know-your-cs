@@ -82,7 +82,7 @@
     <p class="mono text-[11px] uppercase tracking-[0.26em] text-amber-700 dark:text-amber-200">
       {$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}
     </p>
-    <h1 class="serif mt-3 text-[2.55rem] sm:text-[4rem] font-bold leading-[1.03] tracking-[-0.02em]">
+    <h1 class="serif mt-3 text-[3.25rem] sm:text-[5rem] leading-[0.96] tracking-[-0.02em]">
       {$locale === 'pt'
         ? 'Entenda a computação, do zero à IA.'
         : 'Understand computing, from zero to AI.'}
@@ -134,7 +134,7 @@
       {#each questions as q (q.n)}
         <li class="px-2 py-5 sm:px-6 sm:py-6 text-center">
           <span class="mono block text-[10.5px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200" aria-hidden="true">{q.n}</span>
-          <p class="serif mt-1.5 text-[1.15rem] sm:text-[1.25rem] font-medium leading-snug text-stone-800 dark:text-stone-100">
+          <p class="serif mt-1.5 text-[1.45rem] sm:text-[1.65rem] leading-[1.15] text-stone-800 dark:text-stone-100">
             {q[$locale]}
           </p>
         </li>
@@ -155,7 +155,7 @@
         <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">
           {$locale === 'pt' ? 'O atlas' : 'The atlas'}
         </p>
-        <h2 class="serif mt-2 text-3xl sm:text-4xl font-bold leading-[1.08]">
+        <h2 class="serif mt-2 text-4xl sm:text-[3.1rem] leading-[1.02]">
           {$locale === 'pt'
             ? 'Um mapa inteiro, um passo por vez.'
             : 'One full map, one step at a time.'}
@@ -184,7 +184,7 @@
       <ol class="border-t border-stone-200 dark:border-stone-800 lg:border-t-0">
         {#each pillars as item (item.n)}
           <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-b border-stone-200 py-4 first:pt-4 lg:first:pt-0 dark:border-stone-800">
-            <span class="serif text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{item.n}</span>
+            <span class="serif text-3xl leading-none tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{item.n}</span>
             <div class="min-w-0">
               <p class="text-[15px] font-bold leading-snug">{item[$locale][0]}</p>
               <p class="mt-1 text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">{item[$locale][1]}</p>

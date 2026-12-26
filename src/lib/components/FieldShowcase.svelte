@@ -54,7 +54,7 @@
                 <p class="mono text-[10px] uppercase tracking-[0.18em] text-amber-200/90 tabular-nums">
                   {$locale === 'pt' ? 'Campo' : 'Field'} {c.num}
                 </p>
-                <p class="serif mt-0.5 truncate text-[16px] font-bold leading-snug text-stone-50">
+                <p class="serif mt-0.5 truncate text-[21px] leading-tight text-stone-50">
                   {c.title}
                 </p>
               </div>

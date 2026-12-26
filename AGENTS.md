@@ -29,8 +29,8 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   feedback de quiz (acerto/erro).
 - **Desenho editorial restaurado (2026-12-10, pedido do dono)**: a base visual é a
   anterior aos pilotos Gemini (`a4a9ff3`/`85b1a00`) — pedra quente, serifada
-  Fraunces nas manchetes, Inter no corpo, IBM Plex Mono nos rótulos (pedido
-  do dono, 2026-12-11 — antes: Newsreader + fontes de sistema), verbete
+  Instrument Serif nas manchetes, Plus Jakarta Sans no corpo, IBM Plex Mono nos
+  rótulos (pedido do dono, 2026-12-26 — antes: Fraunces + Inter), verbete
   contínuo com abas [Estudar | Cartões | Quiz]. Desses
   pilotos ficam as camadas de conteúdo/funcional, reestilizadas nessa paleta:
   backup JSON (`backup.ts`), Margem Viva (`marginalia.ts` + `MarginaliaPanel`,

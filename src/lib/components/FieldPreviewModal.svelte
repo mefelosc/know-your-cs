@@ -97,7 +97,7 @@
           <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-200 tabular-nums">
             {partText} · {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
           </p>
-          <h3 id="field-preview-title" class="serif mt-1 text-2xl sm:text-3xl font-bold leading-tight text-stone-50">
+          <h3 id="field-preview-title" class="serif mt-1 text-3xl sm:text-4xl leading-[1.02] text-stone-50">
             {lbl.title}
           </h3>
         </div>
