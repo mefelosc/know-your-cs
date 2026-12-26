@@ -43,22 +43,36 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('aiEra, quando presente, é bilíngue e específico (piloto Campo 1 completo)', () => {
+  it('aiEra cobre 100% dos 388 blocos, é bilíngue, específico e sem travessão', () => {
     for (const [lang, areas] of Object.entries(langs)) {
-      for (const block of areas.flatMap((a) => a.blocks)) {
+      const blocks = areas.flatMap((a) => a.blocks);
+      expect(blocks.length, `${lang} total de blocos`).toBe(388);
+      for (const block of blocks) {
         const era = block.aiEra;
-        if (!era) continue;
-        expect(era.pt.length, `${lang}/${block.id} pt`).toBeGreaterThan(160);
-        expect(era.en.length, `${lang}/${block.id} en`).toBeGreaterThan(160);
-        expect(era.pt.length, `${lang}/${block.id} pt`).toBeLessThan(900);
-        expect(era.en.length, `${lang}/${block.id} en`).toBeLessThan(1000);
+        expect(era?.pt, `${lang}/${block.id} sem aiEra.pt`).toBeTruthy();
+        expect(era?.en, `${lang}/${block.id} sem aiEra.en`).toBeTruthy();
+        expect(era!.pt.length, `${lang}/${block.id} pt`).toBeGreaterThan(160);
+        expect(era!.en.length, `${lang}/${block.id} en`).toBeGreaterThan(160);
+        expect(era!.pt.length, `${lang}/${block.id} pt`).toBeLessThan(900);
+        expect(era!.en.length, `${lang}/${block.id} en`).toBeLessThan(1000);
+        expect(era!.pt, `${lang}/${block.id} pt com travessão`).not.toContain('—');
+        expect(era!.en, `${lang}/${block.id} en com travessão`).not.toContain('—');
       }
     }
-    for (const fieldId of ['contar-e-calcular', 'aprender-a-aprender']) {
-      const pilot = langs.pt.find((a) => a.id === fieldId)!;
-      for (const block of pilot.blocks) {
-        expect(block.aiEra?.pt, `piloto ${fieldId}/${block.id} pt`).toBeTruthy();
-        expect(block.aiEra?.en, `piloto ${fieldId}/${block.id} en`).toBeTruthy();
+  });
+
+  it('enunciados de quiz são únicos em todo o atlas (PT e EN) e sem caractere de controle', () => {
+    for (const [lang, areas] of Object.entries(langs)) {
+      const seen = new Map<string, string>();
+      for (const block of areas.flatMap((a) => a.blocks)) {
+        for (const q of block.quiz) {
+          const key = q.question.trim();
+          expect(seen.has(key), `${lang} enunciado duplicado em ${block.id}/${q.id} e ${seen.get(key)}: "${key}"`).toBe(false);
+          seen.set(key, `${block.id}/${q.id}`);
+          expect(q.explanation.trim().length, `${lang} explicação curta em ${block.id}/${q.id}`).toBeGreaterThanOrEqual(45);
+          // eslint-disable-next-line no-control-regex
+          expect(q.question, `${lang} ctrl char em ${block.id}/${q.id}`).not.toMatch(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/);
+        }
       }
     }
   });
