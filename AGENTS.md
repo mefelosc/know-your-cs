@@ -127,13 +127,17 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   sem artigo → busca Google. Toda URL verificada (HTTP 200/API) antes de commitar.
 - **Paridade pt/en**: mesmos `topic.id`, mesmos `quiz[].id` na mesma ordem, mesmas contagens
   (o checklist de vistos usa índice). Textos traduzidos, não copiados.
-  `qid` é único no currículo inteiro (3.800/3.800 pt e en) e
+  `qid` é único no currículo inteiro (3.880/3.880 pt e en) e
   `(videos.length, readings.length, books.length)` é idêntico entre idiomas em
   todo bloco — quebrar qualquer um dos dois quebra o índice de vistos.
-- **Camada “IA hoje”**: `aiEra` em `data/v3-meta.json` (PT/EN, 2–4 frases
-  específicas do bloco) vira painel no fim do verbete (`AiEraPanel`), datado por
-  `asOf`; é leitura de 2026, **não** uma sétima etapa da escada. Cobertura,
-  auditoria e ondas em `docs/revisao-conteudo-2026-12.md`.
+- **Camada “IA hoje” (388/388 — 100%, 2026-12-26)**: `aiEra` em `data/v3-meta.json`
+  (PT/EN, 2–4 frases específicas do bloco, sem travessão) vira painel no fim do
+  verbete (`AiEraPanel`), datado por `asOf`; é leitura de 2026, **não** uma
+  sétima etapa da escada. Travada em `src/lib/curriculum.test.ts` (junto com
+  enunciados de quiz 100% únicos PT/EN e zero caractere de controle). Revisão
+  completa do atlas via swarm de 16 shards (`opencode-go/muse-ember-1.1`) +
+  varredura global registrada em `docs/relatorio-revisao-atlas-2026-12-26.md` e
+  `docs/revisao-conteudo-2026-12.md`.
 - **Auditoria de cobertura (2026-12):** `docs/auditoria-cobertura-2026-12.md`
   (matriz OSSU/roadmap.sh/CS2023; lacunas candidatas HCI, RL, paralelismo CPU
   e requisitos; amostragem de profundidade; decisões antes da v1.0).

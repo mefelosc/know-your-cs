@@ -5,8 +5,10 @@
 > e uma camada explícita de **era da IA** em cada bloco — sem hype, sem
 > substituir a escada didática de seis etapas.
 >
-> Estado: **piloto de 17/388 blocos** com painel `IA hoje`; auditoria completa
-> feita e correções críticas aplicadas. As ondas seguem por Parte.
+> Estado: **CONCLUÍDO (388/388 blocos = 100%)** em 2026-12-26 via swarm de 16
+> shards (`opencode-go/muse-ember-1.1`) + varredura global pós-merge.
+> Ver relatório consolidado e sugestões priorizadas em
+> [relatorio-revisao-atlas-2026-12-26.md](relatorio-revisao-atlas-2026-12-26.md).
 
 ## 1. Inventário
 
@@ -119,16 +121,14 @@ mas não dispensa saber qual conta foi pedida.
 
 A ordem segue as Partes e começa pela rampa (maior impacto de onboarding).
 
-| Onda | Parte | Blocos | Estado |
+| Onda | Escopo | Blocos | Estado |
 | --- | --- | ---: | --- |
-| 0 | auditoria + piloto | 17 | **feito** (Campo 1 + Aprender a aprender) |
-| 1 | Parte 0 restante (`logica-e-informacao`, `c1`, `mapa-do-predio`) | 37 | próximo |
-| 2 | Parte 1 (`eletricidade-ao-chip`, `logica-digital`, `programa-armazenado`) | 37 | pendente |
-| 3 | Parte 2 (`assembly`, `primeira-geracao`, `c-e-unix`, `bancada`, `c2`) | 53 | pendente |
-| 4 | Parte 3 (`c3`, `c10`, `c8`) | 49 | pendente |
-| 5 | Parte 4 (`controle-versao`, `c5`, `c6`, `c7`, `c12`) | 70 | pendente |
-| 6 | Parte 5 (`c9`, `c14`, `c11`, `c16`) | 57 | pendente |
-| 7 | Parte 6 (`embarcados`, `c13`, `c18`, `c17`, `mobile`, `quântica`, `c15`) | 68 | pendente |
+| 0 | auditoria inicial + piloto (`aprender-a-aprender`, `contar-e-calcular`) | 17 | **feito** |
+| 1 | Swarm `s01`–`s04` (Partes 0–1 + `assembly-montador`) | 99 | **feito** (`42ae074e`) |
+| 2 | Swarm `s05`–`s08` (Parte 2 + Parte 3: `c3`, `c10`, `c8`) | 103 | **feito** (`bc1c420a`) |
+| 3 | Swarm `s09`–`s12` (Parte 4 + `embarcados-iot`, `c9`, `c14`, `c11`) | 112 | **feito** (`4ba5533a`) |
+| 4 | Swarm `s13`–`s16` (`c16`, `mobile`, `c13`, `c18`, `c17`, `quântica`, `c15`) | 74 | **feito** (`978db0ec`) |
+| Pós | Varredura global (`Campo N`, créditos EN, callouts, `requires`, travas) | 388 | **feito** (`503c14f4`) |
 
 Cada onda:
 
