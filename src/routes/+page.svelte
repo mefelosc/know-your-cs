@@ -101,6 +101,11 @@
             {$locale === 'pt' ? 'Como funciona' : 'How it works'}
           </a>
         </div>
+        <p class="mt-2 text-[12px] leading-snug text-stone-200/80">
+          {$locale === 'pt'
+            ? 'Dois modos de leitura no mesmo bloco: contínuo (a página inteira) ou foco (uma etapa por vez, no trilho).'
+            : 'Two reading modes in the same block: continuous (the whole page) or focus (one step at a time, in the rail).'}
+        </p>
         {#if dueIds.length && dueIds[0]}
           <p class="mt-2 text-[12px] text-amber-200/90">
             {$locale === 'pt'
@@ -156,6 +161,40 @@
         ? 'Conclusão é domínio: 100% no quiz e todos os materiais vistos. Errou? Revise e refaça o quiz inteiro — sem média, sem meio-termo.'
         : 'Completion means mastery: 100% on the quiz and every resource seen. Missed one? Review and retake the whole quiz — no averages, no middle ground.'}
     </p>
+
+    <div class="mt-7">
+      <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">
+        {$locale === 'pt' ? 'Duas formas de ler' : 'Two ways to read'}
+      </p>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        <article class="rounded-2xl border border-stone-200 bg-white/40 p-4 dark:border-stone-800 dark:bg-stone-900/30">
+          <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+            {$locale === 'pt' ? 'Leitura contínua' : 'Continuous reading'}
+          </p>
+          <h3 class="serif mt-1 text-[17px] font-bold leading-snug">
+            {$locale === 'pt' ? 'O bloco inteiro numa página' : 'The whole block on one page'}
+          </h3>
+          <p class="mt-1.5 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+            {$locale === 'pt'
+              ? 'Etapas, imagens, linha do tempo, cartões, prática e fechamento em sequência; você rola do início ao fim no seu ritmo.'
+              : 'Steps, images, timeline, cards, practice and wrap-up in sequence; you scroll from start to finish at your own pace.'}
+          </p>
+        </article>
+        <article class="rounded-2xl border border-amber-500/50 bg-amber-500/[0.06] p-4">
+          <p class="mono text-[10px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+            ◎ {$locale === 'pt' ? 'Modo foco' : 'Focus mode'}
+          </p>
+          <h3 class="serif mt-1 text-[17px] font-bold leading-snug">
+            {$locale === 'pt' ? 'Uma etapa (ou extra) por vez' : 'One step (or extra) at a time'}
+          </h3>
+          <p class="mt-1.5 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+            {$locale === 'pt'
+              ? 'Só a seção atual fica na tela. O trilho no topo mostra 1/N, as setas ← → trocam de passo e o menu lista tudo — fechamento e quiz são os últimos passos. Para ligar, use “Ler no modo foco” ao abrir um bloco ou “Modo foco” no trilho; a escolha fica salva.'
+              : 'Only the current section stays on screen. The top rail shows 1/N, ← → arrows change the step and the menu lists everything — wrap-up and quiz are the last steps. Turn it on with “Read in focus mode” when opening a block or “Focus mode” in the rail; the choice is saved.'}
+          </p>
+        </article>
+      </div>
+    </div>
   </section>
 
   <!-- POR QUE ASSIM -->

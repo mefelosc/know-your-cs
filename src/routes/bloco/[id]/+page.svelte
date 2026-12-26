@@ -647,8 +647,22 @@
             >
               {done ? ($locale === 'pt' ? 'Reler o bloco' : 'Read it again') : ($locale === 'pt' ? 'Começar a ler' : 'Start reading')} ↓
             </button>
+            <button
+              type="button"
+              on:click={toggleFocus}
+              aria-pressed={focusMode}
+              title={$locale === 'pt' ? 'Modo foco: uma etapa por vez, com setas ← →' : 'Focus mode: one step at a time, with ← → arrows'}
+              class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/60 bg-amber-500/[0.06] px-4 py-2.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-500/[0.12] dark:border-amber-400/50 dark:text-amber-200"
+            >
+              <span aria-hidden="true">◎</span> {$locale === 'pt' ? 'Ler no modo foco' : 'Read in focus mode'}
+            </button>
           {/if}
         </div>
+        <p class="mt-3 max-w-xl text-[12.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+          {$locale === 'pt'
+            ? 'Duas formas de ler: contínua (o bloco inteiro na página) ou foco (uma etapa por vez, setas ← → e trilho no topo). Dá para alternar no trilho a qualquer momento.'
+            : 'Two ways to read: continuous (the whole block on the page) or focus (one step at a time, ← → arrows and a top rail). Switch in the rail at any time.'}
+        </p>
       </header>
 
       {#if block.cover}
@@ -708,12 +722,21 @@
             <button
               type="button"
               aria-pressed={focusActive}
+              aria-label={focusActive
+                ? ($locale === 'pt' ? 'Sair do modo foco' : 'Exit focus mode')
+                : ($locale === 'pt' ? 'Modo foco: uma etapa por vez' : 'Focus mode: one step at a time')}
               on:click={toggleFocus}
-              title={$locale === 'pt' ? 'Modo foco: uma etapa por vez' : 'Focus mode: one step at a time'}
-              class="mono shrink-0 rounded-full border px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] transition-colors {focusActive
+              title={focusActive
+                ? ($locale === 'pt' ? 'Sair do modo foco e voltar à leitura contínua' : 'Exit focus mode and return to continuous reading')
+                : ($locale === 'pt' ? 'Modo foco: uma etapa por vez, setas ← →' : 'Focus mode: one step at a time, ← → arrows')}
+              class="mono inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] transition-colors {focusActive
                 ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                : 'border-stone-300 text-stone-500 hover:border-stone-500 dark:border-stone-700 dark:text-stone-400'}"
-            ><span class="hidden sm:inline">{$locale === 'pt' ? 'Foco' : 'Focus'}</span><span class="sm:hidden" aria-hidden="true">◎</span></button>
+                : 'border-amber-500/60 bg-amber-500/[0.06] text-amber-800 hover:bg-amber-500/[0.14] dark:border-amber-400/50 dark:text-amber-200'}"
+            ><span aria-hidden="true">◎</span><span class="hidden sm:inline">{focusActive
+                ? ($locale === 'pt' ? 'Sair do foco' : 'Exit focus')
+                : ($locale === 'pt' ? 'Modo foco' : 'Focus mode')}</span><span class="sm:hidden">{focusActive
+                ? ($locale === 'pt' ? 'Sair' : 'Exit')
+                : ($locale === 'pt' ? 'Foco' : 'Focus')}</span></button>
             <button
               type="button"
               on:click={() => goStep(currentStepIdx + 1)}
