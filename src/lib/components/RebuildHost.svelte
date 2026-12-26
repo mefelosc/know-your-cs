@@ -35,7 +35,10 @@
     none: ''
   };
 
-  $: starter = rebuild.starterCode ?? DEFAULTS[rebuild.runtime] ?? '';
+  $: starter =
+    (locale === 'en' && rebuild.starterCodeEn ? rebuild.starterCodeEn : rebuild.starterCode) ??
+    DEFAULTS[rebuild.runtime] ??
+    '';
   let lastStarter = '';
   let code = starter;
   // Trocar de bloco reaproveita o componente: volta ao código inicial do novo.
@@ -126,7 +129,7 @@
   let sqlResult: SqlResult | null = null;
   let regexResult: RegexResult | null = null;
 
-  $: tests = rebuild.tests ?? [];
+  $: tests = (locale === 'en' && rebuild.testsEn ? rebuild.testsEn : rebuild.tests) ?? [];
   $: cpuState = cpuRun ? cpuRun.trace[Math.max(0, Math.min(stepIdx, cpuRun.trace.length - 1))] : null;
   $: isCpu = rebuild.runtime === 'cpu-sim';
   $: rows = (code.match(/\n/g)?.length ?? 0) > 14 ? 18 : 10;

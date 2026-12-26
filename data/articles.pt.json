@@ -4393,6 +4393,10 @@
       "text": "É por isso que API se desenha como contrato e não como função interna. Versão no caminho (`/v2`), campo novo opcional, campo antigo mantido por janela de depreciação e erro com código estável são o equivalente a uma porta bem desenhada. O cliente precisa poder confiar no que recebe, mesmo quando o servidor muda por dentro."
     },
     {
+      "type": "paragraph",
+      "text": "O contrato custa persistência: guardar a chave de idempotência no banco do Campo 19 por mais tempo que a janela de retry alimenta tabela e índice, mas evita a cobrança dupla que a rede instável do Campo 18 pode causar. Mudar campo sem versão quebra cliente instalado, então a depreciação precisa de janela, monitoramento e comunicação."
+    },
+    {
       "type": "list",
       "items": [
         "No cliente: retry com a mesma chave de idempotência e backoff com jitter.",
@@ -4446,6 +4450,10 @@
     {
       "type": "paragraph",
       "text": "Verificação: as três chamadas devolvem o mesmo objeto e o dicionário de pedidos tem um item. Se a terceira chamada trouxer corpo diferente com a mesma chave, o serviço deve responder `409 Conflict` em vez de criar outro pedido; o teste do seu sistema precisa cobrir esse caso também."
+    },
+    {
+      "type": "paragraph",
+      "text": "No rastro final, repita a chamada três vezes com a mesma chave e conte um único pedido no armazenamento; depois reuse a chave com corpo diferente e exija conflito 409 sem criar registro novo. Se o segundo corpo passar, a chave virou apenas um rótulo e a garantia de idempotência não existe no servidor."
     },
     {
       "type": "timeline",
@@ -6689,6 +6697,10 @@
       "text": "A fronteira também define o teste: o domínio roda sem infraestrutura, o adaptador tem teste de integração e o contrato entre eles é verificado uma vez. Esse desenho é o que permite trocar o banco, mudar o framework web ou extrair um serviço sem reescrever a regra. Arquitetura é a arte de adiar a decisão caríssima até ter informação para tomá-la."
     },
     {
+      "type": "paragraph",
+      "text": "A regra de dependência protege o orçamento de mudança: trocar o banco do Campo 19 ou o framework web vira troca de adaptador na borda, sem reescrever o caso de uso, e extrair um módulo do monolito modular só se paga quando volume, equipe ou ritmo de deploy já justificam pagar rede e operação separadas no Campo 21."
+    },
+    {
       "type": "list",
       "items": [
         "No domínio: entidades e casos de uso sem import de framework, banco ou HTTP.",
@@ -6742,6 +6754,10 @@
     {
       "type": "paragraph",
       "text": "Verificação: a lista de imports do domínio sai vazia, e o teste da regra roda com um dicionário em memória. Se um `import sqlite3` aparecer, a fronteira está na pasta e não no código. O mesmo teste serve para framework web, cliente de fila e qualquer detalhe que tente entrar no centro."
+    },
+    {
+      "type": "paragraph",
+      "text": "Verifique a fronteira procurando vazamento: rode a leitura de imports sobre o domínio, troque o adaptador de arquivo por um dicionário em memória e rode o mesmo teste da regra. Se o valor vier do banco em vez da porta, algum import cruzou a borda e a arquitetura voltou a morar na pasta, não no código."
     },
     {
       "type": "timeline",
@@ -8640,6 +8656,10 @@
       "text": "DDD entra aqui como disciplina de fronteira, não como moda de pasta. Contexto delimitado é o lugar onde um termo tem um significado só; agregado é a unidade que muda junto e protege invariante. Serviço separado só faz sentido quando a fronteira já existe e o custo de rede ou de operação é menor que o ganho de autonomia do time."
     },
     {
+      "type": "paragraph",
+      "text": "No custo real, a estimativa encontra a região: replicar dados em duas zonas dobra storage e tráfego de replicação, e escalar pela média ociosa cobra capacidade parada na madrugada. O desenho financeiro separa o caminho crítico, que paga por disponibilidade, do analytics, que pode atrasar e rodar onde a vaga é mais barata."
+    },
+    {
       "type": "list",
       "items": [
         "Na estimativa: QPS médio e de pico, storage, banda e número de workers.",
@@ -8693,6 +8713,10 @@
     {
       "type": "paragraph",
       "text": "Verificação: seis caracteres em base 62 dão 56,8 bilhões de combinações, folga suficiente para 6 bilhões de links. A chave curta não é estética: ela reduz storage e cabe em cache. O desenho segue com índice na chave, réplica para leitura e fila para analytics; o que quebra primeiro é a escrita, e o plano é particionar por prefixo da chave quando o volume justificar."
+    },
+    {
+      "type": "paragraph",
+      "text": "Verifique a chave com um segundo teste: gere identificadores sequenciais para 6 bilhões de links e confirme que nenhum prefixo curto colide antes do comprimento calculado, pois colisão em produção devolveria o destino errado. Se a chave for aleatória, exija prova de unicidade no banco e trate a colisão como erro raro, não como detalhe."
     },
     {
       "type": "timeline",
@@ -10542,7 +10566,7 @@
       "text": "Um container sem limite de memória vaza até o kernel escolher quem matar, e o escolhido pode ser o banco de dados do vizinho. O isolamento de namespaces não limita consumo: quem limita é outro mecanismo. Antes de seguir, aposte: qual peça isola o que o processo vê e qual peça limita quanto ele usa?"
     },
     {
-      "text": "O mapa mental tem três peças: a Imagem é a receita imutável em camadas (cada RUN e COPY uma camada, com cache por camada que sobrevive à mudança do código quando os estáveis vêm primeiro). O Container é a Imagem mais uma camada fina de escrita (matar não dói, recriar é instantâneo, e dado que importa vive em Volume, o disco montado de fora que sobrevive ao container). E o Volume é justamente o cofre: banco de dados dentro de container sem Volume é bilhete de loteria para perder dados no primeiro restart. Container é gado, não pet: não se conserta, não se estima, não se dá nome carinhoso, mata e recria, sempre a partir da mesma Imagem.",
+      "text": "O mapa mental tem três peças: a Imagem é a receita imutável em camadas (cada RUN e COPY uma camada, com cache por camada que sobrevive à mudança do código quando os estáveis vêm primeiro). O Container é a Imagem mais uma camada fina de escrita (matar não dói, recriar é instantâneo, e dado que importa vive em Volume, o disco montado de fora que sobrevive ao container). No OverlayFS, o copy-up copia um arquivo da camada inferior somente leitura para a camada gravável superior somente na primeira escrita nesse arquivo, nunca na leitura e nunca de novo a cada escrita seguinte: depois dessa cópia, as alterações continuam na cópia superior. E o Volume é justamente o cofre: banco de dados dentro de container sem Volume é bilhete de loteria para perder dados no primeiro restart. Container é gado, não pet: não se conserta, não se estima, não se dá nome carinhoso, mata e recria, sempre a partir da mesma Imagem.",
       "type": "paragraph"
     },
     {
@@ -10857,6 +10881,10 @@
       "text": "O deploy deixa de ser evento e vira rotina: cada merge pode ir ao ar, porque o artefato é o mesmo, o canário limita o dano e o rollback é um comando. O ganho não é velocidade por velocidade, é a possibilidade de mudar com frequência sem aumentar a taxa de falha. É a diferença entre soltar tudo de uma vez e aprender em fatias pequenas."
     },
     {
+      "type": "paragraph",
+      "text": "O artefato imutável conversa com o container do Campo 24 e com o teste do bloco anterior: o mesmo digest que passou na suíte é o que o canário mede, e a observabilidade compara erro e latência contra a linha de base. Sem esse fio, o deploy vira evento manual e o rollback vira esperança no dia do incidente."
+    },
+    {
       "type": "list",
       "items": [
         "No commit: build e teste rodam no mesmo commit e geram um artefato identificado.",
@@ -10910,6 +10938,10 @@
     {
       "type": "paragraph",
       "text": "Verificação: o primeiro canário aborta e a versão em produção continua v1; o segundo promove v2 e o histórico registra a troca. Se o seu rollback não devolve a versão anterior em um comando, o pipeline está incompleto. Ensaie o rollback no mesmo dia em que ensaiar o deploy."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ensaie o caminho completo duas vezes: abortando o canário ruim, confirme que v1 continua servindo todo o tráfego; promovendo o canário bom, confirme que o histórico registra v2 e que um comando devolve v1 sem rebuild. Se o rollback reconstruir a imagem, o pipeline perdeu o artefato que o teste aprovou."
     },
     {
       "type": "timeline",
@@ -15849,7 +15881,7 @@
       "text": "Etapa 3 — Na prática: pedir assembly ao compilador, montar e rodar"
     },
     {
-      "text": "Quem traduz mnemônicos para binário é o assembler: ele resolve rótulos em dois passes e cospe a palavra de máquina que a CPU busca no fetch. [Compiladores](https://pt.wikipedia.org/wiki/Compilador) fazem o caminho inteiro, C até assembly até binário, e depuradores mostram esta camada quando faltam linhas de fonte. O alvo moderno e limpo para estudar tudo isso é o [RISC-V](https://pt.wikipedia.org/wiki/RISC-V): ISA aberta, sem névoa de licenciamento, que roda da plaquinha barata abaixo até servidores. Leia o exemplo: o C de duas linhas vira um punhado de instruções que você já reconhece.",
+      "text": "Quem traduz mnemônicos para binário é o assembler: ele resolve rótulos em dois passes e cospe a palavra de máquina que a CPU busca no fetch. [Compiladores](https://pt.wikipedia.org/wiki/Compilador) fazem o caminho inteiro, C até assembly até binário, e depuradores mostram esta camada quando faltam linhas de fonte. O alvo moderno e limpo para estudar tudo isso é o [RISC-V](https://pt.wikipedia.org/wiki/RISC-V): ISA aberta, sem névoa de licenciamento, que roda da plaquinha barata abaixo até servidores. Leia o exemplo: o C de duas linhas vira um punhado de instruções que você já reconhece. Nos exemplos, li, mv e ret são pseudoinstruções do montador: li expande para addi (e lui nos imediatos grandes), mv para addi com zero e ret para jalr em ra, instruções reais da ISA RV32I.",
       "type": "paragraph"
     },
     {
@@ -24060,6 +24092,10 @@
       "text": "O padrão outbox fecha a lacuna entre banco e fila: a aplicação grava o pedido e o evento na mesma transação, e um publicador lê a tabela de outbox e envia. Se o envio falhar, a mensagem continua no banco; se o envio repetir, o consumidor idempotente absorve. É a forma de não perder evento sem abrir mão da transação local."
     },
     {
+      "type": "paragraph",
+      "text": "A fila conversa com o banco pelo padrão outbox: o pedido e o evento nascem na mesma transação do Campo 19, o publicador varre a tabela com polling, e cada segundo de intervalo compra menos leitura no banco ao preço de mais atraso visível. Quem mede esse atraso como SLI descobre a fila crescendo antes de o cliente perceber."
+    },
+    {
       "type": "list",
       "items": [
         "No pedido: a transação grava estado e outbox; o publicador envia depois.",
@@ -24113,6 +24149,10 @@
     {
       "type": "paragraph",
       "text": "Verificação: o evento é publicado uma vez, o consumidor aplica uma vez e a reentrega é descartada. O pedido nunca some porque a outbox está na mesma transação; o efeito nunca dobra porque a chave está no consumidor. Se você inverter a ordem, ACK antes do commit, o teste quebra e o incidente aparece em produção."
+    },
+    {
+      "type": "paragraph",
+      "text": "No rastro de verificação, force a falha entre o commit e o ACK: a mensagem volta para a fila, o consumidor encontra a chave já processada e o efeito aparece uma única vez no extrato. Se o segundo efeito surgir, a chave de deduplicação foi gravada tarde demais e o conserto é mover o registro para antes do efeito colateral."
     },
     {
       "type": "timeline",
@@ -24304,6 +24344,10 @@
       "text": "A pergunta de arquitetura é sempre a mesma: qual é a fonte da verdade e quanto tempo a cópia pode divergir? Para catálogo de produto, minutos de stale são aceitáveis. Para saldo bancário, não. O cache certo é desenhado por dado, não por aplicação inteira; e a invalidação precisa ser tão explícita quanto a chave."
     },
     {
+      "type": "paragraph",
+      "text": "O cache se paga quando a cópia evita a origem cara do Campo 19, mas cobra memória e risco de stale: catálogo tolera minutos de atraso, saldo não tolera nenhum. Na borda do Campo 21, Cache-Control e ETag transformam esse acordo em contrato HTTP, e a chave precisa carregar tenant, idioma e versão para a cópia certa servir ao cliente certo."
+    },
+    {
       "type": "list",
       "items": [
         "Na leitura: cache-aside com TTL e chave que inclui tenant, idioma e versão.",
@@ -24357,6 +24401,10 @@
     {
       "type": "paragraph",
       "text": "Verificação: dez leituras, uma ida à origem. Em produção, o mapa guarda a promessa em andamento e as requisições esperam a mesma resposta; um lock por chave faz o mesmo em linguagem síncrona. O single-flight é o que impede a expiração de virar ataque de negação de serviço contra o próprio banco."
+    },
+    {
+      "type": "paragraph",
+      "text": "Prove o single-flight sob concorrência de verdade: dispare dez leituras ao mesmo tempo com a origem lenta, avance o relógio além do TTL e confirme uma única ida à origem nas duas medições. Depois expire a chave de novo e confirme que a fila de espera não carrega resposta de outra chave nem de outro tenant."
     },
     {
       "type": "timeline",
@@ -24542,6 +24590,10 @@
       "text": "Por isso o padrão não é decorativo: ele é a menor unidade de arquitetura que já tem nome. Quando o desenho de sistema pede uma fronteira, é comum a fronteira ser uma interface que nasceu de um padrão pequeno. O contrário também acontece: um Singleton mal usado vira estado global disfarçado, e a arquitetura inteira passa a depender dele."
     },
     {
+      "type": "paragraph",
+      "text": "Em escala de serviço, o mesmo gesto vira regra de equipe: Strategy escolhe o roteador no Campo 21, Adapter traduz o contrato externo na borda e Observer publica o evento de domínio sem conhecer interessados. Cada indireção cobra manutenção, então a fronteira só se paga quando dois times ou duas tecnologias realmente precisam mudar em ritmos diferentes."
+    },
+    {
       "type": "list",
       "items": [
         "Na escolha: Strategy isola a regra que varia (taxa, frete, desconto) do fluxo que fica igual.",
@@ -24594,6 +24646,10 @@
     {
       "type": "paragraph",
       "text": "Verificação: cada interessado recebe exatamente uma mensagem com o estado novo e o pedido não importa as classes concretas. Se você precisar mudar `Pedido` para adicionar um terceiro interessado, o Observer virou acoplamento com outro nome. O padrão serve para o oposto: crescer o lado que escuta sem tocar no lado que fala."
+    },
+    {
+      "type": "paragraph",
+      "text": "Teste a extensão sem tocar no assunto: inscreva um terceiro interessado, por exemplo a emissão da nota fiscal, mude o pedido para pago e conte três notificações com o mesmo estado. Se Pedido precisar conhecer a nota fiscal para funcionar, a lista de interessados virou acoplamento e o Observer perdeu a razão de existir."
     },
     {
       "type": "timeline",
@@ -24779,6 +24835,10 @@
       "text": "Alerta bom é sintoma, não causa: \"a taxa de erro do checkout passou do limite\" é acionável; \"CPU acima de 80%\" muitas vezes não é. Postmortem sem culpa é a outra metade: o objetivo é entender o sistema que permitiu a falha, não a pessoa que apertou o botão. Sem culpa, as pessoas contam o que aconteceu, e o aprendizado fica no processo."
     },
     {
+      "type": "paragraph",
+      "text": "O SLO conversa com o bolso: enquanto sobra orçamento de erro, o time troca confiabilidade por ritmo de lançamento; quando o burn rate acelera, o pipeline freia deploy e o produto adia feature. A métrica nasce no processo e na rede, o trace atravessa o banco, e o alerta de sintoma diz ao plantão onde o usuário sentiu a falha."
+    },
+    {
       "type": "list",
       "items": [
         "No SLI: uma proporção simples e ligada à jornada do usuário, não uma métrica de vaidade.",
@@ -24832,6 +24892,10 @@
     {
       "type": "paragraph",
       "text": "Verificação: 216 minutos por mês é o orçamento do checkout com SLO de 99,5%; um erro de 1% queima duas vezes o ritmo e deve acionar o time. O postmortem registra que o alerta demorou 12 minutos para tocar, e a ação é instrumentar o funil antes do próximo lançamento. O que se conserta é o sistema de detecção, não a pessoa de plantão."
+    },
+    {
+      "type": "paragraph",
+      "text": "Reproduza a conta do incidente: com erro observado de 1% sobre tolerância de 0,5%, o burn rate marca 2 e o orçamento de 216 minutos queima em metade do ritmo mensal. Se o alerta tocar depois de 12 minutos, o conserto é baratear a detecção no funil, não pedir ao plantão que vigie o painel sem dormir."
     },
     {
       "type": "timeline",
@@ -28144,7 +28208,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Antes de existir produto, o Google operava frotas com o Borg, um sistema interno que já tratava o cluster como um recurso compartilhado: o time descrevia o job, e o Borg encontrava máquina, iniciava o processo e o reiniciava quando caía. O artigo que descreveu o Borg em 2015 revelou as decisões que o Kubernetes herdaria: tudo declarativo, o agendador separado do runtime e o estado observado o tempo todo."
+      "text": "Antes de existir produto, o Google operava frotas com o Borg, um sistema interno que já tratava o cluster como um recurso compartilhado: o time descrevia o job, e o Borg encontrava máquina, iniciava o processo e o reiniciava quando caía. O Borg entrou em produção por volta de 2003 a 2004, e o artigo que o descreveu na EuroSys em 2015 revelou as decisões que o Kubernetes herdaria: tudo declarativo, o agendador separado do runtime e o estado observado o tempo todo."
     },
     {
       "type": "paragraph",
@@ -28308,7 +28372,7 @@
         {
           "year": "2003",
           "title": "Borg entra em produção",
-          "text": "O Google passa a tratar a frota como um recurso compartilhado, com agendador, reinício e estado declarado."
+          "text": "Por volta de 2003 a 2004 o Google passa a tratar a frota com o Borg, descrito publicamente só no artigo da EuroSys de 2015, com agendador, reinício e estado declarado."
         },
         {
           "year": "2013",
@@ -60278,6 +60342,10 @@
       "text": "O custo da suíte é parte do desenho: teste de unidade em segundo, integração em minuto, ponta a ponta em dezena de minutos. Se a suíte demora meia hora, o time para de rodar antes do push e o feedback chega tarde. Mutação e contrato entram onde o risco justifica: no núcleo de regra de negócio e na fronteira entre times, não em todo arquivo."
     },
     {
+      "type": "paragraph",
+      "text": "O custo decide onde cada técnica mora: propriedade e unidade rodam a cada commit em segundos, contrato roda na fronteira entre times, e mutação roda à noite sobre o núcleo crítico, porque testar mutante em todo arquivo a cada push transformaria o pipeline do Campo 21 em fila lenta que o time aprende a ignorar."
+    },
+    {
       "type": "list",
       "items": [
         "No commit: unidade e propriedade dão feedback em segundos e apontam a linha exata.",
@@ -60330,6 +60398,10 @@
     {
       "type": "paragraph",
       "text": "Verificação: o mutante `arredonda` sobrevive porque 180,0 é igual a 180 e a suíte não olha o centavo. O score de 0,75 diz onde investir: um caso com 199,99 expõe o arredondamento e sobe o score para 1,0. É esse ciclo, e não a porcentagem solta, que transforma teste em prova."
+    },
+    {
+      "type": "paragraph",
+      "text": "Feche o ciclo com o contraexemplo mínimo: acrescente o caso 199,99 à suíte, rode o mutante que arredonda e confira que ele morre, levando o score de 0,75 para 1,0. Se o mutante sobreviver de novo, o caso novo não exercita o arredondamento e a suíte ainda confunde igualdade numérica com igualdade de centavos."
     },
     {
       "type": "timeline",
@@ -64957,7 +65029,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O salto de popularidade veio em 2013, quando o [Docker](https://pt.wikipedia.org/wiki/Docker) colocou imagem, registry e comando simples na mesma caixa. Em 2015, a Open Container Initiative começou a padronizar formato de imagem e runtime, e o [Kubernetes](https://pt.wikipedia.org/wiki/Kubernetes) padronizou a execução em frota. A partir de 2017, o distroless do Google mostrou que dava para tirar o sistema operacional inteiro da imagem final. Em 2021, a exigência de SBOM em software vendido ao governo americano transformou procedência em requisito de contrato, não em zelo de engenheiro."
+      "text": "O salto de popularidade veio em 2013, quando o [Docker](https://pt.wikipedia.org/wiki/Docker) colocou imagem, registry e comando simples na mesma caixa. Em 2015, a Open Container Initiative começou a padronizar formato de imagem e runtime, e o [Kubernetes](https://pt.wikipedia.org/wiki/Kubernetes) padronizou a execução em frota. A partir de 2017, as imagens distroless do projeto GoogleContainerTools mostraram que dava para tirar o sistema operacional inteiro da imagem final. Em 2021, a exigência de SBOM em software vendido ao governo americano transformou procedência em requisito de contrato, não em zelo de engenheiro."
     },
     {
       "type": "image",
@@ -89913,7 +89985,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Em execução, as camadas viram um overlay. Ler um arquivo vem da camada onde ele foi criado; escrever copia o arquivo para a camada de escrita do container. Essa separação é o que permite a mesma imagem servir dez containers ao mesmo tempo, cada um com as suas escritas em um diretório temporário."
+      "text": "Em execução, as camadas viram um overlay. Ler um arquivo vem da camada onde ele foi criado; escrever dispara o copy-up somente na primeira escrita em arquivo vindo de camada inferior somente leitura, copiando para a camada gravável superior; a leitura nunca copia e as escritas seguintes alteram apenas a cópia de cima. Essa separação é o que permite a mesma imagem servir dez containers ao mesmo tempo, cada um com as suas escritas em um diretório temporário."
     },
     {
       "type": "heading",
@@ -90056,7 +90128,7 @@
         },
         {
           "term": "copy-on-write",
-          "text": "Estratégia de execução em que a escrita copia o arquivo para a camada de cima e deixa a imagem intacta."
+          "text": "Copy-up do OverlayFS: na primeira escrita em arquivo vindo de camada inferior somente leitura, o arquivo é copiado para a camada gravável superior; a leitura nunca copia e a imagem fica intacta."
         }
       ]
     },
@@ -96847,9 +96919,9 @@
           "text": "App Store e Android Market criam o canal único assinado e revisado, aposentando o instalador solto copiado de mão em mão."
         },
         {
-          "year": "2016",
-          "title": "O rollout gradual vira botão oficial",
-          "text": "As lojas passam a liberar por porcentagens crescentes, com telemetria alimentando a decisão de subir ou segurar cada degrau."
+          "year": "2013",
+          "title": "Google Play lança o rollout gradual",
+          "text": "No Google I/O de maio de 2013, o Google Play passa a liberar por porcentagens crescentes, com telemetria alimentando a decisão de subir ou segurar cada degrau; o Phased Release do iOS só chega em 2017."
         },
         {
           "year": "2021",
@@ -97812,7 +97884,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O segundo código é o CNOT de dois qubits reduzido a permutação de amplitudes: quando o controle vale 1, os termos do alvo trocam de lugar. Aplicado à superposição |+> com alvo |0>, o resultado não é duas cópias de |+>: é o estado de Bell, que o próximo bloco abre."
+      "text": "O segundo código é o CNOT de dois qubits reduzido a permutação de amplitudes: quando o controle vale 1, os termos do alvo trocam de lugar. Aplicado à superposição |+> com alvo |0>, o resultado não é duas cópias de |+>: é o estado de Bell, que o próximo bloco abre. Neste bloco, a convenção é fixa: o primeiro qubit é o controle e o segundo é o alvo na ordem |00>, |01>, |10>, |11> (índices 0, 1, 2 e 3), por isso o CNOT troca apenas os índices 2 e 3, como o código mostra."
     },
     {
       "type": "code",
@@ -98604,7 +98676,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O terceiro código cobra o código de superfície: distância três pede vinte e cinco qubits físicos por lógico, distância cinco pede oitenta e um, e distância sete pede cento e sessenta e nove, a quadratura que a era da tolerância paga."
+      "text": "O terceiro código cobra o código de superfície: distância três pede vinte e cinco qubits físicos por lógico, distância cinco pede oitenta e um, e distância sete pede cento e sessenta e nove, a quadratura que a era da tolerância paga. O (2d-1)^2 é a contagem do código de superfície planar padrão; o código rotacionado conta d^2 qubits de dados mais d^2-1 ancilas, totalizando 2d^2-1 qubits físicos por lógico."
     },
     {
       "type": "code",
@@ -98715,7 +98787,7 @@
         },
         {
           "term": "código de superfície",
-          "text": "O código de grade local cuja distância cobra (2d menos 1) ao quadrado de físicos por lógico."
+          "text": "O código de grade local planar padrão, cuja distância cobra (2d menos 1) ao quadrado de físicos por lógico; o rotacionado soma d^2 dados e d^2 menos 1 ancilas em 2d^2 menos 1 físicos."
         },
         {
           "term": "limiar",
@@ -98858,7 +98930,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O segundo código cobra o overhead de superfície por distância ao quadrado e escolhe a modalidade pelo gargalo: coerência longa em escala pequena pede íons, muitos qubits pedem átomos neutros e portas rápidas pedem supercondutores."
+      "text": "O segundo código cobra o overhead de superfície por distância ao quadrado e escolhe a modalidade pelo gargalo: coerência longa em escala pequena pede íons, muitos qubits pedem átomos neutros e portas rápidas pedem supercondutores. A fórmula (2d-1)^2 é a do planar padrão, como no bloco da decoerência; no rotacionado a conta é d^2 qubits de dados mais d^2-1 ancilas, totalizando 2d^2-1 físicos por lógico."
     },
     {
       "type": "code",
@@ -100451,7 +100523,7 @@
       "type": "paragraph"
     },
     {
-      "text": "A autenticação é a recepcionista da porta: provar quem você é, com senha conferida por impressão digital e nunca guardada em texto puro, ou com uma prova temporária emitida depois do primeiro exame. Só depois de identificada, a visita recebe autorização para o que lhe cabe, como ler a própria conta e nunca a do vizinho.",
+      "text": "A autenticação é a recepcionista da porta: provar quem você é conferindo a senha contra um hash lento, como Argon2 ou bcrypt, calculado com sal único por usuário e nunca guardado em texto puro, ou com uma prova temporária emitida depois do primeiro exame. O sal único faz senhas iguais gerarem hashes diferentes, e o hash lento torna a força bruta cara mesmo se o banco vazar. Só depois de identificada, a visita recebe autorização para o que lhe cabe, como ler a própria conta e nunca a do vizinho.",
       "type": "paragraph"
     },
     {

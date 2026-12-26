@@ -2109,4 +2109,35 @@ describe('curriculum integrity', () => {
       }
     }
   });
+
+  it('starterCodeEn e testsEn mantêm paridade e TODO nos blocos localizados (P2-3)', () => {
+    const blocks = langs.en.flatMap((a) => a.blocks);
+    let localized = 0;
+    for (const b of blocks) {
+      const rb = b.rebuild;
+      if (!rb) continue;
+      if (rb.starterCodeEn || rb.testsEn) {
+        localized += 1;
+        expect(typeof rb.starterCodeEn, b.id).toBe('string');
+        expect(rb.starterCodeEn!.length, b.id).toBeGreaterThan(20);
+        if (rb.starterCode?.includes('TODO')) {
+          expect(rb.starterCodeEn, b.id).toContain('TODO');
+        }
+        expect(rb.testsEn?.length, b.id).toBe(rb.tests?.length);
+      }
+    }
+    expect(localized).toBeGreaterThanOrEqual(36);
+  });
+
+  it('buildsOn em EN não vaza slugs crus de blocos em PT (P2-2)', () => {
+    const allIds = new Set(langs.pt.flatMap((a) => a.blocks.map((b) => b.id)));
+    const leaks: string[] = [];
+    for (const b of langs.en.flatMap((a) => a.blocks)) {
+      const text = b.buildsOn ?? '';
+      for (const m of text.matchAll(/\b[a-z0-9]+(?:-[a-z0-9]+)+\b/g)) {
+        if (allIds.has(m[0])) leaks.push(`${b.id}: ${m[0]}`);
+      }
+    }
+    expect(leaks).toEqual([]);
+  });
 });

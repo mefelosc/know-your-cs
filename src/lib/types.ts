@@ -99,9 +99,13 @@ export interface BlockRebuild {
   title: L10nText;
   prompt: L10nText;
   starterCode?: string;
+  /** Versão em inglês do código inicial, quando localizado por idioma. */
+  starterCodeEn?: string;
   /** Frase objetiva: o que prova que a reconstrução funciona. */
   solutionCheck?: string;
   tests?: RebuildTest[];
+  /** Testes em inglês pareados com `starterCodeEn`. */
+  testsEn?: RebuildTest[];
 }
 
 /** Laboratório com IA: prompt montado a partir do progresso salvo (sem backend). */

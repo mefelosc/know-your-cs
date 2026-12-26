@@ -339,7 +339,7 @@ def check_meta(
                         erros.append(f"v3-meta[{bid}].rebuild: falta '{chave}'")
                     else:
                         check_l10n(rebuild[chave], f"v3-meta[{bid}].rebuild.{chave}", erros)
-                for chave in ("starterCode", "solutionCheck"):
+                for chave in ("starterCode", "starterCodeEn", "solutionCheck"):
                     if chave in rebuild and not isinstance(rebuild[chave], str):
                         erros.append(f"v3-meta[{bid}].rebuild.{chave} deve ser texto")
                 testes = rebuild.get("tests", [])
@@ -352,6 +352,21 @@ def check_meta(
                             erros.append(
                                 f"v3-meta[{bid}].rebuild.tests[{j}]: nome e expected obrigatórios"
                             )
+                if "testsEn" in rebuild:
+                    testes_en = rebuild["testsEn"]
+                    if not isinstance(testes_en, list):
+                        erros.append(f"v3-meta[{bid}].rebuild.testsEn deve ser lista")
+                    else:
+                        if isinstance(testes, list) and len(testes_en) != len(testes):
+                            erros.append(
+                                f"v3-meta[{bid}].rebuild.testsEn: tamanho {len(testes_en)} != tests {len(testes)}"
+                            )
+                        for j, teste in enumerate(testes_en):
+                            if not isinstance(teste, dict) or not str(teste.get("name", "")).strip() \
+                                    or not str(teste.get("expected", "")).strip():
+                                erros.append(
+                                    f"v3-meta[{bid}].rebuild.testsEn[{j}]: nome e expected obrigatórios"
+                                )
 
         if "aiLab" in entry:
             lab = entry["aiLab"]
