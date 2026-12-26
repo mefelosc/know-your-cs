@@ -14,6 +14,7 @@
   import { FIELDS, fieldLabel } from '$lib/fields';
   import { formatMinutes, paceDays, remainingMinutes } from '$lib/tempo';
   import { buildProgressSnapshot } from '$lib/progressView';
+  import { computeGoalTracks } from '$lib/goalTracks';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
 
   $: today = todayLocal();
@@ -40,6 +41,7 @@
   $: earnedSet = new Set($gamification.badges);
   $: earnedBadges = BADGES.filter((b) => earnedSet.has(b.id));
   $: nextBadges = BADGES.filter((b) => !earnedSet.has(b.id)).slice(0, 4);
+  $: goalTracks = computeGoalTracks($progress, counts);
 </script>
 
 <svelte:head>
@@ -478,6 +480,57 @@
           {/if}
         </div>
       {/if}
+    </section>
+
+    <!-- TRILHAS POR OBJETIVO (lentes sobre o mapa, sem quebrar o cadeado sequencial) -->
+    <section class="mt-14" aria-label={$locale === 'pt' ? 'Trilhas por objetivo' : 'Goal tracks'}>
+      <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+        {$locale === 'pt' ? 'Lentes do atlas' : 'Atlas lenses'}
+      </p>
+      <h2 class="serif mt-1 text-2xl sm:text-3xl font-bold">
+        {$locale === 'pt' ? 'Trilhas por objetivo' : 'Tracks by goal'}
+      </h2>
+      <p class="mt-1 text-[13.5px] text-stone-600 dark:text-stone-400">
+        {$locale === 'pt'
+          ? 'Recortes do mapa para acompanhar sua evolução por foco de carreira, seguindo a ordem sequencial da Jornada.'
+          : 'Subsets of the map to track your progress by career focus while following the sequential order of the Journey.'}
+      </p>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        {#each goalTracks as item (item.track.id)}
+          {@const openBlock = item.nextOpenId ? getBlock($locale, item.nextOpenId)?.block : undefined}
+          {@const pendingBlock = item.nextPendingId ? getBlock($locale, item.nextPendingId)?.block : undefined}
+          <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-4 dark:border-stone-800 dark:bg-stone-900/40">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-bold text-[15px]">{item.track[$locale].name}</h3>
+              <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                {item.done}/{item.total} · {item.pct}%
+              </span>
+            </div>
+            <p class="mt-1 text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">
+              {item.track[$locale].tagline}
+            </p>
+            <div class="mt-2.5"><ProgressBar value={item.pct} /></div>
+            <div class="mt-3 text-[12px]">
+              {#if item.done === item.total}
+                <span class="mono text-[11px] font-semibold text-amber-700 dark:text-amber-200">
+                  ✓ {$locale === 'pt' ? 'Trilha concluída' : 'Track complete'}
+                </span>
+              {:else if openBlock && item.nextOpenId}
+                <a
+                  href={`/bloco/${item.nextOpenId}`}
+                  class="inline-flex items-center gap-1 font-semibold text-amber-800 hover:underline underline-offset-4 dark:text-amber-200"
+                >
+                  {$locale === 'pt' ? 'Aberto agora:' : 'Open now:'} {openBlock.title} →
+                </a>
+              {:else if pendingBlock}
+                <span class="mono text-[11px] text-stone-500 dark:text-stone-400">
+                  🔒 {$locale === 'pt' ? 'Próximo marco:' : 'Next milestone:'} {pendingBlock.title}
+                </span>
+              {/if}
+            </div>
+          </div>
+        {/each}
+      </div>
     </section>
 
     <!-- CONQUISTADO: CAMPOS MASTERIZADOS, RECENTES E MEDALHAS -->
