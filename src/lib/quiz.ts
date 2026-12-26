@@ -120,11 +120,13 @@ export function gradeAnswer(
     };
   }
   const idx = typeof response === 'number' ? response : -1;
-  const ok = idx === q.correctIndex;
+  const opts = q.options ?? [];
+  const ci = q.correctIndex ?? 0;
+  const ok = idx === ci;
   return {
     kind,
     ok,
-    userText: idx >= 0 ? `${String.fromCharCode(65 + idx)} · ${q.options[idx]}` : '—',
-    correctText: `${String.fromCharCode(65 + q.correctIndex)} · ${q.options[q.correctIndex]}`
+    userText: idx >= 0 ? `${String.fromCharCode(65 + idx)} · ${opts[idx] ?? ''}` : '—',
+    correctText: `${String.fromCharCode(65 + ci)} · ${opts[ci] ?? ''}`
   };
 }

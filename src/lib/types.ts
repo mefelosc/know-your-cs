@@ -1,10 +1,10 @@
 export interface QuizQuestion {
   id: string;
   question: string;
-  /** multiple = 4 opções (default quando ausente, legado); visual/editing usam options+correctIndex. */
+  /** multiple = 4 opções; visual/editing usam options+correctIndex; ordering/match usam items/pairs. */
   kind?: 'multiple' | 'ordering' | 'match' | 'visual' | 'editing';
-  options: [string, string, string, string];
-  correctIndex: 0 | 1 | 2 | 3;
+  options?: [string, string, string, string];
+  correctIndex?: 0 | 1 | 2 | 3;
   explanation: string;
   /** Dica nível 1 (2.4): keyTerm relacionado. Nível 2 = 1ª frase da explanation. */
   /** ordering: ORDEM CORRETA (player embaralha com seed do qid, igual pt/en). */

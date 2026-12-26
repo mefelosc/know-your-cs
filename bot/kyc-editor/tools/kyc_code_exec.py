@@ -48,6 +48,11 @@ EXPECTED_ERROR = re.compile(
     r"AttributeError|NameError|RuntimeError|raises|expected (error|exception)|erro esperado)\b",
     re.IGNORECASE,
 )
+SAIDA_COMMENT = re.compile(r"^\s*#\s*(?:sa[íi]da|output)\s*[:=]\s*(.+)$", re.IGNORECASE | re.MULTILINE)
+NONDETERMINISTIC_HINT = re.compile(
+    r"(variam|varies|random|aleat[oó]ri|semente|seed|approx|~|≈)",
+    re.IGNORECASE,
+)
 
 
 def collect_bindings(node: ast.AST, out: set[str], descend_functions: bool = False) -> None:
@@ -163,7 +168,7 @@ def skip_reason(code: str, tree: ast.Module | None) -> str | None:
     return None
 
 
-def run_block(code: str) -> tuple[int, str]:
+def run_block(code: str) -> tuple[int, str, str]:
     with tempfile.TemporaryDirectory(prefix="kyc-exec-") as cwd:
         env = {"PATH": "/usr/bin:/bin", "PYTHONIOENCODING": "utf-8",
                "PYTHONHASHSEED": "0", "LANG": "C.UTF-8"}
@@ -171,11 +176,38 @@ def run_block(code: str) -> tuple[int, str]:
             done = subprocess.run([sys.executable, "-c", code], capture_output=True,
                                   text=True, timeout=TIMEOUT, cwd=cwd, env=env)
         except subprocess.TimeoutExpired:
-            return 124, f"timeout de {TIMEOUT}s"
+            return 124, f"timeout de {TIMEOUT}s", ""
         last = ""
         if done.returncode != 0 and done.stderr:
             last = done.stderr.strip().splitlines()[-1][:200]
-        return done.returncode, last
+        return done.returncode, last, done.stdout
+
+
+def check_saida_comment(code: str, stdout: str) -> str | None:
+    """Confere comentarios '# saida: ...' / '# output: ...' contra o stdout real."""
+    m = SAIDA_COMMENT.search(code)
+    if not m:
+        return None
+    expected_raw = m.group(1).strip()
+    if NONDETERMINISTIC_HINT.search(expected_raw) or "..." in expected_raw or "…" in expected_raw:
+        return None
+    if re.search(r"\bimport\s+random\b", code) and "seed(" not in code:
+        return None
+    actual = " ".join(stdout.strip().split())
+    if not actual or expected_raw in actual:
+        return None
+    nums_exp = re.findall(r"-?\d+(?:\.\d+)?", expected_raw)
+    if nums_exp:
+        if all(n in actual for n in nums_exp):
+            return None
+        return f"esperado {expected_raw!r} != real {actual[:120]!r}"
+    # Sem numeros: se for resumo com '/' (ex.: 'a True / b False'), checa booleanos na ordem
+    if " / " in expected_raw:
+        bools_exp = re.findall(r"\b(True|False)\b", expected_raw)
+        bools_act = re.findall(r"\b(True|False)\b", actual)
+        if bools_exp and bools_exp == bools_act:
+            return None
+    return f"esperado {expected_raw!r} != real {actual[:120]!r}"
 
 
 def main(argv=None) -> int:
@@ -236,11 +268,15 @@ def main(argv=None) -> int:
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(lambda job: run_block(job[3]), runnable))
     ok = 0
-    for (lang, block_id, index, _), (code_rc, detail) in zip(runnable, results):
+    for (lang, block_id, index, code), (code_rc, detail, stdout) in zip(runnable, results):
         if code_rc != 0:
             failures.append((lang, block_id, index, "runtime" if code_rc != 124 else "timeout", detail))
         else:
-            ok += 1
+            saida_err = check_saida_comment(code, stdout)
+            if saida_err:
+                failures.append((lang, block_id, index, "saida-mismatch", saida_err))
+            else:
+                ok += 1
 
     reasons: dict[str, int] = {}
     for _, _, _, reason in skipped:

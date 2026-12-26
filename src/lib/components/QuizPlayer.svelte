@@ -170,7 +170,8 @@
     if (t?.closest('input, textarea, select, [contenteditable]')) return;
     if (kind !== 'multiple') return;
     const n = e.key >= '1' && e.key <= '4' ? Number(e.key) - 1 : 'abcd'.indexOf(e.key.toLowerCase());
-    if (!checked && n >= 0 && n < q.options.length) {
+    const opts = q.options ?? [];
+    if (!checked && n >= 0 && n < opts.length) {
       choose(n);
       return;
     }
@@ -299,7 +300,7 @@
       </div>
     {:else}
       <div class="grid gap-1.5 sm:grid-cols-2">
-        {#each q.options as opt, i}
+        {#each q.options ?? [] as opt, i}
           {@const isSel = selected === i}
           {@const showRight = checked && i === q.correctIndex}
           {@const showWrong = checked && isSel && i !== q.correctIndex}

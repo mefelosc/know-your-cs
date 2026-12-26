@@ -1767,13 +1767,18 @@ describe('curriculum integrity', () => {
         for (const t of a.blocks) {
           expect(t.quiz.length).toBeGreaterThanOrEqual(3);
           for (const q of t.quiz) {
+            expect(q.kind, `${t.id}/${q.id}: kind explícito`).toBeTruthy();
             const kind = q.kind ?? 'multiple';
             expect((q.question ?? '').trim().length, `${t.id}/${q.id}: question`).toBeGreaterThan(5);
             expect(q.explanation.length, `${t.id}/${q.id}: explanation`).toBeGreaterThan(10);
             if (kind === 'ordering') {
+              expect(q.options, `${t.id}/${q.id}: ordering sem options espúrio`).toBeUndefined();
+              expect(q.correctIndex, `${t.id}/${q.id}: ordering sem correctIndex espúrio`).toBeUndefined();
               expect(q.items?.length ?? 0).toBeGreaterThanOrEqual(2);
               expect((q.items ?? []).every((item) => item.trim().length > 0), `${t.id}/${q.id}: items`).toBe(true);
             } else if (kind === 'match') {
+              expect(q.options, `${t.id}/${q.id}: match sem options espúrio`).toBeUndefined();
+              expect(q.correctIndex, `${t.id}/${q.id}: match sem correctIndex espúrio`).toBeUndefined();
               expect(q.pairs?.length ?? 0).toBeGreaterThanOrEqual(2);
               expect(new Set((q.pairs ?? []).map((p) => p.id)).size).toBe((q.pairs ?? []).length);
               expect((q.pairs ?? []).every((p) => p.left.trim().length > 0 && p.right.trim().length > 0), `${t.id}/${q.id}: pairs`).toBe(true);
@@ -1781,8 +1786,8 @@ describe('curriculum integrity', () => {
               expect(q.options).toHaveLength(4);
               expect(q.correctIndex).toBeGreaterThanOrEqual(0);
               expect(q.correctIndex).toBeLessThanOrEqual(3);
-              expect(new Set(q.options).size).toBe(4);
-              expect(q.options.every((option) => option.trim().length > 0), `${t.id}/${q.id}: options`).toBe(true);
+              expect(new Set(q.options!).size).toBe(4);
+              expect(q.options!.every((option) => option.trim().length > 0), `${t.id}/${q.id}: options`).toBe(true);
             }
             if (kind === 'visual') {
               expect(q.image?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
@@ -1803,7 +1808,7 @@ describe('curriculum integrity', () => {
         for (const t of a.blocks) {
           for (const q of t.quiz) {
             if (!counted(q)) continue;
-            counts[q.correctIndex]++;
+            counts[q.correctIndex!]++;
             total++;
           }
         }

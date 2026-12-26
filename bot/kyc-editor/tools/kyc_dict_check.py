@@ -80,6 +80,15 @@ GLUED_ALLOW_SUBSTR = ("brk,mmap,munmap",)
 
 # ---------- regexes ----------
 CJK = re.compile(r"[\u4e00-\u9fff\u3040-\u30ff]")
+CTRL_CHAR = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+PIPE_CALLOUT_PREFIX = re.compile(
+    r"^(?:Como estudar este verbete|How to study this (?:entry|article))\s*\|"
+)
+PT_CREDIT_IN_EN = re.compile(
+    r"(dom[ií]nio\s+p[uú]blico|an[oô]nimo|imagem:|foto:|ilustra[cç][aã]o|"
+    r"vers[aã]o|diagrama\s+d|mapa\s+de|cadinhos|wikipédia)",
+    re.IGNORECASE,
+)
 GLUED = re.compile(r"(?<=[a-zà-ÿ]{2}),(?=[a-zà-ÿ]{2})|(?<=[a-zà-ÿ]{2})\.(?=[A-ZÀ-Ý][a-zà-ÿ])")
 DASH = re.compile(r"—")
 STEP_TITLE = re.compile(r"^(Etapa|Step|Campo|Field)\s+\d+[A-Za-z]?\s+—")
@@ -158,7 +167,11 @@ def pick(ids: set[str], known: set[str]) -> set[str]:
 
 def scan_string(lang: str, block_id: str, block_type: str, kind: str,
                 key: str, text: str, findings: list, allowed: list):
-    """Checa uma string. Codigo so passa por CJK/U+FFFD e acento; prosa passa por tudo."""
+    """Checa uma string. Codigo so passa por CJK/U+FFFD/ctrl e acento; prosa passa por tudo."""
+    if CTRL_CHAR.search(text):
+        m = CTRL_CHAR.search(text)
+        findings.append((lang, block_id, kind, "ctrl-char", key,
+                         f"ord={ord(m.group(0))} em {text[max(0, m.start() - 15):m.start() + 25]!r}"))
     if CJK.search(text):
         target = allowed if block_id in CJK_ALLOW else findings
         match = CJK.search(text)
@@ -229,10 +242,59 @@ def main(argv=None) -> int:
         if wanted is not None and block_id not in wanted:
             continue
         seen_blocks.add((kind, block_id))
-        for block in blocks:
+        prev_para = None
+        for idx, block in enumerate(blocks):
+            btype = block.get("type", "")
+            # Paragrafo consecutivo duplicado
+            if kind == "article" and btype == "paragraph":
+                txt = (block.get("text") or "").strip()
+                if prev_para is not None and txt and txt == prev_para:
+                    findings.append((lang, block_id, kind, "dup-paragraph", f"[{idx}].text", txt[:60]))
+                prev_para = txt
+            else:
+                prev_para = None
+            # Callout com titulo vazado ("Como estudar este verbete | ...")
+            if kind == "article" and btype == "callout":
+                ctext = (block.get("text") or "").strip()
+                if PIPE_CALLOUT_PREFIX.match(ctext):
+                    findings.append((lang, block_id, kind, "leaked-callout-title", f"[{idx}].text", ctext[:60]))
+            # Credito de imagem EN com portugues ou travessao
+            if kind == "article" and btype == "image" and lang == "en":
+                cr = (block.get("credit") or "").strip()
+                if PT_CREDIT_IN_EN.search(cr):
+                    findings.append((lang, block_id, kind, "pt-credit-en", f"[{idx}].credit", cr[:70]))
+                if DASH.search(cr):
+                    findings.append((lang, block_id, kind, "em-dash-credit", f"[{idx}].credit", cr[:70]))
             for key, text in walk_block(block):
-                scan_string(lang, block_id, block.get("type", ""), kind, key, text,
+                scan_string(lang, block_id, btype, kind, key, text,
                             findings, allowed)
+
+    # Varredura adicional em curriculum.{pt,en}.json (why, explainPrompt) e requires.json (buildsOn)
+    for lang in LANGS:
+        cur_path = DATA / f"curriculum.{lang}.json"
+        if cur_path.exists():
+            for area in json.loads(cur_path.read_text(encoding="utf-8")):
+                for b in area.get("blocks", []):
+                    bid = b["id"]
+                    if wanted is not None and bid not in wanted:
+                        continue
+                    for fld in ("why", "explainPrompt"):
+                        val = b.get(fld)
+                        if isinstance(val, str) and val:
+                            scan_string(lang, bid, "meta", "meta", fld, val, findings, allowed)
+    req_path = DATA / "requires.json"
+    if req_path.exists():
+        for bid, entry in json.loads(req_path.read_text(encoding="utf-8")).items():
+            if wanted is not None and bid not in wanted:
+                continue
+            bo = entry.get("buildsOn") or {}
+            for lang in LANGS:
+                val = bo.get(lang)
+                if isinstance(val, str) and val:
+                    if CTRL_CHAR.search(val):
+                        findings.append((lang, bid, "requires", "ctrl-char", "buildsOn", val[:60]))
+                    if "\ufffd" in val:
+                        findings.append((lang, bid, "requires", "ufffd", "buildsOn", val[:60]))
 
     by_block = {}
     for item in findings:
