@@ -2,8 +2,14 @@
 
 > Encomenda: confirmar que nenhum tema importante de ciência da computação
 > ficou de fora e que os blocos têm profundidade suficiente **antes** de
-> congelar a v1.0. Este documento é o primeiro passe; nenhum bloco foi criado
-> ou removido ainda. As lacunas abaixo precisam de decisão de escopo.
+> congelar a v1.0.
+>
+> **Atualização (2026-12-26):** todas as 4 lacunas prioritárias CS2023
+> mapeadas na Seção 3 foram fechadas no commit `8f11161f` (**388 → 393 blocos**):
+> `design-de-interacao` e `usabilidade-testes` em `c17` (HCI),
+> `aprendizado-por-reforco` em `c13` (RL), `programacao-paralela-cpu` em `c18`
+> (PDC) e `requisitos-e-especificacao` em `c9` (SE). Ver fechamento completo em
+> [relatorio-revisao-atlas-2026-12-26.md](relatorio-revisao-atlas-2026-12-26.md).
 
 ## 1. Régua
 

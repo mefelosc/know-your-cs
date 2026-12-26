@@ -8,7 +8,7 @@
 Atlas da computação no espírito OSSU
 ([cs.ossu.dev](https://cs.ossu.dev/)): o usuário conhece a área inteira na
 ordem certa — do alicerce (história, hardware, bits) aos sistemas
-distribuídos — em **32 campos**, **388 blocos** e **3.880 questões**,
+distribuídos — em **32 campos**, **393 blocos** e **3.930 questões**,
 organizados em **Partes 0–6** (`part` em `src/lib/fields.ts`): Parte 0 é a
 rampa pré-código (`aprender-a-aprender`, `contar-e-calcular`,
 `logica-e-informacao`, `c1`, `mapa-do-predio`; bloco 1 da Jornada:
@@ -59,9 +59,14 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   visível apenas após concluir ≥1 bloco (link no badge de progresso da top bar
   e no menu ⚙; lógica pura em `src/lib/progressView.ts`). Mostra próximo passo,
   revisão vencida, streak 7 dias, XP/ritmo, corte das 8 camadas, mapa dos 32
-  campos em 7 Partes, **Radar de lacunas** (blocos começados, matemática
+  campos em 7 Partes, **Trilhas por objetivo** (`src/lib/goalTracks.ts`:
+  Entrevista, Backend, Dados, IA aplicada — respeitando o cadeado sequencial),
+  **Radar de lacunas** (blocos começados, matemática
   chamada e pendente, caixas-pretas abertas, projetos pendentes), certificados
   e conquistas.
+- **PWA / modo offline (2026-12-26)**: `static/manifest.webmanifest` +
+  `src/service-worker.ts` (cache progressivo de `/dados/t/<bloco>.json` e
+  `/covers/*` mantendo 100% `adapter-static`).
 - **`/campos` = estrada visual (2026-12-26, pedido do dono)**: cabeçalho
   compacto + cartão "Próximo passo" → 32 campos agrupados por **Parte 0–6** em
   ordem estritamente monotônica (0→31 e Parte 0→6, sem inversões entre Partes;
@@ -109,7 +114,7 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 ## Conteúdo bilíngue (contratos rígidos)
 
 - `data/curriculum.{pt,en}.json` é GERADO — nunca edite campos gerados à mão
-  (**32 campos, 388 blocos, 3.880 questões** por idioma). Fontes + fluxo v3:
+  (**32 campos, 393 blocos, 3.930 questões** por idioma). Fontes + fluxo v3:
   `data/articles.*.json` (verbete), `data/quiz-v2.*.json` (quiz),
   `data/videos.*.json` (aprofundar), `data/covers.json` (capas 16:9, mesmos
   `src` pt/en, `alt/caption` por idioma), `data/v3-meta.json` (metadados v3:
@@ -127,16 +132,19 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   sem artigo → busca Google. Toda URL verificada (HTTP 200/API) antes de commitar.
 - **Paridade pt/en**: mesmos `topic.id`, mesmos `quiz[].id` na mesma ordem, mesmas contagens
   (o checklist de vistos usa índice). Textos traduzidos, não copiados.
-  `qid` é único no currículo inteiro (3.880/3.880 pt e en) e
+  `qid` é único no currículo inteiro (3.930/3.930 pt e en) e
   `(videos.length, readings.length, books.length)` é idêntico entre idiomas em
   todo bloco — quebrar qualquer um dos dois quebra o índice de vistos.
-- **Camada “IA hoje” (388/388 — 100%, 2026-12-26)**: `aiEra` em `data/v3-meta.json`
+- **Camada “IA hoje” (393/393 — 100%, 2026-12-26)**: `aiEra` em `data/v3-meta.json`
   (PT/EN, 2–4 frases específicas do bloco, sem travessão) vira painel no fim do
   verbete (`AiEraPanel`), datado por `asOf`; é leitura de 2026, **não** uma
   sétima etapa da escada. Travada em `src/lib/curriculum.test.ts` (junto com
-  enunciados de quiz 100% únicos PT/EN e zero caractere de controle). Revisão
-  completa do atlas via swarm de 16 shards (`opencode-go/muse-ember-1.1`) +
-  varredura global registrada em `docs/relatorio-revisao-atlas-2026-12-26.md` e
+  enunciados de quiz 100% únicos PT/EN, zero caractere de controle,
+  `starterCodeEn`/`testsEn` bilíngues nos blocos localizados e zero slug PT
+  cru em `buildsOn.en`), além de `tools/lint_content_quality.py` (Campo N ×
+  `fields.ts`, higiene de `quiz-v2`, tautologias) e validação de `# saida:` em
+  `kyc_code_exec.py`. Revisão completa + aplicação integral de P0–P3
+  registrada em `docs/relatorio-revisao-atlas-2026-12-26.md` e
   `docs/revisao-conteudo-2026-12.md`.
 - **Auditoria de cobertura (2026-12):** `docs/auditoria-cobertura-2026-12.md`
   (matriz OSSU/roadmap.sh/CS2023; lacunas candidatas HCI, RL, paralelismo CPU
@@ -190,7 +198,7 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   `adapter-static` não faz 301 de servidor): `/capitulos` → `/campos`,
   `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id`.
   Rotas mortas removidas em 2026-09-09 (opção B do dono: só Jornada): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
-- Camada de campos: `src/lib/fields.ts` (32 campos Partes 0–6, 388 blocos; funções puras
+- Camada de campos: `src/lib/fields.ts` (32 campos Partes 0–6, 393 blocos; funções puras
   cobertas por `fields.test.ts`, trilho via `fieldOrder`/`blockNeighbors`); a porta
   sequencial em `src/lib/unlock.ts` (`unlock.test.ts`).
 - Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X");
@@ -320,7 +328,7 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 
 ## Template Jornada›Campo›Bloco (2026-09-10, autorizado pelo dono)
 
-- Hierarquia: Jornada (produto/landing) › Campo (32, Partes 0–6) › Bloco (388 unidades).
+- Hierarquia: Jornada (produto/landing) › Campo (32, Partes 0–6) › Bloco (393 unidades).
 - Página do bloco (`/bloco/[id]`) = **modo leitura** (2026-12-13): barra 3px +
   **sem breadcrumb e sem abas** (o campo/bloco/trilha vive no kicker da
   abertura; o quiz é um estado, não uma aba) → o header global rola embora
@@ -430,12 +438,16 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 - Blocos: `svg` (registry `svgRegistry.ts`, exceção Commons aprovada), `interactive`
   (registry `playgrounds/`, `PlaygroundHost`), `overview` (mapa mental, P2).
   Fallback gracioso p/ id desconhecido. 1 playground = 1 commit.
-- **Reconstrua (`RebuildHost.svelte`)**: 317 blocos com `rebuild` em
-  `data/v3-meta.json` (309 `js` via `jsRunner.ts`, 7 `cpu-sim` via
-  `cpuSimRunner.ts`, 1 `regex` via `regexRunner.ts`). Contrato auditado na
-  Fase E: todo `starterCode` carrega sem erro de sintaxe/crash e **falha**
+- **Reconstrua (`RebuildHost.svelte`)**: 322 blocos com `rebuild` em
+  `data/v3-meta.json` (314 `js` via `jsRunner.ts`, 7 `cpu-sim` via
+  `cpuSimRunner.ts`, 1 `regex` via `regexRunner.ts`), com suporte a
+  `starterCodeEn`/`testsEn` para localização coordenada em EN (36 blocos de
+  `logica-e-informacao`, `c1` e `c3` localizados em P2-3). Contrato auditado na
+  Fase E e P0–P2: todo `starterCode` carrega sem erro de sintaxe/crash e **falha**
   no estado inicial (nada de solução vazada); 2 `cpu-sim` sem starter usam
-  o exemplo da CPU. `AiLab.svelte` (prompt de uma linha sobre o tema do bloco,
+  o exemplo da CPU. **39 playgrounds interativos** registrados em
+  `src/lib/components/playgrounds/playgroundRegistry.ts` (`kyc_svg_check.py`).
+  `AiLab.svelte` (prompt de uma linha sobre o tema do bloco,
   pra copiar pra IA do aluno) e `MathJustInTime.svelte` (matemática
   just-in-time) completam a prática guiada fora do quiz.
 - QuizPlayer emite `finish {score, correct, total, errors}`; caller calcula

@@ -5,9 +5,9 @@
 > e uma camada explícita de **era da IA** em cada bloco — sem hype, sem
 > substituir a escada didática de seis etapas.
 >
-> Estado: **CONCLUÍDO (388/388 blocos = 100%)** em 2026-12-26 via swarm de 16
-> shards (`opencode-go/muse-ember-1.1`) + varredura global pós-merge.
-> Ver relatório consolidado e sugestões priorizadas em
+> Estado: **CONCLUÍDO (393/393 blocos = 100% + sugestões P0–P3 aplicadas)** em
+> 2026-12-26 via swarm (`opencode-go/muse-ember-1.1`) + varredura global +
+> rodadas P0–P3. Ver relatório consolidado e commits finais em
 > [relatorio-revisao-atlas-2026-12-26.md](relatorio-revisao-atlas-2026-12-26.md).
 
 ## 1. Inventário

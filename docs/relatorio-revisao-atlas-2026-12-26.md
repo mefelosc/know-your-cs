@@ -264,3 +264,46 @@ Todos os gates executados após o último commit de conteúdo (`503c14f4`):
 - `npm test` → **36 arquivos / 387 testes passando**
 - `npm run check` → **`svelte-check` 0 erros, 0 avisos**
 - `npm run build` → **estático gerado em `build/` sem erros**
+
+---
+
+## 7. Execução integral das sugestões P0–P3 (2026-12-26)
+
+Todas as sugestões priorizadas da Seção 5 foram implementadas e commitadas na
+`master` na mesma data, elevando o atlas para **32 campos**, **393 blocos**,
+**3.930 questões** e **39 playgrounds interativos**:
+
+### Commits entregues
+
+1. **`cb5dcda4` — P0 (Travas automáticas de qualidade e higiene de quizzes):**
+   - Novo linter `tools/lint_content_quality.py` (valida `Campo N`/`Field N` contra `src/lib/fields.ts`, `kind` explícito em 100% dos quizzes, ausência de `options`/`correctIndex` em `ordering`/`match`, ordem cronológica, passos `Step 1..N` e tautologias).
+   - `bot/kyc-editor/tools/kyc_dict_check.py` expandido para caracteres de controle (`ord < 32`), palavras PT/travessões em créditos de imagem EN, `why`, `explainPrompt`, `buildsOn`, callouts com `Título |` e parágrafos consecutivos duplicados.
+   - `bot/kyc-editor/tools/kyc_code_exec.py` atualizado para verificar comentários `# saida:`/`# output:` contra o `stdout` real (corrigidos 5 desvios reais em `armazenamento-distribuido` e `sharding-particionamento`).
+   - `data/quiz-v2.{pt,en}.json` higienizado: `kind: "multiple"` explícito em 2.053 questões e remoção de `options`/`correctIndex` espúrios em 607 questões `ordering`/`match`.
+2. **`8f11161f` — P1 (Cobertura CS2023: 388 → 393 blocos + 4 quizzes) e P3a (35 → 39 playgrounds):**
+   - 5 novos blocos bilíngues completos com escada de 6 etapas, código Python executável, quiz de 10 questões, `aiEra`, mídia verificada e 10 testes JS de reconstrução cada: `requisitos-e-especificacao` (`c9`), `aprendizado-por-reforco` (`c13`), `programacao-paralela-cpu` (`c18`), `design-de-interacao` (`c17`) e `usabilidade-testes` (`c17`).
+   - 4 ajustes cirúrgicos de cobertura em quizzes existentes: `st-q8` (Aho-Corasick), `bb-q8` (overflow 8 bits sem duplicar `bb-q1`), `tp-q9` (negativos em janela deslizante sem duplicar `tp-q5`) e `dif-q5` (corte dos passos finais de amostragem).
+   - 4 novos playgrounds Svelte 5 (`35 → 39`): `CircuitBreakerSim` (`tolerancia-falhas`), `DeadlockCycleSim` (`deadlock-livelock`), `QLearningGrid` (`aprendizado-por-reforco`) e `AmdahlSpeedupSim` (`programacao-paralela-cpu`).
+3. **`bb80a617` — P3b (Trilhas por objetivo e PWA offline):**
+   - `src/lib/goalTracks.ts` + `src/lib/goalTracks.test.ts` + integração em `/progresso`: 4 trilhas por objetivo (Entrevista, Backend, Dados, IA aplicada) 100% subordinadas ao cadeado sequencial (`src/lib/unlock.ts`).
+   - Suporte PWA/offline estático: `static/manifest.webmanifest`, `src/service-worker.ts` (cache progressivo de `/dados/t/<bloco>.json` e `/covers/*`) e tags em `src/app.html`.
+4. **`19cd8bea` — P2 (Curadoria editorial, fluência US English, precisão e `starterCodeEn`):**
+   - 4 workers `opencode-go/muse-ember-1.1` (`p2w1`–`p2w4`): **397 `quizFixes`** (reescrita de explicações formulaicas em causais + substituição de distratores caricatos em `c7`, `controle-versao`, `c8`, `c5` e `virtualizacao-containers`; naturalização EN dos 9 panoramas de `mapa-do-predio`; `hc-q9` em `html-css`), **38 `articleFixes`** (`fragment` → `chunk` em `bundlers-e-build`, sal único + Argon2/bcrypt em `panorama-seguranca-web`, datas primárias Borg 2003–2004 / Google Play staged rollouts 2013 / Distroless 2017, convenções explícitas de CNOT, código de superfície `(2d−1)²` vs rotacionado, pseudoinstruções RISC-V e copy-up uniforme do OverlayFS) e **36 `articleInserts`** (expansão das Etapas 4 e 6 nos 9 blocos curtos de `c9`/`c14`).
+   - Limpeza de 100% dos 35 slugs PT crus em `buildsOn.en` de `data/requires.json` (travada em `curriculum.test.ts`).
+   - Unificação ortográfica global do EN para **US English** (2.462 ocorrências preservando URLs e código).
+   - Localização coordenada P2-3 via 2 workers `opencode-go/muse-ember-1.1` (`p2c1`, `p2c2`): suporte a `starterCodeEn`/`testsEn` em `types.ts`, `RebuildHost.svelte`, `lint_ladder.py` e `curriculum.test.ts`, com **36 rebuilds** e **49 snippets/referências EN** localizados em `logica-e-informacao`, `c1` e `c3` (todos verificados em Node, Python e `gcc`).
+
+### Verificação final pós-P0–P3 (100% verde)
+
+- `python3 tools/apply_fields_order.py` (2× consecutivas) → **idempotente** (`md5sum`: `abc6d512f08850b8b7a31f2545e5c8a2`)
+- `python3 tools/lint_ladder.py --strict` → **0 violações, 0 avisos** (393/393)
+- `python3 tools/lint_requires.py --ladder` → **OK** (393 blocos, 32 campos, 629 arestas acíclicas)
+- `python3 tools/lint_didatica.py --strict` → **393/393 OK**
+- `python3 tools/lint_articles_v3.py` → **`v3=393 dívida=0 falhas=0`**
+- `python3 bot/kyc-editor/tools/kyc_dict_check.py --all` → **786/786 blocos, 0 falhas**
+- `python3 bot/kyc-editor/tools/kyc_svg_check.py` → **75 SVGs + 39 playgrounds OK**
+- `python3 bot/kyc-editor/tools/kyc_code_exec.py --all` → **100% OK (incl. `# saida:` e snippets EN)**
+- `python3 tools/lint_content_quality.py` → **OK (32 campos validados contra `fields.ts`)**
+- `npm test` → **37 arquivos / 392 testes passando**
+- `npm run check` → **`svelte-check` 0 erros, 0 avisos**
+- `npm run build` → **estático + `service-worker.js` gerados em `build/` sem erros**
