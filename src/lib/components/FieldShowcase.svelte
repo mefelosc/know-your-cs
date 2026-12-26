@@ -107,7 +107,7 @@
         {$locale === 'pt' ? 'Por dentro do atlas' : 'Inside the atlas'}
       </p>
       <h2 class="serif mt-1 text-2xl sm:text-3xl font-bold leading-tight">
-        {$locale === 'pt' ? 'Os 32 campos, do silício à fronteira.' : 'All 32 fields, from silicon to the frontier.'}
+        {$locale === 'pt' ? 'Do primeiro bit ao seu próprio mini-GPT.' : 'From your first bit to your own mini-GPT.'}
       </h2>
     </div>
     <p class="text-[13px] text-stone-600 dark:text-stone-400">
@@ -136,9 +136,6 @@
               <div class="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/20 to-stone-950/15"></div>
               <span class="mono absolute left-2.5 top-2.5 rounded-full bg-stone-950/65 px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-stone-100 tabular-nums backdrop-blur-sm">
                 {$locale === 'pt' ? 'Parte' : 'Part'} {c.field.part}
-              </span>
-              <span class="mono absolute right-2.5 top-2.5 rounded-full bg-stone-950/65 px-2 py-0.5 text-[10px] tabular-nums text-stone-200 backdrop-blur-sm">
-                {c.blockCount} {$t('topics')}
               </span>
               <div class="absolute inset-x-3 bottom-2.5">
                 <p class="mono text-[10px] uppercase tracking-[0.18em] text-amber-200 tabular-nums">
