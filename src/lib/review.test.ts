@@ -4,6 +4,7 @@ import {
   migrateReview,
   scheduleDone,
   gradeReview,
+  previewNextIntervals,
   dueBlocks,
   pickReviewQuestions,
   pickPrereqQuestions,
@@ -39,6 +40,13 @@ describe('review schedule', () => {
   it('grade sem agenda prévia parte do zero', () => {
     const r = gradeReview(emptyReview(), 'z', true, D);
     expect(r.z).toEqual({ due: '2026-09-11', intervalDays: 6 });
+  });
+
+  it('previewNextIntervals antecipa dobro no acerto e 3d no erro sem mutar estado', () => {
+    const r: ReviewState = { a: { due: D, intervalDays: 6 } };
+    expect(previewNextIntervals(r, 'a')).toEqual({ okDays: 12, failDays: 3 });
+    expect(previewNextIntervals(r, 'novo')).toEqual({ okDays: 6, failDays: 3 });
+    expect(r.a.intervalDays).toBe(6);
   });
 
   it('dueBlocks filtra e ordena por vencimento', () => {

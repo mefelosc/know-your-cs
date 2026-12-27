@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeSearch, searchIndex, buildSearchIndex, type SearchItem } from '$lib/search';
+import {
+  normalizeSearch,
+  searchIndex,
+  buildSearchIndex,
+  buildFieldSearchIndex,
+  searchFields,
+  type SearchItem
+} from '$lib/search';
 
 const item = (id: string, title: string, why = '', fieldName = 'Campo 0 — Pré-requisitos'): SearchItem => ({
   id,
@@ -49,5 +56,13 @@ describe('busca global', () => {
     const bigO = index.find((x) => x.id === 'big-o');
     expect(bigO?.title).toBeTruthy();
     expect(bigO?.fieldName).toMatch(/Campo/);
+  });
+
+  it('buildFieldSearchIndex e searchFields encontram campos por nome e tagline', () => {
+    const fieldsPt = buildFieldSearchIndex('pt');
+    expect(fieldsPt).toHaveLength(32);
+    expect(searchFields(fieldsPt, 'quantica')[0]?.id).toBe('computacao-quantica');
+    expect(searchFields(fieldsPt, 'redes')[0]?.id).toBe('c6');
+    expect(searchFields(fieldsPt, '   ')).toEqual([]);
   });
 });

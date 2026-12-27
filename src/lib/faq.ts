@@ -48,7 +48,7 @@ export const FAQ: FaqItem[] = [
       ],
       en: [
         'Mainly four kinds of people: those who want to learn computing on their own and do not know where to start; those who took a course or bootcamp and feel holes in their foundations; those in college who want to see how the subjects fit in order; and those who already code but want to understand what runs underneath.',
-        'Who it does not serve: anyone after a fast certificate, a shortcut or a cheat sheet. Quizzes demand 100%, not out of strictness, but because passing at 70% is memorising and forgetting.'
+        'Who it does not serve: anyone after a fast certificate, a shortcut or a cheat sheet. Quizzes demand 100%, not out of strictness, but because passing at 70% is memorizing and forgetting.'
       ]
     }
   },
@@ -96,7 +96,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     id: 'organizacao',
-    q: { pt: 'Como o conteúdo está organizado?', en: 'How is the content organised?' },
+    q: { pt: 'Como o conteúdo está organizado?', en: 'How is the content organized?' },
     a: {
       pt: [
         'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Aprender a aprender, Contar e calcular, Lógica e informação, Matemática, O mapa, Lógica digital, Programa armazenado, Assembly, C e Unix, A bancada, Programação, Algoritmos, Teoria, Linguagens, Sistemas operacionais, Controle de versão, Redes, Bancos de dados, Segurança, Engenharia, Web, Distribuídos, Cloud, IA, GPUs, Gráficos, Embarcados e IoT, Mobile, Computação quântica e Fechamento). O bloco é a unidade de estudo.',

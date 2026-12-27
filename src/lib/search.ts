@@ -8,7 +8,7 @@ export const searchPaletteOpen = writable(false);
 
 /**
  * Índice leve da busca global: só o que já está em memória (título do bloco,
- * why, id, campo e área). Nada de rede, nada de backend — 292 itens.
+ * why, id, campo e área). Nada de rede, nada de backend.
  */
 export interface SearchItem {
   id: string;
@@ -17,6 +17,15 @@ export interface SearchItem {
   fieldId: string;
   fieldName: string;
   areaTitle: string;
+}
+
+/** Item de busca para os 32 Campos da Jornada. */
+export interface FieldSearchItem {
+  id: string;
+  name: string;
+  tagline: string;
+  part: number;
+  blockCount: number;
 }
 
 /** Minúsculas + sem acentos + espaços colapsados. */
@@ -47,6 +56,40 @@ export function buildSearchIndex(locale: Locale): SearchItem[] {
       areaTitle: area.title
     };
   });
+}
+
+export function buildFieldSearchIndex(locale: Locale): FieldSearchItem[] {
+  return FIELDS.map((field) => ({
+    id: field.id,
+    name: field[locale].name,
+    tagline: field[locale].tagline,
+    part: field.part,
+    blockCount: field.blockIds.length
+  }));
+}
+
+export function searchFields(items: FieldSearchItem[], query: string, limit = 4): FieldSearchItem[] {
+  const q = normalizeSearch(query);
+  if (!q) return [];
+  const tokens = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const hits: { item: FieldSearchItem; score: number }[] = [];
+  for (const item of items) {
+    const name = normalizeSearch(item.name);
+    const tagline = normalizeSearch(item.tagline);
+    const id = normalizeSearch(item.id.replace(/-/g, ' '));
+    const haystack = `${name} ${tagline} ${id}`;
+    if (!tokens.every((token) => haystack.includes(token))) continue;
+
+    let score = 0;
+    if (name === q) score += 120;
+    else if (name.includes(q)) score += 60;
+    if (id.includes(q)) score += 20;
+    if (tagline.includes(q)) score += 15;
+    score += tokens.reduce((sum, token) => sum + (name.includes(token) ? 5 : 0), 0);
+    hits.push({ item, score });
+  }
+  hits.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+  return hits.slice(0, limit).map(({ item }) => item);
 }
 
 /**

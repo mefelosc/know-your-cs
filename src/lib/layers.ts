@@ -90,7 +90,7 @@ const PART_LABELS: Record<number, { pt: string; en: string }> = {
   3: { pt: 'Pensar como cientista', en: 'Thinking like a scientist' },
   4: { pt: 'Por baixo de tudo', en: 'Underneath everything' },
   5: { pt: 'Software com gente e em escala', en: 'Software with people, at scale' },
-  6: { pt: 'Especializações e fechamento', en: 'Specialisations and closure' }
+  6: { pt: 'Especializações e fechamento', en: 'Specializations and closure' }
 };
 
 export type Locale = 'pt' | 'en';

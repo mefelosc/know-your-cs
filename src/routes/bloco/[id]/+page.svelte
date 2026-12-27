@@ -854,11 +854,16 @@
             <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Cartões de memória' : 'Flashcards'}</h2>
             <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
               {$locale === 'pt'
-                ? 'Vire a carta, diga a resposta em voz alta e só então marque “Sei” ou “Não sei”. É ensaio, não prova.'
-                : 'Flip the card, say the answer out loud, then mark “I know” or “Not yet”. This is rehearsal, not the exam.'}
+                ? 'Vire a carta, diga a resposta em voz alta e só então marque “Sei” ou “Não sei”. É ensaio, não quiz.'
+                : 'Flip the card, say the answer out loud, then mark “I know” or “Not yet”. This is rehearsal, not the quiz.'}
             </p>
             <div class="mt-4">
-              <FlashcardDeck cards={flashcards} locale={$locale} bindKeys={false} />
+              <FlashcardDeck
+                cards={flashcards}
+                locale={$locale}
+                bindKeys={focusActive && focusStep === focusIndexByKey.cards}
+                bindArrows={false}
+              />
             </div>
           </section>
         {/if}
@@ -907,7 +912,7 @@
           <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Fechamento' : 'Wrap-up'}</p>
           <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Agora é com você' : 'Now it is your turn'}</h2>
           <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-            {$locale === 'pt' ? 'Marque o que você viu e faça a prova. O quiz fecha o bloco.' : 'Mark what you saw and take the exam. The quiz closes the block.'}
+            {$locale === 'pt' ? 'Marque o que você viu e faça o quiz para fechar o bloco.' : 'Mark what you saw and take the quiz to close the block.'}
           </p>
 
           <div class="mt-9 grid min-w-0 gap-10">
@@ -1089,7 +1094,7 @@
         {#if !allSeen && !$devBypass}
           <!-- PORTÃO: o quiz é o fim do estudo, não uma aba para espiar antes. -->
           <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 text-center dark:border-stone-800 dark:bg-stone-900/40">
-            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prova do bloco' : 'Block exam'}</p>
+            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Quiz do bloco' : 'Block quiz'}</p>
             <h1 class="serif mt-1.5 text-2xl font-bold">{$locale === 'pt' ? 'Ainda não.' : 'Not yet.'}</h1>
             <p class="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
               {$locale === 'pt'

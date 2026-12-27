@@ -90,6 +90,12 @@ export function gradeReview(r: ReviewState, blockId: string, ok: boolean, today:
   return { ...r, [blockId]: { due: shiftDay(today, intervalDays), intervalDays } };
 }
 
+/** Prévia do próximo intervalo (sem mutar estado): ajuda o aluno a entender a repetição espaçada. */
+export function previewNextIntervals(r: ReviewState, blockId: string): { okDays: number; failDays: number } {
+  const prev = r[blockId]?.intervalDays ?? 3;
+  return { okDays: prev * 2, failDays: 3 };
+}
+
 /** Blocos com revisão vencida hoje (ordenados por due). */
 export function dueBlocks(r: ReviewState, today: string): string[] {
   return Object.entries(r)

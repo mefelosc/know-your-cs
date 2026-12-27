@@ -5,9 +5,29 @@
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockFull } from '$lib/progress';
   import { resourceCounts } from '$lib/curriculum';
-  import { buildSearchIndex, searchIndex, searchPaletteOpen } from '$lib/search';
+  import { isFieldDone } from '$lib/fields';
+  import { blockLock, fieldLock } from '$lib/unlock';
+  import { devBypass } from '$lib/devMode';
+  import {
+    buildSearchIndex,
+    buildFieldSearchIndex,
+    searchIndex,
+    searchFields,
+    searchPaletteOpen
+  } from '$lib/search';
 
-  type Status = 'done' | 'open';
+  type Status = 'done' | 'open' | 'locked';
+
+  interface PaletteRow {
+    key: string;
+    kind: 'field' | 'block';
+    href: string;
+    title: string;
+    subtitle: string;
+    status: Status;
+    statusText: string;
+    statusIcon: string;
+  }
 
   let open = false;
   let query = '';
@@ -17,17 +37,65 @@
   let dialogEl: HTMLElement | null = null;
 
   $: counts = resourceCounts($locale);
-  $: index = buildSearchIndex($locale);
-  $: results = searchIndex(index, query, 12);
-  // Status derivado de valores reativos (nunca função que esconde estado no template).
-  $: decorated = results.map((item) => {
-    const n = counts[item.id] ?? 0;
-    const status: Status = isBlockFull($progress, item.id, n) ? 'done' : 'open';
-    const statusText = status === 'done' ? tt($locale, 'done_label') : tt($locale, 'continue_here');
-    const statusIcon = status === 'done' ? '✓' : '→';
-    return { ...item, status, statusText, statusIcon };
+  $: blockIndex = buildSearchIndex($locale);
+  $: fieldIndex = buildFieldSearchIndex($locale);
+  $: fieldHits = searchFields(fieldIndex, query, 4);
+  $: blockHits = searchIndex(blockIndex, query, 10);
+
+  // Status derivado de valores reativos (cadeado real + $devBypass).
+  $: decoratedFields = fieldHits.map((f): PaletteRow => {
+    const done = isFieldDone($progress, counts, f.id);
+    const unlocked = $devBypass || fieldLock($progress, counts, f.id).open;
+    const status: Status = done ? 'done' : unlocked ? 'open' : 'locked';
+    const statusText =
+      status === 'done'
+        ? tt($locale, 'done_label')
+        : status === 'open'
+          ? tt($locale, 'continue_here')
+          : $locale === 'pt'
+            ? 'Travado'
+            : 'Locked';
+    const statusIcon = status === 'done' ? '✓' : status === 'open' ? '→' : '🔒';
+    return {
+      key: `field-${f.id}`,
+      kind: 'field',
+      href: `/campo/${f.id}`,
+      title: f.name,
+      subtitle: f.tagline,
+      status,
+      statusText,
+      statusIcon
+    };
   });
-  $: activeId = decorated[active] ? `search-opt-${decorated[active].id}` : undefined;
+
+  $: decoratedBlocks = blockHits.map((item): PaletteRow => {
+    const n = counts[item.id] ?? 0;
+    const done = isBlockFull($progress, item.id, n);
+    const unlocked = $devBypass || blockLock($progress, counts, item.id).open;
+    const status: Status = done ? 'done' : unlocked ? 'open' : 'locked';
+    const statusText =
+      status === 'done'
+        ? tt($locale, 'done_label')
+        : status === 'open'
+          ? tt($locale, 'continue_here')
+          : $locale === 'pt'
+            ? 'Travado'
+            : 'Locked';
+    const statusIcon = status === 'done' ? '✓' : status === 'open' ? '→' : '🔒';
+    return {
+      key: `block-${item.id}`,
+      kind: 'block',
+      href: `/bloco/${item.id}`,
+      title: item.title,
+      subtitle: item.fieldName,
+      status,
+      statusText,
+      statusIcon
+    };
+  });
+
+  $: flatRows = [...decoratedFields, ...decoratedBlocks];
+  $: activeId = flatRows[active] ? `search-opt-${flatRows[active].key}` : undefined;
 
   async function openPalette() {
     open = true;
@@ -48,11 +116,11 @@
     else openPalette();
   }
 
-  function go(id: string) {
+  function go(href: string) {
     open = false;
     query = '';
     searchPaletteOpen.set(false);
-    goto(`/bloco/${id}`);
+    goto(href);
   }
 
   function onGlobalKey(e: KeyboardEvent) {
@@ -63,10 +131,10 @@
   }
 
   async function moveActive(delta: 1 | -1) {
-    if (!decorated.length) return;
-    active = (active + delta + decorated.length) % decorated.length;
+    if (!flatRows.length) return;
+    active = (active + delta + flatRows.length) % flatRows.length;
     await tick();
-    document.getElementById(`search-opt-${decorated[active].id}`)?.scrollIntoView({ block: 'nearest' });
+    document.getElementById(`search-opt-${flatRows[active].key}`)?.scrollIntoView({ block: 'nearest' });
   }
 
   function onDialogKey(e: KeyboardEvent) {
@@ -80,9 +148,9 @@
       e.preventDefault();
       moveActive(-1);
     } else if (e.key === 'Enter') {
-      if (decorated[active]) {
+      if (flatRows[active]) {
         e.preventDefault();
-        go(decorated[active].id);
+        go(flatRows[active].href);
       }
     } else if (e.key === 'Tab' && dialogEl) {
       const focusables = Array.from(
@@ -163,37 +231,79 @@
       <div id="search-results" role="listbox" aria-label={$t('search_open')} class="max-h-[58vh] overflow-y-auto py-1">
         {#if !query.trim()}
           <p class="px-4 py-3 text-sm text-stone-600 dark:text-stone-400">{$t('search_start')}</p>
-        {:else if decorated.length === 0}
+        {:else if flatRows.length === 0}
           <p class="px-4 py-3 text-sm text-stone-600 dark:text-stone-400">{$t('search_empty')}</p>
         {:else}
-          {#each decorated as item, i (item.id)}
-            <a
-              id={`search-opt-${item.id}`}
-              href={`/bloco/${item.id}`}
-              role="option"
-              aria-selected={i === active}
-              on:click={(e) => {
-                e.preventDefault();
-                go(item.id);
-              }}
-              on:mouseenter={() => (active = i)}
-              class="flex items-center gap-3 px-4 py-2.5 text-left transition-colors {i === active
-                ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                : 'hover:bg-stone-200/60 dark:hover:bg-white/5'}"
-            >
-              <span class="mono w-5 shrink-0 text-center text-sm" aria-hidden="true">{item.statusIcon}</span>
-              <span class="min-w-0">
-                <span class="block text-sm font-semibold leading-snug">{item.title}</span>
-                <span class="block text-[11px] {i === active ? 'opacity-80' : 'text-stone-600 dark:text-stone-400'}">{item.fieldName}</span>
-              </span>
-              <span class="sr-only">{item.statusText}</span>
-            </a>
-          {/each}
+          {#if decoratedFields.length > 0}
+            <p class="mono px-4 pt-2 pb-1 text-[10px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+              {$locale === 'pt' ? 'Campos' : 'Fields'}
+            </p>
+            {#each decoratedFields as item, i (item.key)}
+              <a
+                id={`search-opt-${item.key}`}
+                href={item.href}
+                role="option"
+                aria-selected={i === active}
+                on:click={(e) => {
+                  e.preventDefault();
+                  go(item.href);
+                }}
+                on:mouseenter={() => (active = i)}
+                class="flex items-center gap-3 px-4 py-2.5 text-left transition-colors {i === active
+                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                  : 'hover:bg-stone-200/60 dark:hover:bg-white/5'} {item.status === 'locked' && i !== active ? 'opacity-65' : ''}"
+              >
+                <span class="mono w-5 shrink-0 text-center text-sm {item.status === 'done' && i !== active ? 'text-emerald-600 dark:text-emerald-400' : ''}" aria-hidden="true">{item.statusIcon}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-semibold leading-snug truncate">{item.title}</span>
+                  <span class="block text-[11px] truncate {i === active ? 'opacity-80' : 'text-stone-600 dark:text-stone-400'}">{item.subtitle}</span>
+                </span>
+                {#if item.status === 'locked'}
+                  <span class="mono shrink-0 text-[10px] uppercase tracking-[0.12em] {i === active ? 'opacity-80' : 'text-stone-500 dark:text-stone-400'}">{item.statusText}</span>
+                {/if}
+                <span class="sr-only">{item.statusText}</span>
+              </a>
+            {/each}
+          {/if}
+
+          {#if decoratedBlocks.length > 0}
+            <p class="mono px-4 pt-2.5 pb-1 text-[10px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+              {$locale === 'pt' ? 'Blocos' : 'Blocks'}
+            </p>
+            {#each decoratedBlocks as item, bi (item.key)}
+              {@const idx = decoratedFields.length + bi}
+              <a
+                id={`search-opt-${item.key}`}
+                href={item.href}
+                role="option"
+                aria-selected={idx === active}
+                on:click={(e) => {
+                  e.preventDefault();
+                  go(item.href);
+                }}
+                on:mouseenter={() => (active = idx)}
+                class="flex items-center gap-3 px-4 py-2.5 text-left transition-colors {idx === active
+                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                  : 'hover:bg-stone-200/60 dark:hover:bg-white/5'} {item.status === 'locked' && idx !== active ? 'opacity-65' : ''}"
+              >
+                <span class="mono w-5 shrink-0 text-center text-sm {item.status === 'done' && idx !== active ? 'text-emerald-600 dark:text-emerald-400' : ''}" aria-hidden="true">{item.statusIcon}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-semibold leading-snug truncate">{item.title}</span>
+                  <span class="block text-[11px] truncate {idx === active ? 'opacity-80' : 'text-stone-600 dark:text-stone-400'}">{item.subtitle}</span>
+                </span>
+                {#if item.status === 'locked'}
+                  <span class="mono shrink-0 text-[10px] uppercase tracking-[0.12em] {idx === active ? 'opacity-80' : 'text-stone-500 dark:text-stone-400'}">{item.statusText}</span>
+                {/if}
+                <span class="sr-only">{item.statusText}</span>
+              </a>
+            {/each}
+          {/if}
         {/if}
       </div>
-      <p class="mono border-t border-stone-200 dark:border-stone-700 px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400">
-        Esc · ↑ ↓ · Enter
-      </p>
+      <div class="mono flex items-center justify-between border-t border-stone-200 dark:border-stone-700 px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400">
+        <span>Esc · ↑ ↓ · Enter</span>
+        <span>✓ {$locale === 'pt' ? 'feito' : 'done'} · → {$locale === 'pt' ? 'aberto' : 'open'} · 🔒 {$locale === 'pt' ? 'travado' : 'locked'}</span>
+      </div>
     </div>
   </div>
 {/if}

@@ -19,6 +19,8 @@
   export let locale: string = $localeStore;
   /** `false` quando o deck vive dentro do estudo: não rouba setas/espaço da página. */
   export let bindKeys = true;
+  /** `false` no modo foco: liga Espaço/1/2 sem sequestrar ←/→ do trilho de etapas. */
+  export let bindArrows = true;
 
   $: pt = locale === 'pt';
 
@@ -94,19 +96,25 @@
   }
   function onKey(e: KeyboardEvent) {
     const target = e.target as HTMLElement | null;
-    if (!bindKeys) return;
+    if (!bindKeys || e.metaKey || e.ctrlKey || e.altKey) return;
     // Nunca roubar tecla de campo.
     if (target?.closest('input, textarea, select, [contenteditable]')) return;
     const onButton = target?.tagName === 'BUTTON';
-    if (e.key === 'ArrowRight') {
+    if (bindArrows && e.key === 'ArrowRight') {
       e.preventDefault();
       go(1);
-    } else if (e.key === 'ArrowLeft') {
+    } else if (bindArrows && e.key === 'ArrowLeft') {
       e.preventDefault();
       go(-1);
     } else if ((e.key === ' ' || e.key === 'Enter') && !onButton && !finished) {
       e.preventDefault();
       flip();
+    } else if (!finished && e.key === '1') {
+      e.preventDefault();
+      grade('dont');
+    } else if (!finished && e.key === '2') {
+      e.preventDefault();
+      grade('know');
     }
   }
 </script>
@@ -225,7 +233,7 @@
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
-        ← → {pt ? 'navegar' : 'navigate'} · {pt ? 'espaço vira' : 'space flips'}
+        {#if bindArrows}← → {pt ? 'navegar' : 'navigate'} · {/if}{pt ? 'espaço vira · 1 não sei · 2 sei' : 'space flips · 1 not yet · 2 know'}
       </p>
       <div class="flex flex-wrap items-center gap-2">
         {#if unknowns.length && !reviewOnly}

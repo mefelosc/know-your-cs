@@ -1,3 +1,12 @@
+<script context="module" lang="ts">
+  export interface QuestionContext {
+    blockId: string;
+    title: string;
+    fieldName?: string;
+    intervalHint?: string;
+  }
+</script>
+
 <script lang="ts">
   import type { QuizQuestion } from '$lib/types';
   import { locale, tt } from '$lib/i18n';
@@ -23,6 +32,8 @@
   export let reviewMode = false;
   /** O bloco já estava dominado (100%) antes desta rodada. */
   export let alreadyFull = false;
+  /** Contexto opcional por questão (usado em /revisao para mostrar bloco/campo e previsão). */
+  export let contexts: (QuestionContext | null)[] = [];
 
   const dispatch = createEventDispatcher<{
     finish: { score: number; correct: number; total: number; errors: number; results: boolean[] };
@@ -42,19 +53,21 @@
   let answers: (AnswerRecord | null)[] = questions.map(() => null);
   let startedAt = Date.now();
   let finishedAt: number | null = null;
+  let reviewFilter: 'all' | 'errors' = 'all';
   // Cronômetro ao vivo: `now` é o estado reativo que o template lê (Date.now()
   // direto no template não re-renderiza — bug clássico).
   let now = Date.now();
   let ticker: ReturnType<typeof setInterval> | null = null;
 
-  // Feedback + avanço automático (2026-12-25): ao responder, abre o texto
-  // "acertou/errou + porquê" e um anel de 3 s ao lado; ao zerar, vai para a
-  // próxima questão. O botão Próxima (ou Enter) pula a espera; no último,
-  // o próximo passo é o resultado da prova.
-  const REVEAL_MS = 3000;
+  // Correção ativa de erro (2026-12-27):
+  // - Resposta ERRADA nunca avança sozinha: pausa para o estudante ler a explicação causal
+  //   e seguir no seu ritmo (Enter ou botão).
+  // - Resposta CERTA abre anel suave de 3,5 s com pausa/retomada em 1 clique.
+  const REVEAL_MS = 3500;
   const RING_RADIUS = 18;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
   let revealRemaining = 0;
+  let revealPaused = false;
   let revealTimer: ReturnType<typeof setInterval> | null = null;
   /** Com prefers-reduced-motion o avanço automático desliga: o aluno decide o ritmo. */
   let reduceMotion = false;
@@ -70,23 +83,42 @@
     if (revealTimer) clearInterval(revealTimer);
     revealTimer = null;
     revealRemaining = 0;
+    revealPaused = false;
   }
 
-  function startRevealCountdown() {
-    stopReveal();
-    if (reduceMotion) {
-      revealRemaining = REVEAL_MS;
-      return;
-    }
-    const startedAt = Date.now();
-    revealRemaining = REVEAL_MS;
+  function runRevealTimer(initialMs: number) {
+    if (revealTimer) clearInterval(revealTimer);
+    const startWall = Date.now();
+    revealRemaining = initialMs;
     revealTimer = setInterval(() => {
-      revealRemaining = Math.max(0, REVEAL_MS - (Date.now() - startedAt));
+      revealRemaining = Math.max(0, initialMs - (Date.now() - startWall));
       if (revealRemaining <= 0) {
         stopReveal();
         next();
       }
     }, 40);
+  }
+
+  function startRevealCountdown() {
+    stopReveal();
+    if (reduceMotion) {
+      revealRemaining = 0;
+      return;
+    }
+    revealPaused = false;
+    runRevealTimer(REVEAL_MS);
+  }
+
+  function toggleRevealPause() {
+    if (!checked || !isCorrect || reduceMotion) return;
+    if (revealPaused) {
+      revealPaused = false;
+      runRevealTimer(Math.max(600, revealRemaining));
+    } else {
+      revealPaused = true;
+      if (revealTimer) clearInterval(revealTimer);
+      revealTimer = null;
+    }
   }
 
   onMount(() => {
@@ -99,25 +131,22 @@
     stopReveal();
   });
 
-  // reinicia se o tópico trocar (key muda fora, mas garante estado limpo)
-  $: if (questions) {
-    // não reseta no meio da prova; o {#key} externo cuida da troca
-  }
-
   $: q = questions[idx];
+  $: ctx = contexts[idx] ?? null;
   $: kind = (q?.kind ?? 'multiple') as Kind;
+  $: isFourOption = kind === 'multiple' || kind === 'visual' || kind === 'editing';
   $: matchIds = (q?.pairs ?? []).map((p) => p.id);
   // $: com referências DIRETAS (nunca chamada de função no template:
   // o Svelte 5 não reavalia `disabled={!canCheck()}` — bug 2026-09-05)
   $: canCheckVal = canCheckAnswer(kind, order.length, matchIds, matchSel, selected);
-  $: progressPct = questions.length ? Math.round(((idx + 1) / questions.length) * 100) : 0;
   $: section = quizSection(idx, questions.length, $locale);
   $: rights = q && kind === 'match' ? shuffledRights(q) : [];
   $: elapsedSec = Math.max(0, Math.round(((finishedAt ?? now) - startedAt) / 1000));
   $: elapsedLabel = `${String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:${String(elapsedSec % 60).padStart(2, '0')}`;
-  $: countdownRatio = checked ? Math.max(0, Math.min(1, revealRemaining / REVEAL_MS)) : 0;
+  $: countdownRatio = checked && isCorrect ? Math.max(0, Math.min(1, revealRemaining / REVEAL_MS)) : 0;
   $: ringOffset = RING_CIRCUMFERENCE * (1 - countdownRatio);
   $: countdownSecs = Math.max(0, Math.ceil(revealRemaining / 1000));
+  $: showCountdown = checked && isCorrect && !reduceMotion && (revealTimer !== null || revealPaused);
 
   function resetQuestion(nq: QuizQuestion | undefined) {
     selected = null;
@@ -130,8 +159,8 @@
   function choose(i: number) {
     if (checked || finished) return;
     selected = i;
-    // Múltipla escolha, visual e editing respondem ao clicar na opção: o
-    // feedback e o anel de 3 s abrem na hora (ordering/match usam Verificar).
+    // Múltipla escolha, visual e editing respondem ao clicar na opção
+    // (ordering e match usam Verificar).
     if (kind !== 'ordering' && kind !== 'match') check(i);
   }
 
@@ -158,24 +187,36 @@
     const response =
       kind === 'ordering' ? [...order] : kind === 'match' ? { ...matchSel } : sel;
     const rec = gradeAnswer(q, response);
-    answers[idx] = rec;
-    if (rec.ok) correctCount += 1;
-    startRevealCountdown();
+    answers = answers.map((a, i) => (i === idx ? rec : a));
+    if (rec.ok) {
+      correctCount += 1;
+      startRevealCountdown();
+    } else {
+      // Correção ativa: nunca rouba a explicação do erro da tela.
+      stopReveal();
+    }
   }
 
-  // Teclado no quiz: 1–4/A–D escolhe, Enter confere → avança (botão focado usa o clique nativo).
+  // Teclado no quiz: 1–4/A–D escolhe em multiple/visual/editing; Enter confere/avança;
+  // Espaço pausa/retoma o avanço automático quando acertou.
   function onQuizKey(e: KeyboardEvent) {
-    if (e.metaKey || e.ctrlKey || e.altKey || finished) return;
-    const t = e.target as HTMLElement | null;
-    if (t?.closest('input, textarea, select, [contenteditable]')) return;
-    if (kind !== 'multiple') return;
-    const n = e.key >= '1' && e.key <= '4' ? Number(e.key) - 1 : 'abcd'.indexOf(e.key.toLowerCase());
-    const opts = q.options ?? [];
-    if (!checked && n >= 0 && n < opts.length) {
-      choose(n);
+    if (e.metaKey || e.ctrlKey || e.altKey || finished || !q) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable]')) return;
+    if (!checked && isFourOption) {
+      const n = e.key >= '1' && e.key <= '4' ? Number(e.key) - 1 : 'abcd'.indexOf(e.key.toLowerCase());
+      const opts = q.options ?? [];
+      if (n >= 0 && n < opts.length) {
+        choose(n);
+        return;
+      }
+    }
+    if (e.key === ' ' && checked && isCorrect && !reduceMotion && target?.tagName !== 'BUTTON') {
+      e.preventDefault();
+      toggleRevealPause();
       return;
     }
-    if (e.key === 'Enter' && t?.tagName !== 'BUTTON') {
+    if (e.key === 'Enter' && target?.tagName !== 'BUTTON' && target?.tagName !== 'A') {
       e.preventDefault();
       if (!checked && canCheckVal) check();
       else if (checked) next();
@@ -188,6 +229,7 @@
       finished = true;
       finishedAt = Date.now();
       now = finishedAt;
+      reviewFilter = 'all';
       if (ticker) {
         clearInterval(ticker);
         ticker = null;
@@ -211,6 +253,7 @@
     idx = 0;
     correctCount = 0;
     finished = false;
+    reviewFilter = 'all';
     answers = questions.map(() => null);
     startedAt = Date.now();
     now = startedAt;
@@ -219,10 +262,12 @@
     startTicker();
   }
 
-  // {#key} externo remonta por tópico; next/restart reconfiguram por questão
-
   $: finalScore = questions.length ? Math.round((correctCount / questions.length) * 100) : 0;
+  $: errorCount = questions.length - correctCount;
   $: passed = finalScore >= PASS_SCORE;
+  $: reviewRows = questions
+    .map((rq, ri) => ({ rq, ri, rec: answers[ri], ctx: contexts[ri] ?? null }))
+    .filter((row) => (reviewFilter === 'errors' ? row.rec?.ok === false : true));
 </script>
 
 <svelte:window on:keydown={onQuizKey} />
@@ -231,20 +276,47 @@
   <p class="text-sm text-stone-600 dark:text-stone-400">—</p>
 {:else if !finished}
   <div>
-    <div class="flex items-center gap-2.5 mb-1.5">
-      <div class="h-1 flex-1 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
-        <div class="h-full rounded-full bg-stone-900 dark:bg-stone-100 transition-all" style="width: {progressPct}%"></div>
+    <!-- Progresso segmentado por questão: acerto, erro, atual e pendente -->
+    <div class="flex items-center gap-2.5 mb-2">
+      <div class="flex flex-1 items-center gap-1" aria-hidden="true">
+        {#each questions as _, i}
+          {@const ans = answers[i]}
+          <span
+            class="h-1.5 flex-1 rounded-full transition-colors duration-200
+              {ans?.ok === true ? 'bg-emerald-600 dark:bg-emerald-500' : ''}
+              {ans?.ok === false ? 'bg-red-600 dark:bg-red-500' : ''}
+              {!ans && i === idx ? 'bg-amber-500' : ''}
+              {!ans && i !== idx ? 'bg-stone-200 dark:bg-stone-800' : ''}"
+          ></span>
+        {/each}
       </div>
       <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{idx + 1}/{questions.length}</span>
       <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums" aria-label={tt($locale, 'elapsed_time')}>⏱ {elapsedLabel}</span>
-      <span class="mono hidden sm:inline text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400 ring-1 ring-stone-300 dark:ring-stone-700 rounded-full px-2 py-0.5 whitespace-nowrap">{$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}</span>
+      {#if !reviewMode}
+        <span class="mono hidden sm:inline text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400 ring-1 ring-stone-300 dark:ring-stone-700 rounded-full px-2 py-0.5 whitespace-nowrap">
+          {$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}
+        </span>
+      {/if}
     </div>
-    <p class="mono text-[10.5px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400 mb-1">{section}</p>
 
-    <h3 class="text-[16px] sm:text-lg font-semibold leading-snug mb-2">{q.question}</h3>
+    {#if ctx}
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200/80 bg-stone-100/60 px-3 py-1.5 dark:border-stone-800 dark:bg-white/[0.03]">
+        <p class="mono min-w-0 truncate text-[10.5px] text-stone-600 dark:text-stone-400">
+          {#if ctx.fieldName}<span>{ctx.fieldName} · </span>{/if}
+          <a href={`/bloco/${ctx.blockId}`} class="font-semibold text-stone-800 underline underline-offset-2 hover:opacity-80 dark:text-stone-200">{ctx.title}</a>
+        </p>
+        {#if ctx.intervalHint}
+          <span class="mono shrink-0 text-[10px] uppercase tracking-[0.12em] text-amber-700 dark:text-amber-200">{ctx.intervalHint}</span>
+        {/if}
+      </div>
+    {:else}
+      <p class="mono text-[10.5px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400 mb-1">{section}</p>
+    {/if}
+
+    <h3 class="text-[16px] sm:text-lg font-semibold leading-snug mb-2.5">{q.question}</h3>
 
     {#if kind === 'visual' && q.image}
-      <figure class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[460px] mb-2">
+      <figure class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[460px] mb-2.5">
         <img src={q.image.src} alt={q.image.alt} loading="lazy" class="w-full max-h-[150px] sm:max-h-[200px] object-cover object-top" />
         {#if q.image.credit}
           <figcaption class="px-3 py-1 text-[10.5px] text-stone-600 dark:text-stone-400">
@@ -255,7 +327,7 @@
     {/if}
 
     {#if kind === 'editing' && q.code}
-      <div class="mb-2">
+      <div class="mb-2.5">
         <CodeBlock code={q.code} language={q.language} locale={$locale} />
       </div>
     {/if}
@@ -307,17 +379,17 @@
           <button
             on:click={() => choose(i)}
             disabled={checked}
-            class="text-left rounded-xl border px-3 py-2 text-[14px] transition-colors disabled:cursor-default
+            class="text-left rounded-xl border px-3 py-2.5 text-[14px] transition-colors disabled:cursor-default
               {showRight ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-stone-950' : ''}
               {showWrong ? 'border-red-600 bg-red-50 text-red-900 dark:border-red-500 dark:bg-red-950 dark:text-red-200' : ''}
               {!checked && isSel ? 'border-stone-900 bg-stone-100 dark:border-stone-100 dark:bg-stone-800' : ''}
               {!checked && !isSel ? 'border-stone-200 bg-transparent hover:border-stone-400 dark:border-stone-800 dark:hover:border-stone-600' : ''}"
           >
-            <span class="inline-flex items-center gap-2">
-              <span class="mono w-5 h-5 rounded border border-current flex items-center justify-center text-[10px] font-bold shrink-0 opacity-70">
+            <span class="inline-flex items-start gap-2">
+              <span class="mono mt-0.5 w-5 h-5 rounded border border-current flex items-center justify-center text-[10px] font-bold shrink-0 opacity-70">
                 {String.fromCharCode(65 + i)}
               </span>
-              {opt}
+              <span>{opt}</span>
             </span>
           </button>
         {/each}
@@ -325,30 +397,62 @@
     {/if}
 
     {#if checked && record}
-      <div class="animate-pop-in mt-2.5 flex items-center gap-2.5">
+      <div class="animate-pop-in mt-3 flex items-start gap-2.5">
         <div
-          class="min-w-0 flex-1 rounded-xl border px-3 py-2 text-[12.5px] {record.ok ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}"
+          class="min-w-0 flex-1 rounded-xl border px-3.5 py-2.5 text-[13px] {record.ok ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}"
           role="status"
           aria-live="polite"
           aria-atomic="true"
         >
-          <p class="font-semibold mb-0.5 {record.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
-            {record.ok
-              ? ($locale === 'pt' ? '✓ Você acertou. Por quê:' : '✓ You got it right. Why:')
-              : ($locale === 'pt' ? '✗ Você errou. Por quê:' : '✗ You missed it. Why:')}
-          </p>
-          <p class="leading-snug text-stone-700 dark:text-stone-300">{q.explanation}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-0.5">
+            <p class="font-semibold {record.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
+              {record.ok
+                ? ($locale === 'pt' ? '✓ Você acertou. Por quê:' : '✓ You got it right. Why:')
+                : ($locale === 'pt' ? '✗ Você errou. Leia o porquê antes de seguir:' : '✗ You missed it. Read why before continuing:')}
+            </p>
+            {#if showCountdown}
+              <button
+                type="button"
+                on:click={toggleRevealPause}
+                class="mono rounded-full border border-emerald-700/30 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-emerald-800 hover:bg-emerald-600/10 dark:border-emerald-400/30 dark:text-emerald-200"
+              >
+                {revealPaused
+                  ? ($locale === 'pt' ? '▶ Retomar' : '▶ Resume')
+                  : ($locale === 'pt' ? '⏸ Pausar' : '⏸ Pause')}
+              </button>
+            {/if}
+          </div>
+          <p class="leading-relaxed text-stone-700 dark:text-stone-300">{q.explanation}</p>
           {#if !record.ok}
-            <button on:click={() => dispatch('review')} class="mt-1.5 rounded-lg border border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 text-[12px] font-semibold px-3 py-1.5 hover:bg-red-600/10 transition-colors">
-              📖 {reviewLabel}
-            </button>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {#if ctx}
+                <a
+                  href={`/bloco/${ctx.blockId}`}
+                  class="rounded-lg border border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 text-[12px] font-semibold px-3 py-1.5 hover:bg-red-600/10 transition-colors"
+                >
+                  📖 {$locale === 'pt' ? `Reabrir ${ctx.title}` : `Reopen ${ctx.title}`} →
+                </a>
+              {:else}
+                <button
+                  type="button"
+                  on:click={() => dispatch('review')}
+                  class="rounded-lg border border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 text-[12px] font-semibold px-3 py-1.5 hover:bg-red-600/10 transition-colors"
+                >
+                  📖 {reviewLabel}
+                </button>
+              {/if}
+            </div>
           {/if}
         </div>
-        {#if !reduceMotion}
-          <div
-            class="relative grid h-10 w-10 shrink-0 place-items-center"
-            role="timer"
-            aria-label={$locale === 'pt' ? `Próxima questão em ${countdownSecs} s` : `Next question in ${countdownSecs} s`}
+        {#if showCountdown}
+          <button
+            type="button"
+            on:click={toggleRevealPause}
+            class="relative grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-stone-200/50 dark:hover:bg-white/5 transition-colors"
+            title={revealPaused ? ($locale === 'pt' ? 'Retomar avanço' : 'Resume countdown') : ($locale === 'pt' ? 'Pausar avanço' : 'Pause countdown')}
+            aria-label={revealPaused
+              ? ($locale === 'pt' ? 'Avanço pausado' : 'Auto-advance paused')
+              : ($locale === 'pt' ? `Próxima questão em ${countdownSecs} s` : `Next question in ${countdownSecs} s`)}
           >
             <svg viewBox="0 0 44 44" class="h-10 w-10 -rotate-90" aria-hidden="true">
               <circle cx="22" cy="22" r={RING_RADIUS} fill="none" stroke-width="3.5" class="stroke-stone-200 dark:stroke-stone-700" />
@@ -359,18 +463,20 @@
                 fill="none"
                 stroke-width="3.5"
                 stroke-linecap="round"
-                class={record.ok ? 'stroke-emerald-600 dark:stroke-emerald-400' : 'stroke-red-600 dark:stroke-red-400'}
+                class="stroke-emerald-600 dark:stroke-emerald-400"
                 stroke-dasharray={RING_CIRCUMFERENCE}
                 stroke-dashoffset={ringOffset}
               />
             </svg>
-            <span class="mono absolute text-[11px] font-bold tabular-nums text-stone-700 dark:text-stone-200" aria-hidden="true">{countdownSecs}</span>
-          </div>
+            <span class="mono absolute text-[11px] font-bold tabular-nums text-stone-700 dark:text-stone-200" aria-hidden="true">
+              {revealPaused ? '⏸' : countdownSecs}
+            </span>
+          </button>
         {/if}
       </div>
     {/if}
 
-    <div class="mt-2.5 flex gap-2">
+    <div class="mt-3 flex gap-2">
       {#if !checked && (kind === 'ordering' || kind === 'match')}
         <button
           on:click={() => check()}
@@ -380,18 +486,20 @@
       {:else if checked}
         <button
           on:click={next}
-          class="flex-1 rounded-xl border border-stone-900 dark:border-stone-100 font-semibold text-sm py-2.5 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-        >{idx + 1 >= questions.length ? tt($locale, 'finish') : tt($locale, 'next')}</button>
+          class="flex-1 rounded-xl {isCorrect ? 'border border-stone-900 dark:border-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800' : 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90'} font-semibold text-sm py-2.5 transition-all"
+        >{idx + 1 >= questions.length ? tt($locale, 'finish') : tt($locale, 'next')} →</button>
       {/if}
     </div>
-    {#if kind === 'multiple'}
-      <p class="mono mt-1.5 text-center text-[10px] uppercase tracking-[0.16em] text-stone-400 dark:text-stone-500">
-        1–4 / A–D {$locale === 'pt' ? 'responde' : 'answers'} · {#if reduceMotion}{$locale === 'pt' ? 'Próxima pelo botão/Enter' : 'Next via button/Enter'}{:else}{$locale === 'pt' ? 'avança em 3 s' : 'advances in 3 s'}{/if}
+    {#if isFourOption}
+      <p class="mono mt-1.5 text-center text-[10px] uppercase tracking-[0.14em] text-stone-400 dark:text-stone-500">
+        1–4 / A–D {$locale === 'pt' ? 'responde' : 'answers'} · {reduceMotion
+          ? ($locale === 'pt' ? 'Enter avança' : 'Enter advances')
+          : ($locale === 'pt' ? 'erro pausa · acerto avança em 3,5 s (Espaço pausa)' : 'wrong pauses · right advances in 3.5 s (Space pauses)')}
       </p>
     {/if}
   </div>
 {:else}
-  <!-- Certificação do tópico (estilo freeCodeCamp): nota + tempo + revisão -->
+  <!-- Certificação do tópico: nota + tempo + revisão com erros expandidos -->
   <div class="text-center py-4 relative overflow-hidden">
     {#if passed}
       <div class="confetti pointer-events-none absolute inset-0" aria-hidden="true">
@@ -425,15 +533,45 @@
     <slot name="actions" />
   </div>
   <div class="mt-4 border-t border-stone-200 dark:border-stone-800 pt-4">
-    <p class="font-bold text-sm mb-3">{$locale === 'pt' ? 'Revisão da prova' : 'Exam review'}</p>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <p class="font-bold text-sm">{$locale === 'pt' ? 'Revisão do quiz' : 'Quiz review'}</p>
+      {#if errorCount > 0}
+        <div class="inline-flex rounded-lg border border-stone-300 p-0.5 text-[11.5px] dark:border-stone-700" role="group" aria-label={$locale === 'pt' ? 'Filtrar revisão' : 'Filter review'}>
+          <button
+            type="button"
+            on:click={() => (reviewFilter = 'errors')}
+            aria-pressed={reviewFilter === 'errors'}
+            class="rounded-md px-2.5 py-1 font-semibold transition-colors {reviewFilter === 'errors' ? 'bg-red-600 text-white' : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'}"
+          >
+            {$locale === 'pt' ? `Só erros (${errorCount})` : `Errors only (${errorCount})`}
+          </button>
+          <button
+            type="button"
+            on:click={() => (reviewFilter = 'all')}
+            aria-pressed={reviewFilter === 'all'}
+            class="rounded-md px-2.5 py-1 font-semibold transition-colors {reviewFilter === 'all' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'}"
+          >
+            {$locale === 'pt' ? `Todas (${questions.length})` : `All (${questions.length})`}
+          </button>
+        </div>
+      {/if}
+    </div>
     <div class="grid gap-2 text-left">
-      {#each questions as rq, ri}
-        {@const rec = answers[ri]}
-        <details class="rounded-xl border {rec?.ok === false ? 'border-red-600/40 dark:border-red-500/40' : 'border-stone-200 dark:border-stone-800'} px-4 py-3">
+      {#each reviewRows as { rq, ri, rec, ctx: rctx } (rq.id)}
+        <details
+          open={rec?.ok === false}
+          class="rounded-xl border {rec?.ok === false ? 'border-red-600/40 bg-red-50/40 dark:border-red-500/40 dark:bg-red-950/20' : 'border-stone-200 dark:border-stone-800'} px-4 py-3"
+        >
           <summary class="text-sm font-medium cursor-pointer leading-snug">
-            <span class="mr-1.5">{rec?.ok === false ? '✗' : '✓'}</span>{ri + 1}. {rq.question}
+            <span class="mr-1.5 {rec?.ok === false ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}">{rec?.ok === false ? '✗' : '✓'}</span>{ri + 1}. {rq.question}
           </summary>
           <div class="mt-2 text-[13px] space-y-1">
+            {#if rctx}
+              <p class="mono text-[11px] text-stone-500 dark:text-stone-400">
+                <a href={`/bloco/${rctx.blockId}`} class="underline underline-offset-2 hover:text-stone-900 dark:hover:text-stone-100">{rctx.title}</a>
+                {#if rctx.fieldName} · {rctx.fieldName}{/if}
+              </p>
+            {/if}
             <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Sua resposta:' : 'Your answer:'} <strong class={rec?.ok === false ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}>{rec?.userText ?? '—'}</strong></p>
             {#if rec && !rec.ok}
               <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Correta:' : 'Correct:'} <strong class="text-emerald-700 dark:text-emerald-300">{rec.correctText}</strong></p>

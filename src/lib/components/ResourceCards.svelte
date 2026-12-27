@@ -36,7 +36,7 @@
   export let onToggle: (rid: string) => void = () => {};
 
   const KIND_META: Record<ResourceKind, { icon: string; pt: string; en: string; hintPt: string; hintEn: string }> = {
-    video: { icon: '📹', pt: 'Vídeos', en: 'Videos', hintPt: 'Assista com atenção: cai na prova.', hintEn: 'Watch closely: it is on the exam.' },
+    video: { icon: '📹', pt: 'Vídeos', en: 'Videos', hintPt: 'Aprofundamento curado para consolidar o bloco.', hintEn: 'Curated deep dive to lock in the block.' },
     reading: { icon: '🌐', pt: 'Websites', en: 'Websites', hintPt: 'Leitura guiada, no seu ritmo.', hintEn: 'Guided reading, at your pace.' },
     book: { icon: '📖', pt: 'Livros', en: 'Books', hintPt: 'Aprofundamento de referência.', hintEn: 'Reference deep dive.' }
   };
@@ -66,6 +66,11 @@
   }
 
   let favErr: Record<string, boolean> = {};
+  let visited: Record<string, true> = {};
+
+  function markVisited(id: string) {
+    if (!visited[id]) visited = { ...visited, [id]: true };
+  }
 
   $: groups = (['video', 'reading', 'book'] as ResourceKind[])
     .map((kind) => ({ kind, items: resources.filter((r) => r.kind === kind) }))
@@ -143,11 +148,20 @@
                       {locale === 'pt' ? 'Comece por aqui' : 'Start here'}
                     </span>
                   {/if}
-                  <span class="mono inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-700 ring-1 ring-amber-500/40 dark:text-amber-200">
+                  <span class="mono inline-flex items-center gap-1 rounded-full bg-stone-200/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-700 dark:bg-stone-800 dark:text-stone-300">
                     {VISUAL_ICON[visualKind]} {tt(locale, VISUAL_LABEL[visualKind])}
                   </span>
                   {#if host}
                     <span class="mono text-[10px] uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">{host}</span>
+                  {/if}
+                  {#if visited[id] && !isSeen}
+                    <button
+                      type="button"
+                      on:click={() => onToggle(id)}
+                      class="mono ml-auto inline-flex items-center gap-1 rounded-full border border-emerald-600/50 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-emerald-800 transition-colors hover:bg-emerald-600 hover:text-white dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-200"
+                    >
+                      ✓ {locale === 'pt' ? 'Marcar visto' : 'Mark seen'}
+                    </button>
                   {/if}
                 </p>
                 {#if r.url}
@@ -156,6 +170,7 @@
                     target="_blank"
                     rel="noreferrer"
                     title={r.desc}
+                    on:click={() => markVisited(id)}
                     class="mt-1 block text-[14px] font-semibold leading-snug hover:underline underline-offset-4 {isSeen ? 'text-stone-500 line-through decoration-stone-400 dark:text-stone-400' : ''}"
                   >
                     {r.title} <span aria-hidden="true" class="font-normal text-stone-400">↗</span>

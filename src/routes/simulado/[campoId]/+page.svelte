@@ -7,6 +7,7 @@
   import { resourceCounts, loadTopic, payloadFor } from '$lib/curriculum';
   import { getField, fieldLabel } from '$lib/fields';
   import { blockLock, fieldLock } from '$lib/unlock';
+  import { devBypass } from '$lib/devMode';
   import { todayLocal } from '$lib/gamification';
   import { buildExam, type ExamSource } from '$lib/exam';
   import type { QuizQuestion } from '$lib/types';
@@ -20,13 +21,14 @@
   let mounted = false;
   onMount(() => (mounted = true));
   $: lock = field ? fieldLock($progress, counts, field.id) : { open: true, missing: [] };
-  $: blocked = mounted && !lock.open;
+  $: blocked = mounted && !lock.open && !$devBypass;
 
-  // Elegíveis: concluídos + o passo agora aberto do campo (nunca travado).
+  // Elegíveis: concluídos + o passo agora aberto do campo (ou todos no devBypass).
   // Computado na hora dentro de loadExam (não em $:): em alguns engines o
   // onMount pode disparar antes do flush reativo e ler a lista ainda vazia.
   function eligibleBlocks(): string[] {
     if (!field) return [];
+    if ($devBypass) return [...field.blockIds];
     return field.blockIds.filter(
       (bid) => isBlockDone($progress, bid, counts[bid] ?? 0) || blockLock($progress, counts, bid).open
     );
@@ -76,7 +78,14 @@
   <title>{$locale === 'pt' ? 'Simulado' : 'Mock exam'} · {lbl.title || 'Know Your CS'}</title>
 </svelte:head>
 
-<div class="max-w-4xl mx-auto px-4 pb-3 pt-2 sm:pt-3">
+<div class="max-w-4xl mx-auto px-4 pb-10 pt-5 sm:pt-7">
+  {#if field}
+    <nav class="mb-3" aria-label={$locale === 'pt' ? 'Navegação' : 'Navigation'}>
+      <a href={`/campo/${field.id}`} class="mono text-[11px] uppercase tracking-[0.18em] text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 transition-colors">
+        ← {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
+      </a>
+    </nav>
+  {/if}
   <header class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
     <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
       {$locale === 'pt' ? 'Simulado' : 'Mock exam'} · {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
