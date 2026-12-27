@@ -127,26 +127,26 @@
     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:bg-stone-100 dark:focus:text-stone-900"
   >{$t('skip_to_content')}</a>
   <header class="kyc-header border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
-    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-1.5 sm:gap-2">
-      <a href="/" class="flex items-center gap-2" title="Know Your CS — Atlas da Computação">
-        <svg viewBox="0 0 32 32" class="w-8 h-8" aria-hidden="true">
+    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-2.5 sm:px-4 py-2.5 sm:py-3 flex items-center gap-1 sm:gap-2">
+      <a href="/" class="flex items-center gap-1.5 sm:gap-2 shrink-0" title="Know Your CS — Atlas da Computação">
+        <svg viewBox="0 0 32 32" class="w-7 h-7 sm:w-8 sm:h-8" aria-hidden="true">
           <rect width="32" height="32" rx="8" class="fill-stone-900 dark:fill-stone-100" />
           <path d="M16 5 L18.5 13.5 L27 16 L18.5 18.5 L16 27 L13.5 18.5 L5 16 L13.5 13.5 Z" class="fill-stone-50 dark:fill-stone-950" />
           <circle cx="16" cy="16" r="2.2" class="fill-stone-900 dark:fill-stone-100" />
         </svg>
-        <span class="font-bold tracking-tight text-[15px]">KYCS</span>
+        <span class="font-bold tracking-tight text-[14px] sm:text-[15px]">KYCS</span>
       </a>
       <span class="flex-1"></span>
       {#if DEV_AVAILABLE && $devUnlocked}
         <div
-          class="inline-flex h-8 items-center rounded-full border p-0.5 text-[11px] font-bold transition-colors {$devBypass
+          class="inline-flex h-7 sm:h-8 items-center rounded-full border p-0.5 text-[10px] sm:text-[11px] font-bold shrink-0 transition-colors {$devBypass
             ? 'border-amber-500/70 bg-amber-500/15 text-amber-900 dark:text-amber-200'
             : 'border-stone-300 bg-white/80 text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'}"
         >
           <a
             href="/dev"
             aria-current={$page.url.pathname === '/dev' ? 'page' : undefined}
-            class="mono rounded-full px-2 py-0.5 tracking-[0.12em] transition-colors {$page.url.pathname === '/dev'
+            class="mono rounded-full px-1.5 sm:px-2 py-0.5 tracking-[0.1em] sm:tracking-[0.12em] transition-colors {$page.url.pathname === '/dev'
               ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
               : 'hover:text-stone-950 dark:hover:text-white'}"
             title={$locale === 'pt' ? 'Atlas Dev Explorer (Alt+Shift+D)' : 'Atlas Dev Explorer (Alt+Shift+D)'}
@@ -159,7 +159,7 @@
               ? ($locale === 'pt' ? 'Bypass ON (tudo aberto) — clique para ver como aluno' : 'Bypass ON (all unlocked) — click for learner view')
               : ($locale === 'pt' ? 'Bypass OFF (visão de aluno) — clique para destravar tudo' : 'Bypass OFF (learner view) — click to unlock all')}
             aria-label={$locale === 'pt' ? 'Alternar bypass de cadeado dev' : 'Toggle dev lock bypass'}
-            class="grid h-6 w-6 place-items-center rounded-full text-[11px] transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+            class="grid h-5 w-5 sm:h-6 sm:w-6 place-items-center rounded-full text-[10px] sm:text-[11px] transition-colors hover:bg-black/5 dark:hover:bg-white/10"
           >{$devBypass ? '🔓' : '🔒'}</button>
         </div>
       {/if}
@@ -167,17 +167,17 @@
         <a
           href="/progresso"
           aria-current={$page.url.pathname === '/progresso' ? 'page' : undefined}
-          class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] transition-colors hover:border-amber-500/70 {$page.url.pathname === '/progresso' ? 'border-stone-900 dark:border-stone-100' : ''}"
+          class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-2 sm:px-3 py-0.5 sm:py-1 font-bold tabular-nums text-[12px] sm:text-[13px] shrink-0 transition-colors hover:border-amber-500/70 {$page.url.pathname === '/progresso' ? 'border-stone-900 dark:border-stone-100' : ''}"
           title={$locale === 'pt' ? `Meu progresso · ${doneCount}/${allIds.length} blocos · XP ${$gamification.xp}` : `My progress · ${doneCount}/${allIds.length} blocks · XP ${$gamification.xp}`}
         >
           <span class="hidden sm:inline font-semibold text-[12px] text-stone-600 dark:text-stone-300">{$t('nav_progress')}</span>
           <span>{gScore > 0 ? `${gScore}%` : `${doneCount}/${allIds.length}`}</span>
         </a>
       {/if}
-      <nav class="flex items-center gap-1 text-sm shrink-0">
+      <nav class="flex items-center gap-0.5 sm:gap-1 text-[13px] sm:text-sm shrink-0">
         <SearchPalette />
-        <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-2.5 sm:px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
-        <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-2.5 sm:px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
+        <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
+        <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
         <div class="ml-1 hidden sm:inline-flex h-9 items-center rounded-md border border-stone-300 p-0.5 text-[11px] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
           <button
             type="button"

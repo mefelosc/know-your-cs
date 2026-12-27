@@ -129,7 +129,7 @@
             {#if snap.nextId && nextBlock}
               <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed text-stone-600 dark:text-stone-400">
                 <span class="font-semibold text-stone-800 dark:text-stone-200">{$locale === 'pt' ? 'Próximo passo:' : 'Up next:'}</span>
-                {nextBlock.title}{#if nextFieldLbl} · <span class="text-stone-500 dark:text-stone-400">{nextFieldLbl.title}</span>{/if}
+                {nextBlock.title}{#if nextFieldLbl}{' · '}<span class="text-stone-500 dark:text-stone-400">{nextFieldLbl.title}</span>{/if}
               </p>
             {:else}
               <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed text-stone-600 dark:text-stone-400">
