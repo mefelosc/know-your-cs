@@ -82,6 +82,12 @@ import GraphicsPipeline3d from './svg/GraphicsPipeline3d.svelte';
 import RayTracingBvh from './svg/RayTracingBvh.svelte';
 import BezierEasingCurves from './svg/BezierEasingCurves.svelte';
 import SystemDesignScaling from './svg/SystemDesignScaling.svelte';
+import EmbeddedDutyCycle from './svg/EmbeddedDutyCycle.svelte';
+import MobileLifecycleSync from './svg/MobileLifecycleSync.svelte';
+import QuantumBellCircuit from './svg/QuantumBellCircuit.svelte';
+import CompilerAssemblerStages from './svg/CompilerAssemblerStages.svelte';
+import ObservabilityThreePillars from './svg/ObservabilityThreePillars.svelte';
+import EventBusPubSub from './svg/EventBusPubSub.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -158,5 +164,11 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'graphics-pipeline-3d': GraphicsPipeline3d,
   'ray-tracing-bvh': RayTracingBvh,
   'bezier-easing-curves': BezierEasingCurves,
-  'system-design-scaling': SystemDesignScaling
+  'system-design-scaling': SystemDesignScaling,
+  'embedded-duty-cycle': EmbeddedDutyCycle,
+  'mobile-lifecycle-sync': MobileLifecycleSync,
+  'quantum-bell-circuit': QuantumBellCircuit,
+  'compiler-assembler-stages': CompilerAssemblerStages,
+  'observability-three-pillars': ObservabilityThreePillars,
+  'event-bus-pubsub': EventBusPubSub
 };

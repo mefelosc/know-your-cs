@@ -49,6 +49,16 @@ import QLearningGrid from './QLearningGrid.svelte';
 import AmdahlSpeedupSim from './AmdahlSpeedupSim.svelte';
 import PunchCardLoom from './PunchCardLoom.svelte';
 import AbacusEstimator from './AbacusEstimator.svelte';
+import AssemblyStackLab from './AssemblyStackLab.svelte';
+import StackMachineCalc from './StackMachineCalc.svelte';
+import UnixPipeLab from './UnixPipeLab.svelte';
+import HttpCacheLab from './HttpCacheLab.svelte';
+import LoadBalancerLab from './LoadBalancerLab.svelte';
+import EmbeddedDutyLab from './EmbeddedDutyLab.svelte';
+import OfflineSyncLab from './OfflineSyncLab.svelte';
+import QubitGateLab from './QubitGateLab.svelte';
+import CapacityPlannerLab from './CapacityPlannerLab.svelte';
+import OhmPowerLab from './OhmPowerLab.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -91,5 +101,15 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'qlearning-grid': QLearningGrid,
   'amdahl-speedup-sim': AmdahlSpeedupSim,
   'punch-card-loom': PunchCardLoom,
-  'abacus-estimator': AbacusEstimator
+  'abacus-estimator': AbacusEstimator,
+  'assembly-stack-lab': AssemblyStackLab,
+  'stack-machine-calc': StackMachineCalc,
+  'unix-pipe-lab': UnixPipeLab,
+  'http-cache-lab': HttpCacheLab,
+  'load-balancer-lab': LoadBalancerLab,
+  'embedded-duty-lab': EmbeddedDutyLab,
+  'offline-sync-lab': OfflineSyncLab,
+  'qubit-gate-lab': QubitGateLab,
+  'capacity-planner-lab': CapacityPlannerLab,
+  'ohm-power-lab': OhmPowerLab
 };
