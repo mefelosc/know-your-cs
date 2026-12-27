@@ -8,6 +8,8 @@
   import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldLabel } from '$lib/fields';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import FieldTrailer from '$lib/components/FieldTrailer.svelte';
+  import FieldProjectGuide from '$lib/components/FieldProjectGuide.svelte';
+  import { guidedFieldProject, fieldProjects } from '$lib/projetos';
   import { coverFit } from '$lib/media';
   import { openLightbox } from '$lib/lightbox';
   import { blockLock, fieldLock, nextOpenBlock, isOnDemandField, isOnDemandBlock } from '$lib/unlock';
@@ -30,6 +32,8 @@
   $: fieldMinutesLeft = field ? remainingMinutes(fieldRemaining, $locale, quizCounts) : 0;
   $: fieldDays25 = paceDays(fieldMinutesLeft, 25);
   $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
+  $: guidedProject = field ? guidedFieldProject(field.id, $locale) : null;
+  $: quickProjectIdeas = field ? fieldProjects(field.id, $locale) : [];
 
   // A porta: campo fechado não abre na cara (salvo Navegação livre em ⚙ ou DEV).
   let mounted = false;
@@ -373,6 +377,26 @@
           </figcaption>
         </figure>
       </details>
+
+      <!-- PROJETO PRÁTICO DO CAMPO: roteiro guiado com testes marcáveis. -->
+      {#if guidedProject}
+        <details class="mt-2.5 rounded-2xl border border-stone-200 dark:border-stone-800">
+          <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold text-stone-700 dark:text-stone-300 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
+            <span aria-hidden="true">🛠</span>
+            {$locale === 'pt' ? 'Projeto prático do campo' : 'Field hands-on project'} · {guidedProject.title}
+            <span class="mono ml-auto text-[11px] text-stone-400 dark:text-stone-500">▸</span>
+          </summary>
+          <div class="px-3 pb-3 pt-1">
+            <FieldProjectGuide
+              fieldId={field.id}
+              guided={guidedProject}
+              quickIdeas={quickProjectIdeas}
+              locale={$locale}
+              compact
+            />
+          </div>
+        </details>
+      {/if}
 
       <!-- LIVROS DO CAMPO: referência, recolhida. -->
       {#if fieldBooks.length}

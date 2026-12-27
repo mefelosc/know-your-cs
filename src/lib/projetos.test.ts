@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { FIELDS } from './fields';
-import { FIELD_PROJECTS, fieldProjects } from './projetos';
+import {
+  FIELD_PROJECTS,
+  FIELD_GUIDED_PROJECTS,
+  fieldProjects,
+  guidedFieldProject
+} from './projetos';
 
 describe('projetos por campo', () => {
   it('todo campo de FIELDS tem projetos em pt e en', () => {
@@ -42,5 +47,22 @@ describe('projetos por campo', () => {
   it('fieldProjects devolve [] para campo/idioma desconhecido', () => {
     expect(fieldProjects('nao-existe', 'pt')).toEqual([]);
     expect(fieldProjects('c1', 'pt').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('todo campo de FIELDS tem projeto principal guiado em pt e en com paridade', () => {
+    for (const f of FIELDS) {
+      const pt = guidedFieldProject(f.id, 'pt');
+      const en = guidedFieldProject(f.id, 'en');
+      expect(pt, `${f.id} pt`).toBeTruthy();
+      expect(en, `${f.id} en`).toBeTruthy();
+      expect(pt!.milestones.length, `${f.id} milestones`).toBeGreaterThanOrEqual(4);
+      expect(pt!.milestones.length).toBe(en!.milestones.length);
+      expect(pt!.tests.length, `${f.id} tests`).toBeGreaterThanOrEqual(5);
+      expect(pt!.tests.length).toBe(en!.tests.length);
+      expect(pt!.pitfalls.length).toBe(en!.pitfalls.length);
+      expect(pt!.stretch.length).toBe(en!.stretch.length);
+    }
+    expect(Object.keys(FIELD_GUIDED_PROJECTS).length).toBe(FIELDS.length);
+    expect(guidedFieldProject('nao-existe', 'pt')).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import { resetGamification } from './gamification';
 import { resetReview } from './review';
 import { resetCelebratedFields } from './celebration';
 import { resetProjectProgress } from './projectProgress';
+import { resetProjectChecks } from './projectChecks';
 import { resetRebuildProgress } from './rebuildProgress';
 import { resetStudyNotes } from './notes';
 import { resetFlashcardGrades } from './flashcards';
@@ -84,6 +85,7 @@ export function resetProgress() {
   resetGamification();
   resetReview();
   resetProjectProgress();
+  resetProjectChecks();
   resetRebuildProgress();
   resetStudyNotes();
   resetFlashcardGrades();

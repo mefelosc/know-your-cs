@@ -1,4 +1,21 @@
 import type { Locale } from './i18n';
+import guidedProjectsJson from './dados/guided-projects.json';
+
+export interface GuidedFieldProject {
+  title: string;
+  summary: string;
+  timeEstimate: string;
+  tools: string;
+  milestones: string[];
+  tests: string[];
+  pitfalls: string[];
+  stretch: string[];
+}
+
+export const FIELD_GUIDED_PROJECTS = guidedProjectsJson as Record<
+  string,
+  Record<Locale, GuidedFieldProject>
+>;
 
 /**
  * Projetos para criar por campo (2026-12-25, pedido do dono): coisa simples,
@@ -404,4 +421,9 @@ export const FIELD_PROJECTS: Record<string, ProjectList> = {
 /** Projetos do campo no idioma pedido ([] quando o campo não tem lista). */
 export function fieldProjects(fieldId: string, locale: Locale): FieldProject[] {
   return FIELD_PROJECTS[fieldId]?.[locale] ?? [];
+}
+
+/** Projeto principal guiado do campo (com passos, testes, armadilhas e extensões). */
+export function guidedFieldProject(fieldId: string, locale: Locale): GuidedFieldProject | null {
+  return FIELD_GUIDED_PROJECTS[fieldId]?.[locale] ?? null;
 }

@@ -65,13 +65,8 @@
   import { keyTermCards } from '$lib/flashcards';
   import MarginaliaPanel from '$lib/components/MarginaliaPanel.svelte';
   import { getMarginalia } from '$lib/marginalia';
-  import { fieldProjects } from '$lib/projetos';
-  import {
-    projectProgress,
-    toggleProject,
-    isProjectDone,
-    fieldProjectsProgress
-  } from '$lib/projectProgress';
+  import { fieldProjects, guidedFieldProject } from '$lib/projetos';
+  import FieldProjectGuide from '$lib/components/FieldProjectGuide.svelte';
 
   // Deep-link explícito (?tab=quiz, ex.: botão do fechamento) vence o padrão
   // 'learn'; trocar de bloco no meio da visita volta para Estudar.
@@ -152,9 +147,7 @@
   // Projetos do campo (seção simples): só no ÚLTIMO bloco do campo.
   $: lastBlockOfField = !!fpos && fpos.blockIdx === fpos.field.blockIds.length - 1;
   $: fieldProjectIdeas = lastBlockOfField && fpos ? fieldProjects(fpos.field.id, $locale) : [];
-  $: fieldProjectMarks = fpos
-    ? fieldProjectsProgress($projectProgress, fpos.field.id, fieldProjectIdeas.length)
-    : { done: 0, total: 0, complete: false };
+  $: fieldGuidedProject = lastBlockOfField && fpos ? guidedFieldProject(fpos.field.id, $locale) : null;
   /** Metadados v3 completos (predecessor/rebuild/aiLab) vêm no topo do payload.
    *  O recorte estrutural (layer/kind/era/asOf) já está no índice leve. */
   $: v3Full = bundle?.v3 ?? null;
@@ -1100,45 +1093,14 @@
             </div>
           </details>
 
-          {#if lastBlockOfField && fieldProjectIdeas.length}
-            <section id="projetos" class="mt-12 scroll-mt-36 border-t border-stone-200 pt-8 dark:border-stone-800" aria-label={$locale === 'pt' ? 'Projetos para criar neste campo' : 'Projects to build in this field'}>
-              <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática do campo' : 'Field practice'}</p>
-              <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h3 class="serif mt-1.5 text-[1.65rem] font-bold leading-tight">{$locale === 'pt' ? 'Projetos para criar' : 'Projects to build'}</h3>
-                {#if fpos}
-                  <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-                    {fieldProjectMarks.done} { $locale === 'pt' ? 'de' : 'of' } {fieldProjectMarks.total}
-                    {$locale === 'pt' ? 'concluídos' : 'completed'}
-                  </span>
-                {/if}
-              </div>
-              <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-                {$locale === 'pt'
-                  ? 'Você chegou ao fim deste campo. Escolha um projeto, construa do seu jeito e marque quando concluir, sem tutorial passo a passo.'
-                  : 'You reached the end of this field. Pick a project, build it your way and tick it when done, with no step-by-step tutorial.'}
-              </p>
-              <ol class="mt-5 grid gap-3 sm:grid-cols-2">
-                {#each fieldProjectIdeas as project, i (project.title)}
-                  {@const projDone = fpos ? isProjectDone($projectProgress, fpos.field.id, i) : false}
-                  <li>
-                    <label class="flex h-full cursor-pointer flex-col rounded-2xl border p-5 transition-colors {projDone
-                      ? 'border-stone-300 bg-stone-100/60 dark:border-stone-700 dark:bg-stone-900/60'
-                      : 'border-stone-200 bg-[#faf6ee] hover:bg-stone-100/70 dark:border-stone-800 dark:bg-stone-900/40 dark:hover:bg-white/5'}">
-                      <span class="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={projDone}
-                          on:change={() => fpos && projectProgress.update((s) => toggleProject(s, fpos.field.id, i))}
-                          class="h-[18px] w-[18px] shrink-0 accent-stone-900 dark:accent-stone-100"
-                        />
-                        <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{String(i + 1).padStart(2, '0')}</span>
-                      </span>
-                      <span class="mt-1.5 block text-[15px] font-bold leading-snug {projDone ? 'text-stone-500 line-through decoration-stone-400 dark:text-stone-400' : ''}">{project.title}</span>
-                      <span class="mt-1 block text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{project.desc}</span>
-                    </label>
-                  </li>
-                {/each}
-              </ol>
+          {#if lastBlockOfField && fpos && fieldGuidedProject}
+            <section id="projetos" class="mt-12 scroll-mt-36 border-t border-stone-200 pt-8 dark:border-stone-800" aria-label={$locale === 'pt' ? 'Projeto prático do campo' : 'Field hands-on project'}>
+              <FieldProjectGuide
+                fieldId={fpos.field.id}
+                guided={fieldGuidedProject}
+                quickIdeas={fieldProjectIdeas}
+                locale={$locale}
+              />
             </section>
           {/if}
         </section>
