@@ -1,39 +1,43 @@
 <script lang="ts">
   import { locale } from '$lib/i18n';
   import { FAQ, FAQ_PAGE } from '$lib/faq';
-  import { escapeHtml } from '$lib/richtext';
   import { normalizeSearch } from '$lib/search';
 
   let query = '';
 
+  type FaqToken =
+    | { kind: 'text'; text: string }
+    | { kind: 'bold'; text: string }
+    | { kind: 'link'; text: string; href: string; external: boolean };
+
   /**
-   * Renderização mínima do FAQ: escapa HTML e reconhece
+   * Parser mínimo do FAQ em tokens Svelte puros (sem {@html}, zero mismatch de
+   * hidratação SSR PT → cliente EN e superfície XSS zero): reconhece
    * `[rótulo](/rota)`, `[rótulo](https://…)` e `**negrito**`.
-   * Só `/rota` interna (nunca `//`) e `https://` viram link — nada mais.
    */
   const RE = /\[([^[\]]+)\]\((\/(?!\/)[^)\s]*|https:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*/g;
 
-  function renderFaq(texto: string): string {
+  function parseFaq(texto: string): FaqToken[] {
     RE.lastIndex = 0;
-    const partes: string[] = [];
+    const out: FaqToken[] = [];
     let ultimo = 0;
     let m: RegExpExecArray | null;
     while ((m = RE.exec(texto)) !== null) {
-      partes.push(escapeHtml(texto.slice(ultimo, m.index)));
+      if (m.index > ultimo) out.push({ kind: 'text', text: texto.slice(ultimo, m.index) });
       if (m[1] !== undefined) {
-        const externo = m[2].startsWith('http');
-        partes.push(
-          `<a href="${escapeHtml(m[2])}"${externo ? ' target="_blank" rel="noreferrer"' : ''} class="underline underline-offset-2 decoration-stone-400">${escapeHtml(m[1])}</a>`
-        );
+        out.push({
+          kind: 'link',
+          text: m[1],
+          href: m[2],
+          external: m[2].startsWith('http')
+        });
       } else {
-        partes.push(
-          `<strong class="font-semibold text-stone-900 dark:text-stone-100">${escapeHtml(m[3])}</strong>`
-        );
+        out.push({ kind: 'bold', text: m[3] });
       }
       ultimo = m.index + m[0].length;
     }
-    partes.push(escapeHtml(texto.slice(ultimo)));
-    return partes.join('');
+    if (ultimo < texto.length) out.push({ kind: 'text', text: texto.slice(ultimo) });
+    return out;
   }
 
   $: normQ = normalizeSearch(query);
@@ -101,13 +105,24 @@
             >
           </summary>
           <div class="pl-7 pb-5 space-y-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
-            <!-- {#key}: {@html} não re-renderiza sozinho na troca de idioma (SSR sai em PT).
-                 Fica DENTRO do details para o item aberto continuar aberto ao trocar a língua. -->
-            {#key $locale}
-              {#each item.a[$locale] as paragrafo}
-                <p>{@html renderFaq(paragrafo)}</p>
-              {/each}
-            {/key}
+            {#each item.a[$locale] as paragrafo}
+              <p>
+                {#each parseFaq(paragrafo) as tok}
+                  {#if tok.kind === 'link'}
+                    <a
+                      href={tok.href}
+                      target={tok.external ? '_blank' : undefined}
+                      rel={tok.external ? 'noreferrer' : undefined}
+                      class="underline underline-offset-2 decoration-stone-400"
+                    >{tok.text}</a>
+                  {:else if tok.kind === 'bold'}
+                    <strong class="font-semibold text-stone-900 dark:text-stone-100">{tok.text}</strong>
+                  {:else}
+                    {tok.text}
+                  {/if}
+                {/each}
+              </p>
+            {/each}
           </div>
         </details>
       {/each}

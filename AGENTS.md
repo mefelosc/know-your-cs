@@ -72,9 +72,22 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   32 campos e 393 blocos (`src/lib/devExplorer.ts`) em árvore por campo ou
   tabela plana, filtros por Parte/Campo/Camada/Tipo/slug, bypass local de
   cadeado (`devBypass` em `sessionStorage`) e simulação de progresso.
-- **PWA / modo offline (2026-12-26)**: `static/manifest.webmanifest` +
-  `src/service-worker.ts` (cache progressivo de `/dados/t/<bloco>.json` e
-  `/covers/*` mantendo 100% `adapter-static`).
+- **PWA / modo offline (2026-12-26/27)**: `static/manifest.webmanifest` +
+  `src/service-worker.ts` (desligado em `vite dev`, rede primeiro em navegação
+  HTML, cache progressivo de `/dados/t/<bloco>.json` e `/covers/*`, excluindo
+  `/videos/` e requisições `Range`, mantendo 100% `adapter-static`).
+- **Revisão integral multi-frente (2026-12-27)**: registrada em
+  `docs/plano-melhoria-integral-2026-12-27.md` e
+  `docs/relatorio-melhoria-integral-2026-12-27.md`. Zerou 316 explicações
+  boilerplate remanescentes (0/3.930), 65 placeholders `{yr}/{focus}/{node}/{title}/{slug}`,
+  109 vazamentos PT no EN e meta-notas de bot (com novas travas permanentes em
+  `tools/lint_content_quality.py`), aplicou correção ativa no `QuizPlayer`
+  (pausa obrigatória em erro, anel pausável em acerto, atalhos em
+  `multiple`/`visual`/`editing`, barra segmentada e filtro *Só erros*), busca
+  com campos + cadeado, `/revisao` com origem/previsão/lote extra, nome opcional
+  em certificados, FAQ com filtro sem `{@html}`, e trailers de campo abaixo do
+  CTA com capítulos clicáveis, velocidade, legendas/transcrição bilíngues e 32
+  fontes HyperFrames atualizadas (`Instrument Serif` + `scene-ai` em 3 beats).
 - **`/campos` = Jornada em trilha conectada (2026-12-27, pedido do dono)**:
   spotlight horizontal do passo atual (capa do campo + 1 CTA) → 1 frase única
   explicando a abertura sequencial + bússola horizontal das 7 Partes (00–06,
