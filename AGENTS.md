@@ -55,26 +55,34 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   infinita dos 32 campos em pôster limpo 16:10 (`FieldShowcase`) com modal de
   prévia clicável (`FieldPreviewModal`, capas locais `/covers/fields/*`) →
   1 seção única "O Atlas" (sem tutorial gigante de 3 passos nem duplicação).
-- **`/progresso` ("Meu progresso", 2026-12-26, pedido do dono)**: guia pessoal
+- **`/progresso` ("Meu progresso", 2026-12-27)**: caderno pessoal editorial
   visível apenas após concluir ≥1 bloco (link no badge de progresso da top bar
-  e no menu ⚙; lógica pura em `src/lib/progressView.ts`). Mostra próximo passo,
-  revisão vencida, streak 7 dias, XP/ritmo, corte das 8 camadas, mapa dos 32
-  campos em 7 Partes, **Trilhas por objetivo** (`src/lib/goalTracks.ts`:
-  Entrevista, Backend, Dados, IA aplicada — respeitando o cadeado sequencial),
-  **Radar de lacunas** (blocos começados, matemática
-  chamada e pendente, caixas-pretas abertas, projetos pendentes), certificados
-  e conquistas.
+  e no menu ⚙; lógica pura em `src/lib/progressView.ts`). Hero pessoal único
+  com anel SVG de domínio global, ritmo de 7 dias/XP, próximo passo e revisão
+  condicional → 3 abas limpas (**Visão geral**: corte vertical das 8 camadas
+  + território das 7 Partes em barras segmentadas + recentes; **Lacunas e
+  trilhas**: radar de lacunas + **Trilhas por objetivo** `src/lib/goalTracks.ts`
+  respeitando o cadeado sequencial; **Conquistas**: campos masterizados com
+  certificados e medalhas).
+- **Visão de Dev exclusiva (`/dev` + `src/lib/devMode.ts`, 2026-12-27)**:
+  ativa automaticamente apenas em `vite dev` (`import.meta.env.DEV`) ou via
+  chave opcional `VITE_KYC_DEV_KEY` em `.env.local` (gitignored); no build
+  público de produção é eliminada em compile-time (`/dev` renderiza 404
+  genérico e o chip `DEV` não existe no header). Oferece Atlas Explorer dos
+  32 campos e 393 blocos (`src/lib/devExplorer.ts`) em árvore por campo ou
+  tabela plana, filtros por Parte/Campo/Camada/Tipo/slug, bypass local de
+  cadeado (`devBypass` em `sessionStorage`) e simulação de progresso.
 - **PWA / modo offline (2026-12-26)**: `static/manifest.webmanifest` +
   `src/service-worker.ts` (cache progressivo de `/dados/t/<bloco>.json` e
   `/covers/*` mantendo 100% `adapter-static`).
-- **`/campos` = estrada visual (2026-12-26, pedido do dono)**: cabeçalho
-  compacto + cartão "Próximo passo" → 32 campos agrupados por **Parte 0–6** em
-  ordem estritamente monotônica (0→31 e Parte 0→6, sem inversões entre Partes;
-  `controle-versao` na Parte 2; `c10`/`c8` na Parte 3 sem depender de `c5`;
-  `c5`/`c6`/`c7`/`c12` na Parte 4). Cada linha traz miniatura da capa do campo
-  e estado explícito ("Sua vez" / "Sob demanda" / "Aberto" / "Abre após Campo N" / ✓).
-  Sem "Portas de entrada" (quebravam sob cadeado fixo). **Livros por campo**
-  seguem em `static/dados/field-books.json`, recolhidos em `/campo/[id]`.
+- **`/campos` = Jornada editorial (2026-12-27, pedido do dono)**: spotlight
+  horizontal do passo atual (capa do campo + 1 CTA, sem contagens assustadoras)
+  → barra de filtro limpa das 7 Partes (00–06) → grade editorial de pôsteres
+  16:10 (ordem monotônica 0→31 e Parte 0→6; `controle-versao` na Parte 2;
+  `c10`/`c8` na Parte 3 sem depender de `c5`; `c5`/`c6`/`c7`/`c12` na Parte 4).
+  Campos abertos entram direto em `/campo/[id]`; campos travados abrem prévia
+  no `FieldPreviewModal` sem quebrar o cadeado. **Livros por campo** seguem em
+  `static/dados/field-books.json`, recolhidos em `/campo/[id]`.
 - **`/campo/[id]` = trilha (2026-12-13)**: cabeçalho compacto (Campo N · posição,
   título, tagline, progresso e **espinha** de blocos em barrinhas), cartão único
   do **passo atual** com CTA, "N concluídos" e "N travados" recolhidos em

@@ -15,12 +15,17 @@
   import { formatMinutes, paceDays, remainingMinutes } from '$lib/tempo';
   import { buildProgressSnapshot } from '$lib/progressView';
   import { computeGoalTracks } from '$lib/goalTracks';
-  import ProgressBar from '$lib/components/ProgressBar.svelte';
+  import { DEV_AVAILABLE, devUnlocked, devBypass, devMarkField, devMarkBlock } from '$lib/devMode';
+
+  type TabId = 'overview' | 'focus' | 'achievements';
+  let activeTab: TabId = 'overview';
+  let expandedPart: number | null = null;
 
   $: today = todayLocal();
   $: snap = buildProgressSnapshot($progress, $gamification, $review, $projectProgress, $locale, today);
   $: nextBlock = snap.nextId ? getBlock($locale, snap.nextId)?.block : undefined;
   $: nextField = snap.nextId ? FIELDS.find((f) => f.blockIds.includes(snap.nextId!)) : undefined;
+  $: nextFieldLbl = nextField ? fieldLabel(nextField, $locale) : null;
 
   $: counts = resourceCounts($locale);
   $: quizCounts = Object.fromEntries(getOrderedBlocks($locale).map((e) => [e.block.id, e.block.nq]));
@@ -34,41 +39,57 @@
   });
   $: studyMinutesLeft = remainingMinutes(remainingIds, $locale, quizCounts);
   $: paceDays25 = paceDays(studyMinutesLeft, 25);
-  $: paceDays60 = paceDays(studyMinutesLeft, 60);
 
   $: xpLevel = levelForXp($gamification.xp);
   $: dots7 = last7Dots($gamification.streak, $gamification.lastActiveDay, today);
   $: earnedSet = new Set($gamification.badges);
   $: earnedBadges = BADGES.filter((b) => earnedSet.has(b.id));
-  $: nextBadges = BADGES.filter((b) => !earnedSet.has(b.id)).slice(0, 4);
+  $: nextBadges = BADGES.filter((b) => !earnedSet.has(b.id)).slice(0, 6);
   $: goalTracks = computeGoalTracks($progress, counts);
+
+  // Anel SVG minimalista do domínio global (raio 44, circunferência ~276.46).
+  const RING_R = 44;
+  const RING_C = 2 * Math.PI * RING_R;
+  $: ringOffset = RING_C * (1 - Math.max(0, Math.min(100, snap.globalPct)) / 100);
+
+  // Parte aberta por padrão no território: a do próximo passo (ou Parte 0).
+  $: activePartNum = expandedPart ?? nextField?.part ?? 0;
+
+  function togglePartDetail(partNum: number) {
+    expandedPart = activePartNum === partNum ? -1 : partNum;
+  }
+
+  function simulateSampleProgressDev() {
+    devMarkField('aprender-a-aprender', counts, true);
+    devMarkBlock('historia-da-computacao', counts, true);
+  }
 </script>
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Meu progresso · Know Your CS' : 'My progress · Know Your CS'}</title>
 </svelte:head>
 
-<div class="max-w-5xl mx-auto px-4 pb-20">
+<div class="max-w-6xl 2xl:max-w-[1500px] mx-auto px-4 sm:px-6 pb-20">
   {#if snap.doneCount === 0}
-    <!-- Porta de entrada: a página pessoal só ganha vida depois do 1º bloco concluído. -->
-    <section class="mx-auto max-w-xl py-20 text-center">
+    <!-- Porta de entrada calma: abre depois do 1º bloco concluído. -->
+    <section class="mx-auto max-w-xl py-20 sm:py-28 text-center">
       <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">
         {$t('nav_progress')}
       </p>
-      <h1 class="serif mt-2 text-3xl sm:text-4xl font-bold leading-tight">
+      <h1 class="serif mt-3 text-4xl sm:text-5xl leading-[1.04]">
         {$locale === 'pt'
-          ? 'Seu painel abre depois do primeiro bloco.'
-          : 'Your guide opens after your first block.'}
+          ? 'Seu caderno abre no primeiro bloco.'
+          : 'Your notebook opens on block one.'}
       </h1>
-      <p class="mt-3 text-[15px] leading-relaxed text-stone-600 dark:text-stone-400">
+      <p class="mt-3.5 text-[15px] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
-          ? 'Conclua 1 bloco (materiais vistos + 100% no quiz) para acompanhar aqui tudo o que você dominou, suas lacunas abertas, revisões e o mapa vivo das 8 camadas.'
-          : 'Complete 1 block (all resources seen + 100% on the quiz) to track everything you have mastered, your open gaps, reviews and the live 8-layer map here.'}
+          ? 'Conclua o primeiro bloco (materiais vistos + 100% no quiz) para acompanhar aqui as 8 camadas acendendo, seu ritmo e as lacunas do caminho.'
+          : 'Complete the first block (all resources seen + 100% on the quiz) to track the 8 layers lighting up, your pace and any open gaps here.'}
       </p>
-      <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a
           href="/bloco/por-que-computar"
-          class="rounded-xl bg-stone-900 px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-900"
+          class="rounded-xl bg-stone-900 px-6 py-3 text-sm font-bold text-stone-50 transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-950"
         >
           {$t('start_circuit')}
         </a>
@@ -79,537 +100,627 @@
           {$locale === 'pt' ? 'Ver a Jornada' : 'See the Journey'}
         </a>
       </div>
+      {#if DEV_AVAILABLE && $devUnlocked}
+        <button
+          type="button"
+          on:click={simulateSampleProgressDev}
+          class="mono mt-8 inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-amber-500/10 px-3.5 py-1.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-500/20 dark:text-amber-200"
+        >
+          DEV · {$locale === 'pt' ? 'Simular progresso de exemplo' : 'Seed sample progress'}
+        </button>
+      {/if}
     </section>
   {:else}
-    <!-- CABEÇALHO + RESUMO DE RITMO -->
-    <header class="pt-8 sm:pt-10">
-      <div class="flex flex-wrap items-baseline justify-between gap-3">
-        <div>
-          <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200 tabular-nums">
-            {$t('nav_progress')} · {$locale === 'pt' ? 'Nível' : 'Level'} {xpLevel.level} ({xpLevel[$locale]})
-          </p>
-          <h1 class="serif mt-1.5 text-4xl sm:text-5xl font-bold leading-[1.04]">
-            {$locale === 'pt' ? 'Seu mapa até aqui.' : 'Your map so far.'}
-          </h1>
-        </div>
-        <div class="flex items-center gap-4">
-          <div class="text-right">
-            <p class="mono text-[11px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
-              {$locale === 'pt' ? 'Últimos 7 dias' : 'Last 7 days'}
+    <!-- PLANO 1: HERO PESSOAL UNIFICADO (1 painel calmo no lugar de 6 caixas) -->
+    <header class="pt-7 sm:pt-10">
+      <div class="grid overflow-hidden rounded-3xl border border-stone-200/90 bg-[#faf6ee] dark:border-stone-800 dark:bg-stone-900/50 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)]">
+        <!-- Esquerda: onde você está + 1 ação principal -->
+        <div class="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
+          <div>
+            <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
+              {$t('nav_progress')} · {$locale === 'pt' ? 'Nível' : 'Level'} {xpLevel.level} ({xpLevel[$locale]})
             </p>
-            <div class="mt-1.5 flex items-center justify-end gap-1.5" role="img" aria-label="{$locale === 'pt' ? 'Atividade nos últimos 7 dias' : 'Activity over the last 7 days'}">
-              {#each dots7 as active, i (i)}
-                <span
-                  class="h-2.5 w-2.5 rounded-full transition-colors {active
-                    ? 'bg-amber-500'
-                    : 'bg-stone-200 dark:bg-stone-800'}"
-                ></span>
-              {/each}
-            </div>
+            <h1 class="serif mt-2.5 text-[2.5rem] sm:text-[3.3rem] leading-[1.01] tracking-[-0.015em] text-stone-950 dark:text-stone-50">
+              {#if snap.nextId}
+                {$locale === 'pt' ? 'Seu mapa até aqui.' : 'Your map so far.'}
+              {:else}
+                {$locale === 'pt' ? 'Atlas completo.' : 'Atlas complete.'}
+              {/if}
+            </h1>
+
+            {#if snap.nextId && nextBlock}
+              <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+                <span class="font-semibold text-stone-800 dark:text-stone-200">{$locale === 'pt' ? 'Próximo passo:' : 'Up next:'}</span>
+                {nextBlock.title}{#if nextFieldLbl} · <span class="text-stone-500 dark:text-stone-400">{nextFieldLbl.title}</span>{/if}
+              </p>
+            {:else}
+              <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+                {$locale === 'pt'
+                  ? 'Todos os campos e blocos foram dominados. Emita seu certificado ou revise qualquer tema.'
+                  : 'Every field and block has been mastered. Issue your certificate or revisit any topic.'}
+              </p>
+            {/if}
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            {#if snap.nextId && nextBlock}
+              <a
+                href={`/bloco/${snap.nextId}`}
+                class="group inline-flex items-center gap-2 rounded-xl bg-stone-900 px-6 py-3 text-sm font-bold text-stone-50 transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-950"
+              >
+                <span>{$t('continue_cta')}</span>
+                <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+              </a>
+            {:else}
+              <a
+                href="/certificado"
+                class="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-6 py-3 text-sm font-bold text-stone-50 transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-950"
+              >
+                🏆 {$locale === 'pt' ? 'Ver certificado →' : 'See certificate →'}
+              </a>
+            {/if}
+
+            {#if snap.dueReviewIds.length}
+              <a
+                href="/revisao"
+                class="inline-flex items-center gap-2 rounded-xl border border-amber-500/60 bg-amber-500/10 px-4 py-2.5 text-[13px] font-semibold text-amber-900 transition-colors hover:bg-amber-500/20 dark:text-amber-200"
+              >
+                <span aria-hidden="true">↻</span>
+                <span>
+                  {$locale === 'pt'
+                    ? `Revisar hoje (${snap.dueReviewIds.length})`
+                    : `Review today (${snap.dueReviewIds.length})`}
+                </span>
+              </a>
+            {/if}
+
+            <a
+              href="/campos"
+              class="ml-1 text-[13px] font-semibold text-stone-600 underline underline-offset-4 transition-colors hover:text-stone-950 dark:text-stone-400 dark:hover:text-white"
+            >
+              {$locale === 'pt' ? 'Abrir Jornada' : 'Open Journey'}
+            </a>
           </div>
         </div>
-      </div>
 
-      <!-- 4 NÚMEROS DE VERDADE (compactos, sem poluição) -->
-      <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-4 dark:border-stone-800 dark:bg-stone-900/50">
-          <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
-            {$locale === 'pt' ? 'Blocos dominados' : 'Blocks mastered'}
-          </p>
-          <p class="serif mt-1 text-2xl sm:text-3xl font-bold tabular-nums">
-            {snap.doneCount}<span class="text-base font-normal text-stone-500">/{snap.totalCount}</span>
-          </p>
-          <div class="mt-2"><ProgressBar value={snap.globalPct} /></div>
-        </div>
+        <!-- Direita: anel minimalista + pulso de ritmo (sem sub-caixas) -->
+        <div class="flex flex-col justify-center border-t border-stone-200/80 px-6 py-6 sm:px-8 lg:border-l lg:border-t-0 dark:border-stone-800">
+          <div class="flex items-center gap-6">
+            <!-- Anel de progresso -->
+            <div class="relative h-24 w-24 shrink-0" role="img" aria-label="{snap.globalPct}% {$locale === 'pt' ? 'do atlas dominado' : 'of the atlas mastered'}">
+              <svg viewBox="0 0 104 104" class="h-full w-full -rotate-90" aria-hidden="true">
+                <circle
+                  cx="52"
+                  cy="52"
+                  r={RING_R}
+                  fill="none"
+                  stroke-width="6"
+                  class="stroke-stone-200 dark:stroke-stone-800"
+                />
+                <circle
+                  cx="52"
+                  cy="52"
+                  r={RING_R}
+                  fill="none"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                  stroke-dasharray={RING_C}
+                  stroke-dashoffset={ringOffset}
+                  class={snap.globalPct === 100 ? 'stroke-stone-900 dark:stroke-stone-100' : 'stroke-amber-500'}
+                />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="serif text-[1.75rem] leading-none tabular-nums text-stone-950 dark:text-stone-50">
+                  {snap.globalPct}%
+                </span>
+              </div>
+            </div>
 
-        <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-4 dark:border-stone-800 dark:bg-stone-900/50">
-          <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
-            {$locale === 'pt' ? 'Campos fechados' : 'Fields closed'}
-          </p>
-          <p class="serif mt-1 text-2xl sm:text-3xl font-bold tabular-nums">
-            {snap.doneFieldsCount}<span class="text-base font-normal text-stone-500">/{snap.totalFieldsCount}</span>
-          </p>
-          <p class="mono mt-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-            {snap.globalPct}% {$locale === 'pt' ? 'do atlas' : 'of the atlas'}
-          </p>
-        </div>
+            <!-- Números limpos -->
+            <div class="min-w-0 flex-1 space-y-2.5">
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <div>
+                  <span class="serif text-2xl tabular-nums text-stone-950 dark:text-stone-50">{snap.doneCount}</span>
+                  <span class="mono ml-1 text-[11px] text-stone-500 dark:text-stone-400">/{snap.totalCount} {$t('topics')}</span>
+                </div>
+                <div>
+                  <span class="serif text-2xl tabular-nums text-stone-950 dark:text-stone-50">{snap.doneFieldsCount}</span>
+                  <span class="mono ml-1 text-[11px] text-stone-500 dark:text-stone-400">/{snap.totalFieldsCount} {$locale === 'pt' ? 'campos' : 'fields'}</span>
+                </div>
+              </div>
 
-        <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-4 dark:border-stone-800 dark:bg-stone-900/50">
-          <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
-            XP · {$t('streak_title')}
-          </p>
-          <p class="serif mt-1 text-2xl sm:text-3xl font-bold tabular-nums">
-            {$gamification.xp}
-          </p>
-          <p class="mono mt-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-            {$gamification.streak > 0
-              ? `🔥 ${$gamification.streak} ${$locale === 'pt' ? ($gamification.streak === 1 ? 'dia' : 'dias') : ($gamification.streak === 1 ? 'day' : 'days')}`
-              : xpLevel.nextAt
-                ? `${xpLevel.nextAt - $gamification.xp} XP → Nv ${xpLevel.level + 1}`
-                : 'Nv max'}
-          </p>
-        </div>
+              <!-- 7 dias + streak + XP -->
+              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+                <div class="flex items-center gap-1" role="img" aria-label="{$locale === 'pt' ? 'Últimos 7 dias' : 'Last 7 days'}">
+                  {#each dots7 as active, i (i)}
+                    <span
+                      class="h-2 w-2 rounded-full {active ? 'bg-amber-500' : 'bg-stone-200 dark:bg-stone-800'}"
+                    ></span>
+                  {/each}
+                </div>
+                <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+                  {#if $gamification.streak > 0}🔥 {$gamification.streak}d · {/if}⚡ {$gamification.xp} XP
+                </span>
+              </div>
 
-        <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-4 dark:border-stone-800 dark:bg-stone-900/50">
-          <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
-            {$locale === 'pt' ? 'Falta pela frente' : 'Ahead of you'}
-          </p>
-          {#if remainingIds.length === 0}
-            <p class="serif mt-1 text-2xl font-bold">100%</p>
-            <p class="mono mt-2 text-[11px] text-amber-700 dark:text-amber-200">
-              {$locale === 'pt' ? 'Atlas fechado ✓' : 'Atlas complete ✓'}
-            </p>
-          {:else}
-            <p class="serif mt-1 text-2xl sm:text-3xl font-bold tabular-nums">
-              ≈ {formatMinutes(studyMinutesLeft)}
-            </p>
-            <p class="mono mt-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-              25m/d → ~{paceDays25}d · 1h/d → ~{paceDays60}d
-            </p>
-          {/if}
-        </div>
-      </div>
-
-      <!-- AÇÃO IMEDIATA: PRÓXIMO PASSO + REVISÃO DE HOJE -->
-      <div class="mt-4 grid gap-3 {snap.dueReviewIds.length ? 'md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]' : ''}">
-        {#if snap.nextId && nextBlock}
-          <div class="rounded-2xl border border-amber-500/45 bg-amber-500/[0.06] px-5 py-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <div class="min-w-0 flex-1">
-              <p class="mono text-[10px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-                {$locale === 'pt' ? 'Próximo passo' : 'Next step'}
-              </p>
-              <p class="serif mt-1 text-xl font-bold leading-snug">{nextBlock.title}</p>
-              {#if nextField}
-                <p class="mt-0.5 text-[12.5px] text-stone-600 dark:text-stone-400">{nextField[$locale].name}</p>
+              {#if remainingIds.length > 0 && paceDays25 > 0}
+                <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                  {$locale === 'pt'
+                    ? `≈ ${formatMinutes(studyMinutesLeft)} restantes · ~${paceDays25}d a 25 min/dia`
+                    : `≈ ${formatMinutes(studyMinutesLeft)} left · ~${paceDays25}d at 25 min/day`}
+                </p>
               {/if}
             </div>
-            <a
-              href={`/bloco/${snap.nextId}`}
-              class="shrink-0 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-900"
-            >
-              {$t('continue_cta')} →
-            </a>
           </div>
-        {:else}
-          <div class="rounded-2xl border-2 border-stone-900 px-5 py-4 flex flex-wrap items-center justify-between gap-4 dark:border-stone-100">
-            <div>
-              <p class="font-bold">✓ {$locale === 'pt' ? 'Jornada inteira concluída.' : 'Whole journey complete.'}</p>
-              <p class="mt-0.5 text-[13px] text-stone-600 dark:text-stone-400">
-                {$locale === 'pt' ? 'Emita seu certificado ou revise qualquer campo.' : 'Issue your certificate or revisit any field.'}
-              </p>
-            </div>
-            <a
-              href="/certificado"
-              class="rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 dark:bg-stone-100 dark:text-stone-900"
-            >
-              🏆 {$locale === 'pt' ? 'Certificado' : 'Certificate'}
-            </a>
-          </div>
-        {/if}
-
-        {#if snap.dueReviewIds.length}
-          <div class="rounded-2xl border border-stone-300 bg-[#faf6ee] px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-3 dark:border-stone-700 dark:bg-stone-900/60">
-            <div class="min-w-0 flex-1">
-              <p class="mono text-[10px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-                {$t('review_kicker')}
-              </p>
-              <p class="mt-1 text-[15px] font-bold leading-snug tabular-nums">
-                {snap.dueReviewIds.length}
-                {$locale === 'pt'
-                  ? (snap.dueReviewIds.length === 1 ? 'bloco vencido' : 'blocos vencidos')
-                  : (snap.dueReviewIds.length === 1 ? 'block due' : 'blocks due')}
-              </p>
-              <p class="mt-0.5 text-[12px] text-stone-600 dark:text-stone-400">
-                {$locale === 'pt' ? '3 questões rápidas para fixar memória.' : '3 quick questions to keep memory sharp.'}
-              </p>
-            </div>
-            <a
-              href="/revisao"
-              class="shrink-0 rounded-xl border border-stone-900 px-4 py-2 text-sm font-semibold transition-colors hover:bg-stone-900 hover:text-white dark:border-stone-100 dark:hover:bg-stone-100 dark:hover:text-stone-900"
-            >
-              {$locale === 'pt' ? 'Revisar' : 'Review'} →
-            </a>
-          </div>
-        {/if}
+        </div>
       </div>
     </header>
 
-    <!-- VISUALIZAÇÃO DO CONHECIMENTO: PILHA DE 8 CAMADAS + MAPA DOS 32 CAMPOS -->
-    <section class="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]" aria-label={$locale === 'pt' ? 'Mapa do conhecimento' : 'Knowledge map'}>
-      <!-- 1. Pilha arquitetural (0 Silício → 7 IA/Fronteira, exibida do topo ao chão como corte de prédio!) -->
-      <div class="rounded-3xl border border-stone-200 bg-[#faf6ee] p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900/40">
-        <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
-          {$locale === 'pt' ? 'Corte vertical · 8 camadas' : 'Vertical stack · 8 layers'}
-        </p>
-        <h2 class="serif mt-1 text-2xl font-bold">
-          {$locale === 'pt' ? 'Do silício à IA' : 'From silicon to AI'}
-        </h2>
-        <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-          {$locale === 'pt'
-            ? 'Cada andar que você fecha mostra quanto da máquina você já entende por dentro.'
-            : 'Each floor you fill shows how much of the machine you already understand from the inside.'}
-        </p>
-        <ol class="mt-5 space-y-3">
-          {#each [...snap.layers].reverse() as layer (layer.layer)}
-            <li>
-              <div class="flex items-baseline justify-between gap-2 text-[13px]">
-                <span class="font-semibold">
-                  <span class="mono mr-1.5 text-[11px] text-amber-700 dark:text-amber-200 tabular-nums">L{layer.layer}</span>
-                  {layer.name}
-                </span>
-                <span class="mono shrink-0 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-                  {layer.done}/{layer.total} · {layer.pct}%
-                </span>
-              </div>
-              <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
-                <div
-                  class="h-full rounded-full transition-all duration-300 {layer.pct === 100
-                    ? 'bg-stone-900 dark:bg-stone-100'
-                    : layer.pct > 0
-                      ? 'bg-amber-500'
-                      : 'bg-transparent'}"
-                  style="width: {layer.pct}%"
-                ></div>
-              </div>
-            </li>
-          {/each}
-        </ol>
-      </div>
+    <!-- PLANO 2: 3 ABAS EDITORIAIS LIMPAS -->
+    <nav
+      class="mt-9 sm:mt-12 flex items-center gap-1 sm:gap-2 border-b border-stone-200 dark:border-stone-800 overflow-x-auto [scrollbar-width:none]"
+      aria-label={$locale === 'pt' ? 'Seções do progresso' : 'Progress sections'}
+    >
+      <button
+        type="button"
+        on:click={() => (activeTab = 'overview')}
+        aria-current={activeTab === 'overview' ? 'page' : undefined}
+        class="relative shrink-0 px-3 sm:px-4 py-3 text-[13.5px] font-semibold transition-colors {activeTab === 'overview'
+          ? 'text-stone-950 dark:text-stone-50'
+          : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
+      >
+        {$locale === 'pt' ? 'Visão geral' : 'Overview'}
+        {#if activeTab === 'overview'}
+          <span class="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-stone-900 dark:bg-stone-100" aria-hidden="true"></span>
+        {/if}
+      </button>
 
-      <!-- 2. Mapa vivo dos 32 campos por Parte (0–6) -->
-      <div class="rounded-3xl border border-stone-200 bg-[#faf6ee] p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900/40">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
-              {$locale === 'pt' ? 'Território do atlas' : 'Atlas territory'}
-            </p>
-            <h2 class="serif mt-1 text-2xl font-bold">
-              {$locale === 'pt' ? '32 campos em 7 Partes' : '32 fields across 7 Parts'}
-            </h2>
-          </div>
-          <a href="/campos" class="text-[12.5px] font-semibold underline underline-offset-4 text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white">
-            {$locale === 'pt' ? 'Abrir Jornada →' : 'Open Journey →'}
-          </a>
-        </div>
+      <button
+        type="button"
+        on:click={() => (activeTab = 'focus')}
+        aria-current={activeTab === 'focus' ? 'page' : undefined}
+        class="relative inline-flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 text-[13.5px] font-semibold transition-colors {activeTab === 'focus'
+          ? 'text-stone-950 dark:text-stone-50'
+          : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
+      >
+        <span>{$locale === 'pt' ? 'Lacunas e trilhas' : 'Gaps & tracks'}</span>
+        {#if snap.totalGapCount > 0}
+          <span class="mono rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-amber-800 dark:text-amber-200">
+            {snap.totalGapCount}
+          </span>
+        {/if}
+        {#if activeTab === 'focus'}
+          <span class="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-stone-900 dark:bg-stone-100" aria-hidden="true"></span>
+        {/if}
+      </button>
 
-        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-stone-500 dark:text-stone-400">
-          <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-stone-900 dark:bg-stone-100"></span>{$locale === 'pt' ? 'Masterizado' : 'Mastered'}</span>
-          <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-amber-500"></span>{$locale === 'pt' ? 'Em andamento' : 'In progress'}</span>
-          <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-stone-400 dark:border-stone-500"></span>{$locale === 'pt' ? 'Aberto' : 'Open'}</span>
-          <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border border-dashed border-stone-300 dark:border-stone-700"></span>{$locale === 'pt' ? 'Travado' : 'Locked'}</span>
-        </div>
+      <button
+        type="button"
+        on:click={() => (activeTab = 'achievements')}
+        aria-current={activeTab === 'achievements' ? 'page' : undefined}
+        class="relative inline-flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 text-[13.5px] font-semibold transition-colors {activeTab === 'achievements'
+          ? 'text-stone-950 dark:text-stone-50'
+          : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
+      >
+        <span>{$locale === 'pt' ? 'Conquistas' : 'Achievements'}</span>
+        {#if snap.masteredFields.length + earnedBadges.length > 0}
+          <span class="mono text-[10.5px] tabular-nums text-stone-400 dark:text-stone-500">
+            {snap.masteredFields.length + earnedBadges.length}
+          </span>
+        {/if}
+        {#if activeTab === 'achievements'}
+          <span class="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-stone-900 dark:bg-stone-100" aria-hidden="true"></span>
+        {/if}
+      </button>
+    </nav>
 
-        <div class="mt-5 space-y-4">
-          {#each snap.parts as part (part.part)}
-            <div>
-              <div class="flex items-baseline justify-between gap-2">
-                <p class="text-[13px] font-semibold">
-                  <span class="mono mr-1.5 text-[11px] text-amber-700 dark:text-amber-200 tabular-nums">P{part.part}</span>
-                  {part.name}
-                </p>
-                <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-                  {part.doneBlocks}/{part.totalBlocks}
-                </span>
-              </div>
-              <div class="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                {#each part.fields as cell (cell.field.id)}
-                  {#if cell.status === 'locked'}
-                    <div
-                      class="rounded-xl border border-dashed border-stone-300/90 px-2.5 py-2 opacity-55 dark:border-stone-700/80"
-                      title={`${cell.num} · ${cell.title} (🔒)`}
-                    >
-                      <p class="mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400">
-                        C{cell.num} · 🔒
-                      </p>
-                      <p class="mt-0.5 truncate text-[12px] font-medium">{cell.title}</p>
-                    </div>
-                  {:else}
-                    <a
-                      href={`/campo/${cell.field.id}`}
-                      class="block rounded-xl border px-2.5 py-2 transition-colors {cell.status === 'done'
-                        ? 'border-stone-900 bg-stone-900 text-stone-50 hover:opacity-90 dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                        : cell.status === 'active'
-                          ? 'border-amber-500/60 bg-amber-500/[0.1] hover:bg-amber-500/[0.16]'
-                          : 'border-stone-300 bg-white/70 hover:border-stone-500 dark:border-stone-700 dark:bg-stone-950/60 dark:hover:border-stone-500'}"
-                      title={`${cell.num} · ${cell.title} (${cell.done}/${cell.total})`}
-                    >
-                      <div class="flex items-center justify-between gap-1">
-                        <span class="mono text-[10px] tabular-nums {cell.status === 'done' ? 'opacity-75' : 'text-stone-500 dark:text-stone-400'}">
-                          C{cell.num}{cell.onDemand ? ' · ∞' : ''}
-                        </span>
-                        <span class="mono text-[10px] font-bold tabular-nums">
-                          {cell.status === 'done' ? '✓' : `${cell.done}/${cell.total}`}
-                        </span>
-                      </div>
-                      <p class="mt-0.5 truncate text-[12px] font-semibold">{cell.title}</p>
-                    </a>
-                  {/if}
-                {/each}
-              </div>
-            </div>
-          {/each}
-        </div>
-      </div>
-    </section>
-
-    <!-- RADAR DE LACUNAS: ONDE FECHAR BURACOS -->
-    <section class="mt-14" aria-label={$locale === 'pt' ? 'Radar de lacunas' : 'Gap radar'}>
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">
-            {$locale === 'pt' ? 'Radar de lacunas' : 'Gap radar'}
+    <!-- ABA 1: VISÃO GERAL (8 CAMADAS + 7 PARTES EM LINHAS LIMPAS + RECENTES) -->
+    {#if activeTab === 'overview'}
+      <div class="mt-9 grid gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.2fr)]">
+        <!-- Corte vertical das 8 camadas -->
+        <section aria-label={$locale === 'pt' ? 'Corte vertical das 8 camadas' : 'Vertical stack of 8 layers'}>
+          <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+            {$locale === 'pt' ? '8 camadas · corte do prédio' : '8 layers · building cross-section'}
           </p>
-          <h2 class="serif mt-1 text-2xl sm:text-3xl font-bold">
-            {$locale === 'pt' ? 'O que está aberto no seu caminho' : 'What is still open on your path'}
+          <h2 class="serif mt-1 text-3xl leading-tight">
+            {$locale === 'pt' ? 'Do silício à IA' : 'From silicon to AI'}
           </h2>
-        </div>
-        <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-          {snap.totalGapCount} {$locale === 'pt' ? (snap.totalGapCount === 1 ? 'item' : 'itens') : (snap.totalGapCount === 1 ? 'item' : 'items')}
-        </span>
-      </div>
 
-      {#if snap.totalGapCount === 0}
-        <div class="mt-4 rounded-2xl border border-stone-200 bg-[#faf6ee] px-5 py-6 text-[14px] text-stone-600 dark:border-stone-800 dark:bg-stone-900/40 dark:text-stone-400">
-          ✓ {$locale === 'pt'
-            ? 'Nenhuma lacuna aberta agora: sem blocos pela metade, sem revisões vencidas e sem matemática pendente. Só seguir para o próximo passo.'
-            : 'No open gaps right now: no half-finished blocks, no overdue reviews and no pending math. Just move to the next step.'}
-        </div>
-      {:else}
-        <div class="mt-5 grid items-start gap-4 md:grid-cols-2">
-          <!-- 1. Blocos começados sem fechar -->
-          {#if snap.inProgressGaps.length}
-            <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 dark:border-stone-800 dark:bg-stone-900/40">
-              <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-                {$locale === 'pt' ? 'Começados e ainda abertos' : 'Started, not yet closed'} · {snap.inProgressGaps.length}
-              </p>
-              <ul class="mt-3 divide-y divide-stone-200 dark:divide-stone-800">
-                {#each snap.inProgressGaps.slice(0, 6) as gap (gap.blockId)}
-                  <li class="py-2.5 first:pt-0 last:pb-0">
-                    <a href={`/bloco/${gap.blockId}`} class="group flex items-center justify-between gap-3">
-                      <span class="min-w-0">
-                        <span class="block truncate text-[14px] font-semibold group-hover:underline underline-offset-4">{gap.title}</span>
-                        <span class="mono block text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-                          {gap.fieldTitle} · {gap.seen}/{gap.totalResources} {$t('seen_of')} · quiz {gap.bestQuiz}%
-                        </span>
-                      </span>
-                      <span aria-hidden="true" class="shrink-0 font-semibold text-amber-700 dark:text-amber-200">→</span>
-                    </a>
-                  </li>
-                {/each}
-              </ul>
-            </div>
-          {/if}
-
-          <!-- 2. Matemática sob demanda pendente -->
-          {#if snap.mathGaps.length}
-            <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 dark:border-stone-800 dark:bg-stone-900/40">
-              <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-                {$locale === 'pt' ? 'Matemática chamada (aberta sob demanda)' : 'Math called (open on demand)'} · {snap.mathGaps.length}
-              </p>
-              <p class="mt-1 text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">
-                {$locale === 'pt'
-                  ? 'Blocos de Matemática cobrados por temas que você já alcançou. Todos estão abertos agora.'
-                  : 'Math blocks used by topics you already reached. All of them are open right now.'}
-              </p>
-              <ul class="mt-3 divide-y divide-stone-200 dark:divide-stone-800">
-                {#each snap.mathGaps.slice(0, 6) as mg (mg.mathId)}
-                  <li class="py-2.5 first:pt-0 last:pb-0">
-                    <a href={`/bloco/${mg.mathId}`} class="group flex items-center justify-between gap-3">
-                      <span class="min-w-0">
-                        <span class="block truncate text-[14px] font-semibold group-hover:underline underline-offset-4">{mg.mathTitle}</span>
-                        <span class="block truncate text-[11.5px] text-stone-500 dark:text-stone-400">
-                          {$locale === 'pt' ? 'Usada em' : 'Used in'}: {mg.calledByTitles.slice(0, 2).join(', ')}
-                        </span>
-                      </span>
-                      <span aria-hidden="true" class="shrink-0 font-semibold text-amber-700 dark:text-amber-200">→</span>
-                    </a>
-                  </li>
-                {/each}
-              </ul>
-            </div>
-          {/if}
-
-          <!-- 3. Caixas-pretas ainda fechadas (livro-razão) -->
-          {#if snap.blackBoxGaps.length}
-            <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 dark:border-stone-800 dark:bg-stone-900/40">
-              <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-                {$locale === 'pt' ? 'Caixas-pretas abertas no seu caminho' : 'Black boxes still open'} · {snap.blackBoxGaps.length}
-              </p>
-              <p class="mt-1 text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">
-                {$locale === 'pt'
-                  ? 'Conceitos que você já usou de passagem e que o atlas vai abrir por dentro nos próximos campos.'
-                  : 'Concepts you already used in passing that the atlas will open from the inside in upcoming fields.'}
-              </p>
-              <ul class="mt-3 divide-y divide-stone-200 dark:divide-stone-800">
-                {#each snap.blackBoxGaps.slice(0, 6) as bb (bb.box.id)}
-                  <li class="py-2.5 first:pt-0 last:pb-0">
-                    <p class="text-[13.5px] font-semibold leading-snug">{bb.box.term[$locale]}</p>
-                    <p class="mt-0.5 text-[11.5px] text-stone-500 dark:text-stone-400">
-                      {$locale === 'pt' ? 'Abre por dentro em' : 'Opens inside at'}
-                      <span class="font-medium text-stone-700 dark:text-stone-300">{bb.paidTitle}</span>
-                      {#if bb.paidFieldLabel} · {bb.paidFieldLabel}{/if}
-                    </p>
-                  </li>
-                {/each}
-              </ul>
-            </div>
-          {/if}
-
-          <!-- 4. Projetos práticos pendentes -->
-          {#if snap.projectGaps.length}
-            <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 dark:border-stone-800 dark:bg-stone-900/40">
-              <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-                {$locale === 'pt' ? 'Projetos de campos concluídos' : 'Projects in completed fields'} · {snap.projectGaps.length}
-              </p>
-              <ul class="mt-3 divide-y divide-stone-200 dark:divide-stone-800">
-                {#each snap.projectGaps.slice(0, 6) as pg (pg.fieldId)}
-                  <li class="py-2.5 first:pt-0 last:pb-0">
-                    <a href={`/bloco/${pg.lastBlockId}#projetos`} class="group flex items-center justify-between gap-3">
-                      <span class="min-w-0">
-                        <span class="block truncate text-[14px] font-semibold group-hover:underline underline-offset-4">{pg.fieldTitle}</span>
-                        <span class="mono block text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-                          {pg.done}/{pg.total} {$locale === 'pt' ? 'projetos marcados' : 'projects checked'}
-                        </span>
-                      </span>
-                      <span aria-hidden="true" class="shrink-0 font-semibold text-amber-700 dark:text-amber-200">→</span>
-                    </a>
-                  </li>
-                {/each}
-              </ul>
-            </div>
-          {/if}
-        </div>
-      {/if}
-    </section>
-
-    <!-- TRILHAS POR OBJETIVO (lentes sobre o mapa, sem quebrar o cadeado sequencial) -->
-    <section class="mt-14" aria-label={$locale === 'pt' ? 'Trilhas por objetivo' : 'Goal tracks'}>
-      <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-        {$locale === 'pt' ? 'Lentes do atlas' : 'Atlas lenses'}
-      </p>
-      <h2 class="serif mt-1 text-2xl sm:text-3xl font-bold">
-        {$locale === 'pt' ? 'Trilhas por objetivo' : 'Tracks by goal'}
-      </h2>
-      <p class="mt-1 text-[13.5px] text-stone-600 dark:text-stone-400">
-        {$locale === 'pt'
-          ? 'Recortes do mapa para acompanhar sua evolução por foco de carreira, seguindo a ordem sequencial da Jornada.'
-          : 'Subsets of the map to track your progress by career focus while following the sequential order of the Journey.'}
-      </p>
-      <div class="mt-5 grid gap-3 sm:grid-cols-2">
-        {#each goalTracks as item (item.track.id)}
-          {@const openBlock = item.nextOpenId ? getBlock($locale, item.nextOpenId)?.block : undefined}
-          {@const pendingBlock = item.nextPendingId ? getBlock($locale, item.nextPendingId)?.block : undefined}
-          <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-4 dark:border-stone-800 dark:bg-stone-900/40">
-            <div class="flex items-baseline justify-between gap-2">
-              <h3 class="font-bold text-[15px]">{item.track[$locale].name}</h3>
-              <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-                {item.done}/{item.total} · {item.pct}%
-              </span>
-            </div>
-            <p class="mt-1 text-[12.5px] leading-snug text-stone-600 dark:text-stone-400">
-              {item.track[$locale].tagline}
-            </p>
-            <div class="mt-2.5"><ProgressBar value={item.pct} /></div>
-            <div class="mt-3 text-[12px]">
-              {#if item.done === item.total}
-                <span class="mono text-[11px] font-semibold text-amber-700 dark:text-amber-200">
-                  ✓ {$locale === 'pt' ? 'Trilha concluída' : 'Track complete'}
-                </span>
-              {:else if openBlock && item.nextOpenId}
-                <a
-                  href={`/bloco/${item.nextOpenId}`}
-                  class="inline-flex items-center gap-1 font-semibold text-amber-800 hover:underline underline-offset-4 dark:text-amber-200"
-                >
-                  {$locale === 'pt' ? 'Aberto agora:' : 'Open now:'} {openBlock.title} →
-                </a>
-              {:else if pendingBlock}
-                <span class="mono text-[11px] text-stone-500 dark:text-stone-400">
-                  🔒 {$locale === 'pt' ? 'Próximo marco:' : 'Next milestone:'} {pendingBlock.title}
-                </span>
-              {/if}
-            </div>
-          </div>
-        {/each}
-      </div>
-    </section>
-
-    <!-- CONQUISTADO: CAMPOS MASTERIZADOS, RECENTES E MEDALHAS -->
-    <section class="mt-14 grid gap-6 md:grid-cols-2" aria-label={$locale === 'pt' ? 'Conquistas e histórico' : 'Achievements and history'}>
-      <!-- Campos masterizados & certificados -->
-      <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 dark:border-stone-800 dark:bg-stone-900/40">
-        <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-          {$locale === 'pt' ? 'Masterizados' : 'Mastered'} · {snap.masteredFields.length}
-        </p>
-        {#if snap.masteredFields.length}
-          <ul class="mt-3 divide-y divide-stone-200 dark:divide-stone-800">
-            {#each snap.masteredFields as mf (mf.field.id)}
-              <li class="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
-                <a href={`/campo/${mf.field.id}`} class="min-w-0 truncate text-[14px] font-semibold hover:underline underline-offset-4">
-                  ✓ {$locale === 'pt' ? 'Campo' : 'Field'} {mf.num} — {mf.title}
-                </a>
-                <a
-                  href={`/certificado/${mf.field.id}`}
-                  class="mono shrink-0 rounded-full border border-amber-500/50 px-2.5 py-1 text-[10.5px] font-semibold text-amber-800 hover:bg-amber-500/10 dark:text-amber-200"
-                >
-                  🏆 {$locale === 'pt' ? 'Certificado' : 'Certificate'}
-                </a>
+          <ol class="mt-5 space-y-2">
+            {#each [...snap.layers].reverse() as layer (layer.layer)}
+              <li class="relative overflow-hidden rounded-xl border border-stone-200/80 bg-[#faf6ee]/70 dark:border-stone-800 dark:bg-stone-900/35">
+                {#if layer.pct > 0}
+                  <div
+                    class="pointer-events-none absolute inset-y-0 left-0 transition-all duration-300 {layer.pct === 100
+                      ? 'bg-stone-900/[0.08] dark:bg-stone-100/[0.11]'
+                      : 'bg-amber-500/[0.12]'}"
+                    style="width: {layer.pct}%"
+                    aria-hidden="true"
+                  ></div>
+                {/if}
+                <div class="relative flex items-center justify-between gap-3 px-3.5 py-2.5">
+                  <div class="flex min-w-0 items-baseline gap-2.5">
+                    <span class="mono w-6 shrink-0 text-[11px] font-bold tabular-nums {layer.pct > 0 ? 'text-amber-700 dark:text-amber-200' : 'text-stone-400 dark:text-stone-500'}">
+                      L{layer.layer}
+                    </span>
+                    <span class="truncate text-[13.5px] font-semibold {layer.pct > 0 ? 'text-stone-950 dark:text-stone-50' : 'text-stone-600 dark:text-stone-400'}">
+                      {layer.name}
+                    </span>
+                  </div>
+                  <span class="mono shrink-0 text-[11px] tabular-nums {layer.pct === 100 ? 'font-bold text-stone-900 dark:text-stone-100' : 'text-stone-500 dark:text-stone-400'}">
+                    {layer.pct === 100 ? '✓ 100%' : `${layer.pct}%`}
+                  </span>
+                </div>
               </li>
             {/each}
-          </ul>
-        {:else}
-          <p class="mt-2.5 text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-            {$locale === 'pt'
-              ? 'Feche todos os blocos de um campo para destravar seu primeiro certificado.'
-              : 'Close every block in a field to unlock your first certificate.'}
-          </p>
-        {/if}
+          </ol>
+        </section>
 
-        {#if snap.recentDone.length}
-          <div class="mt-6 border-t border-stone-200 pt-4 dark:border-stone-800">
-            <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
-              {$locale === 'pt' ? 'Últimos blocos concluídos' : 'Recently completed blocks'}
+        <!-- Território das 7 Partes (limpo, sem 32 caixinhas tracejadas) + Recentes -->
+        <section aria-label={$locale === 'pt' ? 'Território por Parte' : 'Territory by Part'}>
+          <div class="flex items-baseline justify-between gap-2">
+            <div>
+              <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+                {$locale === 'pt' ? 'Território · 7 Partes' : 'Territory · 7 Parts'}
+              </p>
+              <h2 class="serif mt-1 text-3xl leading-tight">
+                {$locale === 'pt' ? 'Os 32 campos' : 'All 32 fields'}
+              </h2>
+            </div>
+            <span class="mono text-[11px] text-stone-400 dark:text-stone-500">
+              {$locale === 'pt' ? 'clique numa parte' : 'click a part'}
+            </span>
+          </div>
+
+          <div class="mt-5 divide-y divide-stone-200/80 border-y border-stone-200/80 dark:divide-stone-800 dark:border-stone-800">
+            {#each snap.parts as part (part.part)}
+              {@const isOpen = activePartNum === part.part}
+              <div class="py-3.5">
+                <button
+                  type="button"
+                  on:click={() => togglePartDetail(part.part)}
+                  aria-expanded={isOpen}
+                  class="group flex w-full items-center gap-3.5 text-left"
+                >
+                  <span class="serif w-7 shrink-0 text-2xl leading-none tabular-nums {part.doneBlocks > 0 ? 'text-amber-700 dark:text-amber-200' : 'text-stone-400 dark:text-stone-500'}">
+                    {String(part.part).padStart(2, '0')}
+                  </span>
+
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="truncate text-[14.5px] font-semibold text-stone-900 group-hover:text-amber-800 dark:text-stone-100 dark:group-hover:text-amber-200">
+                        {part.name}
+                      </span>
+                      <span class="mono shrink-0 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                        {part.doneBlocks}/{part.totalBlocks}
+                      </span>
+                    </div>
+
+                    <!-- Barra segmentada: 1 segmento por campo (limpa, sem ruído) -->
+                    <div class="mt-2 flex gap-1" aria-hidden="true">
+                      {#each part.fields as cell (cell.field.id)}
+                        <span
+                          class="h-1.5 flex-1 rounded-full transition-colors {cell.status === 'done'
+                            ? 'bg-stone-900 dark:bg-stone-100'
+                            : cell.status === 'active'
+                              ? 'bg-amber-500'
+                              : cell.status === 'open'
+                                ? 'bg-stone-400/70 dark:bg-stone-600'
+                                : 'bg-stone-200 dark:bg-stone-800'}"
+                          title={`${cell.num} · ${cell.title} (${cell.done}/${cell.total})`}
+                        ></span>
+                      {/each}
+                    </div>
+                  </div>
+                </button>
+
+                {#if isOpen}
+                  <ul class="mt-3 ml-10.5 flex flex-wrap gap-1.5">
+                    {#each part.fields as cell (cell.field.id)}
+                      <li>
+                        {#if cell.status === 'locked' && !$devBypass}
+                          <span class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 px-2.5 py-1 text-[12px] text-stone-400 dark:border-stone-800 dark:text-stone-500">
+                            <span class="mono text-[10px]">{cell.num}</span>
+                            <span>{cell.title}</span>
+                          </span>
+                        {:else}
+                          <a
+                            href={`/campo/${cell.field.id}`}
+                            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors {cell.status === 'done'
+                              ? 'border-stone-900 bg-stone-900 text-stone-50 hover:opacity-90 dark:border-stone-100 dark:bg-stone-100 dark:text-stone-950'
+                              : cell.status === 'active'
+                                ? 'border-amber-500/60 bg-amber-500/12 text-amber-950 hover:bg-amber-500/20 dark:text-amber-100'
+                                : 'border-stone-300 bg-white/70 text-stone-800 hover:border-stone-500 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200'}"
+                          >
+                            <span class="mono text-[10px] opacity-75">{cell.status === 'done' ? '✓' : cell.num}</span>
+                            <span>{cell.title}</span>
+                            {#if cell.done > 0 && cell.status !== 'done'}
+                              <span class="mono text-[10px] opacity-75">{cell.done}/{cell.total}</span>
+                            {/if}
+                          </a>
+                        {/if}
+                      </li>
+                    {/each}
+                  </ul>
+                {/if}
+              </div>
+            {/each}
+          </div>
+
+          {#if snap.recentDone.length}
+            <div class="mt-8">
+              <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">
+                {$locale === 'pt' ? 'Concluídos recentemente' : 'Recently completed'}
+              </p>
+              <ul class="mt-3 divide-y divide-stone-200/70 dark:divide-stone-800/70">
+                {#each snap.recentDone.slice(0, 4) as item (item.blockId)}
+                  <li class="flex items-baseline justify-between gap-3 py-2 text-[13.5px]">
+                    <a href={`/bloco/${item.blockId}`} class="truncate font-medium text-stone-800 hover:underline underline-offset-4 dark:text-stone-200">
+                      ✓ {item.title}
+                    </a>
+                    <span class="mono shrink-0 text-[11px] tabular-nums text-stone-400 dark:text-stone-500">{item.date}</span>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
+        </section>
+      </div>
+
+    <!-- ABA 2: LACUNAS E TRILHAS POR OBJETIVO -->
+    {:else if activeTab === 'focus'}
+      <div class="mt-9 space-y-14">
+        <!-- Radar de lacunas -->
+        <section aria-label={$locale === 'pt' ? 'Radar de lacunas' : 'Gap radar'}>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+                {$locale === 'pt' ? 'Radar de lacunas' : 'Gap radar'}
+              </p>
+              <h2 class="serif mt-1 text-3xl leading-tight">
+                {$locale === 'pt' ? 'O que está aberto no seu caminho' : 'What is still open on your path'}
+              </h2>
+            </div>
+          </div>
+
+          {#if snap.totalGapCount === 0}
+            <p class="mt-5 rounded-2xl border border-stone-200/90 bg-[#faf6ee] px-5 py-5 text-[14.5px] text-stone-600 dark:border-stone-800 dark:bg-stone-900/40 dark:text-stone-400">
+              ✓ {$locale === 'pt'
+                ? 'Nenhuma lacuna aberta agora: sem blocos pela metade, sem revisões vencidas e sem matemática pendente.'
+                : 'No open gaps right now: no half-finished blocks, no overdue reviews and no pending math.'}
             </p>
-            <ul class="mt-2 space-y-1.5">
-              {#each snap.recentDone.slice(0, 5) as item (item.blockId)}
-                <li class="flex items-baseline justify-between gap-2 text-[13px]">
-                  <a href={`/bloco/${item.blockId}`} class="truncate font-medium hover:underline underline-offset-4">
-                    ✓ {item.title}
-                  </a>
-                  <span class="mono shrink-0 text-[10.5px] tabular-nums text-stone-500 dark:text-stone-400">{item.date}</span>
-                </li>
-              {/each}
-            </ul>
+          {:else}
+            <div class="mt-6 grid items-start gap-8 md:grid-cols-2">
+              {#if snap.inProgressGaps.length}
+                <div>
+                  <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+                    {$locale === 'pt' ? 'Começados e abertos' : 'Started, still open'} · {snap.inProgressGaps.length}
+                  </p>
+                  <ul class="mt-3 divide-y divide-stone-200/80 border-t border-stone-200/80 dark:divide-stone-800 dark:border-stone-800">
+                    {#each snap.inProgressGaps.slice(0, 6) as gap (gap.blockId)}
+                      <li class="py-3">
+                        <a href={`/bloco/${gap.blockId}`} class="group flex items-center justify-between gap-3">
+                          <span class="min-w-0">
+                            <span class="block truncate text-[14px] font-semibold group-hover:underline underline-offset-4">{gap.title}</span>
+                            <span class="mono block text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                              {gap.fieldTitle} · {gap.seen}/{gap.totalResources} {$t('seen_of')} · quiz {gap.bestQuiz}%
+                            </span>
+                          </span>
+                          <span aria-hidden="true" class="shrink-0 font-semibold text-amber-700 dark:text-amber-200">→</span>
+                        </a>
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
+              {/if}
+
+              {#if snap.mathGaps.length}
+                <div>
+                  <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+                    {$locale === 'pt' ? 'Matemática chamada (sob demanda)' : 'Math called (on demand)'} · {snap.mathGaps.length}
+                  </p>
+                  <ul class="mt-3 divide-y divide-stone-200/80 border-t border-stone-200/80 dark:divide-stone-800 dark:border-stone-800">
+                    {#each snap.mathGaps.slice(0, 6) as mg (mg.mathId)}
+                      <li class="py-3">
+                        <a href={`/bloco/${mg.mathId}`} class="group flex items-center justify-between gap-3">
+                          <span class="min-w-0">
+                            <span class="block truncate text-[14px] font-semibold group-hover:underline underline-offset-4">{mg.mathTitle}</span>
+                            <span class="block truncate text-[12px] text-stone-500 dark:text-stone-400">
+                              {$locale === 'pt' ? 'Usada em' : 'Used in'}: {mg.calledByTitles.slice(0, 2).join(', ')}
+                            </span>
+                          </span>
+                          <span aria-hidden="true" class="shrink-0 font-semibold text-amber-700 dark:text-amber-200">→</span>
+                        </a>
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
+              {/if}
+
+              {#if snap.blackBoxGaps.length}
+                <div>
+                  <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+                    {$locale === 'pt' ? 'Caixas-pretas abertas' : 'Open black boxes'} · {snap.blackBoxGaps.length}
+                  </p>
+                  <ul class="mt-3 divide-y divide-stone-200/80 border-t border-stone-200/80 dark:divide-stone-800 dark:border-stone-800">
+                    {#each snap.blackBoxGaps.slice(0, 6) as bb (bb.box.id)}
+                      <li class="py-3">
+                        <p class="text-[14px] font-semibold leading-snug">{bb.box.term[$locale]}</p>
+                        <p class="mt-0.5 text-[12px] text-stone-500 dark:text-stone-400">
+                          {$locale === 'pt' ? 'Abre por dentro em' : 'Opens inside at'}
+                          <span class="font-medium text-stone-700 dark:text-stone-300">{bb.paidTitle}</span>
+                        </p>
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
+              {/if}
+
+              {#if snap.projectGaps.length}
+                <div>
+                  <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+                    {$locale === 'pt' ? 'Projetos práticos pendentes' : 'Pending hands-on projects'} · {snap.projectGaps.length}
+                  </p>
+                  <ul class="mt-3 divide-y divide-stone-200/80 border-t border-stone-200/80 dark:divide-stone-800 dark:border-stone-800">
+                    {#each snap.projectGaps.slice(0, 6) as pg (pg.fieldId)}
+                      <li class="py-3">
+                        <a href={`/bloco/${pg.lastBlockId}#projetos`} class="group flex items-center justify-between gap-3">
+                          <span class="min-w-0">
+                            <span class="block truncate text-[14px] font-semibold group-hover:underline underline-offset-4">{pg.fieldTitle}</span>
+                            <span class="mono block text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                              {pg.done}/{pg.total} {$locale === 'pt' ? 'projetos marcados' : 'projects checked'}
+                            </span>
+                          </span>
+                          <span aria-hidden="true" class="shrink-0 font-semibold text-amber-700 dark:text-amber-200">→</span>
+                        </a>
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
+              {/if}
+            </div>
+          {/if}
+        </section>
+
+        <!-- Trilhas por objetivo -->
+        <section class="border-t border-stone-200/80 pt-10 dark:border-stone-800" aria-label={$locale === 'pt' ? 'Trilhas por objetivo' : 'Goal tracks'}>
+          <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+            {$locale === 'pt' ? 'Lentes de carreira' : 'Career lenses'}
+          </p>
+          <h2 class="serif mt-1 text-3xl leading-tight">
+            {$locale === 'pt' ? 'Trilhas por objetivo' : 'Tracks by goal'}
+          </h2>
+          <p class="mt-1.5 max-w-2xl text-[13.5px] text-stone-600 dark:text-stone-400">
+            {$locale === 'pt'
+              ? 'Acompanhe seu avanço por foco de carreira seguindo a ordem sequencial da Jornada.'
+              : 'Track your evolution by career focus while following the sequential order of the Journey.'}
+          </p>
+
+          <div class="mt-6 grid gap-4 sm:grid-cols-2">
+            {#each goalTracks as item (item.track.id)}
+              {@const openBlock = item.nextOpenId ? getBlock($locale, item.nextOpenId)?.block : undefined}
+              {@const pendingBlock = item.nextPendingId ? getBlock($locale, item.nextPendingId)?.block : undefined}
+              <div class="rounded-2xl border border-stone-200/90 bg-[#faf6ee] p-5 dark:border-stone-800 dark:bg-stone-900/40">
+                <div class="flex items-baseline justify-between gap-3">
+                  <h3 class="serif text-2xl leading-tight text-stone-950 dark:text-stone-50">{item.track[$locale].name}</h3>
+                  <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                    {item.pct}%
+                  </span>
+                </div>
+                <p class="mt-1 text-[13px] leading-snug text-stone-600 dark:text-stone-400">
+                  {item.track[$locale].tagline}
+                </p>
+                <div class="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
+                  <div
+                    class="h-full rounded-full {item.pct === 100 ? 'bg-stone-900 dark:bg-stone-100' : 'bg-amber-500'}"
+                    style="width: {item.pct}%"
+                  ></div>
+                </div>
+                <div class="mt-3.5 text-[12.5px]">
+                  {#if item.done === item.total}
+                    <span class="mono text-[11px] font-semibold text-amber-700 dark:text-amber-200">
+                      ✓ {$locale === 'pt' ? 'Trilha concluída' : 'Track complete'}
+                    </span>
+                  {:else if openBlock && item.nextOpenId}
+                    <a
+                      href={`/bloco/${item.nextOpenId}`}
+                      class="inline-flex items-center gap-1 font-semibold text-amber-800 hover:underline underline-offset-4 dark:text-amber-200"
+                    >
+                      {$locale === 'pt' ? 'Aberto agora:' : 'Open now:'} {openBlock.title} →
+                    </a>
+                  {:else if pendingBlock}
+                    <span class="text-stone-500 dark:text-stone-400">
+                      🔒 {$locale === 'pt' ? 'Próximo marco:' : 'Next milestone:'} {pendingBlock.title}
+                    </span>
+                  {/if}
+                </div>
+              </div>
+            {/each}
           </div>
-        {/if}
+        </section>
       </div>
 
-      <!-- Conquistas (badges) -->
-      <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 dark:border-stone-800 dark:bg-stone-900/40">
-        <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-          {$locale === 'pt' ? 'Conquistas' : 'Achievements'} · {earnedBadges.length}/{BADGES.length}
-        </p>
-        {#if earnedBadges.length}
-          <div class="mt-3 flex flex-wrap gap-2">
-            {#each earnedBadges as b (b.id)}
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white/80 px-3 py-1.5 text-[12.5px] font-semibold dark:border-stone-700 dark:bg-stone-950/60">
-                <span aria-hidden="true">{b.emoji}</span> {b[$locale]}
-              </span>
-            {/each}
-          </div>
-        {/if}
-        {#if nextBadges.length}
-          <p class="mono mt-5 text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
-            {$locale === 'pt' ? 'Próximos marcos' : 'Upcoming milestones'}
+    <!-- ABA 3: CONQUISTAS E CERTIFICADOS -->
+    {:else}
+      <div class="mt-9 space-y-12">
+        <!-- Campos masterizados e certificados -->
+        <section aria-label={$locale === 'pt' ? 'Campos masterizados e certificados' : 'Mastered fields and certificates'}>
+          <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+            {$locale === 'pt' ? 'Certificados' : 'Certificates'} · {snap.masteredFields.length}/{snap.totalFieldsCount}
           </p>
-          <div class="mt-2 flex flex-wrap gap-2">
-            {#each nextBadges as b (b.id)}
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-dashed border-stone-300 px-3 py-1 text-[12px] text-stone-500 opacity-75 dark:border-stone-700 dark:text-stone-400">
-                <span aria-hidden="true">{b.emoji}</span> {b[$locale]}
-              </span>
-            {/each}
-          </div>
-        {/if}
+          <h2 class="serif mt-1 text-3xl leading-tight">
+            {$locale === 'pt' ? 'Campos masterizados' : 'Mastered fields'}
+          </h2>
+
+          {#if snap.masteredFields.length}
+            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {#each snap.masteredFields as mf (mf.field.id)}
+                <div class="group overflow-hidden rounded-2xl border border-stone-200/90 bg-[#faf6ee] dark:border-stone-800 dark:bg-stone-900/40">
+                  <div class="relative aspect-[16/9] overflow-hidden bg-stone-900">
+                    <img src={mf.field.cover.src} alt="" loading="lazy" class="h-full w-full object-cover" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
+                    <span class="mono absolute right-3 top-3 rounded-full bg-stone-950/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-100">
+                      ✓ {$locale === 'pt' ? 'Campo' : 'Field'} {mf.num}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between gap-3 p-4">
+                    <a href={`/campo/${mf.field.id}`} class="serif min-w-0 truncate text-xl leading-tight hover:underline underline-offset-4">
+                      {mf.title}
+                    </a>
+                    <a
+                      href={`/certificado/${mf.field.id}`}
+                      class="mono shrink-0 rounded-full border border-amber-500/50 px-3 py-1 text-[10.5px] font-semibold text-amber-800 hover:bg-amber-500/15 dark:text-amber-200"
+                    >
+                      🏆 {$locale === 'pt' ? 'Certificado' : 'Certificate'}
+                    </a>
+                  </div>
+                </div>
+              {/each}
+            </div>
+          {:else}
+            <p class="mt-4 max-w-xl text-[14.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+              {$locale === 'pt'
+                ? 'Feche todos os blocos de um campo para destravar seu primeiro certificado.'
+                : 'Complete every block in a field to unlock your first certificate.'}
+            </p>
+          {/if}
+        </section>
+
+        <!-- Medalhas -->
+        <section class="border-t border-stone-200/80 pt-10 dark:border-stone-800" aria-label={$locale === 'pt' ? 'Medalhas' : 'Badges'}>
+          <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+            {$locale === 'pt' ? 'Medalhas' : 'Badges'} · {earnedBadges.length}/{BADGES.length}
+          </p>
+          <h2 class="serif mt-1 text-3xl leading-tight">
+            {$locale === 'pt' ? 'Marcos conquistados' : 'Earned milestones'}
+          </h2>
+
+          {#if earnedBadges.length}
+            <div class="mt-5 flex flex-wrap gap-2.5">
+              {#each earnedBadges as b (b.id)}
+                <span class="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-[#faf6ee] px-3.5 py-2 text-[13px] font-semibold dark:border-stone-700 dark:bg-stone-900">
+                  <span aria-hidden="true">{b.emoji}</span>
+                  <span>{b[$locale]}</span>
+                </span>
+              {/each}
+            </div>
+          {/if}
+
+          {#if nextBadges.length}
+            <p class="mono mt-7 text-[10.5px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+              {$locale === 'pt' ? 'Próximos marcos' : 'Upcoming milestones'}
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {#each nextBadges as b (b.id)}
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-dashed border-stone-300 px-3 py-1.5 text-[12.5px] text-stone-500 opacity-75 dark:border-stone-700 dark:text-stone-400">
+                  <span aria-hidden="true">{b.emoji}</span>
+                  <span>{b[$locale]}</span>
+                </span>
+              {/each}
+            </div>
+          {/if}
+        </section>
       </div>
-    </section>
+    {/if}
   {/if}
 </div>
