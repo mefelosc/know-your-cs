@@ -76,18 +76,27 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   `src/service-worker.ts` (desligado em `vite dev`, rede primeiro em navegação
   HTML, cache progressivo de `/dados/t/<bloco>.json` e `/covers/*`, excluindo
   `/videos/` e requisições `Range`, mantendo 100% `adapter-static`).
-- **Revisão integral multi-frente (2026-12-27)**: registrada em
-  `docs/plano-melhoria-integral-2026-12-27.md` e
-  `docs/relatorio-melhoria-integral-2026-12-27.md`. Zerou 316 explicações
-  boilerplate remanescentes (0/3.930), 65 placeholders `{yr}/{focus}/{node}/{title}/{slug}`,
-  109 vazamentos PT no EN e meta-notas de bot (com novas travas permanentes em
-  `tools/lint_content_quality.py`), aplicou correção ativa no `QuizPlayer`
-  (pausa obrigatória em erro, anel pausável em acerto, atalhos em
-  `multiple`/`visual`/`editing`, barra segmentada e filtro *Só erros*), busca
-  com campos + cadeado, `/revisao` com origem/previsão/lote extra, nome opcional
-  em certificados, FAQ com filtro sem `{@html}`, e trailers de campo abaixo do
-  CTA com capítulos clicáveis, velocidade, legendas/transcrição bilíngues e 32
-  fontes HyperFrames atualizadas (`Instrument Serif` + `scene-ai` em 3 beats).
+- **Revisão integral e revisão profunda multi-frente (2026-12-27)**:
+  registradas em `docs/plano-melhoria-integral-2026-12-27.md`,
+  `docs/relatorio-melhoria-integral-2026-12-27.md`,
+  `docs/plano-revisao-profunda-2026-12-27.md` e
+  `docs/relatorio-revisao-profunda-2026-12-27.md`. Além de zerar boilerplate,
+  placeholders e vazamentos da primeira rodada, a revisão profunda auditou os
+  393 blocos e 3.930 questões em 16 shards com execução real de código/rebuilds:
+  zerou 20 críticos e 124 altos (incl. 6 rebuilds quânticos vazados, novo
+  rebuild JS em `nuvem-multi-regiao`, 323/323 `solutionCheckEn`, gabaritos
+  monopolizados em `camada-fisica-enlace`/`containers-producao`), zerou 12
+  Wikipédias 404 + 3 links Markdown não fechados + 15 `en.wikipedia` no PT +
+  43 meta-notas de embed + 1 embed EN em hindi (**3.194/3.194** Wikipédia e
+  **2.589/2.589** YouTube verificados HTTP 200 ao vivo), reordenou 4 campos
+  (`assembly-montador`, `bancada`, `c13`, `mobile`; `instalacao-ambiente` em
+  `layer: 4`), adicionou 4 novas travas permanentes em
+  `tools/lint_content_quality.py`, corrigiu 22 defeitos de UI/UX/SVGs/playgrounds
+  verificados em screenshots Desktop/Mobile Claro/Escuro (`use:portal` em
+  `SearchPalette`/`FieldPreviewModal`, contraste dark, header mobile de 1 linha,
+  base clara em diagramas transparentes dark, fachada click-to-play YouTube,
+  6 SVGs + 2 playgrounds bilíngues), e atualizou as 32 fontes HyperFrames com
+  18 `.woff2` locais (`0e/0w`) re-renderizando os 20 trailers com voz sincronizada.
 - **`/campos` = Jornada em trilha conectada (2026-12-27, pedido do dono)**:
   spotlight horizontal do passo atual (capa do campo + 1 CTA) → 1 frase única
   explicando a abertura sequencial + bússola horizontal das 7 Partes (00–06,
