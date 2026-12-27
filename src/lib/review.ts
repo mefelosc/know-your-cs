@@ -5,16 +5,28 @@ import { mulberry32, hashSeed } from './quiz';
 import { migrateBlockKeys } from './aliases';
 
 /**
- * Revisão espaçada leve (spec §2.2, sem backend).
- * kyc-review-v1: { [blockId]: { due, intervalDays } }.
- * Concluiu (100% + vistos) → due = hoje + 3d. Revisão ok → dobra
- * (3→6→12…); errou → volta a 3. Revisar NÃO mexe em quizBest
- * (só atualiza review), mas rende +2 XP por questão certa.
+ * Revisão espaçada hierárquica (D7-A, 2026-12-27, sem backend).
+ * kyc-review-v1: { [blockId]: { due, intervalDays, streak?, missedQids?, graduated? } }.
+ * - Concluiu 100% de 1ª → due = hoje + 5d; precisou de retry → +2d (default legado = +3d).
+ * - FIRe (Fractional Implicit Repetition): concluir um bloco avança o vencimento
+ *   dos pré-requisitos diretos (`requires`) já concluídos em +50% do intervalo,
+ *   evitando acúmulo de revisões redundantes de bases já praticadas.
+ * - Memória de erros (`missedQids`): questões erradas antes de fechar 100% têm
+ *   prioridade no sorteio de `/revisao`.
+ * - Revisão ok → dobra o intervalo (teto 120d); após 4 acertos seguidos com
+ *   intervalo >= 60d o bloco consolida (`graduated: true`) e sai da fila diária.
+ *   Errou → volta a 3d e zera o streak.
  */
 
+export const MAX_INTERVAL_DAYS = 120;
+export const GRADUATE_STREAK = 4;
+
 export interface ReviewEntry {
-  due: string; // 'YYYY-MM-DD'
+  due: string; // 'YYYY-MM-DD' (ou '' se só guarda missedQids antes da conclusão)
   intervalDays: number;
+  streak?: number;
+  missedQids?: string[];
+  graduated?: boolean;
 }
 
 export type ReviewState = Record<string, ReviewEntry>;
@@ -28,8 +40,22 @@ export function migrateReview(raw: unknown): ReviewState {
   const out: ReviewState = {};
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
     const e = v as Partial<ReviewEntry>;
-    if (typeof e?.due === 'string' && typeof e?.intervalDays === 'number' && e.intervalDays > 0) {
-      out[k] = { due: e.due, intervalDays: Math.floor(e.intervalDays) };
+    if (typeof e?.due === 'string' && typeof e?.intervalDays === 'number' && e.intervalDays >= 0) {
+      const entry: ReviewEntry = {
+        due: e.due,
+        intervalDays: Math.floor(e.intervalDays)
+      };
+      if (typeof e.streak === 'number' && e.streak >= 0) entry.streak = Math.floor(e.streak);
+      if (Array.isArray(e.missedQids)) {
+        const clean = e.missedQids.filter((id): id is string => typeof id === 'string' && id.length > 0);
+        if (clean.length) entry.missedQids = [...new Set(clean)];
+      }
+      if (e.graduated === true) entry.graduated = true;
+      if (entry.due.length > 0 && entry.intervalDays > 0) {
+        out[k] = entry;
+      } else if (entry.missedQids?.length) {
+        out[k] = { due: '', intervalDays: 0, missedQids: entry.missedQids };
+      }
     }
   }
   // Bloco renomeado na v3: a revisão agendada segue o id novo.
@@ -78,28 +104,138 @@ function shiftDay(today: string, days: number): string {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-/** Ao concluir o bloco: primeira revisão em 3 dias. */
-export function scheduleDone(r: ReviewState, blockId: string, today: string): ReviewState {
-  return { ...r, [blockId]: { due: shiftDay(today, 3), intervalDays: 3 } };
+/** Registra questões erradas em uma tentativa para priorizá-las na revisão futura. */
+export function recordMissedQuestions(
+  r: ReviewState,
+  blockId: string,
+  missedQids: string[]
+): ReviewState {
+  const clean = missedQids.filter(Boolean);
+  if (!clean.length) return r;
+  const prev = r[blockId];
+  const merged = [...new Set([...(prev?.missedQids ?? []), ...clean])].slice(-10);
+  return {
+    ...r,
+    [blockId]: {
+      due: prev?.due ?? '',
+      intervalDays: prev?.intervalDays ?? 0,
+      ...(prev?.streak !== undefined ? { streak: prev.streak } : {}),
+      ...(prev?.graduated ? { graduated: true } : {}),
+      missedQids: merged
+    }
+  };
 }
 
-/** ok → dobra o intervalo; erro → volta a 3. Sem entrada prévia, agenda do zero. */
+/**
+ * Ao concluir o bloco: agenda 1ª revisão adaptativa.
+ * - `firstTry: true` → +5 dias (domínio limpo de primeira)
+ * - `firstTry: false` → +2 dias (teve erro antes, revisa mais cedo)
+ * - sem `opts` → +3 dias (compatibilidade)
+ */
+export function scheduleDone(
+  r: ReviewState,
+  blockId: string,
+  today: string,
+  opts?: { firstTry?: boolean; missedQids?: string[] }
+): ReviewState {
+  const intervalDays =
+    opts?.firstTry === true ? 5 : opts?.firstTry === false ? 2 : 3;
+  const prev = r[blockId];
+  const missed = [...new Set([...(prev?.missedQids ?? []), ...(opts?.missedQids ?? [])])].slice(-10);
+  return {
+    ...r,
+    [blockId]: {
+      due: shiftDay(today, intervalDays),
+      intervalDays,
+      ...(missed.length ? { missedQids: missed } : {})
+    }
+  };
+}
+
+/**
+ * FIRe leve (Fractional Implicit Repetition sobre `requires`):
+ * concluir um bloco que depende de `prereqIds` pratica implicitamente essas bases,
+ * empurrando o próximo vencimento em +50% do intervalo atual (mínimo +2 dias,
+ * teto `today + MAX_INTERVAL_DAYS`). Evita explosão da fila em currículos longos.
+ */
+export function applyImplicitReview(
+  r: ReviewState,
+  prereqIds: string[],
+  today: string
+): ReviewState {
+  if (!prereqIds.length) return r;
+  let changed = false;
+  const next: ReviewState = { ...r };
+  const capDate = shiftDay(today, MAX_INTERVAL_DAYS);
+  for (const pid of prereqIds) {
+    const entry = next[pid];
+    if (!entry || !entry.due || entry.intervalDays <= 0 || entry.graduated) continue;
+    const bonus = Math.max(2, Math.round(entry.intervalDays * 0.5));
+    const baseDay = entry.due > today ? entry.due : today;
+    const bumped = shiftDay(baseDay, bonus);
+    const finalDue = bumped > capDate ? capDate : bumped;
+    if (finalDue > entry.due) {
+      next[pid] = {
+        ...entry,
+        due: finalDue,
+        intervalDays: Math.min(MAX_INTERVAL_DAYS, entry.intervalDays + bonus)
+      };
+      changed = true;
+    }
+  }
+  return changed ? next : r;
+}
+
+/** ok → dobra o intervalo (teto 120d) e pode consolidar após 4 acertos; erro → volta a 3d. */
 export function gradeReview(r: ReviewState, blockId: string, ok: boolean, today: string): ReviewState {
-  const prev = r[blockId]?.intervalDays ?? 3;
-  const intervalDays = ok ? prev * 2 : 3;
-  return { ...r, [blockId]: { due: shiftDay(today, intervalDays), intervalDays } };
+  const cur = r[blockId];
+  const prev = cur && cur.intervalDays > 0 ? cur.intervalDays : 3;
+  if (!ok) {
+    return {
+      ...r,
+      [blockId]: {
+        ...(cur?.missedQids?.length ? { missedQids: cur.missedQids } : {}),
+        due: shiftDay(today, 3),
+        intervalDays: 3,
+        streak: 0
+      }
+    };
+  }
+  const intervalDays = Math.min(MAX_INTERVAL_DAYS, prev * 2);
+  const streak = (cur?.streak ?? 0) + 1;
+  const graduated = streak >= GRADUATE_STREAK && intervalDays >= 60;
+  return {
+    ...r,
+    [blockId]: {
+      ...(cur?.missedQids?.length ? { missedQids: cur.missedQids } : {}),
+      due: shiftDay(today, intervalDays),
+      intervalDays,
+      streak,
+      ...(graduated ? { graduated: true } : {})
+    }
+  };
 }
 
 /** Prévia do próximo intervalo (sem mutar estado): ajuda o aluno a entender a repetição espaçada. */
-export function previewNextIntervals(r: ReviewState, blockId: string): { okDays: number; failDays: number } {
-  const prev = r[blockId]?.intervalDays ?? 3;
-  return { okDays: prev * 2, failDays: 3 };
+export function previewNextIntervals(
+  r: ReviewState,
+  blockId: string
+): { okDays: number; failDays: number; willGraduate: boolean } {
+  const cur = r[blockId];
+  const prev = cur && cur.intervalDays > 0 ? cur.intervalDays : 3;
+  const okDays = Math.min(MAX_INTERVAL_DAYS, prev * 2);
+  const nextStreak = (cur?.streak ?? 0) + 1;
+  return {
+    okDays,
+    failDays: 3,
+    willGraduate: nextStreak >= GRADUATE_STREAK && okDays >= 60
+  };
 }
 
-/** Blocos com revisão vencida hoje (ordenados por due). */
+/** Blocos com revisão vencida hoje (ordenados por vencimento, ignorando consolidados). */
 export function dueBlocks(r: ReviewState, today: string): string[] {
   return Object.entries(r)
-    .filter(([, e]) => e.due <= today)
+    .filter(([, e]) => e.due !== '' && e.intervalDays > 0 && !e.graduated && e.due <= today)
     .sort((a, b) => (a[1].due < b[1].due ? -1 : 1))
     .map(([id]) => id);
 }
@@ -132,11 +268,14 @@ export function pickPrereqQuestions(
   }
   return out;
 }
+
 export function pickReviewQuestions(
   quizzes: Record<string, QuizQuestion[]>,
   due: string[],
-  seed: string
+  seed: string,
+  opts?: { max?: number; reviewState?: ReviewState }
 ): ReviewPick[] {
+  const max = Math.max(1, opts?.max ?? 3);
   const rng = mulberry32(hashSeed(seed));
   const blocks = [...due];
   for (let i = blocks.length - 1; i > 0; i--) {
@@ -144,10 +283,13 @@ export function pickReviewQuestions(
     [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
   }
   const out: ReviewPick[] = [];
-  for (const bid of blocks.slice(0, 3)) {
+  for (const bid of blocks.slice(0, max)) {
     const qs = quizzes[bid] ?? [];
     if (!qs.length) continue;
-    out.push({ blockId: bid, question: qs[Math.floor(rng() * qs.length)] });
+    const missed = opts?.reviewState?.[bid]?.missedQids ?? [];
+    const missedPool = missed.length ? qs.filter((q) => missed.includes(q.id)) : [];
+    const pool = missedPool.length ? missedPool : qs;
+    out.push({ blockId: bid, question: pool[Math.floor(rng() * pool.length)] });
   }
   return out;
 }

@@ -30,14 +30,13 @@ describe('block completion (no locks: order is suggestion)', () => {
     expect(PASS_SCORE).toBe(100);
   });
 
-  it('block done needs 100% quiz + all content seen', () => {
+  it('block done needs 100% quiz (external resources are curated optional deep dive)', () => {
     expect(isBlockDone(blank, 'a', 2)).toBe(false);
-    // 100% mas sem vistos
-    expect(isBlockDone({ ...blank, quizBest: { a: 100 } }, 'a', 2)).toBe(false);
-    // 100% + vistos parciais
-    expect(isBlockDone({ ...blank, quizBest: { a: 100 }, viewed: { 'a#0': true } }, 'a', 2)).toBe(false);
-    // 99% + tudo visto
+    // 100% no quiz já conclui o bloco mesmo sem marcar links externos (D2-A)
+    expect(isBlockDone({ ...blank, quizBest: { a: 100 } }, 'a', 2)).toBe(true);
+    expect(isBlockDone({ ...blank, quizBest: { a: 100 }, viewed: { 'a#0': true } }, 'a', 2)).toBe(true);
     expect(isBlockDone(stateWith('a', 2), 'a', 2)).toBe(true);
+    // 99% mesmo com tudo visto não conclui
     const almost = stateWith('a', 2);
     almost.quizBest = { a: 99 };
     expect(isBlockDone(almost, 'a', 2)).toBe(false);
@@ -56,9 +55,8 @@ describe('block completion (no locks: order is suggestion)', () => {
     // tries legados no storage não destravam nada
     const legacy = { ...eighty, tries: { a: 9 } } as unknown as ProgressState;
     expect(isBlockDone(legacy, 'a', 2)).toBe(false);
-    // 100% sem vistos também não conclui
-    expect(isBlockDone({ ...blank, quizBest: { a: 100 } }, 'a', 2)).toBe(false);
-    // 100% + todos os vistos conclui
+    // 100% conclui com ou sem recursos marcados
+    expect(isBlockDone({ ...blank, quizBest: { a: 100 } }, 'a', 2)).toBe(true);
     expect(isBlockDone(stateWith('a', 2), 'a', 2)).toBe(true);
   });
 

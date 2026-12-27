@@ -28,7 +28,13 @@ export const BACKUP_KEYS = [
   'kyc-learner-name',
   'kyc-marginalia-v1',
   'kyc-projects-v1',
-  // Legados: modo de navegação livre e checklist de fundamentos removidos; aceitos em backups antigos.
+  'kyc-free-nav',
+  'kyc-rebuilds-v1',
+  'kyc-rebuild-drafts-v1',
+  'kyc-notes-v1',
+  'kyc-flashcards-v1',
+  'kyc-quiz-autoadvance',
+  // Legados: aceitos em backups antigos.
   'kyc-nav-mode',
   'kyc-fundamentals-v1'
 ] as const;

@@ -4,6 +4,9 @@ import { resetGamification } from './gamification';
 import { resetReview } from './review';
 import { resetCelebratedFields } from './celebration';
 import { resetProjectProgress } from './projectProgress';
+import { resetRebuildProgress } from './rebuildProgress';
+import { resetStudyNotes } from './notes';
+import { resetFlashcardGrades } from './flashcards';
 import { migrateBlockKeys, migrateResourceKeys } from './aliases';
 import type { ProgressState } from './types';
 
@@ -81,29 +84,24 @@ export function resetProgress() {
   resetGamification();
   resetReview();
   resetProjectProgress();
+  resetRebuildProgress();
+  resetStudyNotes();
+  resetFlashcardGrades();
   // Reset de verdade: as celebrações de fim de campo também somem, senão o
   // "recomeçar do zero" mentiria.
   resetCelebratedFields();
   if (browser) localStorage.removeItem(KEY);
 }
 
-// ---- conclusão por bloco (puras, testáveis; sem cadeado: ordem é sugestão) ----
+// ---- conclusão por bloco (D2-A, 2026-12-27: 100% no quiz fecha o bloco; recursos são aprofundamento curado opcional) ----
 
-function allSeen(p: ProgressState, blockId: string, resourceCount: number): boolean {
-  for (let i = 0; i < resourceCount; i++) {
-    if (!p.viewed[`${blockId}#${i}`]) return false;
-  }
-  return true;
+/** Conclusão plena = quiz 100% (recursos externos são aprofundamento opcional que rende XP). */
+export function isBlockFull(p: ProgressState, blockId: string, _resourceCount = 0): boolean {
+  return (p.quizBest[blockId] ?? 0) >= PASS_SCORE;
 }
 
-/** Conclusão plena = quiz 100% + todo o conteúdo recomendado marcado como visto. */
-export function isBlockFull(p: ProgressState, blockId: string, resourceCount: number): boolean {
-  if ((p.quizBest[blockId] ?? 0) < PASS_SCORE) return false;
-  return allSeen(p, blockId, resourceCount);
-}
-
-/** Bloco concluído = 100% no quiz + todos os recursos vistos (sem meio-termo). */
-export function isBlockDone(p: ProgressState, blockId: string, resourceCount: number): boolean {
+/** Bloco concluído = 100% no quiz (sem meio-termo; sem portão burocrático de links externos). */
+export function isBlockDone(p: ProgressState, blockId: string, resourceCount = 0): boolean {
   return isBlockFull(p, blockId, resourceCount);
 }
 

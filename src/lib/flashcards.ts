@@ -1,11 +1,16 @@
+import { writable } from 'svelte/store';
+import { browser } from '$app/environment';
+import { migrateBlockKeys } from './aliases';
+
 /**
  * CARTÕES — deck de revisão de um bloco, inspirado no facul.dev (2026-12-11):
  * flashcards antes do quiz, com autoavaliação "sei / não sei" e revisão só
  * dos desconhecidos. As cartas nascem dos `keyTerms` do verbete (termo →
  * definição), então todo bloco tem deck sem dado novo.
  *
- * A sessão (índice, virada, grades) vive no componente; aqui ficam só as
- * leituras puras e testáveis: extrair cartas, embaralhar e contar grades.
+ * A partir da revisão pedagógica (2026-12-27), as grades por bloco ficam
+ * persistidas em `localStorage` (`kyc-flashcards-v1`), para o aluno não perder
+ * os termos marcados como "Não sei" ao navegar ou voltar depois.
  */
 
 export interface Flashcard {
@@ -15,6 +20,65 @@ export interface Flashcard {
 
 export type FlashGrade = 'know' | 'dont';
 export type FlashGrades = Record<string, FlashGrade>;
+export type PersistedFlashcards = Record<string, FlashGrades>;
+
+const KEY = 'kyc-flashcards-v1';
+
+export function migrateFlashcards(raw: unknown): PersistedFlashcards {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
+  const out: PersistedFlashcards = {};
+  for (const [bid, val] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof val !== 'object' || val === null || Array.isArray(val)) continue;
+    const g: FlashGrades = {};
+    for (const [term, grade] of Object.entries(val as Record<string, unknown>)) {
+      if (grade === 'know' || grade === 'dont') g[term] = grade;
+    }
+    if (Object.keys(g).length > 0) out[bid] = g;
+  }
+  return migrateBlockKeys(out);
+}
+
+function loadFlashcards(): PersistedFlashcards {
+  if (!browser) return {};
+  try {
+    return migrateFlashcards(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+  } catch {
+    return {};
+  }
+}
+
+export const flashcardStore = writable<PersistedFlashcards>(loadFlashcards());
+
+if (browser) {
+  flashcardStore.subscribe((state) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      // ignora quota/modo privado
+    }
+  });
+}
+
+export function setBlockFlashcardGrades(blockId: string, grades: FlashGrades) {
+  if (!blockId) return;
+  flashcardStore.update((s) => {
+    const next = { ...s };
+    if (Object.keys(grades).length > 0) next[blockId] = { ...grades };
+    else delete next[blockId];
+    return next;
+  });
+}
+
+export function resetFlashcardGrades() {
+  flashcardStore.set({});
+  if (browser) {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      // ignora
+    }
+  }
+}
 
 /** Forma mínima de um ContentBlock para extrair os cartões (`items` varia por tipo). */
 export interface KeyTermsSource {

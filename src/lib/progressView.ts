@@ -11,6 +11,7 @@ import type { ProgressState, BlackBoxNote } from './types';
 import type { GamificationState } from './gamification';
 import type { ReviewState } from './review';
 import type { ProjectProgressState } from './projectProgress';
+import { completedRebuildCount, type RebuildProgressState } from './rebuildProgress';
 import { FIELDS, blockField, fieldLabel, isFieldDone, type FieldMeta } from './fields';
 import { isBlockDone, viewedCount } from './progress';
 import { fieldLock, isOnDemandField, nextOpenBlock } from './unlock';
@@ -105,6 +106,7 @@ export interface ProgressSnapshot {
   projectGaps: ProjectGap[];
   masteredFields: { field: FieldMeta; num: string; title: string }[];
   recentDone: RecentCompletion[];
+  completedRebuildsCount: number;
   totalGapCount: number;
 }
 
@@ -114,7 +116,9 @@ export function buildProgressSnapshot(
   review: ReviewState,
   projects: ProjectProgressState,
   locale: Locale,
-  today: string
+  today: string,
+  rebuilds: RebuildProgressState = {},
+  free = false
 ): ProgressSnapshot {
   const counts = resourceCounts(locale);
   const catalog = getOrderedBlocks(locale);
@@ -129,7 +133,7 @@ export function buildProgressSnapshot(
   const totalCount = catalog.length;
   const doneCount = doneSet.size;
   const globalPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-  const nextId = nextOpenBlock(progress, counts);
+  const nextId = nextOpenBlock(progress, counts, free);
 
   // 1. Domínio por Parte (0–6) e células por campo
   const parts: PartMastery[] = partsInBlocks(FIELDS).map((part) => {
@@ -139,7 +143,7 @@ export function buildProgressSnapshot(
       const total = field.blockIds.length;
       const done = field.blockIds.filter((bid) => doneSet.has(bid)).length;
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      const lock = fieldLock(progress, counts, field.id);
+      const lock = fieldLock(progress, counts, field.id, free);
       const status: FieldMasteryCell['status'] =
         total > 0 && done === total
           ? 'done'
@@ -310,6 +314,7 @@ export function buildProgressSnapshot(
     projectGaps,
     masteredFields,
     recentDone,
+    completedRebuildsCount: completedRebuildCount(rebuilds),
     totalGapCount
   };
 }

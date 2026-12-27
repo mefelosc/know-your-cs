@@ -3,11 +3,14 @@ import {
   emptyReview,
   migrateReview,
   scheduleDone,
+  recordMissedQuestions,
+  applyImplicitReview,
   gradeReview,
   previewNextIntervals,
   dueBlocks,
   pickReviewQuestions,
   pickPrereqQuestions,
+  MAX_INTERVAL_DAYS,
   type ReviewState
 } from '$lib/review';
 import type { QuizQuestion } from '$lib/types';
@@ -25,28 +28,69 @@ function q(id: string): QuizQuestion {
 }
 
 describe('review schedule', () => {
-  it('concluir agenda +3d; ok dobra; erro volta a 3', () => {
+  it('concluir agenda +3d (legado) ou adaptativo (+5d de 1ª, +2d após erro); ok dobra com teto e gradua; erro volta a 3', () => {
     let r = emptyReview();
     r = scheduleDone(r, 'a', D);
     expect(r.a).toEqual({ due: '2026-09-08', intervalDays: 3 });
     r = gradeReview(r, 'a', true, '2026-09-08');
-    expect(r.a).toEqual({ due: '2026-09-14', intervalDays: 6 });
+    expect(r.a).toEqual({ due: '2026-09-14', intervalDays: 6, streak: 1 });
     r = gradeReview(r, 'a', true, '2026-09-14');
     expect(r.a.intervalDays).toBe(12);
     r = gradeReview(r, 'a', false, '2026-09-14');
-    expect(r.a).toEqual({ due: '2026-09-17', intervalDays: 3 });
+    expect(r.a).toEqual({ due: '2026-09-17', intervalDays: 3, streak: 0 });
+
+    const fast = scheduleDone(emptyReview(), 'b', D, { firstTry: true });
+    expect(fast.b.intervalDays).toBe(5);
+    const slow = scheduleDone(emptyReview(), 'c', D, { firstTry: false, missedQids: ['c-q2'] });
+    expect(slow.c.intervalDays).toBe(2);
+    expect(slow.c.missedQids).toEqual(['c-q2']);
+  });
+
+  it('FIRe (applyImplicitReview) empurra vencimento dos pré-reqs e graduação tira consolidados da fila', () => {
+    let r = scheduleDone(emptyReview(), 'bits-bytes', '2026-09-01');
+    expect(r['bits-bytes'].due).toBe('2026-09-04');
+    // Concluiu bloco dependente no dia 04: pré-req ganha crédito implícito (+2d mínimo)
+    r = applyImplicitReview(r, ['bits-bytes'], '2026-09-04');
+    expect(r['bits-bytes'].due).toBe('2026-09-06');
+    expect(dueBlocks(r, '2026-09-04')).toEqual([]);
+
+    // 4 revisões limpas com intervalo >= 60d graduam o bloco
+    let g: ReviewState = { x: { due: '2026-09-01', intervalDays: 30, streak: 3 } };
+    g = gradeReview(g, 'x', true, '2026-09-01');
+    expect(g.x.intervalDays).toBe(60);
+    expect(g.x.graduated).toBe(true);
+    expect(dueBlocks(g, '2030-01-01')).toEqual([]);
+    // Teto de 120 dias respeitado
+    const capped = gradeReview({ y: { due: D, intervalDays: 90, streak: 1 } }, 'y', true, D);
+    expect(capped.y.intervalDays).toBe(MAX_INTERVAL_DAYS);
   });
 
   it('grade sem agenda prévia parte do zero', () => {
     const r = gradeReview(emptyReview(), 'z', true, D);
-    expect(r.z).toEqual({ due: '2026-09-11', intervalDays: 6 });
+    expect(r.z).toEqual({ due: '2026-09-11', intervalDays: 6, streak: 1 });
   });
 
   it('previewNextIntervals antecipa dobro no acerto e 3d no erro sem mutar estado', () => {
     const r: ReviewState = { a: { due: D, intervalDays: 6 } };
-    expect(previewNextIntervals(r, 'a')).toEqual({ okDays: 12, failDays: 3 });
-    expect(previewNextIntervals(r, 'novo')).toEqual({ okDays: 6, failDays: 3 });
+    expect(previewNextIntervals(r, 'a')).toEqual({ okDays: 12, failDays: 3, willGraduate: false });
+    expect(previewNextIntervals(r, 'novo')).toEqual({ okDays: 6, failDays: 3, willGraduate: false });
     expect(r.a.intervalDays).toBe(6);
+  });
+
+  it('pickReviewQuestions prioriza missedQids e aceita lote configurável (max)', () => {
+    const quizzes = {
+      a: [q('a1'), q('a2'), q('a3')],
+      b: [q('b1')],
+      c: [q('c1')],
+      d: [q('d1')],
+      e: [q('e1')]
+    };
+    let r = recordMissedQuestions(emptyReview(), 'a', ['a3']);
+    r = scheduleDone(r, 'a', '2026-09-01');
+    const picks = pickReviewQuestions(quizzes, ['a', 'b', 'c', 'd', 'e'], D, { max: 5, reviewState: r });
+    expect(picks.length).toBe(5);
+    const pickA = picks.find((p) => p.blockId === 'a');
+    expect(pickA?.question.id).toBe('a3');
   });
 
   it('dueBlocks filtra e ordena por vencimento', () => {

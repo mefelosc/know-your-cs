@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { FIELDS } from './fields';
 import { resourceCounts } from './curriculum';
 import type { ProgressState } from './types';
-import { blockLock, fieldLock, isOnDemandField, nextOpenBlock } from './unlock';
+import {
+  blockLock,
+  fieldLock,
+  isOnDemandBlock,
+  isOnDemandField,
+  nextOpenBlock
+} from './unlock';
 
 const counts = resourceCounts('pt');
 
@@ -142,5 +148,26 @@ describe('próximo passo', () => {
     const p = emptyProgress();
     for (const f of FIELDS) completeField(p, f.id);
     expect(nextOpenBlock(p, counts)).toBeNull();
+  });
+
+  it('Caixa de Ferramentas do Campo 0 fica aberta sob demanda e Campo 1 abre após os 3 blocos essenciais (D8-A)', () => {
+    const p = emptyProgress();
+    for (const toolId of ['ingles-tecnico', 'como-uma-ia-funciona', 'contrato-com-ia', 'pesquisa-eficaz']) {
+      expect(isOnDemandBlock(toolId)).toBe(true);
+      expect(blockLock(p, counts, toolId).open, toolId).toBe(true);
+    }
+    p.quizBest['por-que-computar'] = 100;
+    p.quizBest['como-estudar'] = 100;
+    p.quizBest['estudar-com-ia'] = 100;
+    expect(fieldLock(p, counts, 'contar-e-calcular').open).toBe(true);
+    expect(nextOpenBlock(p, counts)).toBe('o-que-e-computacao');
+  });
+
+  it('navegação livre (free = true) abre qualquer campo e bloco sem alterar progresso (D4)', () => {
+    const p = emptyProgress();
+    expect(fieldLock(p, counts, 'c5', false).open).toBe(false);
+    expect(fieldLock(p, counts, 'c5', true).open).toBe(true);
+    expect(blockLock(p, counts, 'so-processos', false).open).toBe(false);
+    expect(blockLock(p, counts, 'so-processos', true).open).toBe(true);
   });
 });

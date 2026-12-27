@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   hashSeed,
   seededShuffle,
+  shuffleQuestionOptions,
+  prepareAttemptQuestions,
   initialOrder,
   gradeOrdering,
   shuffledRights,
@@ -28,6 +30,35 @@ describe('seeded shuffle', () => {
     expect(seededShuffle(a, 'qid')).toEqual(seededShuffle(a, 'qid'));
     expect([...seededShuffle(a, 'qid')].sort()).toEqual([...a].sort());
     expect(hashSeed('a')).not.toBe(hashSeed('b'));
+  });
+});
+
+describe('prepareAttemptQuestions (D1-A: embaralhamento em retries)', () => {
+  const qs: QuizQuestion[] = Array.from({ length: 6 }, (_, i) =>
+    base({
+      id: `q${i + 1}`,
+      question: `Pergunta ${i + 1}?`,
+      options: [`opt-${i}-0`, `opt-${i}-1`, `opt-${i}-2`, `opt-${i}-3`],
+      correctIndex: (i % 4) as 0 | 1 | 2 | 3
+    })
+  );
+
+  it('tentativa 0 preserva ordem e opções originais', () => {
+    expect(prepareAttemptQuestions(qs, 0, 'bloco')).toEqual(qs);
+  });
+
+  it('retries embaralham ordem das questões e alternativas preservando resposta correta', () => {
+    const a1 = prepareAttemptQuestions(qs, 1, 'bloco');
+    const a2 = prepareAttemptQuestions(qs, 2, 'bloco');
+    expect(a1.map((q) => q.id)).not.toEqual(qs.map((q) => q.id));
+    expect(a1.map((q) => q.id)).not.toEqual(a2.map((q) => q.id));
+    for (const orig of qs) {
+      const found = a1.find((q) => q.id === orig.id)!;
+      expect(found.options![found.correctIndex!]).toBe(orig.options![orig.correctIndex!]);
+    }
+    // shuffleQuestionOptions não muta questão original
+    const s = shuffleQuestionOptions(qs[0], 1, 'x');
+    expect(s.options![s.correctIndex!]).toBe(qs[0].options![qs[0].correctIndex!]);
   });
 });
 
