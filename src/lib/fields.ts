@@ -430,8 +430,8 @@ export const FIELDS: FieldMeta[] = [
     blockIds: [
       'assembly-riscv',
       'mnemonicos-wilkes',
-      'modos-enderecamento',
       'registradores-pilha-chamadas',
+      'modos-enderecamento',
       'convencao-de-chamadas',
       'interrupcoes-excecoes',
       'montador-por-dentro',
@@ -541,11 +541,11 @@ export const FIELDS: FieldMeta[] = [
       'path-e-ambiente',
       'editor-de-texto',
       'man-e-documentacao',
+      'instalacao-ambiente',
       'gcc-e-o-compilador',
       'linker-loader-elf',
       'build-make-cmake',
       'debug-gdb-valgrind',
-      'instalacao-ambiente',
       'mini-shell-em-c'
     ],
     pt: {
@@ -960,7 +960,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'avancado',
     unlockAfter: ['c3', 'c12'],
     icon: '🧠',
-    blockIds: ['ia-ml', 'perceptron-e-invernos', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'aprendizado-por-reforco', 'deep-learning', 'otimizacao-ml', 'visao-cnn', 'nlp-embeddings', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-alinhamento', 'difusao-e-multimodal', 'interpretabilidade', 'evals-e-benchmarks', 'rag-avaliacao-llm', 'agentes-seguranca-mlops', 'mlops-e-deploy', 'mini-gpt'],
+    blockIds: ['ia-ml', 'perceptron-e-invernos', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'deep-learning', 'aprendizado-por-reforco', 'otimizacao-ml', 'visao-cnn', 'nlp-embeddings', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-alinhamento', 'difusao-e-multimodal', 'interpretabilidade', 'evals-e-benchmarks', 'rag-avaliacao-llm', 'agentes-seguranca-mlops', 'mlops-e-deploy', 'mini-gpt'],
     pt: {
       name: 'Campo 26 — IA',
       tagline: 'Perceptron, invernos, backprop, transformer, agentes: a rede do zero ao mini-GPT.',
@@ -1038,7 +1038,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'avancado',
     unlockAfter: ['c14', 'c5'],
     icon: '📱',
-    blockIds: ['mobile-plataformas', 'android-e-ios-por-dentro', 'ui-mobile-e-ciclo-de-vida', 'offline-e-sincronizacao', 'lojas-e-distribuicao', 'testes-em-mobile', 'projeto-mobile'],
+    blockIds: ['mobile-plataformas', 'android-e-ios-por-dentro', 'ui-mobile-e-ciclo-de-vida', 'offline-e-sincronizacao', 'testes-em-mobile', 'lojas-e-distribuicao', 'projeto-mobile'],
     pt: {
       name: 'Campo 29 — Mobile',
       tagline: 'Android e iOS por dentro, offline, ciclo de vida: software na mão.',

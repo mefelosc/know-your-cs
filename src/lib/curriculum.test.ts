@@ -925,19 +925,19 @@ describe('curriculum integrity', () => {
     const f = langs.pt.find((a) => a.id === 'mobile')!;
     const ids = [
       'mobile-plataformas', 'android-e-ios-por-dentro', 'ui-mobile-e-ciclo-de-vida',
-      'offline-e-sincronizacao', 'lojas-e-distribuicao', 'testes-em-mobile', 'projeto-mobile'
+      'offline-e-sincronizacao', 'testes-em-mobile', 'lojas-e-distribuicao', 'projeto-mobile'
     ];
     expect(f.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'mobile')!.blocks.map((b) => b.id)).toEqual(ids);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
-    // o campo entra pela usabilidade (c17) e desce plataforma, ciclo, offline, loja e teste
+    // o campo entra pela usabilidade (c17) e desce plataforma, ciclo, offline, testes antes da loja
     expect(pc('mobile-plataformas')).toEqual(['acessibilidade-web', 'so-processos']);
     expect(pc('android-e-ios-por-dentro')).toEqual(['mobile-plataformas']);
     expect(pc('ui-mobile-e-ciclo-de-vida')).toEqual(['android-e-ios-por-dentro']);
     expect(pc('offline-e-sincronizacao')).toEqual(['ui-mobile-e-ciclo-de-vida']);
-    expect(pc('lojas-e-distribuicao')).toEqual(['offline-e-sincronizacao']);
-    expect(pc('testes-em-mobile')).toEqual(['lojas-e-distribuicao']);
-    expect(pc('projeto-mobile')).toEqual(['testes-em-mobile']);
+    expect(pc('testes-em-mobile')).toEqual(['offline-e-sincronizacao']);
+    expect(pc('lojas-e-distribuicao')).toEqual(['testes-em-mobile']);
+    expect(pc('projeto-mobile')).toEqual(['lojas-e-distribuicao']);
     const kinds: Record<string, string> = {
       'mobile-plataformas': 'ideia', 'android-e-ios-por-dentro': 'mecanismo',
       'ui-mobile-e-ciclo-de-vida': 'mecanismo', 'offline-e-sincronizacao': 'mecanismo',
@@ -1177,7 +1177,7 @@ describe('curriculum integrity', () => {
     const c13 = langs.pt.find((a) => a.id === 'c13')!;
     const ids = [
       'ia-ml', 'perceptron-e-invernos', 'features-avaliacao', 'regressao-regularizacao',
-      'arvores-boosting', 'ml-probabilistico', 'aprendizado-por-reforco', 'deep-learning', 'otimizacao-ml', 'visao-cnn',
+      'arvores-boosting', 'ml-probabilistico', 'deep-learning', 'aprendizado-por-reforco', 'otimizacao-ml', 'visao-cnn',
       'nlp-embeddings', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-alinhamento',
       'difusao-e-multimodal', 'interpretabilidade', 'evals-e-benchmarks', 'rag-avaliacao-llm',
       'agentes-seguranca-mlops', 'mlops-e-deploy', 'mini-gpt'
@@ -1326,17 +1326,18 @@ describe('curriculum integrity', () => {
   it('assembly-montador fecha a Parte 2 em oito blocos (B18–B19)', () => {
     const f = langs.pt.find((a) => a.id === 'assembly-montador')!;
     const ids = [
-      'assembly-riscv', 'mnemonicos-wilkes', 'modos-enderecamento',
-      'registradores-pilha-chamadas', 'convencao-de-chamadas',
+      'assembly-riscv', 'mnemonicos-wilkes', 'registradores-pilha-chamadas',
+      'modos-enderecamento', 'convencao-de-chamadas',
       'interrupcoes-excecoes', 'montador-por-dentro', 'montador-projeto'
     ];
     expect(f.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'assembly-montador')!.blocks.map((b) => b.id)).toEqual(ids);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
-    // do número ao nome: Wilkes vem depois do assembly e antes do endereço
+    // do número ao nome: Wilkes vem depois do assembly, registradores/pilha antes de modos
     expect(pc('assembly-riscv')).toContain('codigo-maquina-encoding');
     expect(pc('mnemonicos-wilkes')).toContain('assembly-riscv');
-    expect(pc('modos-enderecamento')).toContain('mnemonicos-wilkes');
+    expect(pc('registradores-pilha-chamadas')).toContain('mnemonicos-wilkes');
+    expect(pc('modos-enderecamento')).toContain('registradores-pilha-chamadas');
     // o montador fecha o campo: interrupções -> duas passadas -> projeto
     expect(pc('montador-por-dentro')).toContain('interrupcoes-excecoes');
     expect(pc('montador-projeto')).toContain('montador-por-dentro');
@@ -1428,26 +1429,25 @@ describe('curriculum integrity', () => {
     const f = langs.pt.find((a) => a.id === 'bancada')!;
     const ids = [
       'terminal-e-shell', 'tty-e-historia-do-terminal', 'path-e-ambiente',
-      'editor-de-texto', 'man-e-documentacao', 'gcc-e-o-compilador',
-      'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind',
-      'instalacao-ambiente', 'mini-shell-em-c'
+      'editor-de-texto', 'man-e-documentacao', 'instalacao-ambiente',
+      'gcc-e-o-compilador', 'linker-loader-elf', 'build-make-cmake',
+      'debug-gdb-valgrind', 'mini-shell-em-c'
     ];
     expect(f.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'bancada')!.blocks.map((b) => b.id)).toEqual(ids);
     const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
-    // o shell pousa no Unix, e cada bloco novo abre o seguinte da bancada
+    // o shell pousa no Unix, e a instalação do ambiente abre o caminho para o toolchain
     expect(pc('terminal-e-shell')).toEqual(['unix-e-o-c']);
     expect(pc('tty-e-historia-do-terminal')).toContain('terminal-e-shell');
     expect(pc('path-e-ambiente')).toContain('tty-e-historia-do-terminal');
     expect(pc('editor-de-texto')).toContain('path-e-ambiente');
     expect(pc('man-e-documentacao')).toContain('editor-de-texto');
-    expect(pc('gcc-e-o-compilador')).toContain('man-e-documentacao');
-    // o toolchain antigo agora encosta no gcc, e o projeto fecha na bancada instalada
+    expect(pc('instalacao-ambiente')).toContain('man-e-documentacao');
+    expect(pc('gcc-e-o-compilador')).toContain('instalacao-ambiente');
     expect(pc('linker-loader-elf')).toContain('gcc-e-o-compilador');
     expect(pc('build-make-cmake')).toContain('linker-loader-elf');
     expect(pc('debug-gdb-valgrind')).toContain('build-make-cmake');
-    expect(pc('instalacao-ambiente')).toContain('debug-gdb-valgrind');
-    expect(pc('mini-shell-em-c')).toEqual(['instalacao-ambiente']);
+    expect(pc('mini-shell-em-c')).toEqual(['debug-gdb-valgrind']);
     for (const id of ids) {
       const block = f.blocks.find((b) => b.id === id)!;
       expect(block.kind, id).toBeTruthy();

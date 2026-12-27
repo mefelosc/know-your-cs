@@ -129,9 +129,9 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
   it('bancada cobre os onze blocos da bancada real, do terminal ao mini-shell', () => {
     const ids = [
       'terminal-e-shell', 'tty-e-historia-do-terminal', 'path-e-ambiente',
-      'editor-de-texto', 'man-e-documentacao', 'gcc-e-o-compilador',
-      'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind',
-      'instalacao-ambiente', 'mini-shell-em-c'
+      'editor-de-texto', 'man-e-documentacao', 'instalacao-ambiente',
+      'gcc-e-o-compilador', 'linker-loader-elf', 'build-make-cmake',
+      'debug-gdb-valgrind', 'mini-shell-em-c'
     ];
     expect(getField('bancada')!.blockIds).toEqual(ids);
     expect(blockField('mini-shell-em-c')?.field.id).toBe('bancada');
@@ -194,7 +194,7 @@ describe('field layer (32 campos ativos, B25 da v3)', () => {
     ]);
     expect(getField('mobile')!.blockIds).toEqual([
       'mobile-plataformas', 'android-e-ios-por-dentro', 'ui-mobile-e-ciclo-de-vida',
-      'offline-e-sincronizacao', 'lojas-e-distribuicao', 'testes-em-mobile', 'projeto-mobile'
+      'offline-e-sincronizacao', 'testes-em-mobile', 'lojas-e-distribuicao', 'projeto-mobile'
     ]);
     expect(getField('computacao-quantica')!.blockIds).toEqual([
       'qubit-e-superposicao', 'portas-quanticas', 'emaranhamento',
