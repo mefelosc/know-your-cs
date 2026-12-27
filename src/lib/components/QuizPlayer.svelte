@@ -75,6 +75,11 @@
   let startedAt = Date.now();
   let finishedAt: number | null = null;
   let reviewFilter: 'all' | 'errors' = 'all';
+  /** Em tentativas reprovadas do quiz do bloco, gabarito exato fica oculto até o aluno optar por ver. */
+  let revealedAnswers: Record<string, boolean> = {};
+  function revealAnswer(qid: string) {
+    revealedAnswers = { ...revealedAnswers, [qid]: true };
+  }
   // Cronômetro ao vivo: `now` é o estado reativo que o template lê (Date.now()
   // direto no template não re-renderiza — bug clássico).
   let now = Date.now();
@@ -416,7 +421,7 @@
       <div class="grid gap-1.5 sm:grid-cols-2">
         {#each q.options ?? [] as opt, i}
           {@const isSel = selected === i}
-          {@const showRight = checked && i === q.correctIndex}
+          {@const showRight = checked && i === q.correctIndex && (isCorrect || reviewMode)}
           {@const showWrong = checked && isSel && i !== q.correctIndex}
           <button
             on:click={() => choose(i)}
@@ -616,7 +621,19 @@
             {/if}
             <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Sua resposta:' : 'Your answer:'} <strong class={rec?.ok === false ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}>{rec?.userText ?? '—'}</strong></p>
             {#if rec && !rec.ok}
-              <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Correta:' : 'Correct:'} <strong class="text-emerald-700 dark:text-emerald-300">{rec.correctText}</strong></p>
+              {#if passed || reviewMode || revealedAnswers[rq.id]}
+                <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Correta:' : 'Correct:'} <strong class="text-emerald-700 dark:text-emerald-300">{rec.correctText}</strong></p>
+              {:else}
+                <p class="text-stone-600 dark:text-stone-400">
+                  <button
+                    type="button"
+                    on:click={() => revealAnswer(rq.id)}
+                    class="underline underline-offset-2 text-amber-800 dark:text-amber-300 hover:opacity-80 font-medium"
+                  >
+                    {$locale === 'pt' ? 'Ver resposta correta (só para conferência)' : 'Reveal correct answer (study check)'}
+                  </button>
+                </p>
+              {/if}
             {/if}
             <p class="text-stone-600 dark:text-stone-400 leading-relaxed">{rq.explanation}</p>
           </div>

@@ -120,6 +120,16 @@ export interface BlockAiLab {
   verifyCommand?: string;
 }
 
+/** Guia prático de domínio real (Onda 1): produção, 3 treinos e sinal de maestria. */
+export interface BlockMastery {
+  /** O que olhar ou aplicar primeiro em um problema real / produção. */
+  inProduction: L10nText;
+  /** Três treinos progressivos (papel/mental, código/terminal, depuração). */
+  drills: L10nList;
+  /** Critério honesto de domínio real. */
+  masteryCheck: L10nText;
+}
+
 /**
  * Metadados estruturais v3 de um bloco — entrada de `data/v3-meta.json`,
  * mesclada em `curriculum.{pt,en}.json` por tools/apply_curriculum.py.
@@ -146,6 +156,8 @@ export interface BlockV3Meta {
    * leitura contemporânea do conceito, com oportunidade, limite e risco.
    */
   aiEra?: L10nText;
+  /** Guia prático "Como dominar na prática" exibido no fechamento do bloco. */
+  mastery?: BlockMastery;
   /** Carimbo do conteúdo perecível, `YYYY-MM`; o lint alerta acima de 12 meses. */
   asOf?: string;
   /** Chave do conceito matemático que o bloco cobra do trilho just-in-time. */
@@ -193,7 +205,17 @@ export type ContentBlock =
   /** Simulação interativa (registry de playgrounds). */
   | ({ type: 'interactive'; id: string; title: string; caption?: string } & BlockDepth)
   /** Mapa mental do bloco (P2): grade compacta antes do lede. */
-  | ({ type: 'overview'; title?: string; items: OverviewItem[] } & BlockDepth);
+  | ({ type: 'overview'; title?: string; items: OverviewItem[] } & BlockDepth)
+  /** Tabela comparativa ou rastreio passo a passo ("quando usar X vs Y"). */
+  | ({ type: 'table'; title?: string; headers: string[]; rows: string[][]; caption?: string } & BlockDepth)
+  /** Camada extra recolhida ("Quer ir mais fundo?"): derivações, contas e casos avançados. */
+  | ({
+      type: 'deepDive';
+      title: string;
+      summary?: string;
+      paragraphs: string[];
+      code?: { language?: string; code: string };
+    } & BlockDepth);
 
 export interface FigureItem {
   name: string;

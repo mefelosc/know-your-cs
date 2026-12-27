@@ -35,7 +35,7 @@ KEEP = ("id", "areaId", "title", "why", "explainPrompt", "depth", "cover", "requ
 # Metodologia v3 (docs/metodologia-v3.md): o índice leve leva o recorte estrutural;
 # o payload do bloco leva o recorte + os textos completos no topo.
 V3_INDEX = ("layer", "kind", "part", "era", "asOf", "mathRole", "mathJustInTime", "blackBoxesOpened", "blackBoxesPaid")
-V3_FULL = V3_INDEX + ("predecessor", "rebuild", "aiLab", "aiEra")
+V3_FULL = V3_INDEX + ("predecessor", "rebuild", "aiLab", "aiEra", "mastery")
 
 
 def slim_block(b: dict) -> dict:

@@ -52,6 +52,7 @@
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import AiEraPanel from '$lib/components/AiEraPanel.svelte';
+  import MasteryCard from '$lib/components/MasteryCard.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
   import { openLightbox } from '$lib/lightbox';
   import { blockLedger } from '$lib/blackboxes';
@@ -469,7 +470,6 @@
     const mastered = e.detail.score >= 100;
     if (mastered) {
       const firstTry = prevAttempts === 0 && quizKey === 0;
-      gamification.update((g) => markBlockDone(g, block.id, $locale, today));
       review.update((r) =>
         applyImplicitReview(
           scheduleDone(r, block.id, today, { firstTry, missedQids }),
@@ -877,6 +877,10 @@
           </p>
 
           <div class="mt-8 grid min-w-0 gap-9">
+            {#if v3Full?.mastery}
+              <MasteryCard mastery={v3Full.mastery} locale={$locale} />
+            {/if}
+
             {#if flashcards.length}
               <div id="cartoes" class="scroll-mt-36">
                 <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Revisão ativa' : 'Active recall'}</p>

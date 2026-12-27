@@ -26,6 +26,9 @@
   let contexts: (QuestionContext | null)[] = [];
   let totalDueAtLoad = 0;
   let graded: { right: number; total: number; remaining: number } | null = null;
+  let passedPicks: { blockId: string; title: string }[] = [];
+  let guessedBlocks: Record<string, boolean> = {};
+  let reviewBeforeGrade: Record<string, import('$lib/review').ReviewEntry> = {};
 
   async function loadPicks() {
     if (!mounted) return;
@@ -98,8 +101,15 @@
 
   function onFinish(e: CustomEvent<{ results: boolean[] }>) {
     const today = todayLocal();
-    const outcomes = picks.map((pick, i) => ({ blockId: pick.blockId, ok: e.detail.results[i] ?? false }));
+    const outcomes = picks.map((pick, i) => ({
+      blockId: pick.blockId,
+      title: contexts[i]?.title ?? pick.blockId,
+      ok: e.detail.results[i] ?? false
+    }));
     const right = outcomes.filter((o) => o.ok).length;
+    reviewBeforeGrade = structuredClone(get(review));
+    passedPicks = outcomes.filter((o) => o.ok).map(({ blockId, title }) => ({ blockId, title }));
+    guessedBlocks = {};
     review.update((r) => outcomes.reduce((acc, o) => gradeReview(acc, o.blockId, o.ok, today), r));
     if (right > 0) {
       gamification.update((g) => {
@@ -112,8 +122,21 @@
     graded = { right, total: picks.length, remaining };
   }
 
+  function toggleGuessed(blockId: string) {
+    const today = todayLocal();
+    const nextVal = !guessedBlocks[blockId];
+    guessedBlocks = { ...guessedBlocks, [blockId]: nextVal };
+    const baseEntry = reviewBeforeGrade[blockId];
+    review.update((r) => {
+      const restored = baseEntry ? { ...r, [blockId]: baseEntry } : r;
+      return gradeReview(restored, blockId, true, today, { guessed: nextVal });
+    });
+  }
+
   function nextBatch() {
     graded = null;
+    passedPicks = [];
+    guessedBlocks = {};
     nonce += 1;
   }
 
@@ -197,6 +220,31 @@
           · {$locale === 'pt' ? `${graded.remaining} ainda na fila` : `${graded.remaining} still queued`}
         {/if}
       </p>
+      {#if passedPicks.length}
+        <div class="mb-3 rounded-xl border border-stone-200 bg-stone-50/80 px-3.5 py-2.5 dark:border-stone-800 dark:bg-stone-900/40">
+          <p class="text-[12px] font-medium text-stone-700 dark:text-stone-300">
+            {$locale === 'pt'
+              ? 'Acertou alguma no chute ou na dúvida? Marque abaixo para revisar de novo em +2 dias:'
+              : 'Guessed or felt unsure on any correct answer? Mark below to review again in +2 days:'}
+          </p>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            {#each passedPicks as pp (pp.blockId)}
+              <button
+                type="button"
+                on:click={() => toggleGuessed(pp.blockId)}
+                aria-pressed={!!guessedBlocks[pp.blockId]}
+                class="rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors {guessedBlocks[pp.blockId]
+                  ? 'border-amber-600 bg-amber-500/15 text-amber-900 dark:border-amber-400 dark:text-amber-200'
+                  : 'border-stone-300 text-stone-600 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300'}"
+              >
+                {guessedBlocks[pp.blockId]
+                  ? ($locale === 'pt' ? `↺ ${pp.title} (+2d)` : `↺ ${pp.title} (+2d)`)
+                  : ($locale === 'pt' ? `✓ ${pp.title} · firme` : `✓ ${pp.title} · solid`)}
+              </button>
+            {/each}
+          </div>
+        </div>
+      {/if}
     {/if}
     <div class="rounded-2xl border border-stone-200 p-3 dark:border-stone-800 sm:p-4">
       {#key `${loadKey}:${picks.map((p) => p.blockId).join(',')}`}

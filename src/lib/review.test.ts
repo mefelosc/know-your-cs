@@ -141,3 +141,14 @@ describe('pickPrereqQuestions (§8)', () => {
     expect(pickPrereqQuestions(quizzes, ['a', 'a', 'b'], D, 1).map((p) => p.blockId)).toEqual(['a']);
   });
 });
+
+describe('gradeReview com chute/dúvida (anti-chute)', () => {
+  it('acertou no chute agenda +2d sem dobrar intervalo nem subir streak', () => {
+    const base = { a: { due: D, intervalDays: 10, streak: 2 } };
+    const next = gradeReview(base, 'a', true, D, { guessed: true });
+    expect(next.a.due).toBe('2026-09-07');
+    expect(next.a.intervalDays).toBe(3);
+    expect(next.a.streak).toBe(2);
+    expect(next.a.graduated).toBeUndefined();
+  });
+});

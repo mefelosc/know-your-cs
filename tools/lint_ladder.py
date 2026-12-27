@@ -37,7 +37,7 @@ KINDS = ("ideia", "mecanismo", "ferramenta", "teoria", "projeto")
 RUNTIMES = ("js", "cpu-sim", "c-wasm", "pyodide", "sql", "regex", "none")
 META_KEYS = (
     "layer", "kind", "part", "era", "asOf", "mathRole", "mathJustInTime",
-    "blackBoxesOpened", "blackBoxesPaid", "predecessor", "rebuild", "aiLab", "aiEra",
+    "blackBoxesOpened", "blackBoxesPaid", "predecessor", "rebuild", "aiLab", "aiEra", "mastery",
 )
 # Trilho paralelo de matemática: só c1 pode ser chamado, nunca o próprio bloco.
 MATH_FIELD = "c1"
@@ -394,6 +394,26 @@ def check_meta(
 
         if "aiEra" in entry:
             check_l10n(entry["aiEra"], f"v3-meta[{bid}].aiEra", erros)
+
+        if "mastery" in entry:
+            m = entry["mastery"]
+            if not isinstance(m, dict):
+                erros.append(f"v3-meta[{bid}].mastery deve ser objeto")
+            else:
+                for chave in ("inProduction", "masteryCheck"):
+                    if chave not in m:
+                        erros.append(f"v3-meta[{bid}].mastery: falta '{chave}'")
+                    else:
+                        check_l10n(m[chave], f"v3-meta[{bid}].mastery.{chave}", erros)
+                drills = m.get("drills")
+                check_l10n(drills, f"v3-meta[{bid}].mastery.drills", erros, permitir_lista=True)
+                if isinstance(drills, dict) and isinstance(drills.get("pt"), list) \
+                        and isinstance(drills.get("en"), list) \
+                        and len(drills["pt"]) != len(drills["en"]):
+                    erros.append(
+                        f"v3-meta[{bid}].mastery.drills: {len(drills['pt'])} pt × "
+                        f"{len(drills['en'])} en (paridade rígida)"
+                    )
 
     # lei do degrau nas arestas já migradas
     quedas = 0

@@ -19,6 +19,7 @@
   import { freeNav, toggleFreeNav } from '$lib/freeNav';
   import { quizAutoAdvance, setQuizAutoAdvance } from '$lib/quiz';
   import { exportBackupFile, importBackupFile } from '$lib/backup';
+  import { loadLastBackup, requestPersistentStorage, shouldRemindBackup } from '$lib/storagePersist';
   import { DEV_AVAILABLE, devUnlocked, devBypass, toggleDevBypass } from '$lib/devMode';
 
   $: counts = resourceCounts($locale);
@@ -26,6 +27,9 @@
   $: allIds = orderedBlockIds($locale);
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: gScore = globalScore($progress, allIds, counts);
+  let lastBackupIso: string | null = browser ? loadLastBackup() : null;
+  $: if (browser && doneCount >= 1) void requestPersistentStorage();
+  $: backupDue = shouldRemindBackup(doneCount, lastBackupIso);
 
   // Estimador de ritmo (menu ⚙): minutos de leitura + quiz dos blocos restantes.
   $: quizCounts = Object.fromEntries(getOrderedBlocks($locale).map((e) => [e.block.id, e.block.nq]));
@@ -101,7 +105,9 @@
     }, 4500);
   }
   function onExportClick() {
-    showBackupMsg(exportBackupFile() ? $t('backup_exported') : $t('backup_failed'));
+    const ok = exportBackupFile();
+    if (ok) lastBackupIso = loadLastBackup();
+    showBackupMsg(ok ? $t('backup_exported') : $t('backup_failed'));
   }
   function onImportFile(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
@@ -227,10 +233,13 @@
             on:click={() => (menuOpen = !menuOpen)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            class="mono ml-1 grid h-9 w-9 place-items-center rounded-md border border-stone-300 text-sm transition-colors hover:bg-stone-200/60 dark:border-stone-700 dark:hover:bg-white/5"
-            title={$locale === 'pt' ? 'Configurações' : 'Settings'}
+            class="mono relative ml-1 grid h-9 w-9 place-items-center rounded-md border border-stone-300 text-sm transition-colors hover:bg-stone-200/60 dark:border-stone-700 dark:hover:bg-white/5"
+            title={backupDue ? ($locale === 'pt' ? 'Configurações (sugestão: faça backup do progresso)' : 'Settings (tip: back up your progress)') : ($locale === 'pt' ? 'Configurações' : 'Settings')}
             aria-label={$locale === 'pt' ? 'Configurações' : 'Settings'}
           >
+            {#if backupDue}
+              <span class="absolute right-1 top-1 h-2 w-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+            {/if}
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10.11 3V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.01Z" />
@@ -382,6 +391,13 @@
                 </button>
               </div>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
+              {#if backupDue}
+                <p class="mx-1.5 mb-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[11.5px] leading-snug text-amber-900 dark:text-amber-200">
+                  {$locale === 'pt'
+                    ? 'Salve uma cópia do seu progresso em JSON para não depender só do navegador.'
+                    : 'Save a JSON copy of your progress so you do not rely only on browser storage.'}
+                </p>
+              {/if}
               <p class="px-2.5 pb-1 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">
                 {$t('menu_backup_hint')}
               </p>

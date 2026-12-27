@@ -101,6 +101,8 @@ export function orderForLearning(blocks: ContentBlock[]): ContentBlock[] {
       case 'svg':
       case 'interactive':
       case 'image':
+      case 'table':
+      case 'deepDive':
         return 2;
       case 'timeline':
         return 3;
@@ -197,6 +199,15 @@ export function articleWordCount(blocks: ContentBlock[]): number {  let words = 
       case 'svg':
       case 'interactive':
         add(b.caption);
+        break;
+      case 'table':
+        add(b.title);
+        b.headers.forEach(add);
+        b.rows.forEach((row) => row.forEach(add));
+        add(b.caption);
+        break;
+      case 'deepDive':
+        // Seção recolhida opcional: não infla a estimativa de leitura padrão do bloco.
         break;
       case 'code':
         break;

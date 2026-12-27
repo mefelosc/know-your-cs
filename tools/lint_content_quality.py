@@ -62,12 +62,14 @@ STEP_ITEM_RE = re.compile(r"^Step\s+(\d+)\b")
 BOILERPLATE_PT = re.compile(
     r"(Isso mesmo|Correto[!,.]|Exato[!,.]|volte em|reveja |Conceitos-chave|Aprofundamento|"
     r"Na pr[aá]tica do verbete|releia a se[cç][aã]o|na explica[cç][aã]o do bloco|"
-    r"como mostrado no verbete|volta no texto|Veja a se[cç][aã]o)",
+    r"como mostrado no verbete|volta no texto|Veja a se[cç][aã]o|"
+    r"^\s*(?:Quase!|N[aã]o exatamente|Ops!)|Errou\?|Se marcou errado|se[cç][aã]o de Uso|se[cç][aã]o de Contexto)",
     re.I,
 )
 BOILERPLATE_EN = re.compile(
     r"(That's right|Exactly[!,.]|Correct[!,.]|go back to|revisit |review the section|"
-    r"Key terms|Deep dive|re-read the section|as shown in the article|See the section)",
+    r"Key terms|Deep dive|re-read the section|as shown in the article|See the section|"
+    r"^\s*(?:Almost!|Close!|Not quite|Oops!)|Got it wrong\?|Missed it\?|in Usage|Usage section|Context section)",
     re.I,
 )
 PLACEHOLDER_RE = re.compile(r"\{[a-z_]+\}")

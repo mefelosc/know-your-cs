@@ -213,4 +213,30 @@ describe('focus sections (modo foco coeso D6-A: 6 etapas + extras absorvidos)', 
     expect(focusSections(ordered)).toEqual([]);
     expect(focusOfBlock(ordered).every((n) => n === null)).toBe(true);
   });
+
+  it('mantém table e deepDive dentro da etapa corrente e exclui deepDive da contagem de leitura', () => {
+    const blocks: ContentBlock[] = [
+      { type: 'lede', text: 'intro' },
+      { type: 'heading', text: 'Etapa 1 — Base' },
+      { type: 'paragraph', text: 'texto curto' },
+      {
+        type: 'table',
+        title: 'Decisão',
+        headers: ['Caso', 'Peça'],
+        rows: [['Leitura repetida', 'Cache em memória']]
+      },
+      {
+        type: 'deepDive',
+        title: 'Derivação formal',
+        paragraphs: [Array(400).fill('derivacao').join(' ')]
+      },
+      { type: 'callout', text: 'fim' }
+    ];
+    const ordered = orderForLearning(blocks);
+    const map = focusOfBlock(ordered, 'pt');
+    expect(map[ordered.findIndex((b) => b.type === 'table')]).toBe(1);
+    expect(map[ordered.findIndex((b) => b.type === 'deepDive')]).toBe(1);
+    // deepDive recolhido não infla a contagem de leitura padrão
+    expect(articleWordCount(ordered)).toBeLessThan(30);
+  });
 });

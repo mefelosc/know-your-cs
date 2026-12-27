@@ -186,8 +186,18 @@ export function applyImplicitReview(
   return changed ? next : r;
 }
 
-/** ok → dobra o intervalo (teto 120d) e pode consolidar após 4 acertos; erro → volta a 3d. */
-export function gradeReview(r: ReviewState, blockId: string, ok: boolean, today: string): ReviewState {
+/**
+ * ok → dobra o intervalo (teto 120d) e pode consolidar após 4 acertos;
+ * ok + guessed (chute/dúvida) → agenda retorno curto em +2d sem inflar o intervalo;
+ * erro → volta a 3d e zera o streak.
+ */
+export function gradeReview(
+  r: ReviewState,
+  blockId: string,
+  ok: boolean,
+  today: string,
+  opts?: { guessed?: boolean }
+): ReviewState {
   const cur = r[blockId];
   const prev = cur && cur.intervalDays > 0 ? cur.intervalDays : 3;
   if (!ok) {
@@ -198,6 +208,17 @@ export function gradeReview(r: ReviewState, blockId: string, ok: boolean, today:
         due: shiftDay(today, 3),
         intervalDays: 3,
         streak: 0
+      }
+    };
+  }
+  if (opts?.guessed) {
+    return {
+      ...r,
+      [blockId]: {
+        ...(cur?.missedQids?.length ? { missedQids: cur.missedQids } : {}),
+        due: shiftDay(today, 2),
+        intervalDays: Math.min(prev, 3),
+        streak: cur?.streak ?? 0
       }
     };
   }

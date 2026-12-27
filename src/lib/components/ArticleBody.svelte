@@ -253,6 +253,70 @@
       <div class="mt-4 clear-both"><InlineSvg id={b.id} alt={b.alt} caption={b.caption} {locale} /></div>
     {:else if b.type === 'interactive'}
       <div class="mt-4 clear-both"><PlaygroundHost id={b.id} title={b.title} caption={b.caption} /></div>
+    {:else if b.type === 'table'}
+      <figure class="my-7 clear-both">
+        {#if b.title}
+          <p class="mono mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
+            {@html rt(b.title)}
+          </p>
+        {/if}
+        <div class="overflow-x-auto rounded-2xl border border-stone-200 bg-white/70 dark:border-stone-800 dark:bg-stone-900/35">
+          <table class="w-full border-collapse text-left text-[13.5px] leading-relaxed">
+            <thead>
+              <tr class="border-b border-stone-200 bg-[#faf6ee] dark:border-stone-800 dark:bg-stone-900/80">
+                {#each b.headers as head}
+                  <th scope="col" class="mono px-3.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-stone-700 dark:text-stone-200">
+                    {@html rt(head)}
+                  </th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200/80 dark:divide-stone-800/80">
+              {#each b.rows as row}
+                <tr class="hover:bg-stone-100/50 dark:hover:bg-white/[0.02] transition-colors">
+                  {#each row as cell, ci}
+                    <td class="px-3.5 py-2.5 align-top text-stone-700 dark:text-stone-300 {ci === 0 ? 'font-medium text-stone-900 dark:text-stone-100' : ''}">
+                      {@html rt(cell)}
+                    </td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        {#if b.caption}
+          <figcaption class="mt-2 text-[12.5px] text-stone-600 dark:text-stone-400">
+            {@html rt(b.caption)}
+          </figcaption>
+        {/if}
+      </figure>
+    {:else if b.type === 'deepDive'}
+      <details class="my-7 clear-both rounded-2xl border border-stone-300/80 bg-[#faf6ee]/70 dark:border-stone-700 dark:bg-stone-900/40">
+        <summary class="flex cursor-pointer list-none items-start justify-between gap-3 px-4 py-3.5 hover:bg-stone-100/60 dark:hover:bg-white/[0.03] transition-colors rounded-2xl">
+          <span class="min-w-0 flex-1">
+            <span class="mono block text-[10.5px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+              {locale === 'pt' ? 'Quer ir mais fundo?' : 'Want to go deeper?'}
+            </span>
+            <span class="mt-0.5 block font-semibold text-[15px] leading-snug text-stone-900 dark:text-stone-100">
+              {@html rt(b.title)}
+            </span>
+            {#if b.summary}
+              <span class="mt-0.5 block text-[13px] leading-snug text-stone-600 dark:text-stone-400">
+                {@html rt(b.summary)}
+              </span>
+            {/if}
+          </span>
+          <span class="mono mt-1 shrink-0 text-xs text-stone-500 dark:text-stone-400" aria-hidden="true">▸</span>
+        </summary>
+        <div class="border-t border-stone-200/80 px-4 pb-4 pt-3 text-[15px] leading-[1.72] text-stone-700 dark:border-stone-800 dark:text-stone-300">
+          {#each b.paragraphs as para, pi}
+            <p class="{pi > 0 ? 'mt-3.5' : ''} text-pretty">{@html rt(para)}</p>
+          {/each}
+          {#if b.code}
+            <div class="mt-4"><CodeBlock code={b.code.code} language={b.code.language} {locale} /></div>
+          {/if}
+        </div>
+      </details>
     {/if}
   {/each}
   <div class="clear-both"></div>

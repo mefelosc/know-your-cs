@@ -6005,7 +6005,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Classic stumbles: Dynamic programming with no overlap (storing one-off subproblems is decorative tables at memory cost; Memoization recursion with no base case, blowing the stack; tables with swapped dimensions, the `dp[i][w]` indexed by value instead of weight). And the king of errors: a Greedy algorithm with no proof, 'looks right' is no demonstrated exchange. Before any table, ask: do the slices repeat? Does the global optimum use local optima? If either answer is no, neither DP nor greedy saves you, back to the sketch."
+      "text": "Classic stumbles: Dynamic programming with no overlap (storing one-off subproblems is decorative tables at memory cost; Memoization recursion with no base case, blowing the stack; tables with swapped dimensions, the `dp[i][w]` indexed by value instead of weight). And the king of errors: a Greedy algorithm with no proof, 'looks right' is no demonstrated exchange. Before any table, ask: do the slices repeat? Does the global optimum use local optima? If either answer is no, neither DP nor greedy saves you, back to the sketch. Another classic trap is thinking 0/1 knapsack in $O(nW)$ became polynomial in input size: $W$ grows exponentially in the number of bits ($\\log_2 W$), which is why that runtime is called pseudo-polynomial."
     },
     {
       "type": "list",
@@ -8773,7 +8773,7 @@
           "text": "Amazon publishes the system that trades strong consistency for availability and inspires Cassandra."
         },
         {
-          "year": "2013",
+          "year": "2014",
           "title": "Raft",
           "text": "The teachable consensus algorithm popularises correct replication outside research labs."
         }
@@ -15856,7 +15856,7 @@
   ],
   "assembly-riscv": [
     {
-      "text": "Assembly is machine code with a readable face: short words like ADD, LOAD, and JUMP instead of binary instructions. Here you learn registers, the call stack, and calling conventions, and walk out reading compiler output. Losing your fear of debuggers, crashes, and performance mysteries starts here.",
+      "text": "Assembly is machine code with a readable face: short words like ADD, LW, and JAL instead of binary instructions. Here you learn registers, the call stack, and calling conventions, and walk out reading compiler output. Losing your fear of debuggers, crashes, and performance mysteries starts here.",
       "type": "lede"
     },
     {
@@ -15951,7 +15951,7 @@
       "code": "# sum 1+2+3 in RISC-V (schematic)\nli a0, 0      # total = 0\nli t0, 1      # i = 1\nli t1, 4      # limit\nsum: add a0, a0, t0\naddi t0, t0, 1\nblt t0, t1, sum"
     },
     {
-      "text": "Functions call functions, and each one must remember where to go back. The [stack](https://en.wikipedia.org/wiki/Call_stack) is the memory region stacking that reminder: on a call, the CPU saves the return address on top; on return, it pops and jumps back. The stack frame also holds the current call's arguments and locals, truly pushing and popping, abstraction no more. Blew the stack with too-deep recursion? Now you know exactly what overflowed.",
+      "text": "Functions call functions, and each one must remember where to go back. The [stack](https://en.wikipedia.org/wiki/Call_stack) is the memory region stacking that reminder: in RISC-V, `JAL` writes the return address into register `ra` (and if the function calls another function, it saves `ra` on top of the stack before overwriting it and restores it before `RET`). The stack frame also holds the current call's arguments and locals, truly pushing and popping, abstraction no more. Blew the stack with too-deep recursion? Now you know exactly what overflowed.",
       "type": "paragraph"
     },
     {
@@ -26505,7 +26505,7 @@
     },
     {
       "type": "paragraph",
-      "text": "The log is the second half. The leader receives the entry, sends AppendEntries to followers and only marks the entry committed when the majority has stored it. The commitIndex marks what is already durable and can be applied to the state machine. Raft's safety rule prevents a new leader from deleting a confirmed entry: it only wins the election if its log is at least as up to date as the voter's."
+      "text": "The log is the second half. The leader receives the entry, sends AppendEntries to followers and only marks the entry committed when the majority has stored it. The commitIndex marks what is already durable and can be applied to the state machine. Raft's safety rule prevents a new leader from deleting a confirmed entry: it only wins the election if its log is at least as up to date as the voter's. There is a crucial detail from Figure 8 of the original paper: a new leader only advances commitIndex by majority count for entries from its own current term; older entries from previous terms become committed indirectly once a current-term entry is committed."
     },
     {
       "type": "heading",
@@ -26518,7 +26518,7 @@
     {
       "type": "code",
       "language": "python",
-      "code": "# Predict before running: how many votes does the winner need in 5 nodes?\nnodes = [\"n1\", \"n2\", \"n3\", \"n4\", \"n5\"]\nmajority = len(nodes) // 2 + 1\nterm1 = {\"n1\": \"A\", \"n2\": \"A\", \"n3\": \"B\", \"n4\": \"B\", \"n5\": None}\nwinner1 = [n for n, v in term1.items() if v and list(term1.values()).count(v) >= majority]\nassert majority == 3\nassert winner1 == []\nterm2 = {\"n1\": \"C\", \"n2\": \"C\", \"n3\": \"C\", \"n4\": None, \"n5\": None}\nwinner2 = [n for n, v in term2.items() if v == \"C\"]\nassert len(winner2) >= majority\nprint(\"majority:\", majority, \"| term 1:\", term1, \"| term 2:\", term2)\n# output: majority: 3 | term 1: {...} | term 2: {...}"
+      "code": "# Predict before running: how many votes does the winner need in 5 nodes?\nnodes = [\"n1\", \"n2\", \"n3\", \"n4\", \"n5\"]\nmajority = len(nodes) // 2 + 1\ndef elect(votes):\n    counts = {}\n    for candidate in votes.values():\n        if candidate is not None:\n            counts[candidate] = counts.get(candidate, 0) + 1\n    return next((c for c, n in counts.items() if n >= majority), None)\n\nterm1 = {\"n1\": \"A\", \"n2\": \"A\", \"n3\": \"B\", \"n4\": \"B\", \"n5\": None}\nterm2 = {\"n1\": \"C\", \"n2\": \"C\", \"n3\": \"C\", \"n4\": None, \"n5\": None}\nassert majority == 3\nassert elect(term1) is None\nassert elect(term2) == \"C\"\nprint(f\"majority={majority} term1={elect(term1)} term2={elect(term2)}\")\n# output: majority=3 term1=None term2=C"
     },
     {
       "type": "paragraph",
@@ -48978,7 +48978,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Word order does not exist in pure attention: swapping two positions changes the result, but the equation does not know which came first. [Positional encoding](https://en.wikipedia.org/wiki/Transformer_(deep_learning)) solves this by adding to the embedding a vector that depends on position, with sines and cosines of different frequencies in the original. Modern models use learned positions, RoPE or ALiBi, but the function is the same: give the model a sense of order."
+      "text": "Word order does not exist in pure attention: pure self-attention is permutation-equivariant: swapping two input tokens merely swaps the matching output vectors without distinguishing which word came first. [Positional encoding](https://en.wikipedia.org/wiki/Transformer_(deep_learning)) solves this by adding to the embedding a vector that depends on position, with sines and cosines of different frequencies in the original. Modern models use learned positions, RoPE or ALiBi, but the function is the same: give the model a sense of order."
     },
     {
       "type": "heading",

@@ -1,4 +1,5 @@
 import { browser } from '$app/environment';
+import { recordBackupExport } from './storagePersist';
 
 /**
  * Backup JSON do progresso local (sem backend).
@@ -34,6 +35,9 @@ export const BACKUP_KEYS = [
   'kyc-notes-v1',
   'kyc-flashcards-v1',
   'kyc-quiz-autoadvance',
+  'kyc-project-checks-v1',
+  'kyc-diagnostic-v1',
+  'kyc-last-backup-v1',
   // Legados: aceitos em backups antigos.
   'kyc-nav-mode',
   'kyc-fundamentals-v1'
@@ -173,6 +177,7 @@ export function exportBackupFile(
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+    recordBackupExport(payload.exportedAt, storage && typeof storage.setItem === 'function' ? storage as Pick<Storage, 'setItem'> : null);
     return true;
   } catch {
     return false;

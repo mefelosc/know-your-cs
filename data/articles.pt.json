@@ -5990,7 +5990,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Tropeços clássicos: Programação dinâmica onde não há sobreposição (guardar subproblema único é tabela de enfeite com custo de memória; recursão com Memoização sem caso base, estourando a pilha; tabela com dimensão trocada, o `dp[i][w]` indexado por valor em vez de peso). E o rei dos erros: Algoritmo guloso sem prova, 'parece certo' não é troca demonstrada. Antes de qualquer tabela, pergunte: os pedaços se repetem? O ótimo global usa ótimos locais? Se alguma resposta for não, nem DP nem guloso salvam, volte ao desenho."
+      "text": "Tropeços clássicos: Programação dinâmica onde não há sobreposição (guardar subproblema único é tabela de enfeite com custo de memória; recursão com Memoização sem caso base, estourando a pilha; tabela com dimensão trocada, o `dp[i][w]` indexado por valor em vez de peso). E o rei dos erros: Algoritmo guloso sem prova, 'parece certo' não é troca demonstrada. Antes de qualquer tabela, pergunte: os pedaços se repetem? O ótimo global usa ótimos locais? Se alguma resposta for não, nem DP nem guloso salvam, volte ao desenho. Outra armadilha clássica é achar que a mochila 0/1 em $O(nW)$ virou polinomial no tamanho da entrada: $W$ cresce exponencialmente no número de bits ($\\log_2 W$), por isso esse tempo é chamado de pseudo-polinomial."
     },
     {
       "type": "list",
@@ -8624,7 +8624,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Em 2013, [Leslie Lamport](https://pt.wikipedia.org/wiki/Leslie_Lamport) publicou o Paxos Made Simple, e o Raft tornou o consenso ensinável. O desenho de sistema moderno nasce dessa mistura: estimativa de capacidade, escolha de consistência, replicação, particionamento e fronteira de serviço. A entrevista de system design é a versão oral desse raciocínio, com o quadro branco no lugar do artigo."
+      "text": "Em 2001, [Leslie Lamport](https://pt.wikipedia.org/wiki/Leslie_Lamport) publicou o Paxos Made Simple, e em 2014 o Raft tornou o consenso ensinável. O desenho de sistema moderno nasce dessa mistura: estimativa de capacidade, escolha de consistência, replicação, particionamento e fronteira de serviço. A entrevista de system design é a versão oral desse raciocínio, com o quadro branco no lugar do artigo."
     },
     {
       "type": "heading",
@@ -8755,7 +8755,7 @@
           "text": "A Amazon publica o sistema que troca consistência forte por disponibilidade e inspira o Cassandra."
         },
         {
-          "year": "2013",
+          "year": "2014",
           "title": "Raft",
           "text": "O algoritmo de consenso ensinável populariza a replicação correta fora dos laboratórios de pesquisa."
         }
@@ -15838,7 +15838,7 @@
   ],
   "assembly-riscv": [
     {
-      "text": "Assembly é o código de máquina com rosto legível: palavras curtas como ADD, LOAD e JUMP no lugar de instruções binárias. Aqui você aprende registradores, pilha de chamadas e convenções de chamada, e sai lendo a saída do compilador. Perder o medo de depuradores, travamentos e mistérios de desempenho começa aqui.",
+      "text": "Assembly é o código de máquina com rosto legível: palavras curtas como ADD, LW e JAL no lugar de instruções binárias. Aqui você aprende registradores, pilha de chamadas e convenções de chamada, e sai lendo a saída do compilador. Perder o medo de depuradores, travamentos e mistérios de desempenho começa aqui.",
       "type": "lede"
     },
     {
@@ -26508,7 +26508,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O log é a segunda metade. O líder recebe a entrada, envia AppendEntries aos seguidores e só marca a entrada como commit quando a maioria a armazenou. O commitIndex é o marcador do que já é durável e pode ser aplicado à máquina de estado. A regra de segurança do Raft impede que um líder novo apague uma entrada já confirmada: ele só vence a eleição se o seu log for pelo menos tão atual quanto o do eleitor."
+      "text": "O log é a segunda metade. O líder recebe a entrada, envia AppendEntries aos seguidores e só marca a entrada como commit quando a maioria a armazenou. O commitIndex é o marcador do que já é durável e pode ser aplicado à máquina de estado. A regra de segurança do Raft impede que um líder novo apague uma entrada já confirmada: ele só vence a eleição se o seu log for pelo menos tão atual quanto o do eleitor. Há um detalhe decisivo da Figura 8 do artigo original: um líder novo só avança o commitIndex por contagem de maioria para entradas do seu próprio termo atual; entradas antigas de termos anteriores ficam confirmadas indiretamente assim que uma entrada do termo atual é confirmada."
     },
     {
       "type": "heading",
@@ -26521,7 +26521,7 @@
     {
       "type": "code",
       "language": "python",
-      "code": "# Preveja antes de rodar: quantos votos o vencedor precisa em 5 nós?\nnos = [\"n1\", \"n2\", \"n3\", \"n4\", \"n5\"]\nmaioria = len(nos) // 2 + 1\ntermo1 = {\"n1\": \"A\", \"n2\": \"A\", \"n3\": \"B\", \"n4\": \"B\", \"n5\": None}\nvencedor1 = [n for n, v in termo1.items() if v and list(termo1.values()).count(v) >= maioria]\nassert maioria == 3\nassert vencedor1 == []\ntermo2 = {\"n1\": \"C\", \"n2\": \"C\", \"n3\": \"C\", \"n4\": None, \"n5\": None}\nvencedor2 = [n for n, v in termo2.items() if v == \"C\"]\nassert len(vencedor2) >= maioria\nprint(\"maioria:\", maioria, \"| termo 1:\", termo1, \"| termo 2:\", termo2)\n# saida: maioria: 3 | termo 1: {...} | termo 2: {...}"
+      "code": "# Preveja antes de rodar: quantos votos o vencedor precisa em 5 nós?\nnos = [\"n1\", \"n2\", \"n3\", \"n4\", \"n5\"]\nmaioria = len(nos) // 2 + 1\ndef eleger(votos):\n    contagem = {}\n    for candidato in votos.values():\n        if candidato is not None:\n            contagem[candidato] = contagem.get(candidato, 0) + 1\n    return next((c for c, n in contagem.items() if n >= maioria), None)\n\ntermo1 = {\"n1\": \"A\", \"n2\": \"A\", \"n3\": \"B\", \"n4\": \"B\", \"n5\": None}\ntermo2 = {\"n1\": \"C\", \"n2\": \"C\", \"n3\": \"C\", \"n4\": None, \"n5\": None}\nassert maioria == 3\nassert eleger(termo1) is None\nassert eleger(termo2) == \"C\"\nprint(f\"maioria={maioria} termo1={eleger(termo1)} termo2={eleger(termo2)}\")\n# saida: maioria=3 termo1=None termo2=C"
     },
     {
       "type": "paragraph",
@@ -49000,7 +49000,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A ordem das palavras não existe na atenção pura: trocar duas posições muda o resultado, mas a equação não sabe qual veio primeiro. A [codificação posicional](https://pt.wikipedia.org/wiki/Transformer_(aprendizado_profundo)) resolve isso somando ao embedding um vetor que depende da posição, com senos e cossenos de frequências diferentes no original. Modelos modernos usam posições aprendidas, RoPE ou ALiBi, mas a função é a mesma: dar ao modelo uma noção de ordem."
+      "text": "A ordem das palavras não existe na atenção pura: a atenção pura é equivariante a permutações: trocar dois tokens de lugar apenas troca a posição dos vetores de saída correspondentes, sem distinguir qual palavra veio primeiro. A [codificação posicional](https://pt.wikipedia.org/wiki/Transformer_(aprendizado_profundo)) resolve isso somando ao embedding um vetor que depende da posição, com senos e cossenos de frequências diferentes no original. Modelos modernos usam posições aprendidas, RoPE ou ALiBi, mas a função é a mesma: dar ao modelo uma noção de ordem."
     },
     {
       "type": "heading",
