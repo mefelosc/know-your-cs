@@ -244,17 +244,13 @@ atualizados fora do git, e o player do site (`FieldTrailer.svelte` +
   bilíngues PT + EN** (`static/videos/campos/*.en.vtt`), **transcrição bilíngue**
   e **briefing editorial de fallback** quando o MP4 não está hospedado.
 
-### Fila exata de re-render no desktop (6800 XT + Zonos3 Vulkan)
+### Fila exata de re-render no desktop (6800 XT + Zonos3 Vulkan) — atualizada após a revisão profunda (2026-12-27)
 
-1. **Prioridade 1 — Re-dublar voz Thiago + re-renderizar MP4 (12 campos com
-   fala alterada):** `logica-e-informacao`, `c1`, `mapa-do-predio`,
-   `programa-armazenado`, `assembly-montador`, `c-e-unix`, `c10`, `c8`, `c5`,
-   `c6`, `c7`, `c9`. (Estes carregam aviso discreto `needsAudioSync` no site até
-   a nova narração entrar.)
-2. **Prioridade 2 — Re-renderizar só o vídeo HyperFrames (mesmos MP3s de voz,
-   nova tipografia + `scene-ai` em 3 beats + contagens atualizadas):** os
-   demais 20 campos (`controle-versao`, `c13`, `c18`, `c17` primeiro pelos números
-   na tela, depois o restante).
-3. Após renderizar, atualizar `projects_timings.json`, copiar `.mp4`/`.vtt` para
-   `static/videos/campos/` e limpar `needsAudioSync` em `src/lib/fieldVideos.ts`.
+- **Concluído nesta máquina (2026-12-27):**
+  - **18 arquivos `.woff2` locais** (`Instrument Serif`, `Plus Jakarta Sans`, `IBM Plex Mono`) baixados em `~/Videos/kyc-aula/campos/shared-fonts/` + `fonts.css` — eliminando 100% dos fetches externos de fontes em tempo de renderização.
+  - **Todas as 32 composições HyperFrames** (`~/Videos/kyc-aula/campos/source/<campo>/`) atualizadas com `@font-face` local, prefixo `Campo N — ` limpo nos títulos de cena, piso tipográfico `>= 28px`, 0 `first_frame_empty`, 0 `line_unread`, paradas de `scene-map` alinhadas ao `audio.json` narrado e `scene-ai` em 3 beats Mayer (`npx hyperframes@0.10.41 check --json` = **0 erros / 0 avisos** em `layout`, `contrast`, `craft` e `audio`).
+  - **20/20 trailers com voz já sincronizada re-renderizados em 1080p 30fps (CRF 16)** e copiados para `~/Videos/kyc-aula/campos/out/*.mp4` e `static/videos/campos/*.mp4` (fora do git), verificados quadro a quadro: `aprender-a-aprender`, `contar-e-calcular`, `eletricidade-ao-chip`, `logica-digital`, `primeira-geracao`, `bancada`, `controle-versao`, `c2`, `c3`, `c12`, `c14`, `c11`, `c16`, `embarcados-iot`, `c13`, `c18`, `c17`, `mobile`, `computacao-quantica` e `c15`.
+- **Resta apenas no desktop (6800 XT + Zonos3 Vulkan) — 12 campos com roteiro de fala alterado (`needsAudioSync: true`):**
+  - `logica-e-informacao`, `c1`, `mapa-do-predio`, `programa-armazenado`, `assembly-montador`, `c-e-unix`, `c10`, `c8`, `c5`, `c6`, `c7`, `c9`.
+  - Gerar apenas os novos MP3s de voz Thiago a partir de `scripts.json`, rodar `npx hyperframes@0.10.41 render` (as composições HyperFrames já estão prontas com `shared-fonts/` e 3 beats), atualizar `projects_timings.json`, copiar `.mp4`/`.vtt` para `static/videos/campos/` e limpar `needsAudioSync` em `src/lib/fieldVideos.ts`.
 
