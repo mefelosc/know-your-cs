@@ -267,9 +267,18 @@ export function stepOfBlock(ordered: ContentBlock[]): (number | null)[] {
   });
 }
 
-/** Seção do modo foco (2026-12-25): além das Etapas (headings), cada bloco
- *  extra depois do último heading (timeline, termos, atores, vídeo, callout)
- *  vira uma seção própria — e múltiplos callouts ficam separados um a um. */
+/**
+ * Seção do modo foco coeso (D6-A, 2026-12-27):
+ * Em vez de fragmentar o verbete em 17 telas minúsculas, o modo foco mantém
+ * exatamente as Etapas principais (headings 1..6) e absorve cada extra na
+ * etapa em que ele faz sentido pedagógico:
+ * - `overview` → aparece na Abertura (passo 0, nunca perdido);
+ * - `timeline` e `figures` → fecham a Etapa 1 (História primeiro);
+ * - `video` → fecha a Etapa 3 (Na prática);
+ * - `callout` → fecha a última etapa (Etapa 6 · Exemplo guiado);
+ * - `keyTerms` → omitido no foco como lista estática redundante (os mesmos
+ *   termos viram o deck interativo de Cartões de memória no passo de Prática).
+ */
 export interface FocusSection {
   /** Nº 1-based da seção no modo foco. */
   n: number;
@@ -281,30 +290,29 @@ export interface FocusSection {
   minutes: number;
 }
 
-const FOCUS_EXTRA_KINDS = new Set<ContentBlock['type']>([
-  'timeline',
-  'keyTerms',
-  'figures',
-  'video',
-  'callout'
-]);
-
 function focusSectionTitle(b: ContentBlock, locale: 'pt' | 'en'): string {
   switch (b.type) {
     case 'heading':
       return (b.text ?? '').replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '');
-    case 'timeline':
-      return b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline');
-    case 'keyTerms':
-      return b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts');
-    case 'figures':
-      return b.title ?? (locale === 'pt' ? 'Atores' : 'People');
-    case 'video':
-      return locale === 'pt' ? 'Assista para fixar' : 'Watch to lock it in';
-    case 'callout':
-      return b.title ?? (locale === 'pt' ? 'Para levar' : 'Takeaway');
     default:
-      return '';
+      return tocLabel(b, locale);
+  }
+}
+
+function targetStepForExtra(type: ContentBlock['type'], totalHeadings: number): number | null {
+  if (totalHeadings <= 0) return null;
+  switch (type) {
+    case 'timeline':
+    case 'figures':
+      return 1;
+    case 'video':
+      return Math.min(3, totalHeadings);
+    case 'callout':
+      return totalHeadings;
+    case 'keyTerms':
+      return null;
+    default:
+      return totalHeadings;
   }
 }
 
@@ -319,44 +327,64 @@ export function focusSections(
   });
   if (headings.length === 0) return [];
 
-  const lastHeading = headings[headings.length - 1];
-  const extras: number[] = [];
-  for (let i = lastHeading + 1; i < ordered.length; i++) {
-    if (FOCUS_EXTRA_KINDS.has(ordered[i].type)) extras.push(i);
-  }
-
-  const out: FocusSection[] = [];
-  const add = (start: number, end: number) => {
-    const b = ordered[start];
-    const words = articleWordCount(ordered.slice(start, end));
+  const assigned = focusOfBlock(ordered, locale);
+  return headings.map((h, k) => {
+    const n = k + 1;
+    const end = k + 1 < headings.length ? headings[k + 1] : ordered.length;
+    const stepBlocks = ordered.filter((_, i) => assigned[i] === n);
+    const words = articleWordCount(stepBlocks);
     const minutes =
       words === 0 || wordsPerMinute <= 0 ? 0 : Math.max(1, Math.round(words / wordsPerMinute));
-    out.push({
-      n: out.length + 1,
-      kind: b.type,
-      title: focusSectionTitle(b, locale),
-      start,
+    return {
+      n,
+      kind: ordered[h].type,
+      title: focusSectionTitle(ordered[h], locale),
+      start: h,
       end,
       minutes
-    });
-  };
-
-  headings.forEach((h, k) => {
-    const nextHeading = headings[k + 1];
-    const end = nextHeading ?? extras[0] ?? ordered.length;
-    add(h, end);
+    };
   });
-  extras.forEach((e, j) => {
-    add(e, extras[j + 1] ?? ordered.length);
-  });
-  return out;
 }
 
-/** Índice 1-based da seção de foco de cada bloco (null antes do 1º heading). */
-export function focusOfBlock(ordered: ContentBlock[], locale: 'pt' | 'en' = 'pt'): (number | null)[] {
+/**
+ * Índice 1-based da seção de foco de cada bloco:
+ * - `overview` → `0` (Abertura);
+ * - `lede` → `null` (já está no cabeçalho);
+ * - `timeline`/`figures` → `1` (Etapa 1 · História);
+ * - `video` → `min(3, totalHeadings)` (Etapa 3 · Na prática);
+ * - `callout` → `totalHeadings` (Etapa 6 · Exemplo guiado);
+ * - `keyTerms` → `null` no foco (substituído pelo deck interativo de Cartões).
+ */
+export function focusOfBlock(ordered: ContentBlock[], _locale: 'pt' | 'en' = 'pt'): (number | null)[] {
+  const headings: number[] = [];
+  ordered.forEach((b, i) => {
+    if (b.type === 'heading') headings.push(i);
+  });
+  if (headings.length === 0) return ordered.map(() => null);
+
+  const lastHeading = headings[headings.length - 1];
   const out: (number | null)[] = ordered.map(() => null);
-  for (const s of focusSections(ordered, locale)) {
-    for (let i = s.start; i < s.end; i++) out[i] = s.n;
+  let cur = 0;
+  for (let i = 0; i < ordered.length; i++) {
+    const b = ordered[i];
+    if (b.type === 'overview') {
+      out[i] = 0;
+      continue;
+    }
+    if (b.type === 'heading') {
+      cur += 1;
+      out[i] = cur;
+      continue;
+    }
+    if (cur === 0) {
+      out[i] = null;
+      continue;
+    }
+    if (i > lastHeading && (b.type === 'timeline' || b.type === 'figures' || b.type === 'video' || b.type === 'callout' || b.type === 'keyTerms')) {
+      out[i] = targetStepForExtra(b.type, headings.length);
+    } else {
+      out[i] = cur;
+    }
   }
   return out;
 }

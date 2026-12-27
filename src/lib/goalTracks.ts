@@ -158,7 +158,8 @@ export const GOAL_TRACKS: GoalTrack[] = [
 
 export function computeGoalTracks(
   progress: ProgressState,
-  counts: Record<string, number>
+  counts: Record<string, number>,
+  free = false
 ): GoalTrackProgress[] {
   return GOAL_TRACKS.map((track) => {
     let done = 0;
@@ -169,7 +170,7 @@ export function computeGoalTracks(
         done += 1;
       } else {
         if (!nextPendingId) nextPendingId = id;
-        if (!nextOpenId && blockLock(progress, counts, id).open) {
+        if (!nextOpenId && blockLock(progress, counts, id, free).open) {
           nextOpenId = id;
         }
       }

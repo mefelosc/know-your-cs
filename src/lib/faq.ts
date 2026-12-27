@@ -127,12 +127,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Por que o quiz exige 100%?', en: 'Why does the quiz demand 100%?' },
     a: {
       pt: [
-        'Porque 100% é o critério de domínio (mastery learning): só avança quem erra zero. Com 70% você não passou, você foi aprovado por média, e a média esconde exatamente o buraco que vai te travar três blocos depois.',
-        'Errou uma questão? O bloco não fecha: releia a explicação, volte à etapa correspondente, refaça o quiz inteiro e acerte todas. Sem média, sem limite de tentativas e sem meio-termo.'
+        'Porque 100% é o critério de domínio (mastery learning): só avança quem erra zero. Com 70% você não passou, você foi aprovado por média, e a média esconde exatamente o buraco que vai te travar três blocos depois. O quiz fica sempre aberto (vídeos e leituras externas são aprofundamento curado opcional, não porteira).',
+        'Errou uma questão? O bloco não fecha: releia a explicação, volte à etapa correspondente e refaça o quiz inteiro (a ordem das questões e das alternativas embaralha a cada nova tentativa para evitar decoreba). Sem média, sem limite de tentativas e sem meio-termo.'
       ],
       en: [
-        'Because 100% is the mastery criterion: only those who miss zero move on. At 70% you did not pass, you were passed by an average, and the average hides precisely the hole that will block you three blocks later.',
-        'Missed a question? The block does not close: reread the explanation, go back to the matching step, retake the whole quiz and get every answer right. No averaging, no attempt cap, no middle ground.'
+        'Because 100% is the mastery criterion: only those who miss zero move on. At 70% you did not pass, you were passed by an average, and the average hides precisely the hole that will block you three blocks later. The quiz is always open (external videos and readings are curated optional deep dives, never a gate).',
+        'Missed a question? The block does not close: reread the explanation, go back to the matching step, and retake the whole quiz (question and option order shuffle on every retry to prevent positional memorization). No averaging, no attempt cap, no middle ground.'
       ]
     }
   },
@@ -141,12 +141,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Preciso seguir tudo em ordem?', en: 'Do I have to follow everything in order?' },
     a: {
       pt: [
-        'Sim. Dentro do bloco, a leitura abre em modo foco (uma etapa por vez; a página inteira pode ser ativada em Configurações ⚙). Entre blocos e campos, o cadeado é fixo: só o próximo passo abre, na ordem real de dependência do atlas.',
-        'A exceção é a Matemática (`c1`), que fica aberta sob demanda em todos os seus 17 blocos para você consultar na hora em que um bloco de código ou teoria cobrar a conta. Quando concluir seu primeiro bloco, a página **Meu progresso** abre para acompanhar domínio e lacunas.'
+        'Por padrão, sim. Dentro do bloco, a leitura abre em modo foco (uma etapa por vez; a página inteira pode ser ativada em Configurações ⚙). Entre blocos e campos, o cadeado sequencial guia seu próximo passo na ordem real de dependência do atlas — e quem já programa pode ligar a **Navegação livre** no menu ⚙ para explorar qualquer campo sem alterar o % real de domínio.',
+        'Além disso, a Matemática (`c1`, 17 blocos) e os 4 guias de apoio do Campo 0 (Inglês técnico, Como uma IA funciona, Contrato com a IA e Pesquisa eficaz) ficam abertos sob demanda desde o dia 1, permitindo chegar ao Campo 1 após os 3 blocos essenciais. Ao concluir seu primeiro bloco, **Meu progresso** abre para acompanhar domínio, rebuilds e lacunas.'
       ],
       en: [
-        'Yes. Inside a block, reading opens in focus mode by default (one step at a time; full-page scrolling can be enabled in Settings ⚙). Between blocks and fields, the lock stays on: only the next step opens, in the atlas’s true dependency order.',
-        'The exception is Mathematics (`c1`), whose 17 blocks stay open on demand so you can open any math topic right when code or theory calls for it. Once you finish your first block, the **My progress** page opens to track mastery and gaps.'
+        'By default, yes. Inside a block, reading opens in focus mode (one step at a time; full-page scrolling can be enabled in Settings ⚙). Between blocks and fields, the sequential lock guides your next step in the atlas’s true dependency order — and experienced developers can toggle **Free navigation** in the ⚙ menu to explore any field without changing their real mastery percentage.',
+        'In addition, Mathematics (`c1`, 17 blocks) and Field 0’s 4 toolkit guides (Technical English, How an AI works, AI contract and Effective research) stay open on demand from day one, letting beginners reach Field 1 after the 3 core blocks. Once you finish your first block, **My progress** opens to track mastery, rebuilds and gaps.'
       ]
     }
   },

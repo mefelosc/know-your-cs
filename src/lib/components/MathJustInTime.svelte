@@ -15,6 +15,7 @@
   import { progress } from '$lib/progress';
   import { blockLock } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
+  import { freeNav } from '$lib/freeNav';
   import { hasMathTrack, mathTrackLinks } from '$lib/mathjit';
   import type { MathLink } from '$lib/mathjit';
 
@@ -32,10 +33,11 @@
     return tt(locale, 'math_jit_status_open');
   }
 
+  $: unlockedAll = $freeNav || $devBypass;
   $: usesStatus = Object.fromEntries(links.uses.map((link) => [link.id, statusText(link)]));
   $: usedByRows = links.usedBy.map((link) => ({
     ...link,
-    unlocked: $devBypass || blockLock($progress, counts, link.id).open,
+    unlocked: blockLock($progress, counts, link.id, unlockedAll).open,
     statusText: statusText(link)
   }));
 </script>

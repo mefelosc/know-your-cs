@@ -8,6 +8,7 @@
   import { getField, fieldLabel } from '$lib/fields';
   import { blockLock, fieldLock } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
+  import { freeNav } from '$lib/freeNav';
   import { todayLocal } from '$lib/gamification';
   import { buildExam, type ExamSource } from '$lib/exam';
   import type { QuizQuestion } from '$lib/types';
@@ -20,17 +21,18 @@
 
   let mounted = false;
   onMount(() => (mounted = true));
-  $: lock = field ? fieldLock($progress, counts, field.id) : { open: true, missing: [] };
-  $: blocked = mounted && !lock.open && !$devBypass;
+  $: unlockedAll = $freeNav || $devBypass;
+  $: lock = field ? fieldLock($progress, counts, field.id, unlockedAll) : { open: true, missing: [] };
+  $: blocked = mounted && !lock.open;
 
-  // Elegíveis: concluídos + o passo agora aberto do campo (ou todos no devBypass).
+  // Elegíveis: concluídos + o passo agora aberto do campo (ou todos em navegação livre / devBypass).
   // Computado na hora dentro de loadExam (não em $:): em alguns engines o
   // onMount pode disparar antes do flush reativo e ler a lista ainda vazia.
   function eligibleBlocks(): string[] {
     if (!field) return [];
-    if ($devBypass) return [...field.blockIds];
+    if (unlockedAll) return [...field.blockIds];
     return field.blockIds.filter(
-      (bid) => isBlockDone($progress, bid, counts[bid] ?? 0) || blockLock($progress, counts, bid).open
+      (bid) => isBlockDone($progress, bid, counts[bid] ?? 0) || blockLock($progress, counts, bid, unlockedAll).open
     );
   }
 
@@ -132,6 +134,9 @@
       {#key examKey}
         <QuizPlayer
           questions={exam}
+          attempt={retryNonce}
+          seedPrefix={`simulado:${field.id}`}
+          shuffleOptionsOnFirst={true}
           alreadyFull={false}
           reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo do campo' : 'Review the field content'}
           on:review={backToField}

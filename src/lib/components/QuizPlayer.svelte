@@ -17,6 +17,8 @@
     shuffledRights,
     gradeAnswer,
     canCheckAnswer,
+    prepareAttemptQuestions,
+    quizAutoAdvance,
     type AnswerRecord
   } from '$lib/quiz';
   import { createEventDispatcher, onMount, onDestroy } from 'svelte';
@@ -34,23 +36,42 @@
   export let alreadyFull = false;
   /** Contexto opcional por questão (usado em /revisao para mostrar bloco/campo e previsão). */
   export let contexts: (QuestionContext | null)[] = [];
+  /** Número da tentativa (0 = 1ª tentativa; >=1 embaralha ordem das questões e alternativas A–D). */
+  export let attempt = 0;
+  /** Prefixo estável para seed de embaralhamento (ex.: blockId ou data). */
+  export let seedPrefix = '';
+  /** Quando true (ex.: /revisao ou simulado), embaralha alternativas mesmo na tentativa 0. */
+  export let shuffleOptionsOnFirst = false;
 
   const dispatch = createEventDispatcher<{
-    finish: { score: number; correct: number; total: number; errors: number; results: boolean[] };
+    finish: {
+      score: number;
+      correct: number;
+      total: number;
+      errors: number;
+      results: boolean[];
+      missedQids: string[];
+    };
     review: void;
   }>();
 
   type Kind = NonNullable<QuizQuestion['kind']>;
 
+  // Em retries (attempt >= 1), ordem das questões e alternativas A–D são embaralhadas
+  // (D1-A: impede decoreba espacial "Q4 é C"). No reviewMode a ordem das questões
+  // segue `contexts`, embaralhando só as opções.
+  $: activeQuestions = reviewMode
+    ? prepareAttemptQuestions(questions, 0, seedPrefix || 'rev', true)
+    : prepareAttemptQuestions(questions, attempt, seedPrefix || 'quiz', shuffleOptionsOnFirst);
+
   let idx = 0;
   let selected: number | null = null;
-  let order: string[] =
-    questions[0] && (questions[0].kind ?? 'multiple') === 'ordering' ? initialOrder(questions[0]) : [];
+  let order: string[] = [];
   let matchSel: Record<string, string> = {};
   let checked = false;
   let correctCount = 0;
   let finished = false;
-  let answers: (AnswerRecord | null)[] = questions.map(() => null);
+  let answers: (AnswerRecord | null)[] = [];
   let startedAt = Date.now();
   let finishedAt: number | null = null;
   let reviewFilter: 'all' | 'errors' = 'all';
@@ -58,6 +79,20 @@
   // direto no template não re-renderiza — bug clássico).
   let now = Date.now();
   let ticker: ReturnType<typeof setInterval> | null = null;
+
+  // Inicializa `answers` e `order` sempre que `activeQuestions` mudar.
+  let initSig = '';
+  $: {
+    const sig = `${attempt}:${activeQuestions.map((x) => x.id).join(',')}`;
+    if (sig !== initSig) {
+      initSig = sig;
+      answers = activeQuestions.map(() => null);
+      order =
+        activeQuestions[0] && (activeQuestions[0].kind ?? 'multiple') === 'ordering'
+          ? initialOrder(activeQuestions[0], attempt)
+          : [];
+    }
+  }
 
   // Correção ativa de erro (2026-12-27):
   // - Resposta ERRADA nunca avança sozinha: pausa para o estudante ler a explicação causal
@@ -101,7 +136,9 @@
 
   function startRevealCountdown() {
     stopReveal();
-    if (reduceMotion) {
+    // D1-A: auto-avanço fica desligado por padrão (só roda se aluno ligar em ⚙)
+    // para que acertos no chute nunca escondam a explicação causal.
+    if (reduceMotion || !$quizAutoAdvance) {
       revealRemaining = 0;
       return;
     }
@@ -131,7 +168,7 @@
     stopReveal();
   });
 
-  $: q = questions[idx];
+  $: q = activeQuestions[idx];
   $: ctx = contexts[idx] ?? null;
   $: kind = (q?.kind ?? 'multiple') as Kind;
   $: isFourOption = kind === 'multiple' || kind === 'visual' || kind === 'editing';
@@ -139,20 +176,20 @@
   // $: com referências DIRETAS (nunca chamada de função no template:
   // o Svelte 5 não reavalia `disabled={!canCheck()}` — bug 2026-09-05)
   $: canCheckVal = canCheckAnswer(kind, order.length, matchIds, matchSel, selected);
-  $: section = quizSection(idx, questions.length, $locale);
-  $: rights = q && kind === 'match' ? shuffledRights(q) : [];
+  $: section = quizSection(idx, activeQuestions.length, $locale);
+  $: rights = q && kind === 'match' ? shuffledRights(q, attempt) : [];
   $: elapsedSec = Math.max(0, Math.round(((finishedAt ?? now) - startedAt) / 1000));
   $: elapsedLabel = `${String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:${String(elapsedSec % 60).padStart(2, '0')}`;
   $: countdownRatio = checked && isCorrect ? Math.max(0, Math.min(1, revealRemaining / REVEAL_MS)) : 0;
   $: ringOffset = RING_CIRCUMFERENCE * (1 - countdownRatio);
   $: countdownSecs = Math.max(0, Math.ceil(revealRemaining / 1000));
-  $: showCountdown = checked && isCorrect && !reduceMotion && (revealTimer !== null || revealPaused);
+  $: showCountdown = checked && isCorrect && $quizAutoAdvance && !reduceMotion && (revealTimer !== null || revealPaused);
 
   function resetQuestion(nq: QuizQuestion | undefined) {
     selected = null;
     checked = false;
     matchSel = {};
-    if (nq && (nq.kind ?? 'multiple') === 'ordering') order = initialOrder(nq);
+    if (nq && (nq.kind ?? 'multiple') === 'ordering') order = initialOrder(nq, attempt);
     else order = [];
   }
 
@@ -225,7 +262,7 @@
 
   function next() {
     stopReveal();
-    if (idx + 1 >= questions.length) {
+    if (idx + 1 >= activeQuestions.length) {
       finished = true;
       finishedAt = Date.now();
       now = finishedAt;
@@ -234,17 +271,22 @@
         clearInterval(ticker);
         ticker = null;
       }
-      const score = Math.round((correctCount / questions.length) * 100);
+      const score = Math.round((correctCount / activeQuestions.length) * 100);
+      const results = answers.map((a) => a?.ok ?? false);
+      const missedQids = activeQuestions
+        .filter((_, i) => !results[i])
+        .map((item) => item.id);
       dispatch('finish', {
         score,
         correct: correctCount,
-        total: questions.length,
-        errors: questions.length - correctCount,
-        results: answers.map((a) => a?.ok ?? false)
+        total: activeQuestions.length,
+        errors: activeQuestions.length - correctCount,
+        results,
+        missedQids
       });
     } else {
       idx += 1;
-      resetQuestion(questions[idx]);
+      resetQuestion(activeQuestions[idx]);
     }
   }
 
@@ -254,32 +296,32 @@
     correctCount = 0;
     finished = false;
     reviewFilter = 'all';
-    answers = questions.map(() => null);
+    answers = activeQuestions.map(() => null);
     startedAt = Date.now();
     now = startedAt;
     finishedAt = null;
-    resetQuestion(questions[0]);
+    resetQuestion(activeQuestions[0]);
     startTicker();
   }
 
-  $: finalScore = questions.length ? Math.round((correctCount / questions.length) * 100) : 0;
-  $: errorCount = questions.length - correctCount;
+  $: finalScore = activeQuestions.length ? Math.round((correctCount / activeQuestions.length) * 100) : 0;
+  $: errorCount = activeQuestions.length - correctCount;
   $: passed = finalScore >= PASS_SCORE;
-  $: reviewRows = questions
+  $: reviewRows = activeQuestions
     .map((rq, ri) => ({ rq, ri, rec: answers[ri], ctx: contexts[ri] ?? null }))
     .filter((row) => (reviewFilter === 'errors' ? row.rec?.ok === false : true));
 </script>
 
 <svelte:window on:keydown={onQuizKey} />
 
-{#if questions.length === 0}
+{#if activeQuestions.length === 0}
   <p class="text-sm text-stone-600 dark:text-stone-400">—</p>
 {:else if !finished}
   <div>
     <!-- Progresso segmentado por questão: acerto, erro, atual e pendente -->
     <div class="flex items-center gap-2.5 mb-2">
       <div class="flex flex-1 items-center gap-1" aria-hidden="true">
-        {#each questions as _, i}
+        {#each activeQuestions as _, i}
           {@const ans = answers[i]}
           <span
             class="h-1.5 flex-1 rounded-full transition-colors duration-200
@@ -290,7 +332,7 @@
           ></span>
         {/each}
       </div>
-      <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{idx + 1}/{questions.length}</span>
+      <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{idx + 1}/{activeQuestions.length}</span>
       <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums" aria-label={tt($locale, 'elapsed_time')}>⏱ {elapsedLabel}</span>
       {#if !reviewMode}
         <span class="mono hidden sm:inline text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400 ring-1 ring-stone-300 dark:ring-stone-700 rounded-full px-2 py-0.5 whitespace-nowrap">
@@ -487,13 +529,13 @@
         <button
           on:click={next}
           class="flex-1 rounded-xl {isCorrect ? 'border border-stone-900 dark:border-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800' : 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90'} font-semibold text-sm py-2.5 transition-all"
-        >{idx + 1 >= questions.length ? tt($locale, 'finish') : tt($locale, 'next')} →</button>
+        >{idx + 1 >= activeQuestions.length ? tt($locale, 'finish') : tt($locale, 'next')} →</button>
       {/if}
     </div>
     {#if isFourOption}
       <p class="mono mt-1.5 text-center text-[10px] uppercase tracking-[0.14em] text-stone-400 dark:text-stone-500">
-        1–4 / A–D {$locale === 'pt' ? 'responde' : 'answers'} · {reduceMotion
-          ? ($locale === 'pt' ? 'Enter avança' : 'Enter advances')
+        1–4 / A–D {$locale === 'pt' ? 'responde' : 'answers'} · {!$quizAutoAdvance || reduceMotion
+          ? ($locale === 'pt' ? 'Enter avança no seu ritmo' : 'Enter advances at your pace')
           : ($locale === 'pt' ? 'erro pausa · acerto avança em 3,5 s (Espaço pausa)' : 'wrong pauses · right advances in 3.5 s (Space pauses)')}
       </p>
     {/if}
@@ -513,7 +555,7 @@
     {/if}
     <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{kicker || ($locale === 'pt' ? 'Quiz do bloco' : 'Block quiz')}</p>
     <p class="mono text-5xl font-bold tabular-nums mt-2" role="status" aria-live="polite">{finalScore}%</p>
-    <p class="text-sm text-stone-600 dark:text-stone-400 mt-1 tabular-nums">{correctCount}/{questions.length} {$locale === 'pt' ? 'corretas' : 'correct'} · ⏱ {elapsedLabel}</p>
+    <p class="text-sm text-stone-600 dark:text-stone-400 mt-1 tabular-nums">{correctCount}/{activeQuestions.length} {$locale === 'pt' ? 'corretas' : 'correct'} · ⏱ {elapsedLabel}</p>
     <p class="text-sm mt-3 font-medium {passed || alreadyFull ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
       {passed
         ? (reviewMode ? tt($locale, 'review_done') : tt($locale, 'passed'))
@@ -551,7 +593,7 @@
             aria-pressed={reviewFilter === 'all'}
             class="rounded-md px-2.5 py-1 font-semibold transition-colors {reviewFilter === 'all' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'}"
           >
-            {$locale === 'pt' ? `Todas (${questions.length})` : `All (${questions.length})`}
+            {$locale === 'pt' ? `Todas (${activeQuestions.length})` : `All (${activeQuestions.length})`}
           </button>
         </div>
       {/if}

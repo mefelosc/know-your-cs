@@ -16,6 +16,8 @@
   import Lightbox from '$lib/components/Lightbox.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
   import { readingMode, setReadingMode } from '$lib/readingMode';
+  import { freeNav, toggleFreeNav } from '$lib/freeNav';
+  import { quizAutoAdvance, setQuizAutoAdvance } from '$lib/quiz';
   import { exportBackupFile, importBackupFile } from '$lib/backup';
   import { DEV_AVAILABLE, devUnlocked, devBypass, toggleDevBypass } from '$lib/devMode';
 
@@ -327,6 +329,57 @@
                 <p class="mt-1.5 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">
                   {$readingMode === 'focus' ? $t('menu_reading_focus_hint') : $t('menu_reading_full_hint')}
                 </p>
+              </div>
+              <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
+              <div class="space-y-2 px-2.5 py-1">
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={$freeNav}
+                  on:click={toggleFreeNav}
+                  class="flex w-full items-start justify-between gap-3 rounded-lg py-1 text-left transition-colors hover:opacity-90"
+                >
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[13px] font-semibold leading-snug">
+                      {$locale === 'pt' ? 'Navegação livre' : 'Free navigation'}
+                    </span>
+                    <span class="mt-0.5 block text-[11px] leading-snug text-stone-500 dark:text-stone-400">
+                      {$locale === 'pt'
+                        ? 'Abre todos os campos fora de ordem. Seu % real segue contando só 100% no quiz.'
+                        : 'Unlocks every field out of order. Your real % still counts only 100% quizzes.'}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    class="mono mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] {$freeNav
+                      ? 'bg-amber-500 text-stone-950'
+                      : 'border border-stone-300 text-stone-500 dark:border-stone-700 dark:text-stone-400'}"
+                  >{$freeNav ? 'ON' : 'OFF'}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={$quizAutoAdvance}
+                  on:click={() => setQuizAutoAdvance(!$quizAutoAdvance)}
+                  class="flex w-full items-start justify-between gap-3 rounded-lg py-1 text-left transition-colors hover:opacity-90"
+                >
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[13px] font-semibold leading-snug">
+                      {$locale === 'pt' ? 'Auto-avanço no quiz' : 'Quiz auto-advance'}
+                    </span>
+                    <span class="mt-0.5 block text-[11px] leading-snug text-stone-500 dark:text-stone-400">
+                      {$locale === 'pt'
+                        ? 'Avança em 3,5 s ao acertar. Desligado por padrão para ler a explicação.'
+                        : 'Advances in 3.5 s on correct answers. Off by default to read explanations.'}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    class="mono mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] {$quizAutoAdvance
+                      ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                      : 'border border-stone-300 text-stone-500 dark:border-stone-700 dark:text-stone-400'}"
+                  >{$quizAutoAdvance ? 'ON' : 'OFF'}</span>
+                </button>
               </div>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               <p class="px-2.5 pb-1 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">

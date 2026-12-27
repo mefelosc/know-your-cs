@@ -8,6 +8,7 @@
   import { isFieldDone } from '$lib/fields';
   import { blockLock, fieldLock } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
+  import { freeNav } from '$lib/freeNav';
   import { portal } from '$lib/portal';
   import {
     buildSearchIndex,
@@ -43,10 +44,11 @@
   $: fieldHits = searchFields(fieldIndex, query, 4);
   $: blockHits = searchIndex(blockIndex, query, 10);
 
-  // Status derivado de valores reativos (cadeado real + $devBypass).
+  // Status derivado de valores reativos (cadeado real + Navegação livre / $devBypass).
+  $: unlockedAll = $freeNav || $devBypass;
   $: decoratedFields = fieldHits.map((f): PaletteRow => {
     const done = isFieldDone($progress, counts, f.id);
-    const unlocked = $devBypass || fieldLock($progress, counts, f.id).open;
+    const unlocked = fieldLock($progress, counts, f.id, unlockedAll).open;
     const status: Status = done ? 'done' : unlocked ? 'open' : 'locked';
     const statusText =
       status === 'done'
@@ -72,7 +74,7 @@
   $: decoratedBlocks = blockHits.map((item): PaletteRow => {
     const n = counts[item.id] ?? 0;
     const done = isBlockFull($progress, item.id, n);
-    const unlocked = $devBypass || blockLock($progress, counts, item.id).open;
+    const unlocked = blockLock($progress, counts, item.id, unlockedAll).open;
     const status: Status = done ? 'done' : unlocked ? 'open' : 'locked';
     const statusText =
       status === 'done'

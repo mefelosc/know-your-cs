@@ -11,10 +11,13 @@
     gradeCounts,
     shuffleDeck,
     unknownCards,
+    flashcardStore,
+    setBlockFlashcardGrades,
     type Flashcard,
     type FlashGrades
   } from '$lib/flashcards';
 
+  export let blockId: string = '';
   export let cards: Flashcard[] = [];
   export let locale: string = $localeStore;
   /** `false` quando o deck vive dentro do estudo: não rouba setas/espaço da página. */
@@ -31,18 +34,21 @@
   let reviewOnly = false;
   let finished = false;
   let showAll = false;
-  let lastCards: Flashcard[] | null = null;
+  let lastKey = '';
 
-  // Trocar de bloco (a página é reaproveitada na navegação) zera a sessão.
-  $: if (cards !== lastCards) {
-    lastCards = cards;
-    deck = cards;
-    grades = {};
-    index = 0;
-    flipped = false;
-    reviewOnly = false;
-    finished = false;
-    showAll = false;
+  // Trocar de bloco carrega as grades persistidas (se houver) e reinicia a navegação.
+  $: {
+    const key = `${blockId}:${cards.map((c) => c.term).join('|')}`;
+    if (key !== lastKey) {
+      lastKey = key;
+      deck = cards;
+      grades = blockId && $flashcardStore[blockId] ? { ...$flashcardStore[blockId] } : {};
+      index = 0;
+      flipped = false;
+      reviewOnly = false;
+      finished = false;
+      showAll = false;
+    }
   }
 
   $: visible = reviewOnly ? unknownCards(deck, grades) : deck;
@@ -64,6 +70,7 @@
   function grade(g: 'know' | 'dont') {
     if (!current) return;
     grades = { ...grades, [current.term]: g };
+    if (blockId) setBlockFlashcardGrades(blockId, grades);
     if (safeIndex < visible.length - 1) {
       index = safeIndex + 1;
       flipped = false;
@@ -74,6 +81,7 @@
   function shuffle() {
     deck = shuffleDeck(deck, Math.random);
     grades = {};
+    if (blockId) setBlockFlashcardGrades(blockId, {});
     index = 0;
     flipped = false;
     reviewOnly = false;
@@ -82,6 +90,7 @@
   function restart() {
     deck = cards;
     grades = {};
+    if (blockId) setBlockFlashcardGrades(blockId, {});
     index = 0;
     flipped = false;
     reviewOnly = false;

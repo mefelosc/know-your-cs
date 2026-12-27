@@ -4,13 +4,14 @@
   import { resourceCounts, getBlock } from '$lib/curriculum';
   import { fieldOrder, type FieldMeta } from '$lib/fields';
   import { nextOpenBlock } from '$lib/unlock';
+  import { freeNav } from '$lib/freeNav';
   import FieldShowcase from '$lib/components/FieldShowcase.svelte';
   import FieldPreviewModal from '$lib/components/FieldPreviewModal.svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
-  $: nextId = nextOpenBlock($progress, counts);
+  $: nextId = nextOpenBlock($progress, counts, $freeNav);
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: startHref = nextId ? `/bloco/${nextId}` : '/campos';
 

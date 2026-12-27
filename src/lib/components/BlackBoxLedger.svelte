@@ -14,6 +14,7 @@
   import { isBlockDone, progress } from '$lib/progress';
   import { blockLock } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
+  import { freeNav } from '$lib/freeNav';
 
   export let blockId: string = '';
   export let locale: Locale = 'pt';
@@ -68,8 +69,9 @@
     };
   }
 
-  $: opened = entries.openedHere.map((entry) => rowOf(entry.box, entry.box.paidIn, entry.status, $devBypass));
-  $: paid = entries.paidHere.map((entry) => rowOf(entry.box, entry.box.openedIn, entry.status, $devBypass));
+  $: unlockedAll = $freeNav || $devBypass;
+  $: opened = entries.openedHere.map((entry) => rowOf(entry.box, entry.box.paidIn, entry.status, unlockedAll));
+  $: paid = entries.paidHere.map((entry) => rowOf(entry.box, entry.box.openedIn, entry.status, unlockedAll));
   $: hasRows = opened.length > 0 || paid.length > 0;
 
   $: labels = {

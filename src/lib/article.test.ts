@@ -166,14 +166,16 @@ describe('article steps (trilho e modo foco)', () => {
   });
 });
 
-describe('focus sections (modo foco com extras separados)', () => {
+describe('focus sections (modo foco coeso D6-A: 6 etapas + extras absorvidos)', () => {
   const make = (): ContentBlock[] => [
     { type: 'lede', text: 'abertura' },
-    { type: 'overview', items: [] },
+    { type: 'overview', items: [{ label: 'Mapa', kind: 'term' }] },
     { type: 'heading', text: 'Etapa 1 — Um' },
     { type: 'paragraph', text: 'um' },
     { type: 'heading', text: 'Etapa 2 — Dois' },
     { type: 'paragraph', text: Array(200).fill('palavra').join(' ') },
+    { type: 'heading', text: 'Etapa 3 — Três' },
+    { type: 'paragraph', text: 'três' },
     { type: 'timeline', items: [{ year: '2000', title: 'marco', text: 'fecho' }] },
     { type: 'keyTerms', items: [{ term: 'T', text: 'def' }] },
     { type: 'figures', title: 'Atores', items: [{ name: 'Ada', role: 'r', text: 't' }] },
@@ -181,59 +183,26 @@ describe('focus sections (modo foco com extras separados)', () => {
     { type: 'callout', title: 'Para levar', text: 'fim' }
   ];
 
-  it('separa headings e extras em seções próprias, tituladas e localizadas', () => {
+  it('agrupa em etapas principais sem criar telas soltas para extras', () => {
     const ordered = orderForLearning(make());
     const secs = focusSections(ordered, 'pt');
-    expect(secs.map((s) => s.kind)).toEqual([
-      'heading',
-      'heading',
-      'timeline',
-      'keyTerms',
-      'figures',
-      'video',
-      'callout'
-    ]);
-    expect(secs.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(secs.map((s) => s.title)).toEqual([
-      'Um',
-      'Dois',
-      'Linha do tempo',
-      'Conceitos-chave',
-      'Atores',
-      'Assista para fixar',
-      'Para levar'
-    ]);
-    expect(secs[0].end).toBe(
-      ordered.findIndex((b) => b.type === 'heading' && b.text === 'Etapa 2 — Dois')
-    );
-    expect(secs[1].end).toBe(ordered.findIndex((b) => b.type === 'timeline'));
-    expect(secs[2].start).toBe(ordered.findIndex((b) => b.type === 'timeline'));
-    expect(secs[6].end).toBe(ordered.length);
+    expect(secs.map((s) => s.kind)).toEqual(['heading', 'heading', 'heading']);
+    expect(secs.map((s) => s.n)).toEqual([1, 2, 3]);
+    expect(secs.map((s) => s.title)).toEqual(['Um', 'Dois', 'Três']);
   });
 
-  it('callouts repetidos ficam em seções separadas com seus títulos', () => {
-    const ordered = orderForLearning([
-      { type: 'heading', text: 'Step 1 — One' },
-      { type: 'callout', title: 'Hands-on', text: 'a' },
-      { type: 'callout', title: 'Takeaway', text: 'b' }
-    ]);
-    const secs = focusSections(ordered, 'en');
-    expect(secs.map((s) => s.title)).toEqual(['One', 'Hands-on', 'Takeaway']);
-    expect(secs.map((s) => s.kind)).toEqual(['heading', 'callout', 'callout']);
-  });
-
-  it('focusOfBlock mapeia cada bloco para a sua seção (null antes do 1º heading)', () => {
+  it('focusOfBlock mapeia overview na Abertura (0), timeline/figures na Etapa 1, video na Etapa 3, callout na última e omite keyTerms', () => {
     const ordered = orderForLearning(make());
     const map = focusOfBlock(ordered, 'pt');
-    expect(map[0]).toBeNull();
-    expect(map[1]).toBeNull();
     const at = (type: ContentBlock['type']) => ordered.findIndex((b) => b.type === type);
+    expect(map[at('lede')]).toBeNull();
+    expect(map[at('overview')]).toBe(0);
     expect(map[at('heading')]).toBe(1);
-    expect(map[at('timeline')]).toBe(3);
-    expect(map[at('keyTerms')]).toBe(4);
-    expect(map[at('figures')]).toBe(5);
-    expect(map[at('video')]).toBe(6);
-    expect(map[at('callout')]).toBe(7);
+    expect(map[at('timeline')]).toBe(1);
+    expect(map[at('figures')]).toBe(1);
+    expect(map[at('video')]).toBe(3);
+    expect(map[at('callout')]).toBe(3);
+    expect(map[at('keyTerms')]).toBeNull();
   });
 
   it('sem heading não há seções de foco', () => {

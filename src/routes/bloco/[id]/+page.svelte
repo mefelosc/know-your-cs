@@ -24,10 +24,11 @@
     pushToast,
     todayLocal
   } from '$lib/gamification';
-  import { review, scheduleDone } from '$lib/review';
+  import { review, scheduleDone, applyImplicitReview, recordMissedQuestions } from '$lib/review';
   import { celebratedFields, celebrateOnce } from '$lib/celebration';
   import { blockLock, fieldLock, nextOpenBlock } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
+  import { freeNav } from '$lib/freeNav';
   import { readingMode } from '$lib/readingMode';
   import { get } from 'svelte/store';
 
@@ -58,6 +59,8 @@
   import BlackBoxLedger from '$lib/components/BlackBoxLedger.svelte';
   import RebuildHost from '$lib/components/RebuildHost.svelte';
   import FlashcardDeck from '$lib/components/FlashcardDeck.svelte';
+  import AiTutorCard from '$lib/components/AiTutorCard.svelte';
+  import PersonalNotesPanel from '$lib/components/PersonalNotesPanel.svelte';
   import { keyTermCards } from '$lib/flashcards';
   import MarginaliaPanel from '$lib/components/MarginaliaPanel.svelte';
   import { getMarginalia } from '$lib/marginalia';
@@ -158,17 +161,18 @@
   $: ledgerDone = fieldOrder().filter((bid) => isBlockDone($progress, bid, counts[bid] ?? 0));
   $: ledgerHere = found ? blockLedger(found.block.id, ledgerDone) : { openedHere: [], paidHere: [] };
   $: block = found?.block;
-  // A PORTA (2026-12-13): bloco fora de hora não abre. O guard só vale depois
-  // da hidratação — o HTML pré-renderizado segue sendo o verbete (SEO/estático).
+  // A PORTA (2026-12-13): bloco fora de hora não abre (salvo Navegação livre em ⚙ ou DEV).
+  // O guard só vale depois da hidratação — o HTML pré-renderizado segue sendo o verbete (SEO/estático).
   let mounted = false;
   onMount(() => (mounted = true));
-  $: gate = block ? blockLock($progress, counts, block.id) : { open: true, reason: null, field: null, missingFields: [], previousId: null };
-  $: blocked = mounted && !gate.open && !$devBypass;
-  $: stepId = blocked ? nextOpenBlock($progress, counts) : null;
+  $: unlockedAll = $freeNav || $devBypass;
+  $: gate = block ? blockLock($progress, counts, block.id, unlockedAll) : { open: true, reason: null, field: null, missingFields: [], previousId: null };
+  $: blocked = mounted && !gate.open;
+  $: stepId = blocked ? nextOpenBlock($progress, counts, unlockedAll) : null;
   $: stepBlock = stepId ? getBlock($locale, stepId)?.block : undefined;
   // Depois de fechar o campo, o popup leva ao passo realmente aberto (o DAG
   // pode exigir mais de um campo antes do próximo da lista).
-  $: afterId = nextOpenBlock($progress, counts);
+  $: afterId = nextOpenBlock($progress, counts, unlockedAll);
   $: afterBlock = afterId ? getBlock($locale, afterId)?.block : undefined;
   $: gatePrev = gate.previousId ? getBlock($locale, gate.previousId)?.block : undefined;
   // B3: capa-diagrama vai inteira em moldura editorial; fotografia recorta em 21/9.
@@ -177,8 +181,6 @@
   $: counts = resourceCounts($locale);
   $: resCount = block ? counts[block.id] ?? 0 : 0;
   $: seen = block ? viewedCount($progress, block.id, resCount) : 0;
-  $: allSeen = resCount > 0 && seen >= resCount;
-  $: quizOpen = allSeen || $devBypass;
   $: done = block ? isBlockDone($progress, block.id, resCount) : false;
   $: full = block ? isBlockFull($progress, block.id, resCount) : false;
   $: best = block ? ($progress.quizBest[block.id] ?? 0) : 0;
@@ -187,6 +189,9 @@
   $: flashcards = keyTermCards(orderedBlocks);
   $: readMin = topic ? readingMinutes(orderedBlocks) : 0;
   $: lede = orderedBlocks.find((b) => b.type === 'lede');
+  $: overviewBlock = orderedBlocks.find((b) => b.type === 'overview');
+  $: isPreCodeJsRebuild =
+    v3Full?.rebuild?.runtime === 'js' && (v3Full?.part ?? block?.part ?? 2) <= 1;
   $: tocRaw = block ? extractTocKind(orderedBlocks, $locale) : [];
   // Numera headings como Etapas no índice (timeline/atores/termos seguem sem número).
   $: toc = (() => {
@@ -231,41 +236,18 @@
   $: stepInfo = articleSteps(orderedBlocks);
   $: hasMarginalia = block ? !!getMarginalia(block.id, $locale) : false;
 
-  // Modo foco (2026-12-25): é o modo de visualização do bloco inteiro. Além
-  // das Etapas e dos extras do verbete (timeline, conceitos, atores, vídeo,
-  // callout), cada seção seguinte vira um passo próprio: IA hoje, cartões,
-  // matemática paralela, margem viva, prática, fechamento, projetos e quiz.
+  // Modo foco coeso (D6-A, 2026-12-27): ~9 passos no bloco inteiro:
+  // Abertura (com mapa overview) → Etapas 1..6 (absorvendo timeline/atores,
+  // vídeo, IA hoje e callout) → Prática e fechamento (cartões, matemática,
+  // rebuild, auto-checagem + Tutor IA, anotações, aprofundamento e projetos) → Quiz.
   $: focusSectionsList = buildFocusSections(orderedBlocks, $locale);
+  $: focusAiEraStep = focusSectionsList.length ? Math.min(4, focusSectionsList.length) : 0;
   $: mathLinks = block
     ? mathTrackLinks(block.id, getOrderedBlocks($locale).map((e) => e.block), counts, $progress)
     : { uses: [], usedBy: [], usesDone: 0, usedByDone: 0 };
   $: hasMathHere = hasMathTrack(mathLinks);
   $: focusTailParts = [
-    ...(v3Full?.aiEra
-      ? [{ key: 'iaEra', text: $locale === 'pt' ? 'IA hoje' : 'AI today', minutes: 1 }]
-      : []),
-    ...(flashcards.length
-      ? [{ key: 'cards', text: $locale === 'pt' ? 'Cartões de memória' : 'Flashcards', minutes: 2 }]
-      : []),
-    ...(hasMathHere
-      ? [{
-          key: 'math',
-          text: mathLinks.uses.length
-            ? tt($locale, 'math_jit_title')
-            : tt($locale, 'math_jit_called_by_title'),
-          minutes: 1
-        }]
-      : []),
-    ...(hasMarginalia
-      ? [{ key: 'marginalia', text: $locale === 'pt' ? 'Margem viva' : 'Living marginalia', minutes: 1 }]
-      : []),
-    ...(v3Full?.rebuild
-      ? [{ key: 'rebuild', text: $locale === 'pt' ? 'Coloque em prática' : 'Put it to work', minutes: 1 }]
-      : []),
-    { key: 'practice', text: $locale === 'pt' ? 'Fechamento' : 'Wrap-up', minutes: 2 },
-    ...(lastBlockOfField && fieldProjectIdeas.length
-      ? [{ key: 'projects', text: $locale === 'pt' ? 'Projetos para criar' : 'Projects to build', minutes: 1 }]
-      : []),
+    { key: 'practice', text: $locale === 'pt' ? 'Prática e fechamento' : 'Practice & wrap-up', minutes: 3 },
     { key: 'quiz', text: $locale === 'pt' ? 'Quiz do bloco' : 'Block quiz', minutes: 2 }
   ];
   $: focusRailSteps = [
@@ -333,6 +315,9 @@
     await goLearn();
   }
   $: orderedAll = getOrderedBlocks($locale);
+  $: completedBlockTitles = orderedAll
+    .filter((entry) => isBlockDone($progress, entry.block.id, counts[entry.block.id] ?? 0))
+    .map((entry) => entry.block.title);
   // Cadeia viva do bloco: "Base necessária" (requires do índice leve; sem
   // requires, o degrau anterior do campo) e "Prepara você para" (filhos do
   // grafo; sem filhos, o próximo degrau do campo). Tudo dinâmico sobre FIELDS.
@@ -354,18 +339,18 @@
   });
   // Chips de "Prepara você para" só viram link quando o bloco já abriu.
   $: nextOpenIds = new Set(
-    nextLinks.filter((b) => blockLock($progress, counts, b.id).open || $devBypass).map((b) => b.id)
+    nextLinks.filter((b) => blockLock($progress, counts, b.id, unlockedAll).open).map((b) => b.id)
   );
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
   $: neighbors = block ? blockNeighbors(block.id) : { prevId: null, nextId: null, index: -1, total: 0 };
   $: prevEntry = neighbors.prevId ? getBlock($locale, neighbors.prevId) : undefined;
   $: nextEntry = neighbors.nextId ? getBlock($locale, neighbors.nextId) : undefined;
-  // O próximo do trilho só é clicável quando a porta abre (concluiu este bloco).
-  $: nextOpen = nextEntry ? blockLock($progress, counts, nextEntry.block.id).open || $devBypass : true;
+  // O próximo do trilho só é clicável quando a porta abre (concluiu este bloco ou navegação livre).
+  $: nextOpen = nextEntry ? blockLock($progress, counts, nextEntry.block.id, unlockedAll).open : true;
   // Fase da aula atual + próxima fase (resumo do popup de conclusão)
   $: fieldPos = block ? blockField(block.id) : null;
   $: nextField = fieldPos && fieldPos.fieldIdx < FIELDS.length - 1 ? FIELDS[fieldPos.fieldIdx + 1] : null;
-  $: nextFieldOpen = nextField ? fieldLock($progress, counts, nextField.id).open || $devBypass : false;
+  $: nextFieldOpen = nextField ? fieldLock($progress, counts, nextField.id, unlockedAll).open : false;
   // Base sugerida do campo (unlockAfter): quando o bloco é o primeiro do campo,
   // a referência é o campo da base, não o vizinho linear.
   $: gateDeps = ((): FieldMeta[] => {
@@ -448,12 +433,25 @@
       ]
     : [];
 
-  function onFinish(e: CustomEvent<{ score: number; correct: number; total: number; errors: number; results: boolean[] }>) {
+  function onFinish(
+    e: CustomEvent<{
+      score: number;
+      correct: number;
+      total: number;
+      errors: number;
+      results: boolean[];
+      missedQids?: string[];
+    }>
+  ) {
     if (!block) return;
     const prevBest = $progress.quizBest[block.id] ?? 0;
     const prevAttempts = $gamification.quizAttempts[block.id] ?? 0;
+    const missedQids = e.detail.missedQids ?? [];
     recordBlockScore(block.id, e.detail.score);
     const today = todayLocal();
+    if (missedQids.length) {
+      review.update((r) => recordMissedQuestions(r, block.id, missedQids));
+    }
     gamification.update((g) =>
       applyActivity(
         g,
@@ -467,17 +465,24 @@
         today
       )
     );
-    // conclusão (quiz 100% + vistos): erro obriga a refazer, sem meio-termo
+    // D2-A: 100% no quiz fecha o bloco (materiais externos são aprofundamento curado opcional).
     const mastered = e.detail.score >= 100;
-    if (mastered && allSeen) {
+    if (mastered) {
+      const firstTry = prevAttempts === 0 && quizKey === 0;
       gamification.update((g) => markBlockDone(g, block.id, $locale, today));
-      review.update((r) => scheduleDone(r, block.id, today));
+      review.update((r) =>
+        applyImplicitReview(
+          scheduleDone(r, block.id, today, { firstTry, missedQids }),
+          block.requires ?? [],
+          today
+        )
+      );
       gamification.update((g) => {
         const { state, fresh } = syncBadges(markBlockDone(g, block.id, $locale, today), badgeCtx());
         if (fresh.length) pushToast(fresh);
         return state;
       });
-      // fim de fase: última aula + fase 100% + ainda não celebrada → popup 1×
+      // fim de campo: última aula + campo 100% + ainda não celebrada → popup 1×
       {
         const pos = blockField(block.id);
         if (pos && pos.blockIdx === pos.field.blockIds.length - 1 && isFieldDone(get(progress), counts, pos.field.id)) {
@@ -496,17 +501,6 @@
     toggleViewed(rid);
     if (willMark) {
       gamification.update((g) => applyActivity(g, { type: 'view', rid }, todayLocal()));
-    }
-  }
-
-  // Um clique em vez de N: marca (ou desmarca) todos os recursos de uma vez.
-  function toggleAllSeen() {
-    if (!block) return;
-    const mark = !allSeen;
-    for (const r of resources) {
-      const rid = `${block.id}#${r.idx}`;
-      if (mark && !$progress.viewed[rid]) toggleSeen(rid);
-      else if (!mark && $progress.viewed[rid]) toggleSeen(rid);
     }
   }
 
@@ -714,6 +708,13 @@
             >
               {done ? ($locale === 'pt' ? 'Reler o bloco' : 'Read it again') : ($locale === 'pt' ? 'Começar leitura' : 'Start reading')} →
             </button>
+            <button
+              type="button"
+              on:click={goQuiz}
+              class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-4 py-2.5 hover:bg-stone-100/70 dark:hover:bg-white/5 transition-colors"
+            >
+              {done ? ($locale === 'pt' ? 'Refazer quiz' : 'Retake quiz') : ($locale === 'pt' ? 'Ir ao quiz' : 'Go to quiz')}
+            </button>
             <span class="mono hidden sm:inline text-[11px] text-stone-500 dark:text-stone-400">
               {$locale === 'pt' ? 'use ← → no teclado' : 'use ← → keys'}
             </span>
@@ -725,8 +726,33 @@
             >
               {done ? ($locale === 'pt' ? 'Reler o bloco' : 'Read it again') : ($locale === 'pt' ? 'Começar a ler' : 'Start reading')} ↓
             </button>
+            <button
+              type="button"
+              on:click={goQuiz}
+              class="rounded-xl border border-stone-300 dark:border-stone-700 font-semibold text-sm px-4 py-2.5 hover:bg-stone-100/70 dark:hover:bg-white/5 transition-colors"
+            >
+              {done ? ($locale === 'pt' ? 'Refazer quiz' : 'Retake quiz') : ($locale === 'pt' ? 'Ir ao quiz' : 'Go to quiz')}
+            </button>
           {/if}
         </div>
+
+        {#if overviewBlock && overviewBlock.type === 'overview' && overviewBlock.items.length}
+          <section class="mt-6 rounded-2xl border border-stone-200/90 bg-[#faf6ee]/80 p-4 sm:p-5 dark:border-stone-800 dark:bg-stone-900/40" aria-label={$locale === 'pt' ? 'Mapa do bloco' : 'Block roadmap'}>
+            <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+              {overviewBlock.title ?? ($locale === 'pt' ? 'Neste bloco' : 'In this block')}
+            </p>
+            <ol class="mt-2.5 grid gap-2 sm:grid-cols-2">
+              {#each overviewBlock.items as item, oi}
+                <li class="flex items-baseline gap-2.5 text-[13.5px] leading-snug text-stone-700 dark:text-stone-300">
+                  <span class="mono shrink-0 text-[11px] font-bold tabular-nums text-amber-700 dark:text-amber-200">
+                    {item.value ?? String(oi + 1).padStart(2, '0')}
+                  </span>
+                  <span>{@html rt(item.label)}</span>
+                </li>
+              {/each}
+            </ol>
+          </section>
+        {/if}
       </header>
 
       {#if block.cover}
@@ -818,8 +844,8 @@
       <div id="panel-learn" class="mx-auto mt-10 max-w-[46rem] min-w-0">
         {#if topic?.content?.length}
           {#key bodyKey}
-            <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede focusStep={focusActive ? focusStep : null} />
-            {#if v3Full?.aiEra && (!focusActive || focusStep === focusIndexByKey.iaEra)}
+            <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede hideOverview focusStep={focusActive ? focusStep : null} />
+            {#if v3Full?.aiEra && (!focusActive || focusStep === focusAiEraStep)}
               <AiEraPanel text={v3Full.aiEra[$locale] ?? ''} asOf={v3Full.asOf} locale={$locale} />
             {/if}
           {/key}
@@ -835,121 +861,167 @@
           </div>
         {/if}
 
-        {#if flashcards.length && (!focusActive || focusStep === focusIndexByKey.cards)}
-          <section id="cartoes" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800">
-            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Revisão ativa' : 'Active recall'}</p>
-            <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Cartões de memória' : 'Flashcards'}</h2>
-            <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-              {$locale === 'pt'
-                ? 'Vire a carta, diga a resposta em voz alta e só então marque “Sei” ou “Não sei”. É ensaio, não quiz.'
-                : 'Flip the card, say the answer out loud, then mark “I know” or “Not yet”. This is rehearsal, not the quiz.'}
-            </p>
-            <div class="mt-4">
-              <FlashcardDeck
-                cards={flashcards}
-                locale={$locale}
-                bindKeys={focusActive && focusStep === focusIndexByKey.cards}
-                bindArrows={false}
-              />
-            </div>
-          </section>
-        {/if}
-
-        <!-- Trilho paralelo de matemática (quando o bloco tem vínculo com c1). -->
-        {#if !focusActive || focusStep === focusIndexByKey.math}
-          <MathJustInTime blockId={block.id} locale={$locale} />
-        {/if}
-
-        {#if hasMarginalia && (!focusActive || focusStep === focusIndexByKey.marginalia)}
-          <details
-            id="margem-viva"
-            open={focusActive && focusStep === focusIndexByKey.marginalia}
-            class="mt-12 scroll-mt-36 rounded-2xl border border-stone-200 dark:border-stone-800"
-          >
-            <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
-              <span aria-hidden="true">§</span>
-              {$locale === 'pt' ? 'Margem viva: tradução direta e notas' : 'Living marginalia: plain translation and notes'}
-              <span class="mono ml-auto text-[11px] text-stone-400 dark:text-stone-500">▸</span>
-            </summary>
-            <div class="px-2 pb-3">
-              <MarginaliaPanel
-                blockId={block.id}
-                locale={$locale}
-                section="all"
-                activeMarker={marginaliaActive}
-                on:selectMarker={onMarginaliaSelect}
-              />
-            </div>
-          </details>
-        {/if}
-
-        <!-- PRÁTICA: onde a leitura vira mão na massa. -->
-        {#if v3Full?.rebuild && (!focusActive || focusStep === focusIndexByKey.rebuild)}
-          <section id="rebuild-section" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800">
-            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática' : 'Practice'}</p>
-            <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Coloque em prática' : 'Put it to work'}</h2>
-            <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-              {$locale === 'pt' ? 'Só ler não fecha o circuito. Reconstrua o mecanismo deste bloco antes de marcar os materiais.' : 'Reading alone does not close the loop. Rebuild this block’s mechanism before marking the resources.'}
-            </p>
-            <div class="mt-4">
-              <RebuildHost rebuild={v3Full.rebuild} blockId={block.id} locale={$locale} />
-            </div>
-          </section>
-        {/if}
-
-        <!-- FECHAMENTO: dois gestos; a prova fecha o bloco. -->
+        <!-- PRÁTICA E FECHAMENTO (passo único coeso no modo foco; em sequência no contínuo). -->
         {#if !focusActive || focusStep === focusIndexByKey.practice}
-        <section id="pratica" class="mt-16 scroll-mt-36 border-t-2 border-stone-900/80 pt-9 dark:border-stone-100/80">
-          <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Fechamento' : 'Wrap-up'}</p>
-          <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Agora é com você' : 'Now it is your turn'}</h2>
+        <section id="pratica" class="{focusActive ? 'mt-0' : 'mt-16 border-t-2 border-stone-900/80 pt-9 dark:border-stone-100/80'} scroll-mt-36">
+          <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">
+            {$locale === 'pt' ? 'Prática e fechamento' : 'Practice & wrap-up'}
+          </p>
+          <h2 class="serif mt-1.5 text-[1.95rem] font-bold leading-tight">
+            {$locale === 'pt' ? 'Agora é com você' : 'Now it is your turn'}
+          </h2>
           <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-            {$locale === 'pt' ? 'Marque o que você viu e faça o quiz para fechar o bloco.' : 'Mark what you saw and take the quiz to close the block.'}
+            {$locale === 'pt'
+              ? 'Teste a memória nos cartões, explique o mecanismo com suas palavras e feche o bloco com 100% no quiz.'
+              : 'Test your recall with flashcards, explain the mechanism in your own words, and close the block with 100% on the quiz.'}
           </p>
 
-          <div class="mt-9 grid min-w-0 gap-10">
-            <!-- materiais -->
-            <section aria-labelledby="close-materials" class="min-w-0">
-              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 id="close-materials" class="text-[1.05rem] font-bold">{$locale === 'pt' ? 'Marque o que você viu' : 'Mark what you saw'}</h3>
-                <span class="mono ml-auto text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{seen}/{resCount}</span>
-                {#if resources.length}
-                  <button
-                    type="button"
-                    on:click={toggleAllSeen}
-                    class="text-[12px] font-semibold underline underline-offset-4 hover:opacity-80"
-                  >
-                    {allSeen
-                      ? $locale === 'pt' ? 'Desmarcar todos' : 'Unmark all'
-                      : $locale === 'pt' ? 'Marcar todos' : 'Mark all'}
-                  </button>
+          <div class="mt-8 grid min-w-0 gap-9">
+            {#if flashcards.length}
+              <div id="cartoes" class="scroll-mt-36">
+                <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Revisão ativa' : 'Active recall'}</p>
+                <h3 class="serif mt-1 text-[1.5rem] font-bold leading-tight">{$locale === 'pt' ? 'Cartões de memória' : 'Flashcards'}</h3>
+                <p class="mt-1 max-w-xl text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+                  {$locale === 'pt'
+                    ? 'Vire a carta, diga a resposta em voz alta e marque “Sei” ou “Não sei”. Fica salvo no navegador.'
+                    : 'Flip the card, say the answer out loud, and mark “I know” or “Not yet”. Saved in your browser.'}
+                </p>
+                <div class="mt-3.5">
+                  <FlashcardDeck
+                    cards={flashcards}
+                    blockId={block.id}
+                    locale={$locale}
+                    bindKeys={false}
+                    bindArrows={false}
+                  />
+                </div>
+              </div>
+            {/if}
+
+            <!-- Trilho paralelo de matemática (quando o bloco tem vínculo com c1). -->
+            {#if hasMathHere}
+              <MathJustInTime blockId={block.id} locale={$locale} />
+            {/if}
+
+            <!-- Reconstrua: na rampa pré-código (Partes 0–1), JS entra recolhido como lab opcional (D3-A). -->
+            {#if v3Full?.rebuild}
+              <div id="rebuild-section" class="scroll-mt-36">
+                {#if isPreCodeJsRebuild}
+                  <details class="rounded-2xl border border-stone-200 bg-white/50 dark:border-stone-800 dark:bg-white/[0.02]">
+                    <summary class="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 text-[13.5px] font-semibold text-stone-700 hover:bg-stone-100/60 dark:text-stone-300 dark:hover:bg-white/5 transition-colors">
+                      <span aria-hidden="true">⌨</span>
+                      <span>
+                        {$locale === 'pt'
+                          ? 'Laboratório de código em JavaScript (opcional na rampa pré-código)'
+                          : 'Optional JavaScript code lab (pre-code ramp)'}
+                      </span>
+                      <span class="mono ml-auto text-[11px] text-stone-400 dark:text-stone-500">▸</span>
+                    </summary>
+                    <div class="border-t border-stone-200/80 px-4 pb-4 pt-3 dark:border-stone-800">
+                      <p class="mb-3 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+                        {$locale === 'pt'
+                          ? 'Você ainda não precisa saber programar aqui. Abra apenas se já escreve JavaScript e quiser reconstruir o mecanismo no código.'
+                          : 'You do not need to know programming here yet. Open only if you already write JavaScript and want to rebuild the mechanism in code.'}
+                      </p>
+                      <RebuildHost rebuild={v3Full.rebuild} blockId={block.id} locale={$locale} />
+                    </div>
+                  </details>
+                {:else}
+                  <p class="mono text-[10.5px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática' : 'Practice'}</p>
+                  <h3 class="serif mt-1 text-[1.5rem] font-bold leading-tight">{$locale === 'pt' ? 'Coloque em prática' : 'Put it to work'}</h3>
+                  <p class="mt-1 max-w-xl text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+                    {$locale === 'pt' ? 'Só ler não fecha o circuito. Reconstrua o mecanismo deste bloco com testes no navegador.' : 'Reading alone does not close the loop. Rebuild this block’s mechanism with tests in the browser.'}
+                  </p>
+                  <div class="mt-3.5">
+                    <RebuildHost rebuild={v3Full.rebuild} blockId={block.id} locale={$locale} />
+                  </div>
                 {/if}
               </div>
-              <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-                {quizOpen
-                  ? ($locale === 'pt' ? 'Tudo visto. O quiz está liberado.' : 'All seen. The quiz is unlocked.')
-                  : ($locale === 'pt' ? 'O quiz abre quando todos os materiais estiverem marcados.' : 'The quiz opens when every resource is marked.')}
-              </p>
-              <div class="mt-3">
-                <ResourceCards {resources} blockId={block.id} viewed={$progress.viewed} locale={$locale} onToggle={toggleSeen} />
-              </div>
-              {#if quizOpen}
-                <div class="mt-4">
-                  <button
-                    type="button"
-                    on:click={goQuiz}
-                    class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
-                  >
-                    {done
-                      ? ($locale === 'pt' ? 'Refazer o quiz' : 'Retake the quiz')
-                      : ($locale === 'pt' ? 'Fazer o quiz' : 'Take the quiz')} →
-                  </button>
+            {/if}
+
+            <!-- Auto-checagem + Tutor IA Socrático (D5-A: expõe explainPrompt + aiLab) -->
+            <AiTutorCard
+              blockId={block.id}
+              blockTitle={block.title}
+              explainPrompt={block.explainPrompt ?? ''}
+              aiLab={v3Full?.aiLab}
+              completedTitles={completedBlockTitles}
+              locale={$locale}
+            />
+
+            <!-- Anotações pessoais locais (D9-A: disponível nos 393 blocos) -->
+            <PersonalNotesPanel blockId={block.id} locale={$locale} />
+
+            {#if hasMarginalia}
+              <details
+                id="margem-viva"
+                class="scroll-mt-36 rounded-2xl border border-stone-200 dark:border-stone-800"
+              >
+                <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
+                  <span aria-hidden="true">§</span>
+                  {$locale === 'pt' ? 'Margem viva: tradução direta e notas' : 'Living marginalia: plain translation and notes'}
+                  <span class="mono ml-auto text-[11px] text-stone-400 dark:text-stone-500">▸</span>
+                </summary>
+                <div class="px-2 pb-3">
+                  <MarginaliaPanel
+                    blockId={block.id}
+                    locale={$locale}
+                    section="all"
+                    activeMarker={marginaliaActive}
+                    on:selectMarker={onMarginaliaSelect}
+                  />
                 </div>
-              {/if}
-            </section>
+              </details>
+            {/if}
+
+            <!-- CTA principal do Quiz (sempre aberto: D2-A) -->
+            <div class="rounded-2xl border border-amber-500/45 bg-amber-500/[0.06] p-5 flex flex-wrap items-center justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-800 dark:text-amber-200">
+                  {$locale === 'pt' ? 'Critério de domínio' : 'Mastery criterion'} · {block.nq} {$locale === 'pt' ? 'questões' : 'questions'}
+                </p>
+                <p class="mt-1 text-[14px] font-semibold text-stone-900 dark:text-stone-100">
+                  {done
+                    ? ($locale === 'pt' ? 'Bloco já dominado com 100%. Você pode refazer o quiz quando quiser.' : 'Block already mastered at 100%. You can retake the quiz anytime.')
+                    : ($locale === 'pt' ? 'Acerte 100% no quiz para concluir este bloco e abrir o próximo.' : 'Score 100% on the quiz to complete this block and unlock the next.')}
+                </p>
+              </div>
+              <button
+                type="button"
+                on:click={goQuiz}
+                class="shrink-0 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity"
+              >
+                {done
+                  ? ($locale === 'pt' ? 'Refazer o quiz' : 'Retake the quiz')
+                  : ($locale === 'pt' ? 'Fazer o quiz' : 'Take the quiz')} →
+              </button>
+            </div>
+
+            <!-- Aprofundamento curado (opcional · não trava o quiz) -->
+            {#if resources.length}
+              <section aria-labelledby="close-materials" class="min-w-0">
+                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 id="close-materials" class="text-[1.05rem] font-bold">
+                    {$locale === 'pt' ? 'Aprofundamento curado (opcional)' : 'Curated deep dive (optional)'}
+                  </h3>
+                  <span class="mono ml-auto text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                    {seen}/{resCount} {$locale === 'pt' ? 'vistos' : 'seen'} · +5 XP
+                  </span>
+                </div>
+                <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+                  {$locale === 'pt'
+                    ? 'Fontes primárias e aulas escolhidas a dedo. Marque o que assistir ou ler para acompanhar seu estudo (não trava o quiz).'
+                    : 'Hand-picked primary sources and lectures. Tick what you watch or read to track your study (never locks the quiz).'}
+                </p>
+                <div class="mt-3">
+                  <ResourceCards {resources} blockId={block.id} viewed={$progress.viewed} locale={$locale} onToggle={toggleSeen} />
+                </div>
+              </section>
+            {/if}
           </div>
 
           <!-- Contexto recolhido: cadeia, dívidas e como ler. -->
-          <details class="mt-12 rounded-2xl border border-stone-200 dark:border-stone-800">
+          <details class="mt-10 rounded-2xl border border-stone-200 dark:border-stone-800">
             <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13px] font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
               <span aria-hidden="true">◇</span>
               {$locale === 'pt' ? 'Contexto do bloco: base, próximo e dívidas' : 'Block context: base, next and IOUs'}
@@ -1023,49 +1095,49 @@
               {/if}
             </div>
           </details>
-        </section>
-        {/if}
 
-        {#if lastBlockOfField && fieldProjectIdeas.length && (!focusActive || focusStep === focusIndexByKey.projects)}
-          <section id="projetos" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800" aria-label={$locale === 'pt' ? 'Projetos para criar neste campo' : 'Projects to build in this field'}>
-            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática do campo' : 'Field practice'}</p>
-            <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Projetos para criar' : 'Projects to build'}</h2>
-              {#if fpos}
-                <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-                  {fieldProjectMarks.done} { $locale === 'pt' ? 'de' : 'of' } {fieldProjectMarks.total}
-                  {$locale === 'pt' ? 'concluídos' : 'completed'}
-                </span>
-              {/if}
-            </div>
-            <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
-              {$locale === 'pt'
-                ? 'Você chegou ao fim deste campo. Escolha um projeto, construa do seu jeito e marque quando concluir, sem tutorial passo a passo.'
-                : 'You reached the end of this field. Pick a project, build it your way and tick it when done, with no step-by-step tutorial.'}
-            </p>
-            <ol class="mt-5 grid gap-3 sm:grid-cols-2">
-              {#each fieldProjectIdeas as project, i (project.title)}
-                {@const done = fpos ? isProjectDone($projectProgress, fpos.field.id, i) : false}
-                <li>
-                  <label class="flex h-full cursor-pointer flex-col rounded-2xl border p-5 transition-colors {done
-                    ? 'border-stone-300 bg-stone-100/60 dark:border-stone-700 dark:bg-stone-900/60'
-                    : 'border-stone-200 bg-[#faf6ee] hover:bg-stone-100/70 dark:border-stone-800 dark:bg-stone-900/40 dark:hover:bg-white/5'}">
-                    <span class="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={done}
-                        on:change={() => fpos && projectProgress.update((s) => toggleProject(s, fpos.field.id, i))}
-                        class="h-[18px] w-[18px] shrink-0 accent-stone-900 dark:accent-stone-100"
-                      />
-                      <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{String(i + 1).padStart(2, '0')}</span>
-                    </span>
-                    <span class="mt-1.5 block text-[15px] font-bold leading-snug {done ? 'text-stone-500 line-through decoration-stone-400 dark:text-stone-400' : ''}">{project.title}</span>
-                    <span class="mt-1 block text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{project.desc}</span>
-                  </label>
-                </li>
-              {/each}
-            </ol>
-          </section>
+          {#if lastBlockOfField && fieldProjectIdeas.length}
+            <section id="projetos" class="mt-12 scroll-mt-36 border-t border-stone-200 pt-8 dark:border-stone-800" aria-label={$locale === 'pt' ? 'Projetos para criar neste campo' : 'Projects to build in this field'}>
+              <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática do campo' : 'Field practice'}</p>
+              <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <h3 class="serif mt-1.5 text-[1.65rem] font-bold leading-tight">{$locale === 'pt' ? 'Projetos para criar' : 'Projects to build'}</h3>
+                {#if fpos}
+                  <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                    {fieldProjectMarks.done} { $locale === 'pt' ? 'de' : 'of' } {fieldProjectMarks.total}
+                    {$locale === 'pt' ? 'concluídos' : 'completed'}
+                  </span>
+                {/if}
+              </div>
+              <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+                {$locale === 'pt'
+                  ? 'Você chegou ao fim deste campo. Escolha um projeto, construa do seu jeito e marque quando concluir, sem tutorial passo a passo.'
+                  : 'You reached the end of this field. Pick a project, build it your way and tick it when done, with no step-by-step tutorial.'}
+              </p>
+              <ol class="mt-5 grid gap-3 sm:grid-cols-2">
+                {#each fieldProjectIdeas as project, i (project.title)}
+                  {@const projDone = fpos ? isProjectDone($projectProgress, fpos.field.id, i) : false}
+                  <li>
+                    <label class="flex h-full cursor-pointer flex-col rounded-2xl border p-5 transition-colors {projDone
+                      ? 'border-stone-300 bg-stone-100/60 dark:border-stone-700 dark:bg-stone-900/60'
+                      : 'border-stone-200 bg-[#faf6ee] hover:bg-stone-100/70 dark:border-stone-800 dark:bg-stone-900/40 dark:hover:bg-white/5'}">
+                      <span class="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={projDone}
+                          on:change={() => fpos && projectProgress.update((s) => toggleProject(s, fpos.field.id, i))}
+                          class="h-[18px] w-[18px] shrink-0 accent-stone-900 dark:accent-stone-100"
+                        />
+                        <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{String(i + 1).padStart(2, '0')}</span>
+                      </span>
+                      <span class="mt-1.5 block text-[15px] font-bold leading-snug {projDone ? 'text-stone-500 line-through decoration-stone-400 dark:text-stone-400' : ''}">{project.title}</span>
+                      <span class="mt-1 block text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{project.desc}</span>
+                    </label>
+                  </li>
+                {/each}
+              </ol>
+            </section>
+          {/if}
+        </section>
         {/if}
 
         <!-- Navegação do Modo Foco sempre no rodapé da etapa ativa -->
@@ -1104,44 +1176,27 @@
         </div>
         {/if}
 
-        {#if !allSeen && !$devBypass}
-          <!-- PORTÃO: o quiz é o fim do estudo, não uma aba para espiar antes. -->
-          <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 text-center dark:border-stone-800 dark:bg-stone-900/40">
-            <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Quiz do bloco' : 'Block quiz'}</p>
-            <h1 class="serif mt-1.5 text-2xl font-bold">{$locale === 'pt' ? 'Ainda não.' : 'Not yet.'}</h1>
-            <p class="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-              {$locale === 'pt'
-                ? 'O quiz abre quando você terminar o estudo: todos os materiais marcados como vistos.'
-                : 'The quiz opens when you finish studying: every resource marked as seen.'}
-            </p>
-            <p class="mono mt-3 text-[12px] tabular-nums text-stone-500 dark:text-stone-400">{seen}/{resCount} {$locale === 'pt' ? 'materiais vistos' : 'resources seen'}</p>
-            <button
-              type="button"
-              on:click={quizBack}
-              class="mt-4 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2 hover:opacity-90 transition-opacity"
-            >← {$locale === 'pt' ? (focusActive ? 'Seção anterior' : 'Voltar ao estudo') : (focusActive ? 'Previous section' : 'Back to study')}</button>
-          </div>
-        {:else}
-          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-3 sm:p-4">
-            {#key quizKey}
-              <QuizPlayer
-                questions={topic?.quiz ?? []}
-                alreadyFull={full}
-                reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste bloco' : 'Review this block’s content'}
-                on:finish={onFinish}
-                on:review={quizBack}
-              >
-                <div slot="actions" class="mt-3 flex flex-wrap gap-2 justify-center">
-                  <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
-                  {#if neighbors.nextId && nextOpen}
-                    <a href="/bloco/{neighbors.nextId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {nextEntry?.block.title} →</a>
-                  {/if}
-                  <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'back_chapters')}</a>
-                </div>
-              </QuizPlayer>
-            {/key}
-          </div>
-        {/if}
+        <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-3 sm:p-4">
+          {#key quizKey}
+            <QuizPlayer
+              questions={topic?.quiz ?? []}
+              attempt={quizKey}
+              seedPrefix={block.id}
+              alreadyFull={full}
+              reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste bloco' : 'Review this block’s content'}
+              on:finish={onFinish}
+              on:review={quizBack}
+            >
+              <div slot="actions" class="mt-3 flex flex-wrap gap-2 justify-center">
+                <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
+                {#if neighbors.nextId && nextOpen}
+                  <a href="/bloco/{neighbors.nextId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {nextEntry?.block.title} →</a>
+                {/if}
+                <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'back_chapters')}</a>
+              </div>
+            </QuizPlayer>
+          {/key}
+        </div>
       </div>
     {/if}
       <!-- Anterior / próximo tópico (só no estudo; em foco, só no fecho) -->
@@ -1165,12 +1220,10 @@
               <p class="font-semibold text-[15px] mt-1 text-stone-700 dark:text-stone-300">{nextEntry.block.title}</p>
               <button
                 type="button"
-                on:click={quizOpen ? goQuiz : goMaterials}
+                on:click={goQuiz}
                 class="mt-2 text-[13px] font-semibold underline underline-offset-4 text-amber-700 dark:text-amber-200 hover:opacity-80"
               >
-                {quizOpen
-                  ? ($locale === 'pt' ? 'Faça o quiz para abrir' : 'Take the quiz to unlock')
-                  : ($locale === 'pt' ? 'Marque os materiais e faça o quiz' : 'Mark the resources and take the quiz')} →
+                {$locale === 'pt' ? 'Faça 100% no quiz para abrir' : 'Score 100% on the quiz to unlock'} →
               </button>
             </div>
           {/if}

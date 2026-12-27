@@ -34,15 +34,15 @@ const dict = {
     pt: 'Campo 0 — Aprender a aprender e Campo 3 — Matemática abrem juntos desde o início; os demais seguem as dependências do mapa.',
     en: 'Field 0 — Learning how to learn and Field 3 — Mathematics open together from the start; the rest follow the map’s dependencies.'
   },
-  how_2_t: { pt: '2. Recursos vistos, depois quiz', en: '2. Seen resources, then the quiz' },
+  how_2_t: { pt: '2. Aprofundamento curado', en: '2. Curated deep dive' },
   how_2_d: {
-    pt: 'Marque os recursos como vistos para liberar o quiz. É o ritual de estudo, não um cadeado escondido.',
-    en: 'Mark the resources as seen to unlock the quiz. It is a study ritual, not a hidden lock.'
+    pt: 'Cada bloco traz vídeos e fontes primárias opcionais para ir mais fundo. Marcar vistos rende XP, sem travar o quiz.',
+    en: 'Each block includes optional videos and primary sources to go deeper. Ticking them earns XP without locking the quiz.'
   },
   how_3_t: { pt: '3. 100% no quiz', en: '3. 100% on the quiz' },
   how_3_d: {
-    pt: '100% no quiz + todos os recursos vistos é domínio pleno. Errou? Revise e refaça o quiz inteiro: sem média e sem meio-termo.',
-    en: '100% on the quiz + every resource seen is full mastery. Missed one? Review and retake the whole quiz: no averages, no partial credit.'
+    pt: '100% no quiz é domínio pleno e abre o próximo bloco. Errou? Revise e refaça com questões embaralhadas: sem média e sem meio-termo.',
+    en: '100% on the quiz is full mastery and opens the next block. Missed one? Review and retake with shuffled questions: no averages, no partial credit.'
   },
   topics: { pt: 'blocos', en: 'blocks' },
   trilhas_title: { pt: 'Trilhas do campo', en: 'Field tracks' },
@@ -80,8 +80,8 @@ const dict = {
   done_label: { pt: 'Concluído', en: 'Done' },
   seen_of: { pt: 'vistos', en: 'seen' },
   quiz_locked_hint: {
-    pt: 'Marque tudo como visto e o quiz libera.',
-    en: 'Mark everything as seen and the quiz unlocks.'
+    pt: 'O quiz está aberto: 100% fecha o bloco.',
+    en: 'The quiz is open: 100% closes the block.'
   },
   streak_title: { pt: 'Sequência', en: 'Streak' },
   tips_1_t: { pt: 'Ordem com folga', en: 'Loose order' },
@@ -116,8 +116,8 @@ const dict = {
   exam_sub: { pt: '100% é domínio pleno: erre uma e refaça o quiz.', en: '100% is full mastery: miss one and retake the quiz.' },
   start_exam: { pt: 'Fazer o quiz (100% para domínio) →', en: 'Take the quiz (100% for mastery) →' },
   footer_note: {
-    pt: 'Cada bloco pede recursos vistos + 100% no quiz para concluir. Errou? Revise e refaça.',
-    en: 'Each block asks for seen resources + a 100% quiz to complete. Missed one? Review and retake.'
+    pt: 'Cada bloco fecha com 100% no quiz. Errou? Revise e refaça.',
+    en: 'Each block closes with 100% on the quiz. Missed one? Review and retake.'
   },
   circuit_kicker: { pt: 'Jornada · do alicerce à fluência', en: 'Journey · from bedrock to fluency' },
   circuit_title_a: { pt: 'A Ciência da Computação inteira,', en: 'All of computer science,' },
@@ -127,8 +127,8 @@ const dict = {
     en: 'From the abacus to the learning machine: each block opens the next, and you only move on when you truly master it. Made for everyone who wants to know, for real.'
   },
   chapters_sub: {
-    pt: 'Conclua cada bloco para desbloquear o próximo: 100% no quiz e todos os recursos vistos.',
-    en: 'Complete each block to unlock the next: 100% on the quiz and every resource seen.'
+    pt: 'Conclua cada bloco com 100% no quiz para desbloquear o próximo.',
+    en: 'Complete each block with 100% on the quiz to unlock the next.'
   },
   back_chapters: { pt: '← Todos os campos', en: '← All fields' },
   block_not_found: { pt: 'Bloco inexistente', en: 'Block not found' },
@@ -144,8 +144,8 @@ const dict = {
   start_circuit: { pt: 'Iniciar jornada →', en: 'Start the journey →' },
   start_modal_title: { pt: 'Como a jornada funciona', en: 'How the journey works' },
   start_modal_body: {
-    pt: 'Três regras, sem beco sem saída: a base abre em paralelo, o quiz libera depois dos vistos e 100% no quiz destrava o próximo.',
-    en: 'Three rules, no dead ends: the base opens in parallel, the quiz unlocks after seen resources, and a 100% quiz unlocks the next block.'
+    pt: 'Três regras, sem beco sem saída: a base abre em paralelo, o quiz está sempre liberado e 100% no quiz destrava o próximo.',
+    en: 'Three rules, no dead ends: the base opens in parallel, the quiz is always open, and a 100% quiz unlocks the next block.'
   },
   start_modal_go: { pt: 'Ver meu próximo passo →', en: 'See my next step →' },
   start_modal_back: { pt: 'Fechar', en: 'Close' },
@@ -195,8 +195,8 @@ const dict = {
   skip_to_content: { pt: 'Pular para o conteúdo', en: 'Skip to content' },
   phase_done_t: { pt: 'Fim do campo!', en: 'Field complete!' },
   phase_done_d: {
-    pt: 'Contato fechado: todos os blocos concluídos, com 100% no quiz e todos os recursos vistos. Respire e siga para o próximo campo.',
-    en: 'Closed contact: every block complete, with a 100% quiz and every resource seen. Breathe, then move to the next field.'
+    pt: 'Contato fechado: todos os blocos concluídos com 100% no quiz. Respire e siga para o próximo campo.',
+    en: 'Closed contact: every block complete with a 100% quiz. Breathe, then move to the next field.'
   },
   phase_done_next: { pt: 'Ver próximo campo →', en: 'See next field →' },
   phase_done_all_t: { pt: 'Jornada fechada!', en: 'Journey closed!' },
@@ -211,8 +211,8 @@ const dict = {
   exp_title_a: { pt: 'Do alicerce', en: 'From bedrock' },
   exp_title_b: { pt: 'à fluência.', en: 'to fluency.' },
   exp_lede: {
-    pt: 'Um campo por vez. 100% no quiz e todos os recursos vistos para avançar.',
-    en: 'One field at a time. 100% on the quiz and every resource seen to move on.'
+    pt: 'Um campo por vez. 100% no quiz para avançar.',
+    en: 'One field at a time. 100% on the quiz to move on.'
   },
   exp_next: { pt: 'Continuar', en: 'Continue' },
   briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },

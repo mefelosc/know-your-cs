@@ -21,6 +21,14 @@
   import { runRegexTests, type RegexResult } from '$lib/runtimes/regexRunner';
   import { runCLocal, runPython, runSqlTests, type SqlResult } from '$lib/runtimes/lazyRunners';
   import { manualResults, type RuntimeRun } from '$lib/runtimes/types';
+  import {
+    rebuildProgress,
+    markRebuildDone,
+    isRebuildDone,
+    loadRebuildDraft,
+    saveRebuildDraft
+  } from '$lib/rebuildProgress';
+  import { todayLocal } from '$lib/gamification';
 
   export let rebuild: BlockRebuild;
   export let blockId: string = '';
@@ -43,17 +51,12 @@
   $: draftKey = `kyc-rebuild-draft:${blockId}:${locale}`;
   let lastDraftKey = '';
   let code = starter;
-  // Trocar de bloco ou idioma carrega rascunho salvo (ou o código inicial do novo).
+  let failedRuns = 0;
+  $: doneBefore = isRebuildDone($rebuildProgress, blockId);
+  // Trocar de bloco ou idioma carrega rascunho persistido em localStorage (ou starter).
   $: if (draftKey !== lastDraftKey) {
     lastDraftKey = draftKey;
-    let saved: string | null = null;
-    if (browser) {
-      try {
-        saved = sessionStorage.getItem(draftKey);
-      } catch {
-        saved = null;
-      }
-    }
+    const saved = browser ? loadRebuildDraft(blockId, locale) : null;
     code = saved !== null ? saved : starter;
     run = null;
     cpuRun = null;
@@ -62,16 +65,12 @@
     regexResult = null;
     showLocal = false;
     copiedLocal = false;
+    failedRuns = 0;
   }
 
   function saveDraft(val: string) {
     if (!browser) return;
-    try {
-      if (val === starter) sessionStorage.removeItem(draftKey);
-      else sessionStorage.setItem(draftKey, val);
-    } catch {
-      // ignora quota/modo privado
-    }
+    saveRebuildDraft(blockId, locale, val === starter ? null : val);
   }
 
   function onEditorKeydown(e: KeyboardEvent) {
@@ -275,6 +274,13 @@
           run = runJs(code, { tests });
         }
       }
+      const evaluated = run?.tests ?? [];
+      if (evaluated.length > 0 && evaluated.every((t) => t.status === 'pass')) {
+        markRebuildDone(blockId, todayLocal());
+        failedRuns = 0;
+      } else if (evaluated.length > 0 || run?.error) {
+        failedRuns += 1;
+      }
     } finally {
       running = false;
     }
@@ -321,12 +327,33 @@
       <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{labels.kicker}</p>
       <h2 id="rebuild-title-{blockId}" class="serif text-xl font-bold mt-0.5">{rebuild.title[locale]}</h2>
     </div>
-    <span class="mono shrink-0 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400">
-      {labels.runtime}
-    </span>
+    <div class="flex shrink-0 items-center gap-1.5">
+      {#if doneBefore}
+        <span class="mono rounded-full bg-emerald-600/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
+          ✓ {locale === 'pt' ? 'Resolvido' : 'Solved'}
+        </span>
+      {/if}
+      <span class="mono rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400">
+        {labels.runtime}
+      </span>
+    </div>
   </div>
 
   <p class="mt-2 text-[14px] leading-relaxed text-stone-700 dark:text-stone-300">{rebuild.prompt[locale]}</p>
+
+  {#if rebuild.runtime === 'js'}
+    <details class="mt-3 rounded-xl border border-stone-200/90 bg-white/50 dark:border-stone-800 dark:bg-white/[0.02]">
+      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12px] font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">
+        <span>{locale === 'pt' ? 'Mini-cola de sintaxe JS (para quem vem de C/Python)' : 'Quick JS syntax cheat sheet (if coming from C/Python)'}</span>
+        <span class="mono ml-auto text-[10px] opacity-60">▸</span>
+      </summary>
+      <pre class="mono overflow-x-auto border-t border-stone-200/80 px-3 py-2 text-[11.5px] leading-relaxed text-stone-700 dark:border-stone-800 dark:text-stone-300">const x = 10; let soma = 0;          // variáveis
+for (const item of lista) &#123; ... &#125;    // laço em array
+lista.push(v); lista.length;         // adicionar e tamanho
+Math.floor(a / b); Math.round(v);    // divisão inteira e arredondamento
+&#123; chave: valor &#125; / new Map()         // objeto e mapa</pre>
+    </details>
+  {/if}
 
   <label for="rebuild-code-{blockId}" class="mono mt-4 flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">
     <span>{labels.editor}</span>
@@ -515,6 +542,19 @@
       </ul>
     {/if}
   </div>
+
+  {#if failedRuns >= 2 && (rebuild.solutionCheck || rebuild.solutionCheckEn)}
+    <div class="mt-3 rounded-xl border border-amber-500/40 bg-amber-50/70 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-amber-950 dark:border-amber-400/30 dark:bg-amber-950/25 dark:text-amber-200">
+      <p class="mono text-[10px] font-bold uppercase tracking-[0.16em]">
+        {locale === 'pt' ? 'Dica de depuração' : 'Debugging hint'}
+      </p>
+      <p class="mt-1">
+        {locale === 'pt'
+          ? 'Use console.log(...) dentro da função para inspecionar os valores intermediários, compare sua saída com o gabarito abaixo e comece fazendo passar o 1º teste antes dos casos de borda.'
+          : 'Add console.log(...) inside your function to inspect intermediate values, compare against the check summary below, and get test #1 passing before handling edge cases.'}
+      </p>
+    </div>
+  {/if}
 
   {#if rebuild.solutionCheck || rebuild.solutionCheckEn}
     {@const checkText = locale === 'en' && rebuild.solutionCheckEn ? rebuild.solutionCheckEn : rebuild.solutionCheck}

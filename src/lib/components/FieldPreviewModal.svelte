@@ -8,6 +8,7 @@
   import { progress, isBlockDone } from '$lib/progress';
   import { fieldLock, isOnDemandField, nextOpenBlock } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
+  import { freeNav } from '$lib/freeNav';
   import { portal } from '$lib/portal';
 
   export let field: FieldMeta | null = null;
@@ -16,10 +17,11 @@
   let modalEl: HTMLElement | null = null;
 
   $: counts = resourceCounts($locale);
-  $: nextId = nextOpenBlock($progress, counts);
+  $: unlockedAll = $freeNav || $devBypass;
+  $: nextId = nextOpenBlock($progress, counts, unlockedAll);
   $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
   $: partText = field ? partLabel(field.part, $locale) : '';
-  $: lock = field ? fieldLock($progress, counts, field.id) : { open: true, missing: [] };
+  $: lock = field ? fieldLock($progress, counts, field.id, unlockedAll) : { open: true, missing: [] };
   $: onDemand = field ? isOnDemandField(field.id) : false;
   $: deps = field ? unlockDependencies(field.id) : [];
   $: blocks = field
@@ -119,7 +121,7 @@
             {$locale === 'pt'
               ? 'Prateleira sob demanda: todos os blocos de Matemática ficam abertos para consulta a qualquer momento.'
               : 'On-demand shelf: every Mathematics block stays open for reference at any time.'}
-          {:else if lock.open || $devBypass}
+          {:else if lock.open}
             {$locale === 'pt'
               ? 'Este campo já está aberto para você estudar agora.'
               : 'This field is already open for you to study now.'}
@@ -149,7 +151,7 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-stone-50/90 px-5 py-3.5 dark:border-stone-800 dark:bg-stone-950/80 sm:px-6">
-        {#if lock.open || $devBypass}
+        {#if lock.open}
           <a
             href={`/campo/${field.id}`}
             on:click={onClose}

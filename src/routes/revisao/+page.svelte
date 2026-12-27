@@ -21,6 +21,7 @@
   let loading = false;
   let loadKey = '';
   let nonce = 0;
+  let batchSize: 3 | 5 | 10 = 3;
   let picks: ReviewPick[] = [];
   let contexts: (QuestionContext | null)[] = [];
   let totalDueAtLoad = 0;
@@ -29,13 +30,13 @@
   async function loadPicks() {
     if (!mounted) return;
     const loc = $locale;
-    const key = `${loc}:${nonce}`;
+    const key = `${loc}:${nonce}:${batchSize}`;
     loadKey = key;
     const today = todayLocal();
     const currentReview = get(review);
     const allDue = dueBlocks(currentReview, today);
     totalDueAtLoad = allDue.length;
-    const due = allDue.slice(0, 6);
+    const due = allDue.slice(0, Math.max(batchSize * 2, 12));
     if (!due.length) {
       picks = [];
       contexts = [];
@@ -56,13 +57,19 @@
       })
     );
     if (loadKey !== key) return;
-    picks = pickReviewQuestions(quizzes, due, `${today}:${loc}:${nonce}`);
+    picks = pickReviewQuestions(quizzes, due, `${today}:${loc}:${nonce}:${batchSize}`, {
+      max: batchSize,
+      reviewState: currentReview
+    });
     contexts = picks.map((p) => {
       const entry = getBlock(loc, p.blockId);
       const field = FIELDS.find((f) => f.blockIds.includes(p.blockId));
       const iv = previewNextIntervals(currentReview, p.blockId);
-      const intervalHint =
-        loc === 'pt'
+      const intervalHint = iv.willGraduate
+        ? loc === 'pt'
+          ? `Acertou → consolida (sai da fila) · Errou → +${iv.failDays}d`
+          : `Right → graduates (leaves queue) · Wrong → +${iv.failDays}d`
+        : loc === 'pt'
           ? `Acertou → +${iv.okDays}d · Errou → +${iv.failDays}d`
           : `Right → +${iv.okDays}d · Wrong → +${iv.failDays}d`;
       return {
@@ -79,8 +86,14 @@
     mounted = true;
   });
 
-  $: if (mounted && `${$locale}:${nonce}` !== loadKey) {
+  $: if (mounted && `${$locale}:${nonce}:${batchSize}` !== loadKey) {
     void loadPicks();
+  }
+
+  function setBatch(size: 3 | 5 | 10) {
+    if (batchSize === size) return;
+    graded = null;
+    batchSize = size;
   }
 
   function onFinish(e: CustomEvent<{ results: boolean[] }>) {
@@ -127,11 +140,25 @@
     <h1 class="serif mt-1 text-2xl sm:text-3xl font-bold leading-tight">
       {$locale === 'pt' ? 'Revisão de hoje' : 'Today’s review'}
     </h1>
-    <p class="mt-1 max-w-xl text-[13px] leading-snug text-stone-600 dark:text-stone-400">
-      {$locale === 'pt'
-        ? 'Lote curto de até três questões para manter o que você já dominou vivo na memória, sem peso de fila acumulada.'
-        : 'A light round of up to three questions to keep mastered blocks fresh, without the stress of a due backlog.'}
-    </p>
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+      <p class="max-w-xl text-[13px] leading-snug text-stone-600 dark:text-stone-400">
+        {$locale === 'pt'
+          ? 'Prioriza questões que você errou antes; avançar nos pré-requisitos alivia a fila automaticamente.'
+          : 'Prioritizes questions you missed before; advancing through prerequisites automatically eases the queue.'}
+      </p>
+      <div class="inline-flex items-center gap-1 rounded-lg border border-stone-300 p-0.5 dark:border-stone-700" role="group" aria-label={$locale === 'pt' ? 'Tamanho do lote' : 'Batch size'}>
+        {#each ([3, 5, 10] as const) as sz}
+          <button
+            type="button"
+            on:click={() => setBatch(sz)}
+            aria-pressed={batchSize === sz}
+            class="mono rounded-md px-2 py-1 text-[11px] font-bold tabular-nums transition-colors {batchSize === sz
+              ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+              : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
+          >{sz}</button>
+        {/each}
+      </div>
+    </div>
   </header>
 
   {#if !mounted || loading}
@@ -143,8 +170,8 @@
       <p class="font-bold">{$locale === 'pt' ? 'Nada vencido hoje.' : 'Nothing due today.'}</p>
       <p class="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
-          ? 'Blocos concluídos entram na revisão 3 dias depois. Volte aqui quando houver algo vencido ou siga a Jornada.'
-          : 'Completed blocks enter review 3 days later. Come back when something is due or keep moving on the Journey.'}
+          ? 'Blocos concluídos entram na revisão (5 dias de 1ª, 2 dias após erro) e consolidam após 4 revisões limpas. Siga a Jornada!'
+          : 'Completed blocks enter review (5 days on first try, 2 days after an error) and graduate after 4 clean reviews. Keep going!'}
       </p>
       <div class="mt-4 flex flex-wrap justify-center gap-2">
         <a
@@ -176,6 +203,7 @@
         <QuizPlayer
           questions={picks.map((p) => p.question)}
           {contexts}
+          seedPrefix={`${todayLocal()}:${nonce}:${batchSize}`}
           kicker={$locale === 'pt' ? 'Revisão de hoje' : 'Today’s review'}
           resultBackLabel={$locale === 'pt' ? 'Voltar ao início' : 'Back home'}
           reviewMode={true}
@@ -191,8 +219,8 @@
                 class="rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-900"
               >
                 {$locale === 'pt'
-                  ? `Fazer mais ${Math.min(3, graded.remaining)} questões`
-                  : `Do ${Math.min(3, graded.remaining)} more questions`} →
+                  ? `Fazer mais ${Math.min(batchSize, graded.remaining)} questões`
+                  : `Do ${Math.min(batchSize, graded.remaining)} more questions`} →
               </button>
             {/if}
             <a

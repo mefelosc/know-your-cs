@@ -12,14 +12,16 @@
   } from '$lib/fields';
   import { fieldLock, isOnDemandField, nextOpenBlock } from '$lib/unlock';
   import { devBypass, devUnlocked } from '$lib/devMode';
+  import { freeNav, setFreeNav } from '$lib/freeNav';
   import FieldPreviewModal from '$lib/components/FieldPreviewModal.svelte';
   import { onDestroy, onMount } from 'svelte';
 
   $: counts = resourceCounts($locale);
+  $: unlockedAll = $freeNav || $devBypass;
   $: allIds = fieldOrder();
   $: doneAll = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: doneFields = FIELDS.filter((s) => isFieldDone($progress, counts, s.id)).length;
-  $: nextId = nextOpenBlock($progress, counts);
+  $: nextId = nextOpenBlock($progress, counts, unlockedAll);
   $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: nextFieldLbl = nextField ? fieldLabel(nextField, $locale) : null;
@@ -37,8 +39,8 @@
   $: rows = FIELDS.map((f) => {
     const bd = fieldBreakdown($progress, counts, f.blockIds);
     const done = bd.total > 0 && bd.done === bd.total;
-    const lock = fieldLock($progress, counts, f.id);
-    const unlocked = done || lock.open || $devBypass;
+    const lock = fieldLock($progress, counts, f.id, unlockedAll);
+    const unlocked = done || lock.open;
     return {
       f,
       bd,
@@ -117,6 +119,22 @@
       <a href="/dev" class="mono font-semibold underline underline-offset-4 text-amber-900 dark:text-amber-100">
         {$locale === 'pt' ? 'Abrir Atlas Dev →' : 'Open Atlas Dev →'}
       </a>
+    </div>
+  {:else if $freeNav}
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-300 bg-[#faf6ee] px-4 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-900/60">
+      <p class="text-stone-700 dark:text-stone-300">
+        <span class="mono font-semibold uppercase tracking-[0.12em] text-amber-700 dark:text-amber-200">
+          {$locale === 'pt' ? 'Navegação livre' : 'Free navigation'}
+        </span>
+        · {$locale === 'pt' ? 'Todos os 32 campos estão abertos. Seu % real continua contando apenas blocos fechados com 100% no quiz.' : 'All 32 fields are unlocked. Your real % still counts only blocks completed with 100% on the quiz.'}
+      </p>
+      <button
+        type="button"
+        on:click={() => setFreeNav(false)}
+        class="mono shrink-0 text-[11px] font-semibold underline underline-offset-4 text-stone-700 hover:text-stone-950 dark:text-stone-300 dark:hover:text-white"
+      >
+        {$locale === 'pt' ? 'Voltar ao modo sequencial' : 'Back to sequential mode'}
+      </button>
     </div>
   {/if}
 

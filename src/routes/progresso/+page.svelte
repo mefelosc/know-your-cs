@@ -1,6 +1,6 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
-  import { progress } from '$lib/progress';
+  import { progress, isBlockDone } from '$lib/progress';
   import {
     gamification,
     todayLocal,
@@ -9,6 +9,8 @@
   } from '$lib/gamification';
   import { review } from '$lib/review';
   import { projectProgress } from '$lib/projectProgress';
+  import { rebuildProgress } from '$lib/rebuildProgress';
+  import { freeNav } from '$lib/freeNav';
   import { getBlock, getOrderedBlocks, resourceCounts } from '$lib/curriculum';
   import { FIELDS, fieldLabel } from '$lib/fields';
   import { formatMinutes, paceDays, remainingMinutes } from '$lib/tempo';
@@ -21,7 +23,17 @@
   let expandedPart: number | null = null;
 
   $: today = todayLocal();
-  $: snap = buildProgressSnapshot($progress, $gamification, $review, $projectProgress, $locale, today);
+  $: unlockedAll = $freeNav || $devBypass;
+  $: snap = buildProgressSnapshot(
+    $progress,
+    $gamification,
+    $review,
+    $projectProgress,
+    $locale,
+    today,
+    $rebuildProgress,
+    unlockedAll
+  );
   $: nextBlock = snap.nextId ? getBlock($locale, snap.nextId)?.block : undefined;
   $: nextField = snap.nextId ? FIELDS.find((f) => f.blockIds.includes(snap.nextId!)) : undefined;
   $: nextFieldLbl = nextField ? fieldLabel(nextField, $locale) : null;
@@ -29,13 +41,7 @@
   $: counts = resourceCounts($locale);
   $: quizCounts = Object.fromEntries(getOrderedBlocks($locale).map((e) => [e.block.id, e.block.nq]));
   $: allIds = getOrderedBlocks($locale).map((e) => e.block.id);
-  $: remainingIds = allIds.filter((id) => {
-    const n = counts[id] ?? 0;
-    const best = $progress.quizBest[id] ?? 0;
-    if (best < 100) return true;
-    for (let i = 0; i < n; i++) if (!$progress.viewed[`${id}#${i}`]) return true;
-    return false;
-  });
+  $: remainingIds = allIds.filter((id) => !isBlockDone($progress, id, counts[id] ?? 0));
   $: studyMinutesLeft = remainingMinutes(remainingIds, $locale, quizCounts);
   $: paceDays25 = paceDays(studyMinutesLeft, 25);
 
@@ -43,7 +49,7 @@
   $: earnedSet = new Set($gamification.badges);
   $: earnedBadges = BADGES.filter((b) => earnedSet.has(b.id));
   $: nextBadges = BADGES.filter((b) => !earnedSet.has(b.id)).slice(0, 6);
-  $: goalTracks = computeGoalTracks($progress, counts);
+  $: goalTracks = computeGoalTracks($progress, counts, unlockedAll);
 
   // Anel SVG minimalista do domínio global (raio 44, circunferência ~276.46).
   const RING_R = 44;
@@ -81,8 +87,8 @@
       </h1>
       <p class="mt-3.5 text-[15px] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
-          ? 'Conclua o primeiro bloco (materiais vistos + 100% no quiz) para acompanhar aqui as 8 camadas acendendo, seu ritmo e as lacunas do caminho.'
-          : 'Complete the first block (all resources seen + 100% on the quiz) to track the 8 layers lighting up, your pace and any open gaps here.'}
+          ? 'Conclua o primeiro bloco (100% no quiz) para acompanhar aqui as 8 camadas acendendo, seu ritmo, os rebuilds feitos e as lacunas do caminho.'
+          : 'Complete the first block (100% on the quiz) to track the 8 layers lighting up, your pace, solved rebuilds and any open gaps here.'}
       </p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a
@@ -237,15 +243,15 @@
                   {/each}
                 </div>
                 <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
-                  {#if $gamification.streak > 0}🔥 {$gamification.streak}d · {/if}⚡ {$gamification.xp} XP
+                  {#if $gamification.streak > 0}🔥 {$gamification.streak}d · {/if}⚡ {$gamification.xp} XP{#if snap.completedRebuildsCount > 0} · ⌨ {snap.completedRebuildsCount} {$locale === 'pt' ? 'rebuilds' : 'rebuilds'}{/if}
                 </span>
               </div>
 
               {#if remainingIds.length > 0 && paceDays25 > 0}
                 <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
                   {$locale === 'pt'
-                    ? `≈ ${formatMinutes(studyMinutesLeft)} restantes · ~${paceDays25}d a 25 min/dia`
-                    : `≈ ${formatMinutes(studyMinutesLeft)} left · ~${paceDays25}d at 25 min/day`}
+                    ? `≈ ${formatMinutes(studyMinutesLeft)} (leitura + quiz) · ~${paceDays25}d a 25 min/dia`
+                    : `≈ ${formatMinutes(studyMinutesLeft)} (reading + quiz) · ~${paceDays25}d at 25 min/day`}
                 </p>
               {/if}
             </div>
@@ -416,7 +422,7 @@
                   <ul class="mt-3 ml-10.5 flex flex-wrap gap-1.5">
                     {#each part.fields as cell (cell.field.id)}
                       <li>
-                        {#if cell.status === 'locked' && !$devBypass}
+                        {#if cell.status === 'locked' && !unlockedAll}
                           <span class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 px-2.5 py-1 text-[12px] text-stone-400 dark:border-stone-800 dark:text-stone-500">
                             <span class="mono text-[10px]">{cell.num}</span>
                             <span>{cell.title}</span>

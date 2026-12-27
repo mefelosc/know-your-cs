@@ -10,8 +10,9 @@
   import FieldTrailer from '$lib/components/FieldTrailer.svelte';
   import { coverFit } from '$lib/media';
   import { openLightbox } from '$lib/lightbox';
-  import { blockLock, fieldLock, nextOpenBlock, isOnDemandField } from '$lib/unlock';
+  import { blockLock, fieldLock, nextOpenBlock, isOnDemandField, isOnDemandBlock } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
+  import { freeNav } from '$lib/freeNav';
   import { trilhaOf } from '$lib/trilhas';
 
   $: fieldId = $page.params.id ?? '';
@@ -30,41 +31,48 @@
   $: fieldDays25 = paceDays(fieldMinutesLeft, 25);
   $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
 
-  // A porta: campo fechado não abre na cara. O guard só vale depois da
-  // hidratação — o HTML pré-renderizado continua sendo o verbete (SEO/estático).
+  // A porta: campo fechado não abre na cara (salvo Navegação livre em ⚙ ou DEV).
   let mounted = false;
   onMount(() => (mounted = true));
-  $: lock = field ? fieldLock($progress, counts, field.id) : { open: true, missing: [] };
-  $: blocked = mounted && !lock.open && !$devBypass;
+  $: unlockedAll = $freeNav || $devBypass;
+  $: lock = field ? fieldLock($progress, counts, field.id, unlockedAll) : { open: true, missing: [] };
+  $: blocked = mounted && !lock.open;
   $: onDemand = field ? isOnDemandField(field.id) : false;
 
   // Próximo passo da jornada (pode ser de outro campo: ao fechar este, a
   // estrada aponta para onde continuar).
-  $: nextId = nextOpenBlock($progress, counts);
+  $: nextId = nextOpenBlock($progress, counts, unlockedAll);
   $: nextStop = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
   // Próximo campo da lista (mesmo travado): o rodapé do campo mostra a parada
   // seguinte do mapa, com cadeado quando não dá para abrir.
   $: linearNext = idx >= 0 ? FIELDS[idx + 1] ?? null : null;
-  $: linearNextOpen = linearNext ? fieldLock($progress, counts, linearNext.id).open || $devBypass : false;
+  $: linearNextOpen = linearNext ? fieldLock($progress, counts, linearNext.id, unlockedAll).open : false;
 
   // Trilha do campo: concluídos recolhidos, o passo atual em cartaz, o resto
-  // fechado. Em campos sob demanda (c1 Matemática), todos abrem livremente.
+  // fechado. Em campos sob demanda (c1 Matemática) e na Caixa de Ferramentas
+  // do Campo 0, os blocos abrem livremente.
   $: blockRows = field
     ? field.blockIds.map((bid, i) => {
         const b = getBlock($locale, bid)?.block;
         const doneBlock = isBlockDone($progress, bid, counts[bid] ?? 0);
+        const toolkit = isOnDemandBlock(bid);
         const state = doneBlock
           ? ('done' as const)
-          : blockLock($progress, counts, bid).open || $devBypass
+          : blockLock($progress, counts, bid, unlockedAll).open
             ? ('now' as const)
             : ('locked' as const);
-        return { bid, i, b, state, pos: trilhaOf(bid) };
+        return { bid, i, b, state, toolkit, pos: trilhaOf(bid) };
       })
     : [];
   $: doneRows = blockRows.filter((r) => r.state === 'done');
-  $: nowRow = blockRows.find((r) => r.state === 'now');
-  $: otherOpenRows = nowRow ? blockRows.filter((r) => r.state === 'now' && r.bid !== nowRow.bid) : [];
+  $: nowRow =
+    blockRows.find((r) => r.state === 'now' && !r.toolkit) ??
+    blockRows.find((r) => r.state === 'now');
+  $: toolkitRows = blockRows.filter((r) => r.state === 'now' && r.toolkit && r.bid !== nowRow?.bid);
+  $: otherOpenRows = nowRow
+    ? blockRows.filter((r) => r.state === 'now' && !r.toolkit && r.bid !== nowRow.bid)
+    : [];
   $: lockedRows = blockRows.filter((r) => r.state === 'locked');
   $: stateById = new Map(blockRows.map((r) => [r.bid, r.state] as const));
 
@@ -231,7 +239,36 @@
       <!-- Trailer documental abaixo do passo principal (nunca bloqueia o CTA acima da dobra). -->
       <FieldTrailer {field} locale={$locale} />
 
-      <!-- OUTROS ABERTOS (prateleira sob demanda, ex.: Matemática): todos os blocos alcançáveis. -->
+      <!-- CAIXA DE FERRAMENTAS DO CAMPO 0 (D8-A: abertos sob demanda desde o dia 1, não bloqueiam Campo 1). -->
+      {#if toolkitRows.length}
+        <details open class="mt-3 rounded-2xl border border-amber-500/35 bg-amber-500/[0.04]">
+          <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold hover:bg-amber-500/[0.08] transition-colors">
+            <span class="grid h-6 w-6 place-items-center rounded-lg border border-amber-500/50 text-[11px] text-amber-800 dark:text-amber-200" aria-hidden="true">∞</span>
+            {$locale === 'pt'
+              ? `Caixa de ferramentas · ${toolkitRows.length} blocos abertos sob demanda`
+              : `Toolkit · ${toolkitRows.length} blocks open on demand`}
+            <span class="mono ml-auto text-[11px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'opcional p/ avançar' : 'optional to unlock next'} ▸</span>
+          </summary>
+          <p class="px-4 pb-2 text-[12.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+            {$locale === 'pt'
+              ? 'Consulte estes guias quando precisar. Concluir os 3 blocos essenciais já libera o Campo 1 (Contar e calcular).'
+              : 'Open these guides whenever needed. Finishing the 3 core blocks already unlocks Field 1 (Counting and calculating).'}
+          </p>
+          <ol class="px-2 pb-2">
+            {#each toolkitRows as row (row.bid)}
+              <li>
+                <a href={`/bloco/${row.bid}`} class="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-stone-100/70 dark:hover:bg-white/5 transition-colors">
+                  <span class="mono w-7 shrink-0 text-[11px] tabular-nums text-amber-700 dark:text-amber-200">{String(row.i + 1).padStart(2, '0')}</span>
+                  <span class="min-w-0 flex-1 truncate text-[14px] font-medium">{row.b?.title ?? row.bid}</span>
+                  <span aria-hidden="true" class="text-stone-400">→</span>
+                </a>
+              </li>
+            {/each}
+          </ol>
+        </details>
+      {/if}
+
+      <!-- OUTROS ABERTOS (prateleira sob demanda, ex.: Matemática, ou navegação livre). -->
       {#if otherOpenRows.length}
         <details open class="mt-2.5 rounded-2xl border border-stone-200 dark:border-stone-800">
           <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">

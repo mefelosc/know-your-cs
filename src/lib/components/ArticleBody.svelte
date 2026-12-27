@@ -11,6 +11,8 @@
   export let locale: 'pt' | 'en' = 'pt';
   /** O lede sobe para a capa do bloco (page.svelte); aqui só a linha "N passos". */
   export let hideLede = false;
+  /** O mapa inicial (`overview`) sobe para a abertura (page.svelte) para não duplicar. */
+  export let hideOverview = false;
   /** Modo foco: seção 1-based a exibir (Etapas + extras separados); `null` mostra tudo. */
   export let focusStep: number | null = null;
 
@@ -69,6 +71,24 @@
         <p class="mono mt-3 text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 tabular-nums">
           {etapaWord}s · {totalSteps} {locale === 'pt' ? 'passos' : 'steps'} · {locale === 'pt' ? 'leia em ordem' : 'read in order'}
         </p>
+      {/if}
+    {:else if b.type === 'overview'}
+      {#if !hideOverview && b.items.length}
+        <section class="my-6 rounded-2xl border border-stone-200 bg-[#faf6ee]/80 p-4 sm:p-5 dark:border-stone-800 dark:bg-stone-900/40">
+          <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+            {b.title ?? (locale === 'pt' ? 'Neste bloco' : 'In this block')}
+          </p>
+          <ol class="mt-3 grid gap-2 sm:grid-cols-2">
+            {#each b.items as item, oi}
+              <li class="flex items-baseline gap-2.5 text-[13.5px] leading-snug text-stone-700 dark:text-stone-300">
+                <span class="mono shrink-0 text-[11px] font-bold tabular-nums text-amber-700 dark:text-amber-200">
+                  {item.value ?? String(oi + 1).padStart(2, '0')}
+                </span>
+                <span>{@html rt(item.label)}</span>
+              </li>
+            {/each}
+          </ol>
+        </section>
       {/if}
     {:else if b.type === 'heading'}
       <h2 id={ids[i]} class="scroll-mt-36 mt-16 border-t border-stone-200 pt-9 first:mt-10 first:border-t-0 first:pt-0 dark:border-stone-800 flex items-start gap-4">

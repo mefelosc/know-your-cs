@@ -47,6 +47,8 @@ import CircuitBreakerSim from './CircuitBreakerSim.svelte';
 import DeadlockCycleSim from './DeadlockCycleSim.svelte';
 import QLearningGrid from './QLearningGrid.svelte';
 import AmdahlSpeedupSim from './AmdahlSpeedupSim.svelte';
+import PunchCardLoom from './PunchCardLoom.svelte';
+import AbacusEstimator from './AbacusEstimator.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -87,5 +89,7 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'circuit-breaker-sim': CircuitBreakerSim,
   'deadlock-cycle-sim': DeadlockCycleSim,
   'qlearning-grid': QLearningGrid,
-  'amdahl-speedup-sim': AmdahlSpeedupSim
+  'amdahl-speedup-sim': AmdahlSpeedupSim,
+  'punch-card-loom': PunchCardLoom,
+  'abacus-estimator': AbacusEstimator
 };
