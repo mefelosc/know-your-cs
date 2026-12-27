@@ -285,8 +285,17 @@
                   <span>{$t('nav_progress')}</span>
                   <span aria-hidden="true" class="text-amber-700 dark:text-amber-200">→</span>
                 </a>
-                <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               {/if}
+              <a
+                href="/diagnostico"
+                role="menuitem"
+                on:click={closeMenu}
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+              >
+                <span>{$locale === 'pt' ? 'Diagnóstico de lacunas' : 'Gap diagnostic'}</span>
+                <span aria-hidden="true" class="text-stone-400 dark:text-stone-500">→</span>
+              </a>
+              <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               <div class="sm:hidden px-2.5 pb-2 pt-1 flex items-center justify-between gap-2">
                 <div class="inline-flex h-8 items-center rounded-md border border-stone-300 p-0.5 text-[11px] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
                   <button

@@ -8,6 +8,7 @@ import { resetProjectChecks } from './projectChecks';
 import { resetRebuildProgress } from './rebuildProgress';
 import { resetStudyNotes } from './notes';
 import { resetFlashcardGrades } from './flashcards';
+import { resetDiagnostic } from './diagnostic';
 import { migrateBlockKeys, migrateResourceKeys } from './aliases';
 import type { ProgressState } from './types';
 
@@ -89,6 +90,7 @@ export function resetProgress() {
   resetRebuildProgress();
   resetStudyNotes();
   resetFlashcardGrades();
+  resetDiagnostic();
   // Reset de verdade: as celebrações de fim de campo também somem, senão o
   // "recomeçar do zero" mentiria.
   resetCelebratedFields();

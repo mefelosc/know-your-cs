@@ -124,6 +124,16 @@
     <p class="mt-3.5 text-[12.5px] text-stone-500 dark:text-stone-400">
       {$locale === 'pt' ? 'Gratuito · sem conta · no seu ritmo' : 'Free · no login · at your own pace'}
     </p>
+    <p class="mt-2.5 text-[13px] text-stone-600 dark:text-stone-400">
+      <a
+        href="/diagnostico"
+        class="underline decoration-stone-400 underline-offset-4 transition-colors hover:text-stone-950 hover:decoration-amber-600 dark:decoration-stone-600 dark:hover:text-white"
+      >
+        {$locale === 'pt'
+          ? 'Já programo e quero mapear minhas lacunas (4 min) →'
+          : 'Already code? Map my CS gaps in 4 min →'}
+      </a>
+    </p>
   </header>
 
   <!-- 3 perguntas em aberto (sem foto, sem clique, sem spoiler) -->

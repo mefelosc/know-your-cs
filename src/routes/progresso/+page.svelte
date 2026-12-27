@@ -12,10 +12,11 @@
   import { rebuildProgress } from '$lib/rebuildProgress';
   import { freeNav } from '$lib/freeNav';
   import { getBlock, getOrderedBlocks, resourceCounts } from '$lib/curriculum';
-  import { FIELDS, fieldLabel } from '$lib/fields';
+  import { FIELDS, fieldLabel, getField } from '$lib/fields';
   import { formatMinutes, paceDays, remainingMinutes } from '$lib/tempo';
   import { buildProgressSnapshot } from '$lib/progressView';
   import { computeGoalTracks } from '$lib/goalTracks';
+  import { diagnosticResult, scoreDiagnostic } from '$lib/diagnostic';
   import { DEV_AVAILABLE, devUnlocked, devBypass, devMarkField, devMarkBlock } from '$lib/devMode';
 
   type TabId = 'overview' | 'focus' | 'achievements';
@@ -50,6 +51,7 @@
   $: earnedBadges = BADGES.filter((b) => earnedSet.has(b.id));
   $: nextBadges = BADGES.filter((b) => !earnedSet.has(b.id)).slice(0, 6);
   $: goalTracks = computeGoalTracks($progress, counts, unlockedAll);
+  $: diagReport = $diagnosticResult ? scoreDiagnostic($diagnosticResult.answers) : null;
 
   // Anel SVG minimalista do domínio global (raio 44, circunferência ~276.46).
   const RING_R = 44;
@@ -102,6 +104,12 @@
           class="rounded-xl border border-stone-300 px-5 py-3 text-sm font-semibold transition-colors hover:bg-stone-100/70 dark:border-stone-700 dark:hover:bg-white/5"
         >
           {$locale === 'pt' ? 'Ver a Jornada' : 'See the Journey'}
+        </a>
+        <a
+          href="/diagnostico"
+          class="rounded-xl border border-stone-300 px-5 py-3 text-sm font-semibold transition-colors hover:bg-stone-100/70 dark:border-stone-700 dark:hover:bg-white/5"
+        >
+          {$locale === 'pt' ? 'Mapear minhas lacunas (4 min)' : 'Map my gaps (4 min)'}
         </a>
       </div>
       {#if DEV_AVAILABLE && $devUnlocked}
@@ -474,6 +482,60 @@
     <!-- ABA 2: LACUNAS E TRILHAS POR OBJETIVO -->
     {:else if activeTab === 'focus'}
       <div class="mt-9 space-y-14">
+        <!-- Diagnóstico rápido de lacunas (5 pilares) -->
+        <section
+          class="rounded-2xl border border-stone-200/90 bg-[#faf6ee] p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900/40"
+          aria-label={$locale === 'pt' ? 'Diagnóstico de lacunas' : 'Gap diagnostic'}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+                {$locale === 'pt' ? 'Diagnóstico de 5 pilares' : '5-pillar diagnostic'}
+              </p>
+              {#if diagReport}
+                <h2 class="serif mt-1 text-2xl leading-tight">
+                  {$locale === 'pt'
+                    ? `Resultado salvo: ${diagReport.totalCorrect}/${diagReport.totalQuestions} acertos`
+                    : `Saved result: ${diagReport.totalCorrect}/${diagReport.totalQuestions} correct`}
+                </h2>
+                {#if diagReport.recommendedFieldIds.length > 0}
+                  <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400">
+                    {$locale === 'pt' ? 'Prioridades apontadas:' : 'Top priorities:'}
+                    {diagReport.recommendedFieldIds
+                      .slice(0, 4)
+                      .map((id) => {
+                        const f = getField(id);
+                        return f ? fieldLabel(f, $locale).title : id;
+                      })
+                      .join(' · ')}
+                  </p>
+                {:else}
+                  <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400">
+                    {$locale === 'pt' ? 'Nenhuma lacuna aberta nos 5 pilares testados.' : 'No open gaps across the 5 tested pillars.'}
+                  </p>
+                {/if}
+              {:else}
+                <h2 class="serif mt-1 text-2xl leading-tight">
+                  {$locale === 'pt' ? 'Quer saber onde estão seus buracos em CC?' : 'Want to see where your CS gaps are?'}
+                </h2>
+                <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400">
+                  {$locale === 'pt'
+                    ? '15 perguntas técnicas rápidas sobre os 5 pilares para apontar por quais campos atacar.'
+                    : '15 quick technical questions across 5 pillars to pinpoint which fields to tackle first.'}
+                </p>
+              {/if}
+            </div>
+            <a
+              href="/diagnostico"
+              class="shrink-0 rounded-xl bg-stone-900 px-4 py-2.5 text-xs font-bold text-stone-50 transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-950"
+            >
+              {diagReport
+                ? ($locale === 'pt' ? 'Ver mapa completo →' : 'See full map →')
+                : ($locale === 'pt' ? 'Fazer diagnóstico (4 min) →' : 'Take diagnostic (4 min) →')}
+            </a>
+          </div>
+        </section>
+
         <!-- Radar de lacunas -->
         <section aria-label={$locale === 'pt' ? 'Radar de lacunas' : 'Gap radar'}>
           <div class="flex flex-wrap items-baseline justify-between gap-2">

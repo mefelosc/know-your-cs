@@ -152,6 +152,33 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   - **Soft-deploy Cloudflare Pages:** `static/_headers` + modo briefing editorial
     em `FieldTrailer.svelte` quando `import.meta.env.PROD && !VITE_KYC_VIDEO_BASE`
     (zero 404 de MP4 até a Etapa 3 com trailers bilíngues no YouTube).
+- **Rodada de Profundidade, Prática Real e Maestria — 5 ondas + auditoria Opus 5.5
+  (2026-12-27):** registrada em `docs/plano-profundidade-maestria-2026-12-27.md`
+  e `docs/relatorio-profundidade-maestria-2026-12-27.md`:
+  - **Profundidade e maestria (Ondas 1A–1B):** 112 blocos aprofundados na Etapa 2
+    (média **2.327 palavras PT / 2.234 EN**, mín. 1.513/1.433), **375 tabelas
+    comparativas** (`type: 'table'`), **248 camadas recolhidas** *"Quer ir mais
+    fundo?"* (`type: 'deepDive'`, fora do tempo padrão) e **393/393 guias
+    `mastery`** (`MasteryCard.svelte`). Incorporadas todas as correções da
+    auditoria independente do Claude Opus 5.5 (`storagePersist.ts` + lembrete
+    sutil de backup em `⚙`, quiz anti-decoreba com gabarito recolhido ao errar,
+    botão *"↺ Chutei (+2d)"* em `/revisao`, 26 explicações `"Quase!/Errou?"`
+    eliminadas e travadas no linter, correções em `system-design`,
+    `consenso-raft`, `assembly-riscv`, `dp-greedy` e `atencao-transformer`).
+  - **Prática real na linguagem certa (Onda 2):** motor SQL 100% offline
+    (`src/lib/runtimes/sqlRunner.ts`, `CREATE/INSERT/UPDATE/DELETE/JOIN/GROUP BY/
+    EXPLAIN QUERY PLAN`) + **7 rebuilds SQL reais** em `c7` + **29 rebuilds
+    Python reais (`pyodide`)** em `c2`/`c3`/`c13` (327 rebuilds totais).
+  - **32 projetos principais guiados (Onda 3):** `src/lib/dados/guided-projects.json`
+    + `FieldProjectGuide.svelte` + checklist persistido (`kyc-project-checks-v1`,
+    160 marcos, 172 critérios testáveis), no último bloco e em `/campo/[id]`.
+  - **Visuais (Onda 4):** +10 simuladores interativos (**51 totais**, zerando
+    campos sem simulador) e +6 SVGs (**81 totais**), todos verificados por
+    `kyc_svg_check.py`.
+  - **Diagnóstico de lacunas (Onda 5):** rota `/diagnostico` (`src/lib/diagnostic.ts`,
+    `kyc-diagnostic-v1`), 15 questões reais em 5 pilares com *"Não sei"* e pulo
+    direto em Navegação livre sem alterar `%` real; integrado em `/`, `/progresso`
+    e `⚙`.
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
 ## Regras de conclusão e acesso (atualizadas em 2026-12-27, D2-A / D4 / D8-A)
