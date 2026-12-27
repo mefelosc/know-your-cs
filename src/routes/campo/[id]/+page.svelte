@@ -11,6 +11,7 @@
   import { coverFit } from '$lib/media';
   import { openLightbox } from '$lib/lightbox';
   import { blockLock, fieldLock, nextOpenBlock, isOnDemandField } from '$lib/unlock';
+  import { devBypass } from '$lib/devMode';
   import { trilhaOf } from '$lib/trilhas';
 
   $: fieldId = $page.params.id ?? '';
@@ -34,7 +35,7 @@
   let mounted = false;
   onMount(() => (mounted = true));
   $: lock = field ? fieldLock($progress, counts, field.id) : { open: true, missing: [] };
-  $: blocked = mounted && !lock.open;
+  $: blocked = mounted && !lock.open && !$devBypass;
   $: onDemand = field ? isOnDemandField(field.id) : false;
 
   // Próximo passo da jornada (pode ser de outro campo: ao fechar este, a
@@ -45,7 +46,7 @@
   // Próximo campo da lista (mesmo travado): o rodapé do campo mostra a parada
   // seguinte do mapa, com cadeado quando não dá para abrir.
   $: linearNext = idx >= 0 ? FIELDS[idx + 1] ?? null : null;
-  $: linearNextOpen = linearNext ? fieldLock($progress, counts, linearNext.id).open : false;
+  $: linearNextOpen = linearNext ? fieldLock($progress, counts, linearNext.id).open || $devBypass : false;
 
   // Trilha do campo: concluídos recolhidos, o passo atual em cartaz, o resto
   // fechado. Em campos sob demanda (c1 Matemática), todos abrem livremente.
@@ -53,7 +54,11 @@
     ? field.blockIds.map((bid, i) => {
         const b = getBlock($locale, bid)?.block;
         const doneBlock = isBlockDone($progress, bid, counts[bid] ?? 0);
-        const state = doneBlock ? ('done' as const) : blockLock($progress, counts, bid).open ? ('now' as const) : ('locked' as const);
+        const state = doneBlock
+          ? ('done' as const)
+          : blockLock($progress, counts, bid).open || $devBypass
+            ? ('now' as const)
+            : ('locked' as const);
         return { bid, i, b, state, pos: trilhaOf(bid) };
       })
     : [];

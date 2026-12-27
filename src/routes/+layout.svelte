@@ -17,6 +17,7 @@
   import SearchPalette from '$lib/components/SearchPalette.svelte';
   import { readingMode, setReadingMode } from '$lib/readingMode';
   import { exportBackupFile, importBackupFile } from '$lib/backup';
+  import { DEV_AVAILABLE, devUnlocked, devBypass, toggleDevBypass } from '$lib/devMode';
 
   $: counts = resourceCounts($locale);
   $: allIds = orderedBlockIds($locale);
@@ -77,6 +78,10 @@
   }
   function onWindowKey(e: KeyboardEvent) {
     if (e.key === 'Escape' && menuOpen) closeMenu();
+    if (DEV_AVAILABLE && $devUnlocked && e.altKey && e.shiftKey && e.key.toLowerCase() === 'd') {
+      e.preventDefault();
+      goto('/dev');
+    }
   }
 
   // Backup do progresso em JSON (piloto mantido): exporta/importa as chaves
@@ -131,6 +136,32 @@
         <span class="font-bold tracking-tight text-[15px]">KYCS</span>
       </a>
       <span class="flex-1"></span>
+      {#if DEV_AVAILABLE && $devUnlocked}
+        <div
+          class="inline-flex h-8 items-center rounded-full border p-0.5 text-[11px] font-bold transition-colors {$devBypass
+            ? 'border-amber-500/70 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+            : 'border-stone-300 bg-white/80 text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'}"
+        >
+          <a
+            href="/dev"
+            aria-current={$page.url.pathname === '/dev' ? 'page' : undefined}
+            class="mono rounded-full px-2 py-0.5 tracking-[0.12em] transition-colors {$page.url.pathname === '/dev'
+              ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
+              : 'hover:text-stone-950 dark:hover:text-white'}"
+            title={$locale === 'pt' ? 'Atlas Dev Explorer (Alt+Shift+D)' : 'Atlas Dev Explorer (Alt+Shift+D)'}
+          >DEV</a>
+          <button
+            type="button"
+            on:click={toggleDevBypass}
+            aria-pressed={$devBypass}
+            title={$devBypass
+              ? ($locale === 'pt' ? 'Bypass ON (tudo aberto) — clique para ver como aluno' : 'Bypass ON (all unlocked) — click for learner view')
+              : ($locale === 'pt' ? 'Bypass OFF (visão de aluno) — clique para destravar tudo' : 'Bypass OFF (learner view) — click to unlock all')}
+            aria-label={$locale === 'pt' ? 'Alternar bypass de cadeado dev' : 'Toggle dev lock bypass'}
+            class="grid h-6 w-6 place-items-center rounded-full text-[11px] transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+          >{$devBypass ? '🔓' : '🔒'}</button>
+        </div>
+      {/if}
       {#if doneCount > 0}
         <a
           href="/progresso"

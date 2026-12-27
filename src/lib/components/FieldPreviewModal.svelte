@@ -7,6 +7,7 @@
   import { partLabel } from '$lib/layers';
   import { progress, isBlockDone } from '$lib/progress';
   import { fieldLock, isOnDemandField, nextOpenBlock } from '$lib/unlock';
+  import { devBypass } from '$lib/devMode';
 
   export let field: FieldMeta | null = null;
   export let onClose: () => void = () => {};
@@ -146,7 +147,7 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-stone-50/90 px-5 py-3.5 dark:border-stone-800 dark:bg-stone-950/80 sm:px-6">
-        {#if lock.open}
+        {#if lock.open || $devBypass}
           <a
             href={`/campo/${field.id}`}
             on:click={onClose}

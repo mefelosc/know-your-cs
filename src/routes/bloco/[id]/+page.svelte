@@ -27,6 +27,7 @@
   import { review, scheduleDone } from '$lib/review';
   import { celebratedFields, celebrateOnce } from '$lib/celebration';
   import { blockLock, fieldLock, nextOpenBlock } from '$lib/unlock';
+  import { devBypass } from '$lib/devMode';
   import { readingMode } from '$lib/readingMode';
   import { get } from 'svelte/store';
 
@@ -162,7 +163,7 @@
   let mounted = false;
   onMount(() => (mounted = true));
   $: gate = block ? blockLock($progress, counts, block.id) : { open: true, reason: null, field: null, missingFields: [], previousId: null };
-  $: blocked = mounted && !gate.open;
+  $: blocked = mounted && !gate.open && !$devBypass;
   $: stepId = blocked ? nextOpenBlock($progress, counts) : null;
   $: stepBlock = stepId ? getBlock($locale, stepId)?.block : undefined;
   // Depois de fechar o campo, o popup leva ao passo realmente aberto (o DAG
@@ -177,7 +178,7 @@
   $: resCount = block ? counts[block.id] ?? 0 : 0;
   $: seen = block ? viewedCount($progress, block.id, resCount) : 0;
   $: allSeen = resCount > 0 && seen >= resCount;
-  $: quizOpen = allSeen;
+  $: quizOpen = allSeen || $devBypass;
   $: done = block ? isBlockDone($progress, block.id, resCount) : false;
   $: full = block ? isBlockFull($progress, block.id, resCount) : false;
   $: best = block ? ($progress.quizBest[block.id] ?? 0) : 0;
@@ -353,18 +354,18 @@
   });
   // Chips de "Prepara você para" só viram link quando o bloco já abriu.
   $: nextOpenIds = new Set(
-    nextLinks.filter((b) => blockLock($progress, counts, b.id).open).map((b) => b.id)
+    nextLinks.filter((b) => blockLock($progress, counts, b.id).open || $devBypass).map((b) => b.id)
   );
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
   $: neighbors = block ? blockNeighbors(block.id) : { prevId: null, nextId: null, index: -1, total: 0 };
   $: prevEntry = neighbors.prevId ? getBlock($locale, neighbors.prevId) : undefined;
   $: nextEntry = neighbors.nextId ? getBlock($locale, neighbors.nextId) : undefined;
   // O próximo do trilho só é clicável quando a porta abre (concluiu este bloco).
-  $: nextOpen = nextEntry ? blockLock($progress, counts, nextEntry.block.id).open : true;
+  $: nextOpen = nextEntry ? blockLock($progress, counts, nextEntry.block.id).open || $devBypass : true;
   // Fase da aula atual + próxima fase (resumo do popup de conclusão)
   $: fieldPos = block ? blockField(block.id) : null;
   $: nextField = fieldPos && fieldPos.fieldIdx < FIELDS.length - 1 ? FIELDS[fieldPos.fieldIdx + 1] : null;
-  $: nextFieldOpen = nextField ? fieldLock($progress, counts, nextField.id).open : false;
+  $: nextFieldOpen = nextField ? fieldLock($progress, counts, nextField.id).open || $devBypass : false;
   // Base sugerida do campo (unlockAfter): quando o bloco é o primeiro do campo,
   // a referência é o campo da base, não o vizinho linear.
   $: gateDeps = ((): FieldMeta[] => {
@@ -1085,7 +1086,7 @@
         </div>
         {/if}
 
-        {#if !allSeen}
+        {#if !allSeen && !$devBypass}
           <!-- PORTÃO: o quiz é o fim do estudo, não uma aba para espiar antes. -->
           <div class="rounded-2xl border border-stone-200 bg-[#faf6ee] p-5 text-center dark:border-stone-800 dark:bg-stone-900/40">
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prova do bloco' : 'Block exam'}</p>
