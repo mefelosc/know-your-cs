@@ -207,6 +207,35 @@ def check_resources(errors: list[str]) -> None:
                             errors.append(f"res-pt-leak en/{bid}/{kind}[{idx}]: {desc[:80]!r}")
 
 
+EMBED_META_RE = re.compile(
+    r"(substitui o v[ií]deo|replaces the previous video|\bfoque em\b|\bfocus on\b|"
+    r"fonte t[eé]cnica/universit[aá]ria|technical/university source)",
+    re.I,
+)
+INTERNAL_LINK_RE = re.compile(r"\]\(/(bloco|campo)/([a-z0-9-]+)\)")
+
+
+def check_embed_meta_and_internal_links(field_order: list[str], errors: list[str]) -> None:
+    valid_fields = set(field_order)
+    cur_pt = json.loads((DATA / "curriculum.pt.json").read_text(encoding="utf-8"))
+    valid_blocks = {b["id"] for a in cur_pt for b in a["blocks"]}
+    for lang in ("pt", "en"):
+        arts = json.loads((DATA / f"articles.{lang}.json").read_text(encoding="utf-8"))
+        for bid, items in arts.items():
+            for idx, it in enumerate(items):
+                if it.get("type") == "video":
+                    cap = (it.get("caption") or "") + " " + (it.get("text") or "")
+                    if EMBED_META_RE.search(cap):
+                        errors.append(f"embed-meta {lang}/{bid}[{idx}]: {cap.strip()[:90]!r}")
+                raw = json.dumps(it, ensure_ascii=False)
+                for m in INTERNAL_LINK_RE.finditer(raw):
+                    kind, slug = m.group(1), m.group(2)
+                    if kind == "bloco" and slug not in valid_blocks:
+                        errors.append(f"broken-internal-link {lang}/{bid}[{idx}]: /bloco/{slug}")
+                    elif kind == "campo" and slug not in valid_fields:
+                        errors.append(f"broken-internal-link {lang}/{bid}[{idx}]: /campo/{slug}")
+
+
 def main() -> int:
     field_order = load_field_order()
     errors: list[str] = []
@@ -214,6 +243,7 @@ def main() -> int:
     check_guided_steps(errors)
     check_quizzes(errors)
     check_resources(errors)
+    check_embed_meta_and_internal_links(field_order, errors)
     if errors:
         print(f"VERMELHO: {len(errors)} problema(s) de qualidade editorial:")
         for e in errors[:40]:
