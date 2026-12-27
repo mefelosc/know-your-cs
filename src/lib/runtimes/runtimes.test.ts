@@ -351,6 +351,58 @@ SELECT * FROM t;`;
     expect(run.tests.map((t) => t.status)).toEqual(['pass', 'fail', 'pass', 'manual']);
     expect(run.ok).toBe(false);
   });
+
+  it('suporta JOIN, GROUP BY, HAVING, agregações, UPDATE, ROLLBACK, CREATE INDEX e EXPLAIN', () => {
+    const sql = `
+-- esquema relacional com pedidos
+CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT);
+CREATE TABLE pedido (id INTEGER, cliente_id INTEGER, valor INTEGER);
+INSERT INTO cliente VALUES (1, 'Ada'), (2, 'Alan'), (3, 'Grace');
+INSERT INTO pedido VALUES (10, 1, 100), (11, 1, 250), (12, 2, 80);
+CREATE INDEX idx_pedido_cliente ON pedido (cliente_id);
+BEGIN;
+UPDATE pedido SET valor = valor + 50 WHERE id = 12;
+ROLLBACK;
+SELECT c.nome, COUNT(p.id) AS total, SUM(p.valor) AS soma
+FROM cliente c
+INNER JOIN pedido p ON c.id = p.cliente_id
+GROUP BY c.nome
+HAVING SUM(p.valor) >= 100
+ORDER BY soma DESC;`;
+    const res = runSqlTests(sql, [
+      { name: 'só Ada passa HAVING', expected: 'rows: 1' },
+      { name: 'nome', expected: 'nome = Ada' },
+      { name: 'total', expected: 'total = 2' },
+      { name: 'soma', expected: 'soma = 350' },
+      { name: 'índice existe', expected: 'index: pedido.cliente_id' }
+    ]);
+    expect(res.ok).toBe(true);
+    expect(res.tests.every((t) => t.status === 'pass')).toBe(true);
+
+    const expBefore = runSql(`CREATE TABLE u (id, email); INSERT INTO u VALUES (1, 'a@b'); EXPLAIN QUERY PLAN SELECT * FROM u WHERE email = 'a@b';`);
+    expect(expBefore.rows[0][0]).toBe('SCAN u');
+
+    const expAfter = runSql(`CREATE TABLE u (id, email); CREATE INDEX idx_email ON u (email); INSERT INTO u VALUES (1, 'a@b'); EXPLAIN QUERY PLAN SELECT * FROM u WHERE email = 'a@b';`);
+    expect(String(expAfter.rows[0][0])).toContain('USING INDEX idx_email');
+  });
+
+  it('todos os rebuilds runtime=sql do v3-meta.json executam limpos e os starters ainda não passam 100%', async () => {
+    const v3 = (await import('../../../data/v3-meta.json')).default as Record<
+      string,
+      { rebuild?: { runtime: string; starterCode?: string; starterCodeEn?: string; tests?: { name: string; expected: string }[]; testsEn?: { name: string; expected: string }[] } }
+    >;
+    const sqlEntries = Object.entries(v3).filter(([, m]) => m?.rebuild?.runtime === 'sql');
+    expect(sqlEntries.length).toBeGreaterThanOrEqual(7);
+    for (const [bid, m] of sqlEntries) {
+      const rb = m.rebuild!;
+      const ptRun = runSqlTests(rb.starterCode ?? '', rb.tests ?? []);
+      expect(ptRun.error, `${bid} PT starter error`).toBeNull();
+      expect(ptRun.ok, `${bid} PT starter should not already pass 100%`).toBe(false);
+      const enRun = runSqlTests(rb.starterCodeEn ?? '', rb.testsEn ?? []);
+      expect(enRun.error, `${bid} EN starter error`).toBeNull();
+      expect(enRun.ok, `${bid} EN starter should not already pass 100%`).toBe(false);
+    }
+  });
 });
 
 describe('lazyRunners — runtimes que precisam do navegador', () => {

@@ -234,8 +234,9 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
       if (!semRebuild.includes(id)) {
-        expect(block.rebuild?.runtime, id).toBe('js');
-        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(['js', 'pyodide'], id).toContain(block.rebuild?.runtime);
+        const minTests = block.rebuild?.runtime === 'pyodide' ? 6 : 10;
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
         expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
         expect(block.rebuild?.starterCode, id).toContain('TODO');
       } else {
@@ -573,8 +574,9 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
       if (!semRebuild.includes(id)) {
-        expect(block.rebuild?.runtime, id).toBe('js');
-        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(['js', 'pyodide'], id).toContain(block.rebuild?.runtime);
+        const minTests = block.rebuild?.runtime === 'pyodide' ? 6 : 10;
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
         expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
         expect(block.rebuild?.starterCode, id).toContain('TODO');
       } else {
@@ -715,8 +717,9 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
       if (!semRebuild.includes(id)) {
-        expect(block.rebuild?.runtime, id).toBe('js');
-        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(['js', 'pyodide'], id).toContain(block.rebuild?.runtime);
+        const minTests = block.rebuild?.runtime === 'pyodide' ? 6 : 10;
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
         expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
         expect(block.rebuild?.starterCode, id).toContain('TODO');
       } else {
@@ -782,8 +785,9 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
       if (!semRebuild.includes(id)) {
-        expect(block.rebuild?.runtime, id).toBe('js');
-        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(['js', 'pyodide'], id).toContain(block.rebuild?.runtime);
+        const minTests = block.rebuild?.runtime === 'pyodide' ? 6 : 10;
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
         expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
         expect(block.rebuild?.starterCode, id).toContain('TODO');
       } else {
@@ -840,8 +844,9 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
       if (!semRebuild.includes(id)) {
-        expect(block.rebuild?.runtime, id).toBe('js');
-        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(['js', 'pyodide'], id).toContain(block.rebuild?.runtime);
+        const minTests = block.rebuild?.runtime === 'pyodide' ? 6 : 10;
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
         expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
         expect(block.rebuild?.starterCode, id).toContain('TODO');
       } else {
@@ -1072,8 +1077,9 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
       if (!semRebuild.includes(id)) {
-        expect(block.rebuild?.runtime, id).toBe('js');
-        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(['js', 'pyodide'], id).toContain(block.rebuild?.runtime);
+        const minTests = block.rebuild?.runtime === 'pyodide' ? 6 : 10;
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
         expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
         expect(block.rebuild?.starterCode, id).toContain('TODO');
       } else {
@@ -1150,8 +1156,9 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
       if (!semRebuild.includes(id)) {
-        expect(block.rebuild?.runtime, id).toBe('js');
-        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(['js', 'pyodide'], id).toContain(block.rebuild?.runtime);
+        const minTests = block.rebuild?.runtime === 'pyodide' ? 6 : 10;
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
         expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
         expect(block.rebuild?.starterCode, id).toContain('TODO');
       } else {
@@ -1234,8 +1241,9 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
       if (!semRebuild.includes(id)) {
-        expect(block.rebuild?.runtime, id).toBe('js');
-        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(['js', 'pyodide'], id).toContain(block.rebuild?.runtime);
+        const minTests = block.rebuild?.runtime === 'pyodide' ? 6 : 10;
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
         expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
         expect(block.rebuild?.starterCode, id).toContain('TODO');
       } else {
@@ -1493,8 +1501,9 @@ describe('curriculum integrity', () => {
       expect(block.part, id).toBe(2);
       expect([5, 6], id).toContain(block.layer);
       expect(block.asOf, id).toBe('2026-12');
-      expect(['js', 'regex'], id).toContain(block.rebuild?.runtime);
-      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(['pyodide', 'regex'], id).toContain(block.rebuild?.runtime);
+      const minTests = block.rebuild?.runtime === 'pyodide' ? 6 : 10;
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
       expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
       const cmd = block.aiLab?.verifyCommand ?? '';
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
@@ -1552,8 +1561,9 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${b.id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${b.id}: require`).toBe(false);
       if (['mecanismo', 'ferramenta', 'projeto'].includes(b.kind!)) {
-        expect(b.rebuild?.runtime, b.id).toBe('js');
-        expect(b.rebuild?.tests?.length, b.id).toBeGreaterThanOrEqual(10);
+        expect(['js', 'pyodide'], b.id).toContain(b.rebuild?.runtime);
+        const minTests = b.rebuild?.runtime === 'pyodide' ? 6 : 10;
+        expect(b.rebuild?.tests?.length, b.id).toBeGreaterThanOrEqual(minTests);
       }
     }
     // a análise amortizada é teoria, mas também reconstrói: a dobra medida
@@ -1676,23 +1686,28 @@ describe('curriculum integrity', () => {
       expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
       expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
     }
-    // mecanismo, ferramenta e projeto reconstroem em JS, com teste medido
+    // mecanismos/ferramentas/projetos reconstroem em SQL real ou JS (internos de motor)
     for (const id of [
       'arquivos-e-registros', 'sql-basico', 'sql-avancado', 'armazenamento-indices',
       'indices-otimizacao', 'otimizador-consultas', 'mvcc-e-isolamento', 'wal-recuperacao',
       'replicacao-backup', 'new-sql-distribuido', 'engenharia-dados', 'consultas-em-sql'
     ]) {
       const block = f.blocks.find((b) => b.id === id)!;
-      expect(block.rebuild?.runtime, id).toBe('js');
-      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(['js', 'sql'], id).toContain(block.rebuild?.runtime);
+      const minTests = block.rebuild?.runtime === 'sql' ? 3 : 10;
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(minTests);
       expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
       expect(block.rebuild?.starterCode, id).toContain('TODO');
     }
-    // as ideias de modelagem, normalização, ACID e NoSQL pagam em prosa
-    for (const id of ['modelagem', 'normalizacao', 'transacoes-acid', 'nosql-modelos']) {
-      expect(f.blocks.find((b) => b.id === id)!.rebuild, id).toBeUndefined();
-      expect(f.blocks.find((b) => b.id === id)!.kind, id).toBe('ideia');
+    // modelagem, normalização e ACID agora praticam direto em SQL real; NoSQL fica em prosa
+    for (const id of ['modelagem', 'normalizacao', 'transacoes-acid']) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.rebuild?.runtime, id).toBe('sql');
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(3);
+      expect(block.kind, id).toBe('ideia');
     }
+    expect(f.blocks.find((b) => b.id === 'nosql-modelos')!.rebuild).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'nosql-modelos')!.kind).toBe('ideia');
     expect(f.blocks.find((b) => b.id === 'arquivos-e-registros')!.kind).toBe('ideia');
     expect(f.blocks.find((b) => b.id === 'consultas-em-sql')!.kind).toBe('projeto');
     expect(f.blocks.find((b) => b.id === 'mvcc-e-isolamento')!.kind).toBe('mecanismo');

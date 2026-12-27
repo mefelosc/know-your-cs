@@ -353,6 +353,24 @@ lista.push(v); lista.length;         // adicionar e tamanho
 Math.floor(a / b); Math.round(v);    // divisão inteira e arredondamento
 &#123; chave: valor &#125; / new Map()         // objeto e mapa</pre>
     </details>
+  {:else if rebuild.runtime === 'pyodide'}
+    <p class="mt-2.5 rounded-xl border border-stone-200/90 bg-white/50 px-3 py-2 text-[12px] leading-snug text-stone-600 dark:border-stone-800 dark:bg-white/[0.02] dark:text-stone-400">
+      {locale === 'pt'
+        ? 'Python real no navegador via Pyodide (baixa ~12 MB só no primeiro clique). Sem rede ou no celular lento, clique em “Rodar no seu PC” abaixo.'
+        : 'Real Python in the browser via Pyodide (~12 MB download on first click only). Offline or on slow mobile, use “Run on your PC” below.'}
+    </p>
+  {:else if rebuild.runtime === 'sql'}
+    <details class="mt-3 rounded-xl border border-stone-200/90 bg-white/50 dark:border-stone-800 dark:bg-white/[0.02]">
+      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12px] font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">
+        <span>{locale === 'pt' ? 'Motor SQL offline (cláusulas suportadas)' : 'Offline SQL engine (supported clauses)'}</span>
+        <span class="mono ml-auto text-[10px] opacity-60">▸</span>
+      </summary>
+      <pre class="mono overflow-x-auto border-t border-stone-200/80 px-3 py-2 text-[11.5px] leading-relaxed text-stone-700 dark:border-stone-800 dark:text-stone-300">CREATE TABLE / CREATE INDEX / INSERT / UPDATE / DELETE
+BEGIN / COMMIT / ROLLBACK
+SELECT [DISTINCT] col, COUNT(*), SUM(), AVG(), MIN(), MAX()
+FROM t INNER|LEFT JOIN t2 ON ... WHERE ... GROUP BY ... HAVING ... ORDER BY ... LIMIT n
+EXPLAIN QUERY PLAN SELECT ...</pre>
+    </details>
   {/if}
 
   <label for="rebuild-code-{blockId}" class="mono mt-4 flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">
