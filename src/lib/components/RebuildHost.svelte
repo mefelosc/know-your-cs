@@ -7,6 +7,7 @@
    * (Pyodide) baixa do CDN no clique; C devolve o comando local em vez de
    * fingir que compila. Verde/vermelho só aqui e no quiz, como manda a paleta.
    */
+  import { browser } from '$app/environment';
   import { tt } from '$lib/i18n';
   import type { Locale } from '$lib/i18n';
   import type { BlockRebuild, RebuildTest } from '$lib/types';
@@ -39,12 +40,21 @@
     (locale === 'en' && rebuild.starterCodeEn ? rebuild.starterCodeEn : rebuild.starterCode) ??
     DEFAULTS[rebuild.runtime] ??
     '';
-  let lastStarter = '';
+  $: draftKey = `kyc-rebuild-draft:${blockId}:${locale}`;
+  let lastDraftKey = '';
   let code = starter;
-  // Trocar de bloco reaproveita o componente: volta ao código inicial do novo.
-  $: if (starter !== lastStarter) {
-    lastStarter = starter;
-    code = starter;
+  // Trocar de bloco ou idioma carrega rascunho salvo (ou o código inicial do novo).
+  $: if (draftKey !== lastDraftKey) {
+    lastDraftKey = draftKey;
+    let saved: string | null = null;
+    if (browser) {
+      try {
+        saved = sessionStorage.getItem(draftKey);
+      } catch {
+        saved = null;
+      }
+    }
+    code = saved !== null ? saved : starter;
     run = null;
     cpuRun = null;
     stepIdx = 0;
@@ -52,6 +62,35 @@
     regexResult = null;
     showLocal = false;
     copiedLocal = false;
+  }
+
+  function saveDraft(val: string) {
+    if (!browser) return;
+    try {
+      if (val === starter) sessionStorage.removeItem(draftKey);
+      else sessionStorage.setItem(draftKey, val);
+    } catch {
+      // ignora quota/modo privado
+    }
+  }
+
+  function onEditorKeydown(e: KeyboardEvent) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      void execute();
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const el = e.currentTarget as HTMLTextAreaElement;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      code = code.slice(0, start) + '  ' + code.slice(end);
+      saveDraft(code);
+      requestAnimationFrame(() => {
+        el.selectionStart = el.selectionEnd = start + 2;
+      });
+    }
   }
 
   // "Rodar no seu PC": o mesmo código, fora do navegador, com o comando local.
@@ -180,6 +219,7 @@
 
   function reset() {
     code = starter;
+    saveDraft(starter);
     run = null;
     cpuRun = null;
     stepIdx = 0;
@@ -288,12 +328,15 @@
 
   <p class="mt-2 text-[14px] leading-relaxed text-stone-700 dark:text-stone-300">{rebuild.prompt[locale]}</p>
 
-  <label for="rebuild-code-{blockId}" class="mono mt-4 block text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">
-    {labels.editor}
+  <label for="rebuild-code-{blockId}" class="mono mt-4 flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">
+    <span>{labels.editor}</span>
+    <span class="hidden sm:inline opacity-75">Tab · Ctrl/Cmd+Enter</span>
   </label>
   <textarea
     id="rebuild-code-{blockId}"
     bind:value={code}
+    on:input={() => saveDraft(code)}
+    on:keydown={onEditorKeydown}
     rows={rows}
     spellcheck="false"
     autocomplete="off"
@@ -473,9 +516,12 @@
     {/if}
   </div>
 
-  {#if rebuild.solutionCheck}
-    <p class="mt-4 rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-[12px] leading-relaxed text-stone-600 dark:text-stone-400">
-      <span class="mono uppercase tracking-[0.14em] text-[10px]">{labels.solution}:</span> {rebuild.solutionCheck}
-    </p>
+  {#if rebuild.solutionCheck || rebuild.solutionCheckEn}
+    {@const checkText = locale === 'en' && rebuild.solutionCheckEn ? rebuild.solutionCheckEn : rebuild.solutionCheck}
+    {#if checkText}
+      <p class="mt-4 rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-[12px] leading-relaxed text-stone-600 dark:text-stone-400">
+        <span class="mono uppercase tracking-[0.14em] text-[10px]">{labels.solution}:</span> {checkText}
+      </p>
+    {/if}
   {/if}
 </section>

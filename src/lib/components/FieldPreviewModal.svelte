@@ -8,6 +8,7 @@
   import { progress, isBlockDone } from '$lib/progress';
   import { fieldLock, isOnDemandField, nextOpenBlock } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
+  import { portal } from '$lib/portal';
 
   export let field: FieldMeta | null = null;
   export let onClose: () => void = () => {};
@@ -63,6 +64,7 @@
 
 {#if field}
   <div
+    use:portal
     class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
     role="dialog"
     aria-modal="true"
@@ -117,7 +119,7 @@
             {$locale === 'pt'
               ? 'Prateleira sob demanda: todos os blocos de Matemática ficam abertos para consulta a qualquer momento.'
               : 'On-demand shelf: every Mathematics block stays open for reference at any time.'}
-          {:else if lock.open}
+          {:else if lock.open || $devBypass}
             {$locale === 'pt'
               ? 'Este campo já está aberto para você estudar agora.'
               : 'This field is already open for you to study now.'}

@@ -33,7 +33,7 @@ export const FAQ: FaqItem[] = [
         'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
-        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **32 fields** and **393 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs, graphics, embedded systems, mobile and quantum computing.',
+        'A bilingual (PT-BR and EN) open Computer Science curriculum in the spirit of OSSU (Open Source Society University). It holds **32 fields** and **393 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs, graphics, embedded systems, mobile and quantum computing.',
         'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
@@ -58,11 +58,11 @@ export const FAQ: FaqItem[] = [
     a: {
       pt: [
         'A dor é velha e conhecida: material bom e gratuito existe aos montes, mas está espalhado em mil lugares, e quase ninguém diz a **ordem**. O resultado é previsível: a pessoa começa por um framework, trava em algo que não entende, e conclui que "não leva jeito para isso".',
-        'O objetivo é dar o mapa inteiro na ordem certa: do alicerce à fluência, bottom-up e sem atalho. Autonomia vem de conhecer a área inteira, não de adivinhar o próximo passo. Na prática, "eu não consigo" quase sempre quer dizer "eu comecei no lugar errado" — e lugar errado tem conserto.'
+        'O objetivo é dar o mapa inteiro na ordem certa: do alicerce à fluência, bottom-up e sem atalho. Autonomia vem de conhecer a área inteira, não de adivinhar o próximo passo. Na prática, "eu não consigo" quase sempre quer dizer "eu comecei no lugar errado", e lugar errado tem conserto.'
       ],
       en: [
         'The pain is old and well known: good free material exists in abundance, scattered across a thousand places, and hardly anyone tells you the **order**. The outcome is predictable: you start with a framework, get stuck on something you never learned, and conclude you are "not cut out for this".',
-        'The goal is to hand over the whole map in the right order: from bedrock to fluency, bottom-up, no shortcuts. Autonomy comes from knowing the entire field, not from guessing the next step. In practice, "I cannot do this" almost always means "I started in the wrong place" — and the wrong place is fixable.'
+        'The goal is to hand over the whole map in the right order: from bedrock to fluency, bottom-up, no shortcuts. Autonomy comes from knowing the entire field, not from guessing the next step. In practice, "I cannot do this" almost always means "I started in the wrong place", and the wrong place is fixable.'
       ]
     }
   },
@@ -99,12 +99,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Como o conteúdo está organizado?', en: 'How is the content organized?' },
     a: {
       pt: [
-        'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Aprender a aprender, Contar e calcular, Lógica e informação, Matemática, O mapa, Lógica digital, Programa armazenado, Assembly, C e Unix, A bancada, Programação, Algoritmos, Teoria, Linguagens, Sistemas operacionais, Controle de versão, Redes, Bancos de dados, Segurança, Engenharia, Web, Distribuídos, Cloud, IA, GPUs, Gráficos, Embarcados e IoT, Mobile, Computação quântica e Fechamento). O bloco é a unidade de estudo.',
-        'Dentro de um bloco a ordem é sempre a mesma: o problema, a resposta, o conceito, os termos-chave, a prática e o aprofundamento, mais a auto-checagem e o quiz.'
+        'Em três níveis: **Jornada › campo › bloco**. Os 32 campos sobem das bases à fronteira (Aprender a aprender, Contar e calcular, Lógica e informação, Matemática, O mapa, Da eletricidade ao chip, Lógica digital, Programa armazenado, Assembly e o montador, A primeira geração, C e Unix, A bancada, Controle de versão, Do C ao Python, Algoritmos e estruturas, Teoria, Linguagens e compiladores, Sistemas operacionais, Redes, Bancos de dados, Segurança e criptografia, Engenharia de software, Web, Distribuídos, Virtualização e cloud, Embarcados e IoT, IA, GPU e paralelismo, Gráficos e interação, Mobile, Computação quântica e Fechamento). O bloco é a unidade de estudo.',
+        'Dentro de um bloco a ordem é sempre a mesma: história primeiro, por dentro, na prática, onde se encaixa, armadilhas clássicas e exemplo guiado, seguidos de conceitos-chave, prática de reconstrução, materiais e quiz.'
       ],
       en: [
-        'In three levels: **Journey › field › block**. A field is an area of knowledge (Learning how to learn, Counting and calculating, Logic and information, Mathematics, The map, Digital logic, Stored-program computer, Assembly, C and Unix, The workbench, Programming, Algorithms, Theory, Languages, Operating systems, Version control, Networks, Databases, Security, Engineering, Web, Distributed systems, Cloud, AI, GPUs, Graphics, Embedded and IoT, Mobile, Quantum computing and Closing). A block is the unit of study.',
-        'Inside a block the order never changes: the problem, the answer, the concept, the key terms, practice and going deeper, plus a self-check and the quiz.'
+        'In three levels: **Journey › field › block**. All 32 fields climb from bedrock to the frontier (Learning to learn, Counting and calculating, Logic and information, Mathematics, The map, From electricity to the chip, Digital logic, The stored-program computer, Assembly and the assembler, The first generation, C and Unix, The workbench, Version control, From C to Python, Algorithms and structures, Theory, Languages and compilers, Operating systems, Networking, Databases, Security and cryptography, Software engineering, Web, Distributed systems, Virtualization and cloud, Embedded and IoT, AI, GPUs and parallelism, Graphics and interaction, Mobile, Quantum computing and Closing). A block is the unit of study.',
+        'Inside a block the order never changes: history first, under the hood, in practice, where it fits, classic pitfalls and guided example, followed by key terms, rebuild practice, resources and the quiz.'
       ]
     }
   },
@@ -114,11 +114,11 @@ export const FAQ: FaqItem[] = [
     a: {
       pt: [
         'A ordem não é opinião. Cada bloco declara de quais outros blocos depende, e existe uma lei escrita de pré-requisitos, três faixas (fundamento, intermediário, avançado), fiscalizada em todo teste automatizado. Se alguém inverter a base (ensinar cache antes de memória), a verificação falha e o projeto não fecha.',
-        'Os campos, por sua vez, vieram da comparação entre currículos reais e correntes — CS2023/ACM, ABET, SWEBOK, CC2020, GI, NIST/SFIA — mais uma frente que cartilha antiga não cobre: criptografia pós-quântica, governança de IA e engenharia de sistemas de IA.'
+        'Os campos, por sua vez, vieram da comparação entre currículos reais e correntes (CS2023/ACM, ABET, SWEBOK, CC2020, GI, NIST/SFIA), mais uma frente que cartilha antiga não cobre: criptografia pós-quântica, governança de IA e engenharia de sistemas de IA.'
       ],
       en: [
         'The order is not an opinion. Every block declares which other blocks it depends on, and there is a written prerequisite law, three bands (foundational, intermediate, advanced), checked by the automated test suite. Invert the base (teach cache before memory) and the check fails; the project does not ship.',
-        'The fields came from comparing real, current curricula — CS2023/ACM, ABET, SWEBOK, CC2020, GI, NIST/SFIA — plus a front that old syllabi do not cover: post-quantum cryptography, AI governance and AI systems engineering.'
+        'The fields came from comparing real, current curricula (CS2023/ACM, ABET, SWEBOK, CC2020, GI, NIST/SFIA), plus a front that old syllabi do not cover: post-quantum cryptography, AI governance and AI systems engineering.'
       ]
     }
   },
@@ -155,11 +155,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **393 blocos**, cerca de **670 mil palavras** em português, **3.930 questões** de quiz e **2.327 recursos** recomendados (918 vídeos, 871 websites, 538 livros). O ajuste de ritmo no menu ⚙ já mostra suas horas restantes de leitura + quiz.',
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **393 blocos**, cerca de **673 mil palavras** em português, **3.930 questões** de quiz e **2.327 recursos** recomendados (918 vídeos, 871 websites, 538 livros). O ajuste de ritmo no menu ⚙ já mostra suas horas restantes de leitura + quiz.',
         'Traduzindo: no ritmo de um bloco por dia, dá pouco mais de um ano. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
-        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **393 blocks**, roughly **670 thousand words** in Portuguese, **3,930 quiz questions** and **2,327 recommended resources** (918 videos, 871 websites, 538 books). The pace estimate in the ⚙ menu already shows your remaining reading + quiz hours.',
+        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **393 blocks**, roughly **673 thousand words** in Portuguese, **3,930 quiz questions** and **2,327 recommended resources** (918 videos, 871 websites, 538 books). The pace estimate in the ⚙ menu already shows your remaining reading + quiz hours.',
         'In plain terms: at one block per day, just over a year. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
       ]
     }
@@ -169,11 +169,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Meu progresso fica salvo? Sincroniza entre aparelhos?', en: 'Is my progress saved? Does it sync across devices?' },
     a: {
       pt: [
-        'Fica salvo no seu navegador, não em servidor. Duas consequências honestas: limpar os dados do navegador apaga o progresso, e trocar de navegador ou de aparelho começa do zero, sincronizar entre aparelhos ainda **não existe** (é dívida do projeto, não promessa cumprida).',
+        'Fica salvo no seu navegador, não em servidor. Sincronização automática na nuvem ainda não existe, mas você pode **exportar e importar seu progresso em JSON** pelo menu ⚙ sempre que trocar de navegador ou aparelho (ou quiser guardar um backup).',
         'A contrapartida é o que você ganha: sem conta, sem e-mail, sem senha, sem rastreamento. Nada seu sai da sua máquina.'
       ],
       en: [
-        'It is saved in your browser, not on a server. Two honest consequences: clearing browser data wipes your progress, and switching browser or device starts from zero, cross-device sync does **not** exist yet (it is project debt, not a fulfilled promise).',
+        'It is saved in your browser, not on a server. Automatic cloud sync does not exist yet, but you can **export and import your progress as JSON** from the ⚙ menu whenever you switch browsers or devices (or want a backup).',
         'The trade-off is what you get: no account, no email, no password, no tracking. Nothing of yours leaves your machine.'
       ]
     }

@@ -17,7 +17,7 @@
     </div>
   {:else}
     <div class="px-4 py-6 text-center">
-      <p class="mono text-xs text-stone-500 dark:text-stone-400">diagrama: {id}</p>
+      <p class="mono text-xs text-stone-500 dark:text-stone-400">{locale === 'pt' ? 'diagrama' : 'diagram'}: {id}</p>
     </div>
   {/if}
   {#if caption}

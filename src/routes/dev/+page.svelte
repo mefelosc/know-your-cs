@@ -243,7 +243,7 @@
           aria-label="Filtrar por Camada"
           class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-950"
         >
-          <option value="all">Todas as Camadas (L0–L7)</option>
+          <option value="all">Camadas (L0–L7)</option>
           {#each LAYERS as l (l.layer)}
             <option value={l.layer}>L{l.layer} · {l[$locale].name}</option>
           {/each}

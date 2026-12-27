@@ -103,6 +103,8 @@ export interface BlockRebuild {
   starterCodeEn?: string;
   /** Frase objetiva: o que prova que a reconstrução funciona. */
   solutionCheck?: string;
+  /** Versão em inglês de `solutionCheck`. */
+  solutionCheckEn?: string;
   tests?: RebuildTest[];
   /** Testes em inglês pareados com `starterCodeEn`. */
   testsEn?: RebuildTest[];

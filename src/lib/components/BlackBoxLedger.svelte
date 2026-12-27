@@ -12,6 +12,8 @@
   import { getBlock, resourceCounts } from '$lib/curriculum';
   import { fieldOrder } from '$lib/fields';
   import { isBlockDone, progress } from '$lib/progress';
+  import { blockLock } from '$lib/unlock';
+  import { devBypass } from '$lib/devMode';
 
   export let blockId: string = '';
   export let locale: Locale = 'pt';
@@ -42,10 +44,12 @@
   function rowOf(
     box: { id: string; term: { pt: string; en: string }; description: { pt: string; en: string }; planned?: boolean },
     targetId: string,
-    status: 'aberta' | 'paga'
+    status: 'aberta' | 'paga',
+    bypass: boolean
   ): Row {
     const target = getBlock(locale, targetId)?.block;
     const resolved: Row['status'] = box.planned ? 'planned' : status;
+    const unlocked = target !== undefined && (bypass || blockLock($progress, counts, targetId).open);
     return {
       id: box.id,
       targetId,
@@ -59,13 +63,13 @@
             ? tt(locale, 'v3_ledger_status_planned')
             : tt(locale, 'v3_ledger_status_open'),
       exists: target !== undefined,
-      accessible: target !== undefined,
+      accessible: unlocked,
       targetTitle: target?.title ?? targetId
     };
   }
 
-  $: opened = entries.openedHere.map((entry) => rowOf(entry.box, entry.box.paidIn, entry.status));
-  $: paid = entries.paidHere.map((entry) => rowOf(entry.box, entry.box.openedIn, entry.status));
+  $: opened = entries.openedHere.map((entry) => rowOf(entry.box, entry.box.paidIn, entry.status, $devBypass));
+  $: paid = entries.paidHere.map((entry) => rowOf(entry.box, entry.box.openedIn, entry.status, $devBypass));
   $: hasRows = opened.length > 0 || paid.length > 0;
 
   $: labels = {

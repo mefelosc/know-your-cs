@@ -42,7 +42,7 @@
   }
 
   // parser recursivo ingênuo (+,- menor precedência) registrando a árvore parcial
-  function parseShots(toks: Tok[]): Shot[] {
+  function parseShots(toks: Tok[], groupLabel: string): Shot[] {
     const shots: Shot[] = [];
     let pos = 0;
     const lines: string[] = [];
@@ -86,7 +86,7 @@
         pos++;
         const inner = expr(depth + 1);
         if (toks[pos]?.text === ')') pos++;
-        lines.push(`${'  '.repeat(depth)}grupo ${inner}`);
+        lines.push(`${'  '.repeat(depth)}${groupLabel} ${inner}`);
         snap();
         return inner;
       }
@@ -100,7 +100,7 @@
 
   let src = '3 + 4 * (2 - 1)';
   $: toks = tokenize(src);
-  $: shots = parseShots(toks);
+  $: shots = parseShots(toks, locale === 'pt' ? 'grupo' : 'group');
   let step = 0;
   $: shot = shots[Math.min(step, shots.length - 1)] ?? { consumed: 0, tree: [] };
 
@@ -108,10 +108,10 @@
     step = 0;
   }
 
-  const T =
+  $: T =
     locale === 'pt'
-      ? { step: 'Passo', reset: 'Zerar', tokens: 'tokens', tree: 'AST crescendo' }
-      : { step: 'Step', reset: 'Reset', tokens: 'tokens', tree: 'growing AST' };
+      ? { step: 'Passo', reset: 'Zerar', tokens: 'tokens', tree: 'AST crescendo', exprLabel: 'expressão' }
+      : { step: 'Step', reset: 'Reset', tokens: 'tokens', tree: 'growing AST', exprLabel: 'expression' };
 
   function tokClass(k: string): string {
     if (k === 'num') return 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100';
@@ -127,7 +127,7 @@
       src = (e.target as HTMLInputElement).value;
       reset();
     }}
-    aria-label="expressão"
+    aria-label={T.exprLabel}
     spellcheck="false"
     class="mono flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-stone-700 bg-transparent px-3 py-2 text-sm"
   />

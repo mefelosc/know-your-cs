@@ -3,7 +3,7 @@
 </script>
 
 <svg viewBox="0 0 600 220" class="w-full h-auto" role="presentation" data-locale={locale}>
-  <title>Pipeline de CPU com 5 estágios</title>
+  <title>{locale === 'pt' ? 'Pipeline de CPU com 5 estágios' : '5-stage CPU pipeline'}</title>
   <defs>
     <marker id="pl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor" />
@@ -23,5 +23,5 @@
     <line x1={x} y1="150" x2={x} y2="168" stroke="currentColor" stroke-width="2" />
     <text x={x} y="188" text-anchor="middle" font-size="14" fill="currentColor" font-family="monospace">t{t + 1}</text>
   {/each}
-  <text x="300" y="212" text-anchor="middle" font-size="15" fill="currentColor" opacity="0.7">5 instruções em voo ao mesmo tempo</text>
+  <text x="300" y="212" text-anchor="middle" font-size="15" fill="currentColor" opacity="0.7">{locale === 'pt' ? '5 instruções em voo ao mesmo tempo' : '5 instructions in flight at once'}</text>
 </svg>

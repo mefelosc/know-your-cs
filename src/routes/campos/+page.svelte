@@ -83,12 +83,19 @@
     selectedPart = p;
   }
 
-  onMount(() => {
+  function syncHash() {
+    if (typeof window === 'undefined') return;
     const m = /^#part-(\d)$/.exec(window.location.hash);
     if (m) {
       const num = Number(m[1]);
       if (parts.some((p) => p.p === num)) selectedPart = num;
     }
+  }
+
+  onMount(() => {
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
   });
 
   $: if (typeof document !== 'undefined') document.documentElement.classList.add('kyc-campos');
@@ -121,7 +128,7 @@
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
-                {$locale === 'pt' ? 'Onde você está' : 'Where you are'} · {$locale === 'pt' ? 'Parte' : 'Part'} {String(nextField.part).padStart(2, '0')} · {$locale === 'pt' ? 'Campo' : 'Field'} {nextFieldLbl.num}
+                {$locale === 'pt' ? 'Onde você está' : 'Where you are'} · <span class="whitespace-nowrap">{$locale === 'pt' ? 'Parte' : 'Part'} {String(nextField.part).padStart(2, '0')}</span> · <span class="whitespace-nowrap">{$locale === 'pt' ? 'Campo' : 'Field'} {nextFieldLbl.num}</span>
               </p>
               {#if doneAll > 0}
                 <a
@@ -199,8 +206,8 @@
     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
       <p class="text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
-          ? 'Um caminho em ordem: cada campo abre assim que você conclui o anterior — clique nos próximos para espiar.'
-          : 'One path in order: each field opens as soon as you finish the previous one — click upcoming stops to preview.'}
+          ? 'Um caminho em ordem: cada campo abre assim que você conclui o anterior. Clique nos próximos para espiar.'
+          : 'One path in order: each field opens as soon as you finish the previous one. Click upcoming stops to preview.'}
       </p>
       <button
         type="button"

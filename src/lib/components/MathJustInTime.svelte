@@ -13,6 +13,8 @@
   import type { Locale } from '$lib/i18n';
   import { getOrderedBlocks, resourceCounts } from '$lib/curriculum';
   import { progress } from '$lib/progress';
+  import { blockLock } from '$lib/unlock';
+  import { devBypass } from '$lib/devMode';
   import { hasMathTrack, mathTrackLinks } from '$lib/mathjit';
   import type { MathLink } from '$lib/mathjit';
 
@@ -31,7 +33,11 @@
   }
 
   $: usesStatus = Object.fromEntries(links.uses.map((link) => [link.id, statusText(link)]));
-  $: usedByStatus = Object.fromEntries(links.usedBy.map((link) => [link.id, statusText(link)]));
+  $: usedByRows = links.usedBy.map((link) => ({
+    ...link,
+    unlocked: $devBypass || blockLock($progress, counts, link.id).open,
+    statusText: statusText(link)
+  }));
 </script>
 
 {#if show}
@@ -66,16 +72,25 @@
       </div>
     {/if}
 
-    {#if links.usedBy.length}
+    {#if usedByRows.length}
       <div class="mt-3 flex flex-wrap items-center gap-1.5">
-        {#each links.usedBy as link (link.id)}
-          <a
-            href={`/bloco/${link.id}`}
-            title={usedByStatus[link.id]}
-            class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
-          >
-            <span aria-hidden="true">{link.mark}</span> {link.title}
-          </a>
+        {#each usedByRows as link (link.id)}
+          {#if link.unlocked}
+            <a
+              href={`/bloco/${link.id}`}
+              title={link.statusText}
+              class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
+            >
+              <span aria-hidden="true">{link.mark}</span> {link.title}
+            </a>
+          {:else}
+            <span
+              title={locale === 'pt' ? 'Abre na sequência da Jornada' : 'Unlocks in Journey sequence'}
+              class="max-w-full rounded-full border border-dashed border-stone-300 dark:border-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words text-stone-500 dark:text-stone-400"
+            >
+              🔒 {link.title}
+            </span>
+          {/if}
         {/each}
         <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
           {links.usedByDone}/{links.usedBy.length} {tt(locale, 'math_jit_progress')}

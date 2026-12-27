@@ -5,7 +5,6 @@
     gamification,
     todayLocal,
     last7Dots,
-    levelForXp,
     BADGES
   } from '$lib/gamification';
   import { review } from '$lib/review';
@@ -40,7 +39,6 @@
   $: studyMinutesLeft = remainingMinutes(remainingIds, $locale, quizCounts);
   $: paceDays25 = paceDays(studyMinutesLeft, 25);
 
-  $: xpLevel = levelForXp($gamification.xp);
   $: dots7 = last7Dots($gamification.streak, $gamification.lastActiveDay, today);
   $: earnedSet = new Set($gamification.badges);
   $: earnedBadges = BADGES.filter((b) => earnedSet.has(b.id));
@@ -118,7 +116,7 @@
         <div class="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
           <div>
             <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
-              {$t('nav_progress')} · {$locale === 'pt' ? 'Nível' : 'Level'} {xpLevel.level} ({xpLevel[$locale]})
+              {$t('nav_progress')} · {snap.globalPct}% {$locale === 'pt' ? 'dominado' : 'mastered'}
             </p>
             <h1 class="serif mt-2.5 text-[2.5rem] sm:text-[3.3rem] leading-[1.01] tracking-[-0.015em] text-stone-950 dark:text-stone-50">
               {#if snap.nextId}
@@ -258,14 +256,14 @@
 
     <!-- PLANO 2: 3 ABAS EDITORIAIS LIMPAS -->
     <nav
-      class="mt-9 sm:mt-12 flex items-center gap-1 sm:gap-2 border-b border-stone-200 dark:border-stone-800 overflow-x-auto [scrollbar-width:none]"
+      class="mt-9 sm:mt-12 flex items-center gap-0.5 sm:gap-2 border-b border-stone-200 dark:border-stone-800 overflow-x-auto [scrollbar-width:none]"
       aria-label={$locale === 'pt' ? 'Seções do progresso' : 'Progress sections'}
     >
       <button
         type="button"
         on:click={() => (activeTab = 'overview')}
         aria-current={activeTab === 'overview' ? 'page' : undefined}
-        class="relative shrink-0 px-3 sm:px-4 py-3 text-[13.5px] font-semibold transition-colors {activeTab === 'overview'
+        class="relative shrink-0 px-2.5 sm:px-4 py-3 text-[13px] sm:text-[13.5px] font-semibold transition-colors {activeTab === 'overview'
           ? 'text-stone-950 dark:text-stone-50'
           : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
       >
@@ -279,7 +277,7 @@
         type="button"
         on:click={() => (activeTab = 'focus')}
         aria-current={activeTab === 'focus' ? 'page' : undefined}
-        class="relative inline-flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 text-[13.5px] font-semibold transition-colors {activeTab === 'focus'
+        class="relative inline-flex shrink-0 items-center gap-1.5 px-2.5 sm:px-4 py-3 text-[13px] sm:text-[13.5px] font-semibold transition-colors {activeTab === 'focus'
           ? 'text-stone-950 dark:text-stone-50'
           : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
       >
@@ -298,7 +296,7 @@
         type="button"
         on:click={() => (activeTab = 'achievements')}
         aria-current={activeTab === 'achievements' ? 'page' : undefined}
-        class="relative inline-flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 text-[13.5px] font-semibold transition-colors {activeTab === 'achievements'
+        class="relative inline-flex shrink-0 items-center gap-1.5 px-2.5 sm:px-4 py-3 text-[13px] sm:text-[13.5px] font-semibold transition-colors {activeTab === 'achievements'
           ? 'text-stone-950 dark:text-stone-50'
           : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'}"
       >

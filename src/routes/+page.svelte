@@ -40,11 +40,11 @@
       n: '01',
       pt: [
         'Ordem que faz sentido',
-        'Cada tema só abre quando a base está firme. Você vê o mapa inteiro, mas nunca precisa adivinhar o que estudar depois — só continuar.'
+        'Cada tema só abre quando a base está firme. Você vê o mapa inteiro, mas nunca precisa adivinhar o que estudar depois: basta continuar.'
       ],
       en: [
         'An order that makes sense',
-        'Each topic opens once its foundation is solid. You see the whole map, yet never have to guess what to study next — just keep going.'
+        'Each topic opens once its foundation is solid. You see the whole map, yet never have to guess what to study next: just keep going.'
       ]
     },
     {
@@ -62,18 +62,18 @@
       n: '03',
       pt: [
         'Potencializado pela IA',
-        'A IA não substitui entender — ela multiplica quem entende. O atlas ensina a computação por dentro e como usar IA para ir ainda mais longe.'
+        'A IA não substitui entender: ela multiplica quem entende. O atlas ensina a computação por dentro e como usar IA para ir ainda mais longe.'
       ],
       en: [
         'Supercharged by AI',
-        'AI does not replace understanding — it multiplies those who understand. The atlas teaches computing from the inside and how to use AI to go even further.'
+        'AI does not replace understanding: it multiplies those who understand. The atlas teaches computing from the inside and how to use AI to go even further.'
       ]
     }
   ];
 </script>
 
 <svelte:head>
-  <title>Know Your CS · Atlas da Computação</title>
+  <title>{$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}</title>
 </svelte:head>
 
 <div class="pb-16 sm:pb-24">
@@ -89,8 +89,8 @@
     </h1>
     <p class="mx-auto mt-4 max-w-xl text-[15.5px] sm:text-[17px] leading-relaxed text-stone-600 dark:text-stone-300">
       {$locale === 'pt'
-        ? 'Um atlas gratuito que abre o computador camada por camada — na ordem certa, um passo por vez, usando a IA para aprender mais fundo.'
-        : 'A free atlas that opens the computer layer by layer — in the right order, one step at a time, using AI to learn more deeply.'}
+        ? 'Um atlas gratuito que abre o computador camada por camada, na ordem certa, um passo por vez, usando a IA para aprender mais fundo.'
+        : 'A free atlas that opens the computer layer by layer, in the right order, one step at a time, using AI to learn more deeply.'}
     </p>
 
     <div class="mt-7 flex flex-wrap items-center justify-center gap-4">
@@ -162,8 +162,8 @@
         </h2>
         <p class="mt-4 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
           {$locale === 'pt'
-            ? 'Material bom existe em todo lugar, mas solto vira barulho. O Know Your CS organiza a Ciência da Computação inteira na ordem em que cada peça sustenta a próxima — da primeira ideia até construir seus próprios sistemas na era da IA.'
-            : 'Good material exists everywhere, yet scattered it becomes noise. Know Your CS arranges all of Computer Science in the order where each piece supports the next — from the first idea to building your own systems in the AI era.'}
+            ? 'Material bom existe em todo lugar, mas solto vira barulho. O Know Your CS organiza a Ciência da Computação inteira na ordem em que cada peça sustenta a próxima, da primeira ideia até construir seus próprios sistemas na era da IA.'
+            : 'Good material exists everywhere, yet scattered it becomes noise. Know Your CS arranges all of Computer Science in the order where each piece supports the next, from the first idea to building your own systems in the AI era.'}
         </p>
         <div class="mt-6 flex flex-wrap items-center gap-4 text-[13.5px]">
           <a

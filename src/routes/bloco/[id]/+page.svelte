@@ -517,12 +517,15 @@
     const t = e.target as HTMLElement | null;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (t?.closest('input, textarea, select, [contenteditable]')) return;
+    // Na aba Quiz nada rouba tecla (evita perder a prova com seta acidental).
+    if (tab === 'quiz') return;
     if (focusActive && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
       void goStep(currentStepIdx + (e.key === 'ArrowRight' ? 1 : -1));
       return;
     }
-    if (tab === 'quiz') return;
+    // No modo foco não existem abas 1/2 (e 1/2 avaliam os Cartões de memória).
+    if (focusActive) return;
     if (e.key === '1') void setTab('learn');
     else if (e.key === '2') void setTab('quiz');
     else if ((e.key === 'n' || e.key === 'N') && nextEntry && nextOpen) void goto(`/bloco/${nextEntry.block.id}`);
@@ -544,7 +547,8 @@
       else if (focusStep === focusQuizStep) focusStep = Math.max(0, focusQuizStep - 1);
     }
     await tick();
-    window.scrollTo({ top: scrollByTab[next] ?? 0, behavior: 'smooth' });
+    const targetTop = next === 'quiz' ? 0 : (scrollByTab[next] ?? 0);
+    window.scrollTo({ top: targetTop, behavior: next === 'quiz' ? 'instant' : 'smooth' });
   }
 
   async function goMaterials() {
@@ -575,8 +579,12 @@
 
 {#if !block || !area || !found}
   <div class="max-w-3xl mx-auto px-4 py-16 text-center">
-    <p class="text-stone-600 dark:text-stone-400">Block not found.</p>
-    <a href="/" class="text-sm font-semibold underline underline-offset-4">← home</a>
+    <p class="text-stone-600 dark:text-stone-400">
+      {$locale === 'pt' ? 'Bloco não encontrado.' : 'Block not found.'}
+    </p>
+    <a href="/" class="mt-2 inline-block text-sm font-semibold underline underline-offset-4">
+      ← {$locale === 'pt' ? 'Voltar ao início' : 'Back home'}
+    </a>
   </div>
 {:else if blocked}
   <!-- FORA DE HORA: o bloco existe, mas ainda não é a vez dele. -->
@@ -616,7 +624,7 @@
     {#if focusActive && railSteps.length > 1 && (tab === 'learn' || focusOnQuiz)}
       <nav
         aria-label={$locale === 'pt' ? 'Etapas do bloco' : 'Block steps'}
-        class="kyc-steprail sticky top-0 z-10 -mx-4 mt-0 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950"
+        class="kyc-steprail sticky top-[57px] z-10 -mx-4 mt-0 border-y border-stone-200 bg-stone-50/95 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95"
       >
         <div class="mx-auto flex max-w-[46rem] items-center gap-2.5 px-4 py-2.5">
           <button
@@ -675,7 +683,7 @@
         <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
           {#if fpos}
             {tt($locale, 'fact_area')} {fieldLabel(fpos.field, $locale).num} ·
-            {tt($locale, 'topics')} {fpos.blockIdx + 1}/{fpos.field.blockIds.length}
+            {$locale === 'pt' ? 'Bloco' : 'Block'} {fpos.blockIdx + 1}/{fpos.field.blockIds.length}
           {:else}{area.title}{/if}
           {#if tpos} · {tpos.trilha[$locale].name}{/if}
         </p>
@@ -706,7 +714,7 @@
             >
               {done ? ($locale === 'pt' ? 'Reler o bloco' : 'Read it again') : ($locale === 'pt' ? 'Começar leitura' : 'Start reading')} →
             </button>
-            <span class="mono text-[11px] text-stone-500 dark:text-stone-400">
+            <span class="mono hidden sm:inline text-[11px] text-stone-500 dark:text-stone-400">
               {$locale === 'pt' ? 'use ← → no teclado' : 'use ← → keys'}
             </span>
           {:else if headingSteps[0]}
@@ -749,11 +757,11 @@
       {/if}
     {/if}
 
-      <!-- TRILHO DE ETAPAS (modo contínuo: gruda abaixo da abertura). -->
+      <!-- TRILHO DE ETAPAS (modo contínuo: gruda abaixo do header global sem cobrir o texto). -->
       {#if !focusActive && railSteps.length > 1 && tab === 'learn'}
         <nav
           aria-label={$locale === 'pt' ? 'Etapas do bloco' : 'Block steps'}
-          class="kyc-steprail sticky top-0 z-10 -mx-4 mt-8 border-y border-stone-200 bg-stone-50 dark:border-stone-800 dark:bg-stone-950"
+          class="kyc-steprail sticky top-[57px] z-10 -mx-4 mt-8 border-y border-stone-200 bg-stone-50/95 backdrop-blur dark:border-stone-800 dark:bg-stone-950/95"
         >
           <div class="mx-auto flex max-w-[46rem] items-center gap-2.5 px-4 py-2.5">
             <button
@@ -827,27 +835,6 @@
           </div>
         {/if}
 
-        {#if focusActive}
-          <div class="mt-10 flex flex-wrap items-center gap-3 border-t border-stone-200 pt-6 dark:border-stone-800">
-            <button
-              type="button"
-              on:click={() => goStep(currentStepIdx - 1)}
-              disabled={currentStepIdx <= 0}
-              class="rounded-xl border border-stone-300 dark:border-stone-700 px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-30 hover:bg-stone-200/60 dark:hover:bg-white/5"
-            >← {$locale === 'pt' ? 'Anterior' : 'Previous'}</button>
-            <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-              {railSteps[currentStepIdx]?.minutes ?? 0} min · {currentStepIdx + 1}/{railSteps.length}
-            </p>
-            {#if currentStepIdx < railSteps.length - 1}
-              <button
-                type="button"
-                on:click={() => goStep(currentStepIdx + 1)}
-                class="ml-auto rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
-              >{$locale === 'pt' ? 'Próxima etapa' : 'Next step'} →</button>
-            {/if}
-          </div>
-        {/if}
-
         {#if flashcards.length && (!focusActive || focusStep === focusIndexByKey.cards)}
           <section id="cartoes" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800">
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Revisão ativa' : 'Active recall'}</p>
@@ -874,7 +861,11 @@
         {/if}
 
         {#if hasMarginalia && (!focusActive || focusStep === focusIndexByKey.marginalia)}
-          <details id="margem-viva" class="mt-12 scroll-mt-36 rounded-2xl border border-stone-200 dark:border-stone-800">
+          <details
+            id="margem-viva"
+            open={focusActive && focusStep === focusIndexByKey.marginalia}
+            class="mt-12 scroll-mt-36 rounded-2xl border border-stone-200 dark:border-stone-800"
+          >
             <summary class="cursor-pointer list-none px-4 py-3 flex items-center gap-3 text-[13.5px] font-semibold text-stone-600 dark:text-stone-400 hover:bg-stone-100/60 dark:hover:bg-white/5 transition-colors">
               <span aria-hidden="true">§</span>
               {$locale === 'pt' ? 'Margem viva: tradução direta e notas' : 'Living marginalia: plain translation and notes'}
@@ -894,7 +885,7 @@
 
         <!-- PRÁTICA: onde a leitura vira mão na massa. -->
         {#if v3Full?.rebuild && (!focusActive || focusStep === focusIndexByKey.rebuild)}
-          <section id="rebuild" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800">
+          <section id="rebuild-section" class="mt-16 scroll-mt-36 border-t border-stone-200 pt-9 dark:border-stone-800">
             <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{$locale === 'pt' ? 'Prática' : 'Practice'}</p>
             <h2 class="serif mt-1.5 text-[1.85rem] font-bold leading-tight">{$locale === 'pt' ? 'Coloque em prática' : 'Put it to work'}</h2>
             <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
@@ -967,7 +958,7 @@
             <div class="grid gap-6 px-4 pb-5 pt-2">
               {#if neighbors.index === 0}
                 <p class="text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-                  <span class="font-semibold">🧭 {tt($locale, 'how_read_t')}</span> — {tt($locale, 'how_read_d')}
+                  <span class="font-semibold">🧭 {tt($locale, 'how_read_t')}:</span> {tt($locale, 'how_read_d')}
                 </p>
               {/if}
               <div class="grid gap-5 sm:grid-cols-2">
@@ -1049,8 +1040,8 @@
             </div>
             <p class="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
               {$locale === 'pt'
-                ? 'Você chegou ao fim deste campo. Escolha um projeto, construa do seu jeito e marque quando concluir — sem tutorial passo a passo.'
-                : 'You reached the end of this field. Pick a project, build it your way and tick it when done — no step-by-step tutorial.'}
+                ? 'Você chegou ao fim deste campo. Escolha um projeto, construa do seu jeito e marque quando concluir, sem tutorial passo a passo.'
+                : 'You reached the end of this field. Pick a project, build it your way and tick it when done, with no step-by-step tutorial.'}
             </p>
             <ol class="mt-5 grid gap-3 sm:grid-cols-2">
               {#each fieldProjectIdeas as project, i (project.title)}
@@ -1075,6 +1066,28 @@
               {/each}
             </ol>
           </section>
+        {/if}
+
+        <!-- Navegação do Modo Foco sempre no rodapé da etapa ativa -->
+        {#if focusActive}
+          <div class="mt-10 flex flex-wrap items-center gap-3 border-t border-stone-200 pt-6 dark:border-stone-800">
+            <button
+              type="button"
+              on:click={() => goStep(currentStepIdx - 1)}
+              disabled={currentStepIdx <= 0}
+              class="rounded-xl border border-stone-300 dark:border-stone-700 px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-30 hover:bg-stone-200/60 dark:hover:bg-white/5"
+            >← {$locale === 'pt' ? 'Anterior' : 'Previous'}</button>
+            <p class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+              {railSteps[currentStepIdx]?.minutes ?? 0} min · {currentStepIdx + 1}/{railSteps.length}
+            </p>
+            {#if currentStepIdx < railSteps.length - 1}
+              <button
+                type="button"
+                on:click={() => goStep(currentStepIdx + 1)}
+                class="ml-auto rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
+              >{$locale === 'pt' ? 'Próxima etapa' : 'Next step'} →</button>
+            {/if}
+          </div>
         {/if}
       </div>
 

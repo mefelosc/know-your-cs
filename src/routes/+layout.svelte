@@ -127,7 +127,7 @@
     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:bg-stone-100 dark:focus:text-stone-900"
   >{$t('skip_to_content')}</a>
   <header class="kyc-header border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
-    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
+    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-1.5 sm:gap-2">
       <a href="/" class="flex items-center gap-2" title="Know Your CS — Atlas da Computação">
         <svg viewBox="0 0 32 32" class="w-8 h-8" aria-hidden="true">
           <rect width="32" height="32" rx="8" class="fill-stone-900 dark:fill-stone-100" />
@@ -174,11 +174,11 @@
           <span>{gScore > 0 ? `${gScore}%` : `${doneCount}/${allIds.length}`}</span>
         </a>
       {/if}
-      <nav class="flex flex-wrap justify-end items-center gap-1 text-sm max-w-full">
+      <nav class="flex items-center gap-1 text-sm shrink-0">
         <SearchPalette />
-        <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:hover:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
-        <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
-        <div class="ml-1 inline-flex h-9 items-center rounded-md border border-stone-300 p-0.5 text-[11px] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
+        <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-2.5 sm:px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
+        <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-2.5 sm:px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
+        <div class="ml-1 hidden sm:inline-flex h-9 items-center rounded-md border border-stone-300 p-0.5 text-[11px] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
           <button
             type="button"
             on:click={() => $locale !== 'pt' && toggleLocale()}
@@ -192,7 +192,7 @@
             class="h-full rounded px-1.5 transition-colors {$locale === 'en' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
           >EN</button>
         </div>
-        <div class="inline-flex h-9 items-center gap-0.5" role="group" aria-label={$t('theme')}>
+        <div class="hidden sm:inline-flex h-9 items-center gap-0.5" role="group" aria-label={$t('theme')}>
           <button
             type="button"
             on:click={() => $theme === 'dark' && toggleTheme()}
@@ -276,6 +276,30 @@
                 </a>
                 <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               {/if}
+              <div class="sm:hidden px-2.5 pb-2 pt-1 flex items-center justify-between gap-2">
+                <div class="inline-flex h-8 items-center rounded-md border border-stone-300 p-0.5 text-[11px] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
+                  <button
+                    type="button"
+                    on:click={() => $locale !== 'pt' && toggleLocale()}
+                    aria-pressed={$locale === 'pt'}
+                    class="h-full rounded px-2 transition-colors {$locale === 'pt' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 dark:text-stone-400'}"
+                  >PT</button>
+                  <button
+                    type="button"
+                    on:click={() => $locale !== 'en' && toggleLocale()}
+                    aria-pressed={$locale === 'en'}
+                    class="h-full rounded px-2 transition-colors {$locale === 'en' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 dark:text-stone-400'}"
+                  >EN</button>
+                </div>
+                <button
+                  type="button"
+                  on:click={toggleTheme}
+                  class="inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-300 px-2.5 text-[12px] font-medium text-stone-700 dark:border-stone-700 dark:text-stone-300"
+                >
+                  {$theme === 'dark' ? ($locale === 'pt' ? '☀ Claro' : '☀ Light') : ($locale === 'pt' ? '☾ Escuro' : '☾ Dark')}
+                </button>
+              </div>
+              <div class="sm:hidden my-1 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               <div class="px-2.5 pb-2">
                 <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
                   {$t('menu_reading')}

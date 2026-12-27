@@ -170,8 +170,8 @@
     margin-top: 28px;
   }
   .direct-truth {
-    border-left: 3px solid var(--f-margin, #1a7f64);
-    background: var(--f-margin-soft, #e6f4ef);
+    border-left: 3px solid var(--f-margin, #b45309);
+    background: var(--f-margin-soft, rgb(217 119 6 / 0.08));
     border-radius: 0 14px 14px 0;
     padding: 16px 20px;
   }
@@ -180,7 +180,7 @@
     font-size: 10.5px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--f-margin, #1a7f64);
+    color: var(--f-margin, #b45309);
     margin: 0 0 6px;
   }
   .direct-body {
@@ -201,9 +201,9 @@
   }
   .note-card {
     text-align: left;
-    border: 1px solid var(--f-border, #d2d2d7);
-    border-left: 3px solid var(--f-margin-border, #bcdccf);
-    background: var(--f-surface, #ffffff);
+    border: 1px solid var(--f-border, rgb(28 25 23 / 0.12));
+    border-left: 3px solid var(--f-margin-border, rgb(217 119 6 / 0.35));
+    background: var(--f-surface, #fffdf7);
     border-radius: 12px;
     padding: 14px 16px;
     cursor: pointer;
@@ -215,8 +215,8 @@
   .note-card:hover,
   .note-card[data-active='true'] {
     transform: translateY(-2px);
-    border-color: var(--f-margin, #1a7f64);
-    background: var(--f-margin-soft, #e6f4ef);
+    border-color: var(--f-margin, #b45309);
+    background: var(--f-margin-soft, rgb(217 119 6 / 0.08));
   }
   .note-head {
     display: flex;
@@ -227,25 +227,25 @@
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
     font-weight: 700;
     font-size: 13px;
-    color: var(--f-margin, #1a7f64);
+    color: var(--f-margin, #b45309);
   }
   .note-kind {
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--f-muted, #6e6e73);
+    color: var(--f-muted, #78716c);
   }
   .note-title {
-    font-family: var(--f-font-display, 'Bricolage Grotesque', sans-serif);
-    font-weight: 700;
-    font-size: 15px;
-    color: var(--f-ink, #1d1d1f);
+    font-family: var(--f-font-display, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--f-ink, #1c1917);
   }
   .note-body {
     font-size: 13.5px;
     line-height: 1.6;
-    color: var(--f-muted, #6e6e73);
+    color: var(--f-muted, #78716c);
   }
 
   .mandate-head {
@@ -256,11 +256,11 @@
     margin-bottom: 12px;
   }
   .mandate-title {
-    font-family: var(--f-font-display, 'Bricolage Grotesque', sans-serif);
-    font-weight: 700;
-    font-size: 18px;
+    font-family: var(--f-font-display, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: 22px;
     margin: 0;
-    color: var(--f-ink, #1d1d1f);
+    color: var(--f-ink, #1c1917);
   }
   .mandate-seal {
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
@@ -290,14 +290,14 @@
     background: var(--f-surface, #ffffff);
   }
   .pillar.formal {
-    border: 1px solid var(--f-formal-border, #cfc9ec);
-    border-left: 3px solid var(--f-formal, #5b4bc4);
-    background: var(--f-formal-soft, #f2f0fa);
+    border: 1px solid var(--f-formal-border, rgb(28 25 23 / 0.15));
+    border-left: 3px solid var(--f-formal, #b45309);
+    background: var(--f-formal-soft, rgb(217 119 6 / 0.06));
   }
   .pillar.experiment {
-    border: 1px solid var(--f-sys-border, #bcd6f5);
-    border-left: 3px solid var(--f-sys, #0066cc);
-    background: var(--f-sys-soft, #eef4fc);
+    border: 1px solid var(--f-sys-border, rgb(28 25 23 / 0.15));
+    border-left: 3px solid var(--f-sys, #57534e);
+    background: var(--f-sys-soft, rgb(28 25 23 / 0.03));
   }
   .mandate-kicker {
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
@@ -305,21 +305,21 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     margin: 0 0 8px;
-    color: var(--f-muted, #6e6e73);
+    color: var(--f-muted, #78716c);
   }
   .formal .mandate-kicker {
-    color: var(--f-formal, #5b4bc4);
+    color: var(--f-formal, #b45309);
   }
   .experiment .mandate-kicker {
-    color: var(--f-sys, #0066cc);
+    color: var(--f-sys, #57534e);
   }
   .pillar-title {
-    font-family: var(--f-font-display, 'Bricolage Grotesque', sans-serif);
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.3;
+    font-family: var(--f-font-display, 'Instrument Serif', Georgia, serif);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.25;
     margin: 0 0 8px;
-    color: var(--f-ink, #1d1d1f);
+    color: var(--f-ink, #1c1917);
   }
   .pillar-statement {
     font-size: 14.5px;
@@ -397,7 +397,7 @@
   .done-check input {
     width: 18px;
     height: 18px;
-    accent-color: var(--f-accent, #0066cc);
+    accent-color: var(--f-accent, #b45309);
     cursor: pointer;
   }
   @media (prefers-reduced-motion: reduce) {

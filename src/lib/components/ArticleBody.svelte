@@ -42,6 +42,18 @@
   function semPrefixo(s: string): string {
     return (s ?? '').replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '');
   }
+
+  /** Diagramas transparentes (SVG/PNG de gráfico) precisam de placa clara no dark mode
+   *  para que eixos e rótulos em tinta preta não fiquem invisíveis sobre pedra escura. */
+  function isLightDiagram(src: string): boolean {
+    return /\.svg(?:\.png)?(?:[?#]|$)/i.test(src) || /diagram|graph|chart|plot|curve|complexity|tree|fsm|automaton|circuit|schematic/i.test(src);
+  }
+
+  // Fachada leve click-to-play para vídeos YouTube (evita carregar iframe pesado e caixa preta vazia).
+  let loadedVideos: Record<string, boolean> = {};
+  function playVideo(ytId: string) {
+    loadedVideos = { ...loadedVideos, [ytId]: true };
+  }
 </script>
 
 <div class="kyc-reader text-[1.0625rem] leading-[1.78] text-stone-700 dark:text-stone-300">
@@ -81,13 +93,14 @@
         </ul>
       {/if}
     {:else if b.type === 'image'}
-      <!-- Figura em destaque: inteira, centralizada, sem float (que quebrava o texto) -->
+      <!-- Figura em destaque: inteira, centralizada, com placa clara para diagramas transparentes no dark mode -->
+      {@const lightPlate = isLightDiagram(b.src)}
       <figure class="my-8 mx-auto max-w-[560px] overflow-hidden rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-lg bg-stone-100 dark:bg-stone-900/40">
         <button
           type="button"
           on:click={() => openLightbox({ src: b.src, alt: b.alt, caption: plainCaption(b.caption), credit: b.credit, creditUrl: b.creditUrl })}
           aria-label="{b.alt}, {locale === 'pt' ? 'ampliar' : 'enlarge'}"
-          class="block w-full cursor-zoom-in bg-stone-100 dark:bg-stone-900"
+          class="block w-full cursor-zoom-in {lightPlate ? 'bg-[#faf6ee] p-3' : 'bg-stone-100 dark:bg-stone-900'}"
         >
           <img src={b.src} alt={b.alt} loading="lazy" class="w-full max-h-[380px] object-contain" />
         </button>
@@ -102,18 +115,42 @@
       </figure>
     {:else if b.type === 'video'}
       <figure id={ids[i]} class="mt-8 clear-both scroll-mt-28 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
-        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-1">{locale === 'pt' ? 'Assista para fixar' : 'Watch to lock it in'}</p>
-        <div class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 aspect-video bg-stone-900">
-          <iframe
-            class="w-full h-full"
-            src="https://www.youtube-nocookie.com/embed/{b.youtubeId}"
-            title={b.title}
-            loading="lazy"
-            allow="accelerometer; encrypted-media; picture-in-picture"
-            allowfullscreen
-          ></iframe>
+        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-1.5">{locale === 'pt' ? 'Assista para fixar' : 'Watch to lock it in'}</p>
+        <div class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 aspect-video bg-stone-900 relative">
+          {#if loadedVideos[b.youtubeId]}
+            <iframe
+              class="w-full h-full"
+              src="https://www.youtube-nocookie.com/embed/{b.youtubeId}?autoplay=1"
+              title={b.title}
+              allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          {:else}
+            <button
+              type="button"
+              on:click={() => playVideo(b.youtubeId)}
+              aria-label="{locale === 'pt' ? 'Reproduzir vídeo' : 'Play video'}: {b.title}"
+              class="group relative block w-full h-full text-left cursor-pointer"
+            >
+              <img
+                src="https://i.ytimg.com/vi/{b.youtubeId}/hqdefault.jpg"
+                alt={b.title}
+                loading="lazy"
+                class="w-full h-full object-cover opacity-85 transition-opacity group-hover:opacity-100"
+              />
+              <span class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent" aria-hidden="true"></span>
+              <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+                <span class="grid h-14 w-14 place-items-center rounded-full bg-stone-950/85 text-stone-50 ring-1 ring-white/25 shadow-xl transition-transform group-hover:scale-105">
+                  <svg viewBox="0 0 24 24" class="h-6 w-6 translate-x-0.5 fill-current"><path d="M8 5v14l11-7z" /></svg>
+                </span>
+              </span>
+              <span class="mono absolute bottom-3 left-3 right-3 truncate text-[11px] text-stone-100/95">
+                {b.title}
+              </span>
+            </button>
+          {/if}
         </div>
-        <figcaption class="pt-1.5 text-[13px] text-stone-600 dark:text-stone-400">
+        <figcaption class="pt-2 text-[13px] text-stone-600 dark:text-stone-400">
           🎬 <a class="underline underline-offset-2" href="https://www.youtube.com/watch?v={b.youtubeId}" target="_blank" rel="noreferrer">{b.title}</a>
         </figcaption>
       </figure>
@@ -142,7 +179,7 @@
     {:else if b.type === 'figures'}
       <section id={ids[i]} class="mt-8 clear-both scroll-mt-28 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Atores' : 'People'))}</h2>
-        <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'Quem abriu caminho, e o que roubar de cada um para o seu código.' : 'Who blazed the trail, and what to steal from each for your code.'}</p>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'Quem abriu caminho, e o que levar de cada um para o seu código.' : 'Who blazed the trail, and what to take from each for your code.'}</p>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {#each b.items as item}
             <div class="min-w-0 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-white/[0.02] ring-1 ring-stone-900/5 dark:ring-white/5 overflow-hidden">

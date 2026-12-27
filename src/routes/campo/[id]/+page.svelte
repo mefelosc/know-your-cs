@@ -78,7 +78,7 @@
   $: fieldBooks = field && booksFile ? (booksFile[field.id]?.[$locale] ?? []) : [];
 
   $: coverContain = field ? coverFit(field.cover) === 'contain' : false;
-  $: docTitle = field ? `${field[$locale].name} · Know Your CS` : 'Jornada · Know Your CS';
+  $: docTitle = field ? `${field[$locale].name} · Know Your CS` : `${$locale === 'pt' ? 'Jornada' : 'Journey'} · Know Your CS`;
 
   $: if (typeof document !== 'undefined') document.documentElement.classList.add('kyc-campo');
   onDestroy(() => {
@@ -384,16 +384,16 @@
 
     <!-- NAVEGAÇÃO ENTRE CAMPOS: só avança para onde já pode ir. -->
     <nav class="border-t border-stone-200 dark:border-stone-800 mt-8 pt-3 flex items-center justify-between gap-3 text-[13px]">
-      <a href="/campos" class="font-semibold hover:underline underline-offset-4">← {$t('back_chapters')}</a>
+      <a href="/campos" class="font-semibold hover:underline underline-offset-4">{$t('back_chapters')}</a>
       <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums">{bd.done}/{bd.total}</span>
       <span>
         {#if nextField && nextField.id !== field.id && nextId}
-          <a href={`/campo/${nextField.id}`} class="font-semibold hover:underline underline-offset-4">{nextField[$locale].name} →</a>
+          <a href={`/campo/${nextField.id}`} class="font-semibold hover:underline underline-offset-4">{fieldLabel(nextField, $locale).title} →</a>
         {:else if linearNext}
           {#if linearNextOpen}
-            <a href={`/campo/${linearNext.id}`} class="font-semibold hover:underline underline-offset-4">{linearNext[$locale].name} →</a>
+            <a href={`/campo/${linearNext.id}`} class="font-semibold hover:underline underline-offset-4">{fieldLabel(linearNext, $locale).title} →</a>
           {:else}
-            <span class="text-stone-400 dark:text-stone-500" title={$locale === 'pt' ? 'Conclua os campos anteriores para abrir' : 'Complete the previous fields to unlock'}>🔒 {linearNext[$locale].name}</span>
+            <span class="text-stone-400 dark:text-stone-500" title={$locale === 'pt' ? 'Conclua os campos anteriores para abrir' : 'Complete the previous fields to unlock'}>🔒 {$locale === 'pt' ? 'Campo' : 'Field'} {fieldLabel(linearNext, $locale).num} · {fieldLabel(linearNext, $locale).title}</span>
           {/if}
         {:else}
           <span class="text-stone-600 dark:text-stone-400">{$t('level_final')}</span>

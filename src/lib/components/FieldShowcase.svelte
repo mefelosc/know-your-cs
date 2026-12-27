@@ -11,27 +11,41 @@
   });
 
   let trackEl: HTMLElement | null = null;
+  let paused = false;
 
   onMount(() => {
     if (!trackEl) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      paused = true;
+      return;
+    }
     const half = trackEl.scrollWidth / 2;
     if (half > 0) trackEl.style.setProperty('--marquee-duration', `${Math.round(half / 46)}s`);
   });
 </script>
 
 <!-- Fita horizontal contínua dos campos (estilo catálogo Netflix limpo, clicável para prévia). -->
-<section class="mt-14 sm:mt-20" aria-label={$locale === 'pt' ? 'Catálogo dos campos' : 'Field catalogue'}>
-  <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 flex flex-wrap items-baseline justify-between gap-2">
+<section class="mt-14 sm:mt-20" aria-label={$locale === 'pt' ? 'Catálogo dos campos' : 'Field catalog'}>
+  <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
     <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">
-      {$locale === 'pt' ? 'Todo o catálogo' : 'The full catalogue'}
+      {$locale === 'pt' ? 'Todo o catálogo' : 'The full catalog'}
     </p>
-    <p class="text-[13px] text-stone-500 dark:text-stone-400">
-      {$locale === 'pt' ? 'Passe o mouse para pausar · clique para espiar' : 'Hover to pause · click to preview'}
-    </p>
+    <div class="flex items-center gap-3">
+      <p class="text-[13px] text-stone-500 dark:text-stone-400">
+        {$locale === 'pt' ? 'Clique para espiar' : 'Click to preview'}
+      </p>
+      <button
+        type="button"
+        on:click={() => (paused = !paused)}
+        aria-pressed={paused}
+        class="mono rounded-full border border-stone-300 px-2.5 py-1 text-[10.5px] uppercase tracking-[0.12em] text-stone-600 transition-colors hover:border-stone-500 hover:text-stone-950 dark:border-stone-700 dark:text-stone-400 dark:hover:border-stone-500 dark:hover:text-white"
+      >
+        {paused ? ($locale === 'pt' ? '▶ Retomar' : '▶ Play') : ($locale === 'pt' ? '⏸ Pausar' : '⏸ Pause')}
+      </button>
+    </div>
   </div>
 
-  <div class="mt-3 marquee" bind:this={trackEl}>
+  <div class="mt-3 marquee" class:marquee-paused={paused} bind:this={trackEl}>
     <div class="marquee-track py-2">
       {#each [0, 1] as copy (copy)}
         {#each cards as c (copy + '-' + c.field.id)}

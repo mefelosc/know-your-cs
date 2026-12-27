@@ -8,6 +8,7 @@
   import { isFieldDone } from '$lib/fields';
   import { blockLock, fieldLock } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
+  import { portal } from '$lib/portal';
   import {
     buildSearchIndex,
     buildFieldSearchIndex,
@@ -197,6 +198,7 @@
 
 {#if open}
   <div
+    use:portal
     class="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[10vh]"
     role="dialog"
     aria-modal="true"
@@ -207,7 +209,7 @@
     <button
       type="button"
       aria-label={tt($locale, 'start_modal_back')}
-      class="absolute inset-0 bg-black/50 cursor-default"
+      class="absolute inset-0 bg-stone-950/65 backdrop-blur-sm cursor-default"
       on:click={closePalette}
     ></button>
     <div
