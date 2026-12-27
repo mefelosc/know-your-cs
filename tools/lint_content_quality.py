@@ -13,9 +13,12 @@ Checagens:
      - sem tautologia trivial em multiple ('O que e X?' -> 'A X');
      - cronologia explicita de anos em ordering sem inversao;
      - lista guiada EN sem passos 'Step N' fora de ordem;
-  3. Consistencia gabarito x explicacao: alerta quando a explicacao cita
-     explicitamente o texto/numero central de outra alternativa e nao da marcada
-     (evita correctIndex trocado ou embaralhamento PT/EN).
+  3. Consistencia gabarito x explicacao e qualidade de quizzes/recursos:
+     - zero explicacoes boilerplate ('Isso mesmo... volte em Conceitos-chave', 'That's right... revisit');
+     - zero placeholders Python nao interpolados ({yr}, {focus}, {node}, {title}, {slug}) em recursos;
+     - zero meta-notas internas de bot ('replaces the generic', 'focus on that section', 'Substitui o video anterior')
+       e zero mistura PT/EN em descricoes de videos/leituras/livros;
+     - zero vazamento de portugues em descricoes EN de recursos.
 """
 from __future__ import annotations
 
@@ -55,6 +58,53 @@ TAUTOLOGY_Q_PT = re.compile(r"^o\s+que\s+[ée]\s+(?:um|uma|o|a)\s+([a-zà-ÿ0-9_
 TAUTOLOGY_Q_EN = re.compile(r"^what\s+is\s+(?:an?|the)\s+([a-z0-9_-]{3,})\??$", re.I)
 YEAR_RE = re.compile(r"\b(1[6-9]\d{2}|20[0-2]\d)\b")
 STEP_ITEM_RE = re.compile(r"^Step\s+(\d+)\b")
+
+BOILERPLATE_PT = re.compile(
+    r"(Isso mesmo|Correto[!,.]|Exato[!,.]|volte em|reveja |Conceitos-chave|Aprofundamento|"
+    r"Na pr[aá]tica do verbete|releia a se[cç][aã]o|na explica[cç][aã]o do bloco|"
+    r"como mostrado no verbete|volta no texto|Veja a se[cç][aã]o)",
+    re.I,
+)
+BOILERPLATE_EN = re.compile(
+    r"(That's right|Exactly[!,.]|Correct[!,.]|go back to|revisit |review the section|"
+    r"Key terms|Deep dive|re-read the section|as shown in the article|See the section)",
+    re.I,
+)
+PLACEHOLDER_RE = re.compile(r"\{[a-z_]+\}")
+PT_META_RE = re.compile(
+    r"(o foco [eé] |substitui o verbete|substitui o v[ií]deo|foque em Todo o resto|"
+    r"foque nessa se[cç][aã]o|porque [eé] a refer[eê]ncia prim[aá]ria|Leitura de base:\s*o verbete|"
+    r"— leia a se[cç][aã]o|— foco em|— concentre-se|fonte anterior)",
+    re.I,
+)
+EN_META_RE = re.compile(
+    r"(replaces the generic|focus on that section|primary/academic reference for|"
+    r"Background reading:\s*the .* article\.?$|— focus on|foque em|o foco [eé]|"
+    r"leia a se[cç][aã]o|replaces the previous video)",
+    re.I,
+)
+EN_PT_LEAK_WORDS = re.compile(
+    r"\b(para|sobre|como|pelo|pela|nesse|nessa|desta|deste|apresenta|explica|mostra|aula|"
+    r"verbete|leitura|cap[ií]tulo|introdu[cç][aã]o|implementa[cç][aã]o|fundamentos|refer[eê]ncia|"
+    r"exemplos|pr[aá]tica|guia|onde|quando|uma|dos|das|nos|nas|sem|que|por que|n[aã]o|s[aã]o|"
+    r"est[aá]|tamb[eé]m|at[eé]|ap[oó]s|entre|atrav[eé]s|desde|usando|mostrando|detalhando|"
+    r"em portugu[eê]s|com exemplos|medido|mostrados|ganho)\b",
+    re.I,
+)
+PT_DIACRITICS = re.compile(r"[ãõçáéíóúâêôàÃÕÇÁÉÍÓÚÂÊÔÀ]")
+PROPER_NOUNS = re.compile(
+    r"(Gödel|Poincaré|Erdős|Böhm|Café|Naïve|Résumé|Méthode|über|François|Bézier|"
+    r"Ångström|Schrödinger|Ørsted|Évariste|César|São|Jos[eé]|Andr[eé]|Jo[aã]o|B[oó]son|"
+    r"Ot[aá]vio|Ci[eê]ncia|Matem[aá]tica|C[oó]digo|F[ií]sica|Alo[ií]sio|L’Hôpital|"
+    r"Mössbauer|Niels|Rényi|Łukasiewicz|Pólya|Sierpiński|Möbius|Brønsted|Château|Noël)"
+)
+
+
+def has_pt_leak(text: str) -> bool:
+    clean = PROPER_NOUNS.sub("", text or "")
+    hits = len(EN_PT_LEAK_WORDS.findall(clean))
+    has_dia = bool(PT_DIACRITICS.search(clean))
+    return hits >= 2 or (has_dia and hits >= 1)
 
 
 def check_campo_refs(field_order: list[str], errors: list[str]) -> None:
@@ -133,6 +183,28 @@ def check_quizzes(errors: list[str]) -> None:
                         m = taut_re.match(q.get("question", "").strip())
                         if m and len(ans.split()) <= 3 and m.group(1).lower() in ans.lower():
                             errors.append(f"quiz-tautology {lang}/{bid}/{qid}: Q={q['question']!r} A={ans!r}")
+                exp = q.get("explanation", "")
+                bp = BOILERPLATE_PT if lang == "pt" else BOILERPLATE_EN
+                if bp.search(exp):
+                    errors.append(f"quiz-boilerplate {lang}/{bid}/{qid}: {exp[:80]!r}")
+
+
+def check_resources(errors: list[str]) -> None:
+    for lang in ("pt", "en"):
+        cur = json.loads((DATA / f"curriculum.{lang}.json").read_text(encoding="utf-8"))
+        meta_re = PT_META_RE if lang == "pt" else EN_META_RE
+        for area in cur:
+            for b in area["blocks"]:
+                bid = b["id"]
+                for kind in ("videos", "readings", "books"):
+                    for idx, item in enumerate(b.get(kind, [])):
+                        desc = item.get("desc", "") or ""
+                        if PLACEHOLDER_RE.search(desc):
+                            errors.append(f"res-placeholder {lang}/{bid}/{kind}[{idx}]: {desc[:80]!r}")
+                        if meta_re.search(desc):
+                            errors.append(f"res-meta {lang}/{bid}/{kind}[{idx}]: {desc[:80]!r}")
+                        if lang == "en" and has_pt_leak(desc):
+                            errors.append(f"res-pt-leak en/{bid}/{kind}[{idx}]: {desc[:80]!r}")
 
 
 def main() -> int:
@@ -141,6 +213,7 @@ def main() -> int:
     check_campo_refs(field_order, errors)
     check_guided_steps(errors)
     check_quizzes(errors)
+    check_resources(errors)
     if errors:
         print(f"VERMELHO: {len(errors)} problema(s) de qualidade editorial:")
         for e in errors[:40]:
