@@ -96,7 +96,17 @@ PROPER_NOUNS = re.compile(
     r"(Gödel|Poincaré|Erdős|Böhm|Café|Naïve|Résumé|Méthode|über|François|Bézier|"
     r"Ångström|Schrödinger|Ørsted|Évariste|César|São|Jos[eé]|Andr[eé]|Jo[aã]o|B[oó]son|"
     r"Ot[aá]vio|Ci[eê]ncia|Matem[aá]tica|C[oó]digo|F[ií]sica|Alo[ií]sio|L’Hôpital|"
-    r"Mössbauer|Niels|Rényi|Łukasiewicz|Pólya|Sierpiński|Möbius|Brønsted|Château|Noël)"
+    r"Mössbauer|Niels|Rényi|Łukasiewicz|Pólya|Sierpiński|Möbius|Brønsted|Château|Noël|"
+    r"Cl[eé]ment|[EÉ]douard|Holm[eé]r|L[’']Hôpital|D[’']Alembert)"
+)
+COMMERCIAL_STORE_RE = re.compile(r"https?://(?:www\.)?(?:loja\.|mercadolivre\.|saraiva\.|submarino\.)", re.I)
+EN_PT_META_LEAK_RE = re.compile(
+    r"\b(em portugu[eê]s|site oficial|livro gratuito|interativo|aula \d|curso completo|"
+    r"curso de |s[eé]rie visual|ritmo de sala|fun[çc][õo]es|cole[çc][õo]es|dicion[aá]rios|"
+    r"mem[oó]ria compartilhada|transa[çc][õo]es|replica[çc][aã]o|toler[aâ]ncia a falhas|"
+    r"automa[çc][aã]o|se[çc][õo]es \d|cap[ií]tulos? \d|introdu[çc][aã]o|padr[õo]es criacionais|"
+    r"endere[çc]ando|contando em bin[aá]rio|bits e bin[aá]rio|em \d+\s*minutos|curto e direto|explainer curto)\b",
+    re.I,
 )
 
 
@@ -202,15 +212,26 @@ def check_resources(errors: list[str]) -> None:
         for area in cur:
             for b in area["blocks"]:
                 bid = b["id"]
+                readings = b.get("readings") or []
+                if readings and all("wikipedia.org" in (r.get("url") or "") for r in readings):
+                    errors.append(f"readings-wiki-only {lang}/{bid}: todas as {len(readings)} leituras sao Wikipedia")
                 for kind in ("videos", "readings", "books"):
                     for idx, item in enumerate(b.get(kind, [])):
+                        url = item.get("url", "") or ""
+                        if kind == "readings" and COMMERCIAL_STORE_RE.search(url):
+                            errors.append(f"res-commercial-store {lang}/{bid}/readings[{idx}]: {url}")
                         desc = item.get("desc", "") or ""
                         if PLACEHOLDER_RE.search(desc):
                             errors.append(f"res-placeholder {lang}/{bid}/{kind}[{idx}]: {desc[:80]!r}")
                         if meta_re.search(desc):
                             errors.append(f"res-meta {lang}/{bid}/{kind}[{idx}]: {desc[:80]!r}")
                         if lang == "en" and has_pt_leak(desc):
-                            errors.append(f"res-pt-leak en/{bid}/{kind}[{idx}]: {desc[:80]!r}")
+                            errors.append(f"res-pt-leak en/{bid}/{kind}[{idx}].desc: {desc[:80]!r}")
+                        if lang == "en":
+                            for f in ("title", "meta", "chapter"):
+                                val = item.get(f, "") or ""
+                                if val and (EN_PT_META_LEAK_RE.search(val) or (f == "chapter" and has_pt_leak(val))):
+                                    errors.append(f"res-pt-leak en/{bid}/{kind}[{idx}].{f}: {val[:80]!r}")
 
 
 EMBED_META_RE = re.compile(
