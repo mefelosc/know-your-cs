@@ -1133,8 +1133,8 @@ describe('curriculum integrity', () => {
       'docker-compose': 7, 'dockerfile-por-dentro': 7, 'containers-producao': 7, 'kubernetes-basico': 7,
       'cloud-aws': 7, 'terraform-iac': 7, 'serverless': 7, 'nuvem-multi-regiao': 7, 'finops-e-custos': 7, 'capstone-plataforma': 7
     };
-    // sem rebuild: as ideias do campo (blueprint: runtime none), mesmo com o CP-40 e o FinOps reconstruindo em JS por desvio declarado
-    const semRebuild = ['nuvem-multi-regiao'];
+    // todos os 14 blocos do campo c16 têm rebuild JS verificado (nuvem-multi-regiao incluído na revisão profunda)
+    const semRebuild: string[] = [];
     for (const id of ids) {
       const block = c16.blocks.find((b) => b.id === id)!;
       expect(block.kind, id).toBe(kinds[id]);

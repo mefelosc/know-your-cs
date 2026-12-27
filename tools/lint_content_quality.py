@@ -187,6 +187,12 @@ def check_quizzes(errors: list[str]) -> None:
                 bp = BOILERPLATE_PT if lang == "pt" else BOILERPLATE_EN
                 if bp.search(exp):
                     errors.append(f"quiz-boilerplate {lang}/{bid}/{qid}: {exp[:80]!r}")
+            # Trava anti-monopolio de gabarito por bloco (>=6 questoes com mesmo correctIndex)
+            cis = [q["correctIndex"] for q in qlist if "correctIndex" in q]
+            if len(cis) >= 6:
+                for k in range(4):
+                    if cis.count(k) >= 6:
+                        errors.append(f"quiz-key-monopoly {lang}/{bid}: correctIndex={k} em {cis.count(k)}/{len(cis)} questoes")
 
 
 def check_resources(errors: list[str]) -> None:
@@ -236,6 +242,27 @@ def check_embed_meta_and_internal_links(field_order: list[str], errors: list[str
                         errors.append(f"broken-internal-link {lang}/{bid}[{idx}]: /campo/{slug}")
 
 
+FN_DECL_RE = re.compile(r"^\s*function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(", re.M)
+
+
+def check_rebuild_starters(errors: list[str]) -> None:
+    v3 = json.loads((DATA / "v3-meta.json").read_text(encoding="utf-8"))
+    for bid, entry in v3.items():
+        rb = entry.get("rebuild")
+        if not isinstance(rb, dict):
+            continue
+        for key in ("starterCode", "starterCodeEn"):
+            code = rb.get(key) or ""
+            if not code:
+                continue
+            names = FN_DECL_RE.findall(code)
+            dups = sorted({n for n in names if names.count(n) > 1})
+            if dups:
+                errors.append(f"rebuild-dup-fn {bid}.{key}: {dups}")
+        if not rb.get("solutionCheckEn"):
+            errors.append(f"rebuild-missing-solutionCheckEn {bid}")
+
+
 def main() -> int:
     field_order = load_field_order()
     errors: list[str] = []
@@ -244,6 +271,7 @@ def main() -> int:
     check_quizzes(errors)
     check_resources(errors)
     check_embed_meta_and_internal_links(field_order, errors)
+    check_rebuild_starters(errors)
     if errors:
         print(f"VERMELHO: {len(errors)} problema(s) de qualidade editorial:")
         for e in errors[:40]:

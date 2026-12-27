@@ -1071,7 +1071,7 @@
       "type": "heading"
     },
     {
-      "text": "O Python é um [interpretador](https://pt.wikipedia.org/wiki/Interpretador), mas a palavra engana se você imagina leitura linha por linha. O `python` é um programa em C: ele lê o arquivo `.py` inteiro, compila para bytecode (as instruções que ficam em `__pycache__` como `.pyc`) e só então executa esse bytecode numa máquina virtual escrita em C. Quem lê linha por linha é o REPL, o laço que lê, avalia e mostra: digitar `python` no terminal abre esse laboratório de hipótese, bom para conferir o tipo de um valor e reproduzir um erro em uma única linha. Num arquivo `ola.py`, `python ola.py` faz o caminho completo, compila e roda o programa até o fim, e devolve o controle para o terminal. Guarde a ponte: a linguagem que você usa aqui é executada por um programa em C, e o bloco seguinte abre esse programa por dentro.",
+      "text": "O Python é um [interpretador](https://pt.wikipedia.org/wiki/Interpretador), mas a palavra engana se você imagina leitura linha por linha. O `python` é um programa em C: ele lê o arquivo `.py` inteiro, compila para bytecode em memória (o `.pyc` em `__pycache__` só aparece quando o arquivo é importado como módulo, detalhe do bloco do interpretador) e só então executa esse bytecode numa máquina virtual escrita em C. Quem lê linha por linha é o REPL, o laço que lê, avalia e mostra: digitar `python` no terminal abre esse laboratório de hipótese, bom para conferir o tipo de um valor e reproduzir um erro em uma única linha. Num arquivo `ola.py`, `python ola.py` faz o caminho completo, compila e roda o programa até o fim, e devolve o controle para o terminal. Guarde a ponte: a linguagem que você usa aqui é executada por um programa em C, e o bloco seguinte abre esse programa por dentro.",
       "type": "paragraph"
     },
     {
@@ -2155,7 +2155,7 @@
       "type": "paragraph"
     },
     {
-      "text": "A tupla é a lista que não muda: depois de criada, nem o tamanho nem o conteúdo se alteram, e essa promessa tem consequência prática, porque só valor imutável é hashable. Chave de dicionário e item de conjunto precisam ser hashable: o valor tem que ter hash estável, e valor mutável tem hash instável por construção. A [estrutura de dados](https://pt.wikipedia.org/wiki/Estrutura_de_dados) escolhida decide o que é barato e o que é caro: a lista compra ordem e índice, o dicionário compra busca por chave, o conjunto compra pertinência, a tupla compra estabilidade. Ordenar é outro serviço, cobrado em $O(n \\log n)$, e mora no `sorted` e no `sort`, com o parâmetro `key` dizendo o critério.",
+      "text": "A tupla é a lista que não muda: depois de criada, nem o tamanho nem o conteúdo se alteram, e essa promessa ajuda a servir de chave, sem ser a definição de hashable. Hashable é ter `__hash__` e manter o mesmo hash enquanto o valor vive no contêiner: lista, dict e set têm `__hash__ = None` por desenho, um objeto mutável de classe própria herda hash por identidade e pode ser chave (mas mudar os campos usados no `__eq__` enquanto ele está no conjunto quebra o contrato), e uma tupla contendo uma lista é imutável por fora e mesmo assim não é hashable, porque o hash da tupla combina os hashes dos itens. A [estrutura de dados](https://pt.wikipedia.org/wiki/Estrutura_de_dados) escolhida decide o que é barato e o que é caro: a lista compra ordem e índice, o dicionário compra busca por chave, o conjunto compra pertinência, a tupla compra estabilidade. Ordenar é outro serviço, cobrado em $O(n \\log n)$, e mora no `sorted` e no `sort`, com o parâmetro `key` dizendo o critério.",
       "type": "paragraph"
     },
     {
@@ -2339,7 +2339,7 @@
         },
         {
           "term": "hashable",
-          "text": "O requisito da chave: valor imutável com hash estável; lista como chave quebra o dicionário com TypeError: unhashable type: 'list'."
+          "text": "Ter `__hash__` e manter o mesmo hash enquanto a chave vive no contêiner: lista, dict e set não têm hash por desenho; imutabilidade ajuda, mas tupla com lista dentro quebra e objeto mutável com hash por identidade passa."
         }
       ],
       "title": "Conceitos-chave",
@@ -2512,7 +2512,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Rodamos esse par num i5 com L1 de 192 KB, L2 de 5 MB e L3 de 8 MB. Sobre um vetor de 256 MB, o passeio sequencial levou 0,029 s e o saltado levou 0,537 s, umas 18 vezes mais lento com exatamente o mesmo número de somas. A diferença não vem do clock, vem do padrão de acesso: a cada 64 acessos seguidos o processador reaproveita a mesma linha de cache, e o pulo não aproveita nada do que foi carregado."
+      "text": "Rodamos esse par num i5 com L1 de 192 KB, L2 de 5 MB e L3 de 8 MB. Sobre um vetor de 256 MB, o passeio sequencial levou 0,029 s e o saltado levou 0,537 s, umas 18 vezes mais lento com exatamente o mesmo número de somas. A diferença não vem do clock, vem do padrão de acesso: a cada 16 acessos seguidos a int o processador reaproveita a mesma linha de cache (64 bytes da linha divididos por 4 bytes por int), e o pulo não aproveita nada do que foi carregado."
     },
     {
       "type": "heading",
@@ -2556,7 +2556,7 @@
       "type": "code"
     },
     {
-      "text": "Gabarito conferido: 2 núcleos → 1,9×; 4 → 3,48×; 16 → 9,14×; 1024 → 19,64×, encostando no teto de 20×. Repare a crueldade: de 16 para 1024 núcleos (64 vezes mais ferro) o ganho nem dobra, a fração serial de 5% manda em tudo. Troque p para 0,5 e rode de novo: o teto despenca para 2×, e nenhum pipeline do mundo salva.",
+      "text": "Gabarito conferido: 2 núcleos → 1,9×; 4 → 3,48×; 16 → 9,14×; 1024 → 19,64×, encostando no teto de 20×. Repare a crueldade: de 16 para 1024 núcleos (64 vezes mais ferro) o ganho só cresce de 9,14 para 19,64, um fator 2,15, porque a fração serial de 5% manda em tudo e o teto é 20. Troque p para 0,5 e rode de novo: o teto despenca para 2×, e nenhum pipeline do mundo salva.",
       "type": "paragraph"
     },
     {
@@ -3416,7 +3416,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Salve o arquivo e rode `sqlite3 :memory: < livros.sql`. A saída foi uma linha só, `Lima|3`, e a segunda consulta do mesmo ensaio, `SELECT COUNT(*) FROM biblioteca WHERE ano > 2000 AND autor IS NULL`, devolveu `0`. Confira à mão com os seis livros: o WHERE derruba 1998 e 1990 antes de qualquer conta, sobram três livros de Lima e dois de Paz, e o `HAVING COUNT(*) > 1` corta o Paz. Troque o `> 1` por `> 3` e a resposta vem vazia, sinal de que você está filtrando grupos depois da conta, e não linhas antes dela."
+      "text": "Salve o arquivo e rode `sqlite3 :memory: < livros.sql`. A saída foi uma linha só, `Lima|3`, e a segunda consulta do mesmo ensaio, `SELECT COUNT(*) FROM biblioteca WHERE ano > 2000 AND autor IS NULL`, devolveu `0`. Confira à mão com os seis livros: o WHERE derruba 1998 e 1990 antes de qualquer conta, sobram três livros de Lima e um de Paz, e o `HAVING COUNT(*) > 1` corta o Paz. Troque o `> 1` por `> 3` e a resposta vem vazia, sinal de que você está filtrando grupos depois da conta, e não linhas antes dela."
     },
     {
       "items": [
@@ -9211,7 +9211,7 @@
       "type": "heading"
     },
     {
-      "text": "Antes de herdar, componha. A pergunta de projeto não é \"que classe eu estendo?\", é \"é-um ou tem-um?\": uma `Carteira` não é uma conta, ela tem contas, e a diferença aparece no código, porque [composição](https://pt.wikipedia.org/wiki/Composi%C3%A7%C3%A3o_de_objetos) significa guardar objetos e delegar a cada um o que é de cada um. A [herança](https://pt.wikipedia.org/wiki/Heran%C3%A7a_(programa%C3%A7%C3%A3o)) fica para quando a relação é de especialização de verdade, quando a filha aceita tudo o que a mãe aceita e ainda acrescenta: `Poupanca(Conta)` chama `super().__init__(...)`, herda o depósito e sobrescreve só o que muda.",
+      "text": "Antes de herdar, componha. A pergunta de projeto não é \"que classe eu estendo?\", é \"é-um ou tem-um?\": uma `Carteira` não é uma conta, ela tem contas, e a diferença aparece no código, porque [composição](https://pt.wikipedia.org/wiki/Composi%C3%A7%C3%A3o_de_objetos) significa guardar objetos e delegar a cada um o que é de cada um. A [herança](https://pt.wikipedia.org/wiki/Heran%C3%A7a_(programa%C3%A7%C3%A3o)) fica para quando a relação é de especialização de verdade, quando a filha aceita tudo o que a mãe aceita e ainda acrescenta: `Poupanca(Conta)` chama `super().__init__(...)`, herda o depósito e sobrescreve só o que muda. Quando há herança múltipla, o Python monta uma única ordem de busca, o MRO (method resolution order, a ordem em que atributos e métodos são procurados), pela linearização C3: no diamante `D(B, C)`, com `B` e `C` herdando de `A`, a ordem é `D`, `B`, `C`, `A`, `object`, e o `super()` de uma classe anda para o próximo nome dessa lista, não direto para a mãe que você escreveu. Se as ordens das bases se contradizem, o Python recusa a classe com `TypeError: Cannot create a consistent method resolution order`, em vez de escolher uma ordem por conta própria.",
       "type": "paragraph"
     },
     {
@@ -11135,7 +11135,7 @@
     {
       "type": "code",
       "language": "python",
-      "code": "import math, random\nrandom.seed(7)\n\ndados = [((0, 0), 0), ((0, 1), 1), ((1, 0), 1), ((1, 1), 0)]\n\ndef sigmoide(z):\n    return 1 / (1 + math.exp(-z))\n\ndef inicializa(n_in, n_hidden):\n    W1 = [[random.uniform(-1, 1) for _ in range(n_in)] for _ in range(n_hidden)]\n    b1 = [0.0] * n_hidden\n    W2 = [[random.uniform(-1, 1) for _ in range(n_hidden)]]\n    b2 = [0.0]\n    return W1, b1, W2, b2\n\ndef frente(x, W1, b1, W2, b2):\n    h = [sigmoide(sum(W1[j][i] * x[i] for i in range(len(x))) + b1[j]) for j in range(len(W1))]\n    s = sum(W2[0][j] * h[j] for j in range(len(h))) + b2[0]\n    return h, sigmoide(s)\n\nW1, b1, W2, b2 = inicializa(2, 2)\nlr = 0.5\nfor epoca in range(4000):\n    for x, y in dados:\n        h, p = frente(x, W1, b1, W2, b2)\n        d_out = p - y\n        for j in range(2):\n            grad_W2 = d_out * h[j]\n            W2[0][j] -= lr * grad_W2\n        b2[0] -= lr * d_out\n        for j in range(2):\n            d_h = d_out * W2[0][j] * h[j] * (1 - h[j])\n            for i in range(2):\n                W1[j][i] -= lr * d_h * x[i]\n            b1[j] -= lr * d_h\nperda = 0.0\nfor x, y in dados:\n    _, p = frente(x, W1, b1, W2, b2)\n    perda += -(y * math.log(p) + (1 - y) * math.log(1 - p))\nprint(\"perda final:\", round(perda / 4, 4))\nfor x, y in dados:\n    _, p = frente(x, W1, b1, W2, b2)\n    print(x, \"previsto:\", round(p, 3), \"esperado:\", y)"
+      "code": "import math, random\nrandom.seed(7)\n\ndados = [((0, 0), 0), ((0, 1), 1), ((1, 0), 1), ((1, 1), 0)]\n\ndef sigmoide(z):\n    return 1 / (1 + math.exp(-z))\n\ndef inicializa(n_in, n_hidden):\n    W1 = [[random.uniform(-1, 1) for _ in range(n_in)] for _ in range(n_hidden)]\n    b1 = [0.0] * n_hidden\n    W2 = [[random.uniform(-1, 1) for _ in range(n_hidden)]]\n    b2 = [0.0]\n    return W1, b1, W2, b2\n\ndef frente(x, W1, b1, W2, b2):\n    h = [sigmoide(sum(W1[j][i] * x[i] for i in range(len(x))) + b1[j]) for j in range(len(W1))]\n    s = sum(W2[0][j] * h[j] for j in range(len(h))) + b2[0]\n    return h, sigmoide(s)\n\nW1, b1, W2, b2 = inicializa(2, 2)\nlr = 0.5\nfor epoca in range(4000):\n    for x, y in dados:\n        h, p = frente(x, W1, b1, W2, b2)\n        d_out = p - y\n        d_hs = [d_out * W2[0][j] * h[j] * (1 - h[j]) for j in range(2)]\n        for j in range(2):\n            grad_W2 = d_out * h[j]\n            W2[0][j] -= lr * grad_W2\n        b2[0] -= lr * d_out\n        for j in range(2):\n            d_h = d_hs[j]\n            for i in range(2):\n                W1[j][i] -= lr * d_h * x[i]\n            b1[j] -= lr * d_h\nperda = 0.0\nfor x, y in dados:\n    _, p = frente(x, W1, b1, W2, b2)\n    perda += -(y * math.log(p) + (1 - y) * math.log(1 - p))\nprint(\"perda final:\", round(perda / 4, 4))\nfor x, y in dados:\n    _, p = frente(x, W1, b1, W2, b2)\n    print(x, \"previsto:\", round(p, 3), \"esperado:\", y)"
     },
     {
       "type": "paragraph",
@@ -12667,7 +12667,7 @@
     {
       "type": "code",
       "language": "bash",
-      "code": "man wget\nrg \"FileNotFound\" -n diario/\ncurl -s https://www.rfc-editor.org/rfc/rfc9110.html | head -40\ngit log -S \"raise FileNotFoundError\" --oneline"
+      "code": "# Campos de terminal e Git entram depois, na bancada de shell; aqui vale ler no navegador\n1. Busque a página de manual do wget no site do projeto e leia NAME e SYNOPSIS antes de qualquer opção.\n2. No material que você já lê, procure a frase exata FileNotFoundError com a busca do navegador e anote a fonte e a versão.\n3. Abra a RFC no navegador, use a busca da página pela seção do comportamento e compare a versão:\nhttps://www.rfc-editor.org/rfc/rfc9110.html"
     },
     {
       "type": "paragraph",
@@ -15332,7 +15332,7 @@
       "code": "def meio_somador(a, b):\n    return (a ^ b, a & b)  # (soma, vai-um)\nprint(meio_somador(1, 1))  # (0, 1)"
     },
     {
-      "code": "def ula4(a,b,op):\n    r = {'ADD':(a+b)&0xF,'AND':a&b,'OR':a|b,'XOR':a^b}[op]\n    return r, {'zero':r==0,'carry':a+b>15,'neg':r>=8}\nfor op in ('ADD','AND','OR','XOR'):\n    print(op, ula4(9,6,op))",
+      "code": "def ula4(a,b,op):\n    r = {'ADD':(a+b)&0xF,'AND':a&b,'OR':a|b,'XOR':a^b}[op]\n    carry = (op == 'ADD' and a + b > 15)\n    return r, {'zero':r==0,'carry':carry,'neg':r>=8}\nfor op in ('ADD','AND','OR','XOR'):\n    print(op, ula4(9,6,op))",
       "language": "python",
       "type": "code"
     },
@@ -15366,7 +15366,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Volte ao código e faça à mão antes de rodar: `ula4(9, 6, 'ADD')` soma 15, nem zero, nem vai-um (15 cabe em 4 bits), mas com o `neg` aceso (o brinquedo marca `neg` sempre que o bit alto acende, e 15 ≥ 8). Confira: ADD dá (15, zero=False, carry=False, neg=True); AND de 9 (1001) com 6 (0110) dá 0 (zero=True); OR dá 15; XOR dá 15. Acertar as quatro linhas prevendo cada flag é ler a ULA como a CPU lê, bit a bit, sem chute."
+      "text": "Volte ao código e faça à mão antes de rodar: `ula4(9, 6, 'ADD')` soma 15, nem zero, nem vai-um (15 cabe em 4 bits), mas com o `neg` aceso (o brinquedo marca `neg` sempre que o bit alto acende, e 15 ≥ 8). Confira: ADD dá (15, zero=False, carry=False, neg=True); AND de 9 (1001) com 6 (0110) dá 0 (zero=True); OR dá 15; XOR dá 15. Nas operações lógicas o carry fica falso neste brinquedo, mesmo com operandos grandes, porque carry só nasce na conta ADD que passa de 15. Acertar as quatro linhas prevendo cada flag é ler a ULA como a CPU lê, bit a bit, sem chute."
     },
     {
       "type": "paragraph",
@@ -15517,7 +15517,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A CPU nasceu de uma decisão de projeto: guardar também a ordem na memória. Em 1945, [John von Neumann](https://pt.wikipedia.org/wiki/John_von_Neumann) descreveu o computador de programa armazenado, com instruções morando na mesma memória que os números. Em 1949, [Maurice Wilkes](https://pt.wikipedia.org/wiki/Maurice_Wilkes) e a equipe de Cambridge fizeram o [EDSAC](https://pt.wikipedia.org/wiki/EDSAC) funcionar nesse desenho, com um registrador apontando o endereço e uma unidade buscando, decodificando e executando. Em 1971 a Intel espremeu o conjunto num chip, e em 1978 o 8086 fundou a família x86 que equipa a maioria dos PCs até hoje. O Hack do Nand2Tetris é a mesma planta em 16 bits, erguida porta a porta, e é ele que você programa no bloco seguinte. Repare no que o tempo mudou: transistores ficaram baratos, o giro ficou exatamente igual."
+      "text": "A CPU nasceu de uma decisão de projeto: guardar também a ordem na memória. Em 1945, [John von Neumann](https://pt.wikipedia.org/wiki/John_von_Neumann) descreveu o computador de programa armazenado, com instruções morando na mesma memória que os números. Em 1949, [Maurice Wilkes](https://pt.wikipedia.org/wiki/Maurice_Wilkes) e a equipe de Cambridge fizeram o [EDSAC](https://pt.wikipedia.org/wiki/EDSAC) funcionar nesse desenho, com um registrador apontando o endereço e uma unidade buscando, decodificando e executando. Em 1971 a Intel espremeu o conjunto num chip, e em 1978 o 8086 fundou a família x86 que equipa a maioria dos PCs até hoje. O Hack do Nand2Tetris é a mesma planta em 16 bits, erguida porta a porta, com registradores A e D e sintaxe própria (`@endereco` e `M=D;JGT`). A mini-CPU simulada neste bloco usa um dialeto didático próprio (registradores R0, `LOAD`, `SUB`, `JZ`, `JMP`), pensado para mostrar o giro; ele não é a sintaxe Hack e não deve ser confundido com ela. Repare no que o tempo mudou: transistores ficaram baratos, o giro ficou exatamente igual."
     },
     {
       "type": "heading",
@@ -15591,7 +15591,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Na prática, você não precisa de um chip para ver o ciclo acontecendo. A mini-CPU do código acima executa o giro em vinte linhas de Python, com o contador e os registradores à vista a cada passo, e é o jeito mais rápido de provar que entendeu a sequência. Em máquina de verdade, o [GNU Debugger](https://pt.wikipedia.org/wiki/GNU_Debugger) faz o mesmo trabalho: mostrar os registradores e o endereço atual antes de cada instrução, passo a passo. Do outro lado, o [objdump](https://pt.wikipedia.org/wiki/Objdump) desmonta o binário em instruções de máquina, uma por linha de endereço, exatamente as palavras que a memória entrega ao estágio de busca. Quem quer montar a CPU com as próprias mãos usa o emulador do Nand2Tetris: carregue um programa Hack, rode ciclo a ciclo e veja o registrador A e o D mudando na tela."
+      "text": "Na prática, você não precisa de um chip para ver o ciclo acontecendo. A mini-CPU do código acima executa o giro em vinte linhas de Python, no dialeto didático declarado (não é a ISA Hack, que usa A, D, `@endereco` e `M=D;JGT`), com o contador e os registradores à vista a cada passo, e é o jeito mais rápido de provar que entendeu a sequência. Em máquina de verdade, o [GNU Debugger](https://pt.wikipedia.org/wiki/GNU_Debugger) faz o mesmo trabalho: mostrar os registradores e o endereço atual antes de cada instrução, passo a passo. Do outro lado, o [objdump](https://pt.wikipedia.org/wiki/Objdump) desmonta o binário em instruções de máquina, uma por linha de endereço, exatamente as palavras que a memória entrega ao estágio de busca. Quem quer montar a CPU com as próprias mãos usa o emulador do Nand2Tetris: carregue um programa Hack, rode ciclo a ciclo e veja o registrador A e o D mudando na tela."
     },
     {
       "type": "heading",
@@ -17025,11 +17025,11 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o primeiro bloco do Campo 7"
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: meio do Campo 7, depois do primeiro programa binário"
     },
     {
       "type": "paragraph",
-      "text": "Uma camada abaixo, no Campo 8, o `interrupcoes-excecoes` mostrou o vetor de reset, a pilha do firmware e a instrução que troca de anel. O boot é a primeira longa sequência dessas trocas: o firmware roda em modo privilegiado, entrega o controle ao bootloader e este executa o kernel no mesmo anel 0. Uma camada acima, o `chamadas-sistema` transforma essa fronteira em API e o `so-processos` mostra o primeiro processo de usuário nascendo do `init`."
+      "text": "Uma camada abaixo, no Campo 8, o bloco `interrupcoes-excecoes` vai tratar do vetor de reset, da pilha do firmware e da instrução que troca de anel: é conteúdo à frente, ainda não visto aqui. O boot já é a primeira longa sequência dessas trocas no uso concreto: o firmware roda em modo privilegiado, entrega o controle ao bootloader e este executa o kernel no mesmo anel 0. Uma camada acima, no Campo 17, `chamadas-sistema` vai transformar essa fronteira em API e `so-processos` vai mostrar o primeiro processo de usuário nascendo do `init`."
     },
     {
       "text": "Três palavras vão nos acompanhar pelo campo inteiro, então fixe-as já com nome e sobrenome: um [Processo](https://pt.wikipedia.org/wiki/Processo_(inform%C3%A1tica)) é um programa em execução, com memória e identidade próprias, o navegador aberto aí é um processo, o tocador de música é outro. Uma Syscall, ou [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema), é o pedido formal que um processo faz ao Kernel quando precisa de algo que só o gerente pode dar: ler um arquivo, mandar bytes à rede, criar outro processo. E o [escalonamento](https://pt.wikipedia.org/wiki/Escalonamento_de_processos) é a arte de dividir a CPU entre todos os processos prontos, trocando entre eles centenas de vezes por segundo. Guarde o trio (processo pede, syscall atravessa a fronteira, escalonador divide o tempo) porque cada bloco do campo ilumina um deles.",
@@ -17041,7 +17041,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Este é o primeiro bloco do Campo 7, e o mais caro de pular: processo, Syscall e [escalonamento](https://pt.wikipedia.org/wiki/Escalonamento_de_processos) só existem depois que essa cadeia termina, então tudo o que vem nos blocos seguintes pressupõe um Kernel já residente na memória. O que muda daqui para frente é o trabalho do gerente com a máquina ligada: repartir a CPU, dar um mapa de memória a cada Processo e conversar com o disco e com a rede."
+      "text": "Este bloco fica no meio do Campo 7, depois do primeiro programa binário, e é caro de pular: processo, Syscall e [escalonamento](https://pt.wikipedia.org/wiki/Escalonamento_de_processos) só existem depois que essa cadeia termina, então tudo o que vem nos blocos seguintes pressupõe um Kernel já residente na memória. O que muda daqui para frente é o trabalho do gerente com a máquina ligada: repartir a CPU, dar um mapa de memória a cada Processo e conversar com o disco e com a rede."
     },
     {
       "type": "heading",
@@ -17254,7 +17254,7 @@
     },
     {
       "type": "paragraph",
-      "text": "As duas métricas de qualquer política saem da linha do tempo: $T_{\\text{turnaround}} = C - A$ (conclusão menos chegada) e $T_{\\text{espera}} = T_{\\text{turnaround}} - B$ (menos o tempo de CPU pedido). A média é a soma dividida pelo número de processos. No FIFO com A=0,B=5; A=1,B=2; A=2,B=1, a espera é 0, 4 e 6, média $10/3 = 3{,}33$; no mesmo cenário, SJF e Round-Robin mudam a conta sem mudar a carga."
+      "text": "As duas métricas de qualquer política saem da linha do tempo: $T_{\\text{turnaround}} = C - A$ (conclusão menos chegada) e $T_{\\text{espera}} = T_{\\text{turnaround}} - B$ (menos o tempo de CPU pedido). A média é a soma dividida pelo número de processos. No FIFO com A=0,B=5; A=1,B=2; A=2,B=1, a espera é 0, 4 e 5, média $9/3 = 3{,}0$; no mesmo cenário, SJF e Round-Robin mudam a conta sem mudar a carga."
     },
     {
       "type": "interactive",
@@ -18479,7 +18479,7 @@
       "type": "list"
     },
     {
-      "text": "Com rua, casa, Máscara e CIDR no cinto, decida como fatiar: cada tamanho de Sub-rede tem um emprego, e errar o tamanho é pagar com desperdício ou com reforma. Enlace ponto a ponto entre dois roteadores pede `/30`, dois endereços IP úteis, zero sobra. Rede de escritório pequeno pede `/26` ou `/25`; rede doméstica clássica, `/24`. Bloco de empresa média, `/16`. E quando o [IPv6](https://pt.wikipedia.org/wiki/IPv6) entrar em cena, o raciocínio é o mesmo com placas maiores: a Sub-rede doméstica padrão é `/64`, e ninguém digita endereço na mão, o [DHCP](https://pt.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol) entrega Endereço IP, Máscara e Gateway automaticamente. O Broadcast continua sendo o último endereço, e o Gateway, o porteiro da vizinhança.",
+      "text": "Com rua, casa, máscara e CIDR no cinto, decida como fatiar: cada tamanho de sub-rede tem um emprego, e errar o tamanho é pagar com desperdício ou com reforma. Enlace ponto a ponto entre dois roteadores pede `/30`, dois endereços IP úteis, zero sobra. Rede de escritório pequeno pede `/26` ou `/25`; rede doméstica clássica, `/24`. Bloco de empresa média, `/16`. E quando o [IPv6](https://pt.wikipedia.org/wiki/IPv6) entrar em cena, o raciocínio muda de régua: não há broadcast para fechar o intervalo nem máscara decimal para decorar, o tamanho se diz em prefixo, e a sub-rede doméstica típica é `/64`. O endereço chega por SLAAC (a partir do prefixo anunciado) ou pelo [DHCP](https://pt.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol) na versão 6, que entrega endereço e DNS enquanto o roteador anuncia a si mesmo como gateway pelas mensagens de descoberta de vizinhos. No lugar do broadcast, o IPv6 usa multicast: `ff02::1` alcança todos os nós do enlace, e cada endereço tem um grupo solicited-node para receber o aviso de vizinho sem acordar a rede inteira. O gateway continua sendo o porteiro da vizinhança, agora também quem anuncia o prefixo.",
       "type": "paragraph"
     },
     {
@@ -19923,7 +19923,7 @@
         "Espere a sua frase voltar inteira e a conexão fechar. O eco devolveu tudo porque `sendall` insiste até o último byte sair, e o `recv` do servidor parou no instante em que a conexão fechou.",
         "Observe a conversa por fora, no mesmo segundo em que ela acontece: `ss -tnp | grep 9000` mostra duas linhas em `ESTAB`, uma de cada lado, com as portas invertidas.",
         "Verificação: feche o cliente, espere alguns segundos e rode `ss -tan | grep 9000` de novo. A linha do lado que fechou primeiro vira `TIME-WAIT`, o tempo de espera que evita que um pacote atrasado confunda uma conexão nova com a antiga.",
-        "Segunda verificação: com o servidor de pé, rode `python3 -c \"import socket; socket.create_server(('127.0.0.1', 9000))\"`. Espere o erro `Address already in use`, que é a armadilha da porta ocupada em pessoa. O `reuse_port=True` do servidor do bloco é justamente o que evita esse erro: com ele, o segundo processo sobe e os dois dividem a porta."
+        "Segunda verificação: com o servidor de pé, rode `python3 -c \"import socket; socket.create_server(('127.0.0.1', 9000))\"`. Espere o erro `Address already in use`, que é a armadilha da porta ocupada em pessoa. O servidor do bloco usa `reuse_address=True` (a opção `SO_REUSEADDR`, que o `create_server` também liga por padrão): isso só permite religar a porta logo depois de uma conexão antiga em `TIME-WAIT`, não permite um segundo listener escutando na mesma porta. Só `SO_REUSEPORT` ligado nos dois processos (`reuse_port=True` nos dois) divide a porta entre listeners, e o segundo comando, sem essa opção, continua recebendo o erro."
       ]
     },
     {
@@ -20674,7 +20674,7 @@
       "type": "paragraph"
     },
     {
-      "text": "Na 3NF cai a dependência transitiva: nenhum atributo pendurado em outro que não seja chave, se funcionário aponta para departamento e departamento aponta para gerente, o gerente sai da tabela de funcionários e ganha a sua. A BCNF aperta o último parafuso: todo determinante de dependência funcional precisa ser chave candidata, sem exceção para atributo primo. Na prática, com uma chave candidata só, 3NF e BCNF coincidem, decore isso e economize discussão. O desenho agora sustenta os [bancos de dados relacionais](https://pt.wikipedia.org/wiki/Banco_de_dados_relacional). Cada [tabela](https://pt.wikipedia.org/wiki/Tabela_(banco_de_dados)) fala de um assunto, cada assunto tem sua [chave primária](https://pt.wikipedia.org/wiki/Chave_prim%C3%A1ria), e o [modelo relacional](https://pt.wikipedia.org/wiki/Modelo_relacional) respira.",
+      "text": "Na 3NF cai a dependência transitiva: nenhum atributo pendurado em outro que não seja chave, se funcionário aponta para departamento e departamento aponta para gerente, o gerente sai da tabela de funcionários e ganha a sua. A BCNF aperta o último parafuso: todo determinante de dependência funcional precisa ser chave candidata, sem exceção para atributo primo. Com uma candidata só elas ainda podem divergir: em R(A,B,C) com C→A, a única candidata é BC, A é atributo primo, a 3NF passa e a BCNF falha porque C não é chave. O desenho agora sustenta os [bancos de dados relacionais](https://pt.wikipedia.org/wiki/Banco_de_dados_relacional). Cada [tabela](https://pt.wikipedia.org/wiki/Tabela_(banco_de_dados)) fala de um assunto, cada assunto tem sua [chave primária](https://pt.wikipedia.org/wiki/Chave_prim%C3%A1ria), e o [modelo relacional](https://pt.wikipedia.org/wiki/Modelo_relacional) respira.",
       "type": "paragraph"
     },
     {
@@ -21533,7 +21533,7 @@
       "text": "Etapa 6 — Exemplo guiado: o domingo do desastre cronometrado"
     },
     {
-      "text": "Ensaie o pior dia da sua carreira com hora marcada. Sexta 18h: backup full da `loja` com o `pg_dump` do bloco de código, guardado fora da máquina, backup na mesma máquina que o banco é bilhete premiado no bolso do ladrão. Segunda 14h32: um DELETE sem WHERE apaga `pedidos` em produção e replica para as réplicas em segundos, a Etapa 2 avisou que réplica não salva. O plano PITR: suba a base de sexta num banco isolado, rejogue o WAL até 14h31, confira a contagem contra o relatório de sexta e só então promova a cópia a produção. Perda final: um minuto de vendas, dentro do RPO de 1h, porque o WAL cobria cada segundo desde o full. Esse é o [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) operado como gente grande: a réplica segurou as leituras durante o incêndio, o backup trouxe o passado de volta.",
+      "text": "Ensaie o pior dia da sua carreira com hora marcada. Sexta 18h: backup base físico da `loja` com `pg_basebackup` (com o WAL arquivado junto), guardado fora da máquina, porque backup na mesma máquina que o banco é bilhete premiado no bolso do ladrão; um `pg_dump` daquela noite serve como dump lógico pontual para conferir ou exportar, mas não aceita replay de WAL. Segunda 14h32: um DELETE sem WHERE apaga `pedidos` em produção e replica para as réplicas em segundos, a Etapa 2 avisou que réplica não salva. O plano PITR: restaure a base física de sexta num banco isolado, aplique o replay do WAL arquivado até 14h31, confira a contagem contra o relatório de sexta e só então promova a cópia a produção. Perda final: um minuto de vendas, dentro do RPO de 1h, porque o WAL arquivado cobria cada segundo desde a base física. Esse é o [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) operado como gente grande: a réplica segurou as leituras durante o incêndio, o backup trouxe o passado de volta.",
       "type": "paragraph"
     },
     {
@@ -22215,7 +22215,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Previsão antes da resposta: no código `x = 1; def f(): print(x); x = 2; f()`, o que sai, `1` ou `2`? Em escopo léxico a resposta é `2`, porque `f` enxerga a variável do módulo no momento da chamada; em escopo dinâmico dependeria de quem chamou. O avaliador tree-walk guarda essa diferença num ambiente encadeado: $eval(\\text{Add}(e_1,e_2)) = eval(e_1) + eval(e_2)$ resolve os filhos antes do nó, e o ambiente é a tabela que liga nome a valor."
+      "text": "Previsão antes da resposta: em `def externa(): x = 2; def interna(): print(x); interna()`, o que `interna` imprime, `1`, `2` ou `99` se quem chama tiver um `x = 99`? Em escopo léxico imprime `2`, o `x` do ambiente onde `interna` foi definida, mesmo que a chamada venha de outro lugar; em escopo dinâmico imprimiria o `x` de quem chama. Já no nível do módulo, `x = 1; def f(): print(x); x = 2; f()` imprime `2` nos dois modelos, porque há um único ambiente global mutado por `x = 2`. O avaliador tree-walk guarda essa diferença num ambiente encadeado: $eval(\\text{Add}(e_1,e_2)) = eval(e_1) + eval(e_2)$ resolve os filhos antes do nó, e o ambiente é a tabela que liga nome a valor."
     },
     {
       "type": "paragraph",
@@ -25783,7 +25783,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A clique de tamanho 2 escolhe um literal de cada cláusula sem contradição: `(0, 0)` é o `x` da primeira e `(1, 1)` é o `y` da segunda. A atribuição `x = verdadeiro`, `y = verdadeiro` satisfaz as duas cláusulas. Se você trocar a segunda cláusula por `(-1, -2, -3)`, todas as combinações com `x` e `y` viram conflito e a clique pode desaparecer. O verificador devolve `None`, e a fórmula não tem modelo."
+      "text": "A clique de tamanho 2 escolhe um literal de cada cláusula sem contradição: `(0, 0)` é o `x` da primeira e `(1, 1)` é o `y` da segunda. A atribuição `x = verdadeiro`, `y = verdadeiro` satisfaz as duas cláusulas. Se você trocar as duas cláusulas por `(1, 1, 1)` e `(-1, -1, -1)`, qualquer par com um literal de cada cláusula é contraditório, nenhuma aresta liga os dois triângulos, não existe clique de tamanho 2, e o verificador devolve `None`: a fórmula pede $x$ e $\\neg x$ ao mesmo tempo e não tem modelo."
     },
     {
       "type": "heading",
@@ -25840,7 +25840,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A verificação local é imediata: o código da Etapa 3 devolve `((0, 0), (1, 1))`, que corresponde a `x` e `y` verdadeiros. A cláusula 1 fica verdadeira por `x`, a cláusula 2 por `y`. Se você trocar a segunda cláusula por `(¬x ∨ ¬y ∨ ¬z)`, a escolha `x` e `y` vira conflito, e a clique de tamanho 2 pode desaparecer. A redução preserva a resposta nos dois sentidos, e o teste local é a própria fórmula."
+      "text": "A verificação local é imediata: o código da Etapa 3 devolve `((0, 0), (1, 1))`, que corresponde a `x` e `y` verdadeiros. A cláusula 1 fica verdadeira por `x`, a cláusula 2 por `y`. Se você trocar as duas cláusulas por $(x \\lor x \\lor x) \\land (\\neg x \\lor \\neg x \\lor \\neg x)$, qualquer escolha de um literal por cláusula contradiz a outra, a clique de tamanho 2 desaparece, o verificador devolve `None`, e a fórmula não tem modelo. A redução preserva a resposta nos dois sentidos, e o teste local é a própria fórmula."
     },
     {
       "type": "timeline",
@@ -29308,7 +29308,7 @@
     {
       "type": "code",
       "language": "python",
-      "code": "# Preveja antes de rodar: o mesmo segredo gera o mesmo TOTP no mesmo intervalo de 30 s?\nimport hashlib, hmac, os, time\nsegredo = os.urandom(32)\nsessao = hmac.new(segredo, b\"usuario:ana\", hashlib.sha256).hexdigest()\nprint(\"sessao:\", sessao[:32] + \"...\")\ncont = int(time.time()) // 30\ntotp = hmac.new(b\"segredo-mfa\", str(cont).encode(), hashlib.sha1).hexdigest()[-6:]\nprint(\"totp agora:\", totp)\nok = hmac.compare_digest(sessao, hmac.new(segredo, b\"usuario:ana\", hashlib.sha256).hexdigest())\nprint(\"sessao valida:\", ok)"
+      "code": "# Preveja antes de rodar: o mesmo segredo gera o mesmo TOTP no mesmo intervalo de 30 s?\nimport hashlib, hmac, os, struct, time\nsegredo = os.urandom(32)\nsessao = hmac.new(segredo, b\"usuario:ana\", hashlib.sha256).hexdigest()\nprint(\"sessao:\", sessao[:32] + \"...\")\n# O segredo do MFA é outro: nasce no cadastro do MFA e fica guardado com a conta, separado do segredo de sessão.\nsegredo_mfa = b\"12345678901234567890\"  # segredo de demonstração (vetor do RFC 6238)\ndef totp(segredo_mfa, instante):\n    contador = int(instante) // 30\n    digest = hmac.new(segredo_mfa, struct.pack(\">Q\", contador), hashlib.sha1).digest()\n    deslocamento = digest[-1] & 0x0F\n    codigo = struct.unpack(\">I\", digest[deslocamento:deslocamento + 4])[0] & 0x7FFFFFFF\n    return f\"{codigo % 1000000:06d}\"\nprint(\"totp agora:\", totp(segredo_mfa, time.time()))\nprint(\"vetor RFC 6238 (t=59):\", totp(segredo_mfa, 59))  # esperado: 287082\nok = hmac.compare_digest(sessao, hmac.new(segredo, b\"usuario:ana\", hashlib.sha256).hexdigest())\nprint(\"sessao valida:\", ok)"
     },
     {
       "text": "Ninguém deveria criar o centésimo login do usuário, e o [OAuth 2.0](https://pt.wikipedia.org/wiki/OAuth) resolve isso com elegância: ele separa quem guarda a identidade de quem usa o serviço. No fluxo do código de autorização, seu app manda o usuário ao provedor (“entre com sua conta”), o provedor pergunta se autoriza, e devolve um código que seu servidor troca por um token de acesso. Sua app nunca vê a senha; recebe um token com escopo, a permissão mínima e com prazo (“ler e-mail”, nunca “tudo para sempre”). O diagrama abaixo mostra a dança completa entre usuário, cliente, provedor e recurso. E o [JWT](https://pt.wikipedia.org/wiki/JSON_Web_Token), o token assinado em formato compacto, carrega as permissões dentro de si: quem recebe confere a assinatura e confia, sem consultar banco a cada pedido, mas com revogação mais trabalhosa. Escolha com sabedoria: conveniência centralizada cobra o preço da dependência.",
@@ -31309,8 +31309,8 @@
         "Escreva o `Dockerfile` em duas etapas, copiando `requirements.txt` antes do código.",
         "Escreva o `compose.yaml` com os serviços `api` e `db`, a rede interna e o volume nomeado.",
         "Suba com `docker compose up --build` e confira os logs até a API responder na porta publicada.",
-        "Valide o contrato: `curl` no endpoint de saúde, uma criação no banco e uma leitura depois de reiniciar o container.",
-        "Derrube com `docker compose down` e suba de novo para provar que o volume sobreviveu; só então teste `down -v`."
+        "Valide só o que o app mínimo entrega: `curl` em `GET /itens` devolvendo lista vazia, resposta na porta publicada e `db` saudável pelo healthcheck (o app ainda não lê nem escreve no Postgres, então não prometa criação no banco).",
+        "Derrube com `docker compose down` e suba de novo para provar que o volume nomeado continua montado; só então teste `down -v`."
       ]
     },
     {
@@ -34187,27 +34187,27 @@
     },
     {
       "type": "paragraph",
-      "text": "Todo projeto de clock termina na mesma pergunta: qual é o período mais curto que este circuito aguenta? A conta tem três parcelas, o caminho combinacional mais lento, o setup do flip-flop e o skew."
+      "text": "Todo projeto de clock termina na mesma pergunta: qual é o período mais curto que este circuito aguenta? A conta tem quatro parcelas: o tempo clock-to-queue do registrador que lança, o caminho combinacional mais lento, o setup do flip-flop e o skew."
     },
     {
       "type": "code",
       "language": "python",
-      "code": "# Frequencia maxima: o caminho mais lento mais o setup tem de caber no periodo.\nt_caminho, t_setup, t_skew = 4.0, 0.2, 0.1   # nanossegundos\nperiodo = t_caminho + t_setup + t_skew\nprint(f\"{periodo:.1f} ns\", f\"{1000 / periodo:.0f} MHz\")\n\nperiodo_pipe = t_caminho / 2 + t_setup + t_skew\nprint(f\"{periodo_pipe:.1f} ns\", f\"{1000 / periodo_pipe:.0f} MHz\")"
+      "code": "# Frequencia maxima: tcq + caminho + setup + skew tem de caber no periodo.\nt_cq, t_caminho, t_setup, t_skew = 0.3, 4.0, 0.2, 0.1   # nanossegundos\nperiodo = t_cq + t_caminho + t_setup + t_skew\nprint(f\"{periodo:.1f} ns\", f\"{1000 / periodo:.0f} MHz\")\n\nperiodo_pipe = t_cq + t_caminho / 2 + t_setup + t_skew\nprint(f\"{periodo_pipe:.1f} ns\", f\"{1000 / periodo_pipe:.0f} MHz\")"
     },
     {
       "type": "paragraph",
-      "text": "A saída dá dois cenários. Com o caminho inteiro de 4 nanossegundos, o período mínimo fica em 4,3 e o clock bate em 233 MHz. Depois de fatiar o caminho em duas etapas de 2 nanossegundos, o período cai para 2,3 e o clock sobe para 435 MHz, quase o dobro, e o preço é a latência: cada resultado passa a levar dois ciclos."
+      "text": "A saída dá dois cenários. Com o caminho inteiro de 4 nanossegundos, o período mínimo fica em 4,6 e o clock bate em 217 MHz. Depois de fatiar o caminho em duas etapas de 2 nanossegundos, o período cai para 2,6 e o clock sobe para 385 MHz, e o preço é a latência: cada resultado passa a levar dois ciclos."
     },
     {
       "type": "list",
       "ordered": true,
       "items": [
         "Meça ou estime o caminho combinacional mais lento, em nanossegundos: 4 no exemplo.",
-        "Some o setup do flip-flop e o skew: 0,2 mais 0,1 dão 0,3, então o período mínimo é 4,3.",
-        "Divida 1000 pelo período para achar a frequência em MHz: 1000 dividido por 4,3 dá 233.",
-        "Repita a conta com o caminho fatiado em duas etapas de 2: período de 2,3 e 435 MHz.",
-        "Confira a ordem de grandeza: 1 GHz é período de 1 nanossegundo, então 4,3 nanossegundos ficam na casa dos 200 MHz e nunca dos 4 GHz.",
-        "Verificação: 4,3 e 233 no primeiro caso, 2,3 e 435 no segundo, com o pipeline cobrando um ciclo de latência. Se a sua frequência caiu na casa dos 4 GHz, o período foi lido como se fosse frequência."
+        "Some as quatro parcelas: clock-to-queue 0,3, setup 0,2 e skew 0,1 dão 0,6 sobre o caminho, então o período mínimo é 4,6.",
+        "Divida 1000 pelo período para achar a frequência em MHz: 1000 dividido por 4,6 dá 217.",
+        "Repita a conta com o caminho fatiado em duas etapas de 2: período de 2,6 e 385 MHz.",
+        "Confira a ordem de grandeza: 1 GHz é período de 1 nanossegundo, então 4,6 nanossegundos ficam na casa dos 200 MHz e nunca dos 4 GHz.",
+        "Verificação: 4,6 e 217 no primeiro caso, 2,6 e 385 no segundo, com o pipeline cobrando um ciclo de latência. Se a sua frequência caiu na casa dos 4 GHz, o período foi lido como se fosse frequência."
       ]
     },
     {
@@ -34688,7 +34688,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Quatro armadilhas clássicas. Um: ler a seleção como decimal e apontar a entrada errada, quando com dois bits de seleção as entradas vão de 0 a 3. Dois: esquecer o pino de habilitação, que desligado põe a saída em alta impedância, nem 0 nem 1. Três: usar um decodificador sem conferir quantas saídas a entrada pode acender, porque uma entrada com dois bits ativos acende duas linhas ao mesmo tempo. Quatro: montar codificador sem prioridade e ler uma saída indefinida quando duas entradas chegam juntas."
+      "text": "Quatro armadilhas clássicas. Um: ler a seleção como decimal e apontar a entrada errada, quando com dois bits de seleção as entradas vão de 0 a 3. Dois: esquecer o pino de habilitação, que desligado põe a saída em alta impedância, nem 0 nem 1. Três: tratar o decodificador como se cada bit de entrada acendesse uma saída, quando a entrada é um código binário (011 acende só a saída 3); o risco de várias linhas ativas ao mesmo tempo é do codificador sem prioridade e de blocos com habilitação ignorada, não do decodificador. Quatro: montar codificador sem prioridade e ler uma saída indefinida quando duas entradas chegam juntas."
     },
     {
       "type": "heading",
@@ -36153,7 +36153,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Quando o expoente está todo-zero ou todo-um, o formato larga a normalização e fala outra língua. Expoente e mantissa zerados dão o zero, que vem em par, +0 e −0, gêmeos do zero duplo dos inteiros com sinal que você viu no [complemento para dois](https://pt.wikipedia.org/wiki/Complemento_para_dois). Expoente cheio com mantissa zero é o [infinito](https://pt.wikipedia.org/wiki/Infinito): 1,0/0,0 não explode, devolve +∞ (e o [transbordamento](https://pt.wikipedia.org/wiki/Transbordamento) de um cálculo gigante estaciona lá em vez de embrulhar em silêncio). Expoente cheio com mantissa não-zero é o [NaN](https://pt.wikipedia.org/wiki/NaN) (\"não é um número\", filho de 0,0/0,0 ou raiz de negativo) e ele tem um temperamento famoso: NaN != NaN, nem dele mesmo. E expoente zerado com mantissa não-zero gera os subnormais, números minúsculos sem o 1 implícito que preenchem o vão entre zero e o menor normal, derretendo a precisão com dignidade em vez de pular para o zero de uma vez."
+      "text": "Quando o expoente está todo-zero ou todo-um, o formato larga a normalização e fala outra língua. Expoente e mantissa zerados dão o zero, que vem em par, +0 e −0, gêmeos do zero duplo dos inteiros em sinal e magnitude. No complemento para dois, ao contrário, o zero é único. Expoente cheio com mantissa zero é o [infinito](https://pt.wikipedia.org/wiki/Infinito): 1,0/0,0 não explode, devolve +∞ (e o [transbordamento](https://pt.wikipedia.org/wiki/Transbordamento) de um cálculo gigante estaciona lá em vez de embrulhar em silêncio). Expoente cheio com mantissa não-zero é o [NaN](https://pt.wikipedia.org/wiki/NaN) (\"não é um número\", filho de 0,0/0,0 ou raiz de negativo) e ele tem um temperamento famoso: NaN != NaN, nem dele mesmo. E expoente zerado com mantissa não-zero gera os subnormais, números minúsculos sem o 1 implícito que preenchem o vão entre zero e o menor normal, derretendo a precisão com dignidade em vez de pular para o zero de uma vez."
     },
     {
       "type": "heading",
@@ -36161,7 +36161,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O 0,1 é inocente no decimal e uma dízima periódica infinita no binário, 0,0001100110011... que nunca termina, igual a 1/3 no decimal. Como a mantissa tem fim, o computador guarda o 0,1 arredondado ([arredondamento](https://pt.wikipedia.org/wiki/Arredondamento)), um erro de arredondamento já microscópico, e o 0,2 sofre o mesmo destino; somados, os dois erros estouram na 17ª casa e o programa cospe 0,30000000000000004. Não é bug da linguagem, Python, JavaScript, C e Java tropeçam no mesmo degrau, porque todos usam a mesma vírgula flutuante binária. A lição de passagem: dinheiro nunca vai em float (use inteiro de centavos ou decimal exato) e teste de igualdade direta em float é loteria."
+      "text": "O 0,1 é inocente no decimal e uma dízima periódica infinita no binário, 0,0001100110011... que nunca termina, igual a 1/3 no decimal. Como a mantissa tem fim, o computador guarda o 0,1 arredondado ([arredondamento](https://pt.wikipedia.org/wiki/Arredondamento)), um erro de arredondamento já microscópico, e o 0,2 sofre o mesmo destino; somados, os dois erros estouram na 17ª casa e o programa cospe 0,30000000000000004. Esse número famoso é em precisão dupla (64 bits, o padrão de Python e JavaScript), não no formato simples de 32 bits deste bloco: em 32 bits a soma arredonda para 0,3000000119, também diferente de 0,3. Não é bug da linguagem, porque os dois formatos são a mesma vírgula flutuante binária com larguras diferentes. A lição de passagem: dinheiro nunca vai em float (use inteiro de centavos ou decimal exato) e teste de igualdade direta em float é loteria."
     },
     {
       "type": "image",
@@ -36324,7 +36324,7 @@
     {
       "type": "callout",
       "title": "Como estudar este verbete",
-      "text": "Decodifique de cabeça um float de 32 bits nos três passos: fatie 1 + 8 + 23, tire o viés 127, leia 1,xxx, e diga onde moram o zero, o infinito e o NaN. Explique sem olhar por que 0,1 + 0,2 ≠ 0,3 e por que NaN != NaN. Recite sem olhar: viés 127, 0,30000000000000004, comparação com épsilon, e confira os anos 1941, 1980, 1985 e 2008. A prova exige 100%."
+      "text": "Decodifique de cabeça um float de 32 bits nos três passos: fatie 1 + 8 + 23, tire o viés 127, leia 1,xxx, e diga onde moram o zero, o infinito e o NaN. Explique sem olhar por que 0,1 + 0,2 ≠ 0,3 e por que NaN != NaN. Recite sem olhar: viés 127, 0,30000000000000004 em precisão dupla, comparação com épsilon, e confira os anos 1941, 1980, 1985 e 2008. A prova exige 100%."
     }
   ],
   "paridade-checksums": [
@@ -36927,7 +36927,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A verificação é ler um binário de verdade. Compile um programa mínimo e rode `objdump -d`: cada linha é uma instrução em hexa, e você deve conseguir apontar onde termina o opcode e começam os operandos, no x86 isso é difícil de propósito, e perceber a dificuldade já é aprender. Depois faça a conta do formato: pegue quatro campos de 5 bits e um de 7 e confira se somam 32; se somarem, você reconstruiu a instrução de 32 bits do RISC-V descrita no exemplo da Etapa 2. Compile o mesmo trecho para duas arquiteturas (`gcc -m64` e um alvo ARM, se tiver o toolchain) e conte quantas instruções cada uma gasta para a mesma expressão: a mais curta não é a mais rápida, e agora você sabe dizer por quê. Por último, responda sem olhar: o que a ISA promete, o que a microarquitetura esconde, e por que o mesmo contrato de 1978 ainda roda. Se as três respostas saírem, o bloco virou ferramenta."
+      "text": "A verificação é ler um binário de verdade. Compile um programa mínimo e rode `objdump -d`: cada linha é uma instrução em hexa, e você deve conseguir apontar onde termina o opcode e começam os operandos, no x86 isso é difícil de propósito, e perceber a dificuldade já é aprender. Depois faça a conta do formato R: funct7 (7 bits), rs2 (5), rs1 (5), funct3 (3), rd (5) e opcode (7) somam 7+5+5+3+5+7 = 32; essa é a instrução de 32 bits do RISC-V descrita no exemplo da Etapa 2. Compile o mesmo trecho para duas arquiteturas (`gcc -m64` e um alvo ARM, se tiver o toolchain) e conte quantas instruções cada uma gasta para a mesma expressão: a mais curta não é a mais rápida, e agora você sabe dizer por quê. Por último, responda sem olhar: o que a ISA promete, o que a microarquitetura esconde, e por que o mesmo contrato de 1978 ainda roda. Se as três respostas saírem, o bloco virou ferramenta."
     },
     {
       "type": "paragraph",
@@ -37218,7 +37218,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Este é um tópico do Campo 8, logo após o conjunto de instruções: a ISA prometeu registradores visíveis, e agora você viu para que cada um serve quando funções se chamam. Serve para ler assembly de verdade (entender CALL e RET, PUSH e POP), explicar o que é um stack overflow sem enrolar, depurar [recursão](https://pt.wikipedia.org/wiki/Recursividade_(ci%C3%AAncia_da_computa%C3%A7%C3%A3o)) olhando a pilha, e separar registradores salvos de temporários sem pestanejar. Feche o bloco recitando: PC, SP, FP, RA; push empilha e SP desce; argumentos e retorno em registradores, o resto na pilha; frame monta na ida e desmonta na volta."
+      "text": "Este é um tópico do Campo 8, logo após os mnemônicos e a tradução de letras em números: o bloco anterior mostrou o texto que o montador lê, e agora você viu para que cada registrador serve quando funções se chamam. Serve para ler assembly de verdade (entender CALL e RET, PUSH e POP), explicar o que é um stack overflow sem enrolar, depurar [recursão](https://pt.wikipedia.org/wiki/Recursividade_(ci%C3%AAncia_da_computa%C3%A7%C3%A3o)) olhando a pilha, e separar registradores salvos de temporários sem pestanejar. Feche o bloco recitando: PC, SP, FP, RA; push empilha e SP desce; argumentos e retorno em registradores, o resto na pilha; frame monta na ida e desmonta na volta."
     },
     {
       "type": "list",
@@ -37232,11 +37232,11 @@
     },
     {
       "type": "paragraph",
-      "text": "Daqui para frente você vai encontrar estas peças em qualquer lugar onde exista depuração de verdade. Um quadro na pilha é o que um compilador guarda quando precisa de variável local, o que o sistema guarda quando troca de processo e o que aparece escrito na tela do depurador quando um programa trava. O bloco anterior entregou a ISA prometendo registradores visíveis; este bloco mostrou para que cada um serve quando funções se chamam, e o próximo desce até como cada instrução encontra seus operandos."
+      "text": "Daqui para frente você vai encontrar estas peças em qualquer lugar onde exista depuração de verdade. Um quadro na pilha é o que um compilador guarda quando precisa de variável local, o que o sistema guarda quando troca de processo e o que aparece escrito na tela do depurador quando um programa trava. O bloco anterior, o dos mnemônicos, entregou as letras que o montador traduz; este bloco mostrou para que cada registrador serve quando funções se chamam, e o próximo, o dos modos de endereçamento, desce até como cada instrução encontra seus operandos."
     },
     {
       "type": "paragraph",
-      "text": "Uma camada abaixo, o quadro de ativação é uma faixa da pilha que o SP delimita, e cada push ou sub desce o ponteiro em 8 ou 16 bytes; o banco de registradores é o mesmo do Campo 6, agora com papéis combinados. Uma camada acima, o C do próximo bloco chama funções sem ver o prólogo, e o sistema operacional troca de processo salvando o SP e o PC no mesmo formato de quadro. A convenção de chamada é o contrato que permite ao compilador, ao kernel e à biblioteca compartilharem a pilha sem combinarem cada função por telefone."
+      "text": "Uma camada abaixo, o quadro de ativação é uma faixa da pilha que o SP delimita, e cada push ou sub desce o ponteiro em 8 ou 16 bytes; o banco de registradores é o mesmo do Campo 6, agora com papéis combinados. Uma camada acima, o próximo bloco, o dos modos de endereçamento, mostra onde cada instrução busca seus operandos, a convenção de chamada logo depois dá nome e regra a este quadro, e o C, mais adiante na trilha, chama funções sem ver o prólogo; o sistema operacional troca de processo salvando o SP e o PC no mesmo formato de quadro. A convenção de chamada é o contrato que permite ao compilador, ao kernel e à biblioteca compartilharem a pilha sem combinarem cada função por telefone."
     },
     {
       "type": "paragraph",
@@ -37507,7 +37507,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Uma camada abaixo, o cálculo do endereço é feito na ULA do Campo 6: somadores recebem a base e o deslocamento e devolvem o endereço que o barramento leva à memória. Uma camada acima, o C do próximo bloco escreve `v[i]` e `p->campo` sem saber que existe um modo de endereçamento por trás, e o sistema operacional traduz o endereço virtual em físico na hora do acesso. O modo indexado é a ponte literal entre a sintaxe do C e o fio de cobre: base mais índice vezes escala."
+      "text": "Uma camada abaixo, o cálculo do endereço é feito na ULA do Campo 6: somadores recebem a base e o deslocamento e devolvem o endereço que o barramento leva à memória. Uma camada acima, o próximo bloco, o da convenção de chamada, dá nome a esse gesto, e o C, mais adiante na trilha, escreve `v[i]` e `p->campo` sem saber que existe um modo de endereçamento por trás; o sistema operacional traduz o endereço virtual em físico na hora do acesso. O modo indexado é a ponte literal entre a sintaxe do C e o fio de cobre: base mais índice vezes escala."
     },
     {
       "type": "paragraph",
@@ -38762,7 +38762,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Somar 8 milhões de floats pode ficar oito vezes mais rápido sem trocar uma linha do algoritmo: basta o compilador conseguir aplicar uma instrução a oito números de uma vez. O ganho não vem de mais núcleos, vem de mais dados por instrução. Antes de seguir, aposte: o que impede o vetorizador de transformar um laço de soma em instruções SIMD? Três respostas possíveis, e só uma é sobre o hardware."
+      "text": "Somar 8 milhões de inteiros pode ficar oito vezes mais rápido sem trocar uma linha do algoritmo: basta o compilador conseguir aplicar uma instrução a oito números de uma vez. (Uma soma em float esbarra na associatividade do arredondamento e só vetoriza com `-ffast-math`, que reassocia a conta.) O ganho não vem de mais núcleos, vem de mais dados por instrução. Antes de seguir, aposte: o que impede o vetorizador de transformar um laço de soma em instruções SIMD? Três respostas possíveis, e só uma é sobre o hardware."
     },
     {
       "text": "Em 1966, Flynn organizou o zoológico com duas perguntas, quantos fluxos de instrução, quantos fluxos de dados? A [taxonomia de Flynn](https://pt.wikipedia.org/wiki/Taxonomia_de_Flynn) saiu com quatro jaulas: SISD é o von Neumann comum (uma instrução, um dado por vez, o seu programa sequencial); [SIMD](https://pt.wikipedia.org/wiki/SIMD) é uma instrução sobre N dados ao mesmo tempo (somar 8 floats com um comando só); MISD é curiosidade de museu (muitas instruções sobre o mesmo dado, quase ninguém constrói). MIMD são muitos fluxos independentes, multicore, threads, cada núcleo no seu programa. Pense no professor: SIMD é ditar a mesma ordem para a turma inteira fazer junta; MIMD é cada aluno com uma tarefa diferente. E o encaixe com o bloco passado: predicao-desvios mostrou o [paralelismo](https://pt.wikipedia.org/wiki/Paralelismo) de instruções (ILP) no limite, cano cheio, preditor chutando desvio; SIMD não disputa esse cano, abre outro: em vez de executar instruções diferentes em paralelo, executa a mesma sobre dados paralelos.",
@@ -38787,7 +38787,7 @@
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdio.h>\n#include <stdlib.h>\n#define N 8000000\nint main(void) {\n    float *v = malloc(N * sizeof *v);\n    float total = 0.0f;\n    if (!v) return 1;\n    for (int i = 0; i < N; i++) v[i] = 1.0f;\n    for (int i = 0; i < N; i++) total += v[i];\n    printf(\"total=%.1f\\n\", total);\n    free(v);\n    return 0;\n}"
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n#define N 8000000\nint main(void) {\n    int *v = malloc(N * sizeof *v);\n    long total = 0;\n    if (!v) return 1;\n    for (int i = 0; i < N; i++) v[i] = 1;\n    for (int i = 0; i < N; i++) total += v[i];\n    printf(\"total=%ld\\n\", total);\n    free(v);\n    return 0;\n}"
     },
     {
       "type": "paragraph",
@@ -38844,7 +38844,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Verificação: compile o programa da Etapa 6 com `gcc -O2 -o soma soma.c` e depois com `gcc -O3 -march=native -fopt-info-vec -o soma_vec soma.c`. O critério é o relatório dizer `loop vectorized` e `perf stat -e instructions ./soma_vec` contar menos instruções que a versão `-O2`. Se o relatório disser `not vectorized`, leia o motivo: dependência, aliasing ou `if` no laço. Meça também com `perf stat -e cycles,instructions` e calcule o ganho real contra o teórico de 8×."
+      "text": "Verificação: compile a soma de inteiros da Etapa 3 com `gcc -O2 -o soma soma.c` e depois com `gcc -O3 -march=native -fopt-info-vec -o soma_vec soma.c`. O critério é o relatório dizer `loop vectorized` e `perf stat -e instructions ./soma_vec` contar menos instruções que a versão `-O2`. Se o relatório disser `not vectorized`, leia o motivo: dependência, aliasing ou `if` no laço. Meça também com `perf stat -e cycles,instructions` e calcule o ganho real contra o teórico de 8×."
     },
     {
       "items": [
@@ -41880,7 +41880,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A relocação é aritmética honesta, e vale fazer uma soma à mão. Um `.o` foi montado como se começasse no endereço zero: se `main` está a 0x126 bytes do início e chama uma função que está a 0x40 do começo do código, a instrução de chamada guarda o alvo `0x40`. Quando o linker decide carregar esse código em 0x401000, ele soma o deslocamento a cada endereço gravado: 0x401000 + 0x126 = 0x401126 vira a posição de `main`, e a chamada passa a apontar para 0x401040. Repare: o linker não recompila nada, só soma e reescreve, por isso um binário estático pode fixar endereços absolutos, enquanto um dinâmico precisa de código independente de posição para não depender de onde for carregado."
+      "text": "A relocação é aritmética honesta, e vale fazer uma soma à mão com a fórmula da Etapa 4, $\\text{valor} = S + A - P$. Imagine o código colocado a partir de 0x401000: o campo de deslocamento da instrução de chamada fica em $P = 0x401126$, a função alvo (o símbolo $S$) vai parar em $S = 0x401040$, e o addend gravado no `.o` é $A = 0$. O linker grava então $S + A - P = 0x401040 - 0x401126 = -0xE6$, isto é, 0xE6 bytes para trás a partir do campo. Repare no que a fórmula compra: se o código inteiro for movido, $P$ e $S$ andam juntos e o deslocamento gravado não muda, por isso chamada e salto PC-relative não precisam de recompilação. A soma de uma base a cada endereço fica reservada para endereços absolutos, como um ponteiro para variável em `.data`, onde o valor gravado é o próprio $S + A$. O linker não recompila nada: só soma, subtrai e reescreve."
     },
     {
       "type": "heading",
@@ -42398,7 +42398,7 @@
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdlib.h>\nint main(void) {\n    int *v = malloc(4 * sizeof *v);\n    if (v == NULL) return 1;\n    v[4] = 42;   /* fora do bloco: o ASan aponta aqui */\n    free(v);\n    return 0;\n}"
+      "code": "#include <stdio.h>\nint soma(int a, int b) { return a - b; }\nint main(void) {\n    int total = 0;\n    for (int i = 0; i < 6; i++) total += soma(0, 10);\n    printf(\"%d\\n\", total);\n    return 0;\n}"
     },
     {
       "text": "Nada disso funciona se o binário chega mudo ao interrogatório, e ele chega mudo por padrão. A flag `-g` manda o [compilador](https://pt.wikipedia.org/wiki/Compilador) embutir símbolos de depuração: a ponte entre endereços crus e nomes de variáveis, linhas do fonte, tipos. Sem `-g`, o GDB mostra `0x4011a3 em ??`; com `-g`, mostra `processa_pedido (id=42) em servidor.c:137`. Já o `-O0` desliga a otimização, porque otimizador embaralha, some com variável e reordena linha, ótimo para correr, péssimo para explicar. A regra de bolso da trincheira: depura-se com `-g -O0`, entrega-se com `-O2`. Binário otimizado sem símbolo não é programa ruim, é suspeito que se recusou a falar. Quando o programa morre antes de você abrir o depurador, restam duas testemunhas. A primeira é o stack trace, o rastro da [pilha](https://pt.wikipedia.org/wiki/Pilha_(inform%C3%A1tica)) no momento da queda, a lista de \"quem chamou quem\" até o desastre, que qualquer linguagem moderna imprime no crash. Ler de baixo para cima conta a história da execução; o topo aponta o local da morte, mas o culpado quase sempre mora uns quadros abaixo, em quem passou o argumento errado. A segunda é o core dump: o sistema fotografa a memória do defunto num arquivo, e o GDB reabre a cena depois (`gdb programa core`), com variáveis e pilha intactas. Servidor que quebrou de madrugada não precisa ser reproduzido, a autópsia espera por você de manhã.",
@@ -44866,7 +44866,7 @@
     },
     {
       "type": "paragraph",
-      "text": "RPO é a quantidade máxima de dados que você aceita perder, medida em tempo. RTO é o tempo máximo que o serviço pode ficar fora, medido do incidente à operação normal. Os dois são promessas de negócio, não de infraestrutura: uma replicação com atraso de 30 segundos não entrega RPO de 5 segundos, e um failover manual de 40 minutos não entrega RTO de 10. A regra é $RPO \\le L_{replica}$ e $RTO \\le T_{failover} + T_{validacao}$."
+      "text": "RPO é a quantidade máxima de dados que você aceita perder, medida em tempo. RTO é o tempo máximo que o serviço pode ficar fora, medido do incidente à operação normal. Os dois são promessas de negócio, não de infraestrutura: uma replicação com atraso de 30 segundos não entrega RPO de 5 segundos, e um failover manual de 40 minutos não entrega RTO de 10. A regra é $L_{replica} \\le RPO$ e $T_{failover} + T_{validacao} \\le RTO$."
     },
     {
       "type": "paragraph",
@@ -45964,7 +45964,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Errar essa fórmula é o bug número um de quem vem de código sequencial: usar só threadIdx.x faz várias threads escreverem o mesmo elemento, e usar blockIdx.x sem blockDim.x pula faixas inteiras do vetor. O padrão se estende a duas dimensões, onde o índice linear de uma matriz é blockIdx.y * gridDim.x + blockIdx.x, multiplicado ainda pela largura da linha."
+      "text": "Errar essa fórmula é o bug número um de quem vem de código sequencial: usar só threadIdx.x faz várias threads escreverem o mesmo elemento, e usar blockIdx.x sem blockDim.x pula faixas inteiras do vetor. O padrão se estende a duas dimensões: com $gx = blockIdx.x \\times blockDim.x + threadIdx.x$ e $gy = blockIdx.y \\times blockDim.y + threadIdx.y$, o índice linear de uma matriz em linhas é $gy \\times largura + gx$."
     },
     {
       "type": "list",
@@ -48767,16 +48767,16 @@
     },
     {
       "type": "paragraph",
-      "text": "Depois, rode o código da parábola com a taxa 0,01, 0,1 e 1,0 e veja o SGD divergir na última. A lição é que a taxa de aprendizado é o hiperparâmetro mais importante do treino, e o resto é diagnóstico. A prontidão é explicar o que o momento acumula, o que o Adam adapta e por que a normalização muda a paisagem."
+      "text": "Depois, rode o código da parábola com a taxa 0,01, 0,1, 1,0 e 1,5 e veja o SGD explodir só na última (com 1,0 ele oscila entre 0 e 6 sem explodir). A lição é que a taxa de aprendizado é o hiperparâmetro mais importante do treino, e o resto é diagnóstico. A prontidão é explicar o que o momento acumula, o que o Adam adapta e por que a normalização muda a paisagem."
     },
     {
       "type": "code",
       "language": "python",
-      "code": "# Diagnóstico: a mesma parábola com três taxas.\ndef grad(w):\n    return 2 * (w - 3.0)\n\ndef treina(lr, passos=20):\n    w = 0.0\n    for _ in range(passos):\n        w -= lr * grad(w)\n        if abs(w) > 1e6:\n            return \"explodiu\"\n    return round(w, 3)\n\nfor lr in (0.01, 0.1, 1.0):\n    print(\"lr\", lr, \"->\", treina(lr))"
+      "code": "# Diagnóstico: a mesma parábola com três taxas.\ndef grad(w):\n    return 2 * (w - 3.0)\n\ndef treina(lr, passos=20):\n    w = 0.0\n    for _ in range(passos):\n        w -= lr * grad(w)\n        if abs(w) > 1e6:\n            return \"explodiu\"\n    return round(w, 3)\n\nfor lr in (0.01, 0.1, 1.0, 1.5):\n    print(\"lr\", lr, \"->\", treina(lr))"
     },
     {
       "type": "paragraph",
-      "text": "A saída é `0.01` devagar, `0.1` perto do alvo e `1.0` explodindo. O critério de prontidão é ligar cada sintoma ao mecanismo: taxa alta faz o passo ultrapassar o mínimo; taxa baixa faz o treino parecer parado; normalização e schedule mudam a escala efetiva do passo. Se você consegue ler a curva e propor o conserto, o bloco está fechado."
+      "text": "A saída é `0.01` devagar (0.997), `0.1` perto do alvo (2.965), `1.0` oscilando entre 0 e 6 para sempre (volta a 0.0 após 20 passos) e `1.5` explodindo. O critério de prontidão é ligar cada sintoma ao mecanismo: taxa alta faz o passo ultrapassar o mínimo; taxa baixa faz o treino parecer parado; normalização e schedule mudam a escala efetiva do passo. Se você consegue ler a curva e propor o conserto, o bloco está fechado."
     },
     {
       "type": "timeline",
@@ -56173,7 +56173,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O `list` do Python não cresce de um em um: quando a capacidade acaba, ele aloca um bloco maior, copia os itens e continua. O código abaixo registra os saltos de tamanho e conta os deslocamentos de `insert(0, x)`, o gesto que o array faz mal. Rode e compare os dois números: a dobra aparece em poucos saltos, enquanto o deslocamento cresce com o quadrado do número de inserções."
+      "text": "O `list` do Python não cresce de um em um: quando a capacidade acaba, ele aloca um bloco maior, copia os itens e continua. O código abaixo registra os saltos de tamanho e conta os deslocamentos de `insert(0, x)`, o gesto que o array faz mal. Rode e compare os dois números: os saltos de capacidade aparecem em poucos pontos, enquanto o deslocamento cresce com o quadrado do número de inserções."
     },
     {
       "type": "paragraph",
@@ -56182,11 +56182,11 @@
     {
       "type": "code",
       "language": "python",
-      "code": "import sys\n\nlista = []\nanterior = sys.getsizeof(lista)\nsaltos = []\nfor n in range(1, 65):\n    lista.append(n)\n    atual = sys.getsizeof(lista)\n    if atual != anterior:\n        saltos.append((n, atual))\n        anterior = atual\nprint(saltos[:6])\n\ndeslocamentos = 0\nfor n in range(1, 101):\n    lista.insert(0, n)\n    deslocamentos += n - 1\nprint(deslocamentos)"
+      "code": "import sys\n\nlista = []\nanterior = sys.getsizeof(lista)\nsaltos = []\nfor n in range(1, 65):\n    lista.append(n)\n    atual = sys.getsizeof(lista)\n    if atual != anterior:\n        saltos.append((n, atual))\n        anterior = atual\nprint(saltos[:6])\n\nnova = []\ndeslocamentos = 0\nfor n in range(1, 101):\n    deslocamentos += len(nova)   # cada insert(0, x) desloca o que já está na lista\n    nova.insert(0, n)\nprint(deslocamentos)"
     },
     {
       "type": "paragraph",
-      "text": "A saída mostra saltos de capacidade em potências de dois, não um crescimento linear, e o total de 4.950 deslocamentos para cem inserções no início: $1 + 2 + \\dots + 99 = \\frac{99 \\times 100}{2}$. O `append` no fim quase nunca paga cópia, então o custo amortizado por acréscimo continua $O(1)$; o `insert(0)` paga deslocamento em toda chamada, $O(n)$ por operação e $O(n^2)$ na sequência. Guarde a distinção: amortizado divide a conta pela sequência, não transforma um gesto caro em barato."
+      "text": "A saída mostra saltos de capacidade em n = 1, 5, 9, 17, 25, 33..., um crescimento de cerca de 12,5% a cada realocação (superalocação de aproximadamente um oitavo a mais), e não potências de dois. Na lista nova, cem `insert(0, x)` pagam 4.950 deslocamentos no total: $0 + 1 + 2 + \\dots + 99 = \\frac{99 \\times 100}{2}$, porque cada inserção desloca exatamente os itens que já estavam lá. O `append` no fim quase nunca paga cópia, então o custo amortizado por acréscimo continua $O(1)$; o `insert(0)` paga deslocamento em toda chamada, $O(n)$ por operação e $O(n^2)$ na sequência. Guarde a distinção: amortizado divide a conta pela sequência, não transforma um gesto caro em barato."
     },
     {
       "type": "heading",
@@ -56848,7 +56848,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Em 1964, [J. W. J. Williams](https://www.google.com/search?q=J.+W.+J.+Williams+heapsort) publicou o heapsort, a ideia de transformar um vetor num heap e ir pescando o máximo. No mesmo ano, [Robert Floyd](https://pt.wikipedia.org/wiki/Robert_Floyd) mostrou como construir o heap em tempo linear, com uma conta de O(n) em vez de O(n log n), e o algoritmo virou clássico. A estrutura não nasceu para ordenar: nasceu para responder “quem é o próximo?” sem reordenar o mundo, e é essa pergunta que sustenta escalonadores, simuladores de eventos e o algoritmo de Dijkstra."
+      "text": "Em 1964, [J. W. J. Williams](https://www.google.com/search?q=J.+W.+J.+Williams+heapsort) publicou o [heapsort](https://pt.wikipedia.org/wiki/Heapsort), a ideia de transformar um vetor num heap e ir pescando o máximo. No mesmo ano, [Robert Floyd](https://pt.wikipedia.org/wiki/Robert_Floyd) mostrou como construir o heap em tempo linear, com uma conta de O(n) em vez de O(n log n), e o algoritmo virou clássico. A estrutura não nasceu para ordenar: nasceu para responder “quem é o próximo?” sem reordenar o mundo, e é essa pergunta que sustenta escalonadores, simuladores de eventos e o algoritmo de Dijkstra."
     },
     {
       "type": "paragraph",
@@ -58122,11 +58122,11 @@
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdio.h>\n\nint main(void) {\n    int v[4] = {10, 20, 30, 40};\n    int *p = v;                 /* v decai para &v[0] */\n    printf(\"sizeof(int) = %zu\\n\", sizeof(int));\n    printf(\"p     = %p -> %d\\n\", (void *)p, *p);\n    printf(\"p + 3 = %p -> %d\\n\", (void *)(p + 3), *(p + 3));\n    printf(\"bytes andados = %td\\n\", (char *)(p + 3) - (char *)p);\n    printf(\"indices andados = %td\\n\", (p + 3) - p);\n    return 0;\n}"
+      "code": "#include <stdio.h>\n\nstatic unsigned long tamanho_parametro(int v[]) {\n    return sizeof(v); /* parametro decaiu: mede o ponteiro */\n}\n\nint main(void) {\n    int v[4] = {10, 20, 30, 40};\n    int *p = v;                 /* v decai para &v[0] */\n    printf(\"sizeof(int) = %zu\\n\", sizeof(int));\n    printf(\"sizeof(v) em main = %zu\\n\", sizeof(v));\n    printf(\"sizeof(v) como parametro = %zu\\n\", tamanho_parametro(v));\n    printf(\"p     = %p -> %d\\n\", (void *)p, *p);\n    printf(\"p + 3 = %p -> %d\\n\", (void *)(p + 3), *(p + 3));\n    printf(\"bytes andados = %td\\n\", (char *)(p + 3) - (char *)p);\n    printf(\"indices andados = %td\\n\", (p + 3) - p);\n    return 0;\n}"
     },
     {
       "type": "paragraph",
-      "text": "A saída muda de endereço a cada execução, porque o sistema operacional escolhe onde colocar a pilha, mas as duas contas não mudam: `bytes andados = 12` e `indices andados = 3`. O `%p` mostra o endereço em hexadecimal, e o cast para `void *` é a forma portátil de entregá-lo ao `printf`. Repare no `sizeof(v)`: fora da função ele valeria 16, mas aqui `v` já decaiu para ponteiro, e o programa mostra 8 numa máquina de 64 bits. Essa diferença entre vetor e ponteiro é a primeira armadilha da Etapa 5."
+      "text": "A saída muda de endereço a cada execução, porque o sistema operacional escolhe onde colocar a pilha, mas as duas contas não mudam: `bytes andados = 12` e `indices andados = 3`. O `%p` mostra o endereço em hexadecimal, e o cast para `void *` é a forma portátil de entregá-lo ao `printf`. Repare nos dois `sizeof(v)`: em `main`, `v` é um vetor local e o `sizeof` vale 16, porque vetor local não decai dentro de `sizeof`; na função auxiliar, `v` é parâmetro `int v[]`, que decaiu para `int *v`, e o `sizeof` vale 8 numa máquina de 64 bits. Essa diferença entre vetor e ponteiro é a primeira armadilha da Etapa 5."
     },
     {
       "type": "paragraph",
@@ -58182,7 +58182,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A quarta é confundir `sizeof(p)` com `sizeof(v)`: dentro de uma função, o parâmetro `int v[]` é o mesmo que `int *v`, e o `sizeof` devolve 8, não o tamanho do vetor. A quinta é esquecer o `\\0` numa string: `char s[3] = {'o', 'k'};` não tem terminador, e `printf(\"%s\", s)` continua lendo até achar um zero por acaso. A sexta é o estouro de buffer: copiar 20 bytes para um `char nome[8]` escreve por cima do retorno da função e vira o clássico ataque de pilha, o mesmo que o ASan da Etapa 6 denuncia."
+      "text": "A quarta é confundir `sizeof(p)` com `sizeof(v)`: dentro de uma função, o parâmetro `int v[]` é o mesmo que `int *v`, e o `sizeof` devolve 8, não o tamanho do vetor. A quinta é esquecer o `\\0` numa string: `char s[3] = {'o', 'k', 'x'};` ocupa os três bytes sem terminador, e `printf(\"%s\", s)` continua lendo até achar um zero por acaso. (Com `{'o', 'k'}`, a inicialização parcial zera o elemento que falta, `s[2]` vale `'\\0'`, e o terminador existe sem ter sido pedido.) A sexta é o estouro de buffer: copiar 20 bytes para um `char nome[8]` escreve por cima do retorno da função e vira o clássico ataque de pilha, o mesmo que o ASan da Etapa 6 denuncia."
     },
     {
       "type": "list",
@@ -58406,7 +58406,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A saída numa x86-64 é `solto: sizeof=12 offset b=4 offset c=8` e `compacto: sizeof=8 offset b=0 offset c=4`, seguida de `v[3] = 9`. Repare no `offset c = 8`: o campo `c` poderia morar no byte 5, mas o compilador pula para o múltiplo de 4 do próximo `int` e ainda arredonda o total para 12. A versão compacta cabe em 8 porque os dois `char` ocupam as duas últimas posições e o arredondamento final só acrescenta 2 bytes."
+      "text": "A saída numa x86-64 é `solto: sizeof=12 offset b=4 offset c=8` e `compacto: sizeof=8 offset b=0 offset c=5`, seguida de `v[3] = 9`. No struct solto, `a` ocupa o byte 0, o compilador pula para o múltiplo de 4 do `int b` (bytes 4 a 7), `c` vem logo depois do `int`, no byte 8, e o arredondamento final leva o total a 12. Na versão compacta, `b` ocupa os bytes 0 a 3, os dois `char` ficam enrolados nos bytes 4 e 5 (`a` em 4, `c` em 5), e o arredondamento final para múltiplo de 4 acrescenta só os bytes 6 e 7 de preenchimento."
     },
     {
       "type": "paragraph",
@@ -59405,7 +59405,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A saída real foi `('wal',)`, `wal aberto: True`, `linhas confirmadas: 1`, `wal depois do checkpoint: 0` e `linhas após reabrir: 1`. O INSERT confirmado sobreviveu ao fechamento, o INSERT sem commit sumiu, e o checkpoint devolveu o arquivo de log ao tamanho zero. Isso é o WAL no osso: o commit só é durável quando o registro chegou ao disco, e o replay do log é o que reconstrói a página que ficou pela metade. Em produção, o mesmo mecanismo aparece como `pg_wal` no PostgreSQL e como `-wal` no SQLite, com o mesmo contrato."
+      "text": "A saída real foi `('wal',)`, `wal aberto: True`, `linhas confirmadas: 1`, `wal depois do checkpoint: 0` e `linhas após reabrir: 1`. O INSERT confirmado sobreviveu ao fechamento, o INSERT sem commit sumiu, e o checkpoint devolveu o arquivo de log ao tamanho zero. Isso é o núcleo comum dos dois WALs: o commit só é durável quando o registro chegou ao disco. Daí em diante os mecanismos se separam e não devem ser confundidos. O `-wal` do SQLite é um arquivo de escrita concorrente que guarda páginas novas até o checkpoint gravá-las no banco principal, sem LSN, sem desfazer (undo) e sem ponto de recuperação no tempo. O `pg_wal` do PostgreSQL participa de um mecanismo diferente, o ARIES, com LSN em cada registro, checkpoint difuso e fases de análise, redo e undo que permitem recuperar até um instante escolhido. Nome igual, contrato diferente: use o exemplo do SQLite para durabilidade de commit, e o do PostgreSQL para recuperação completa."
     },
     {
       "type": "heading",
@@ -59682,7 +59682,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A verificação local é direta: o código da Etapa 3 devolve `((0, 0), (1, 1))` para a fórmula de duas cláusulas, e a atribuição correspondente satisfaz as duas. Se você trocar a segunda cláusula por $(\\neg x \\lor \\neg y \\lor \\neg z)$, o grafo ganha mais arestas de conflito e o conjunto de tamanho 2 pode desaparecer; o código dirá `None`, e a fórmula não terá modelo. A redução preserva a resposta nos dois sentidos."
+      "text": "A verificação local é direta: o código da Etapa 3 devolve `((0, 0), (1, 1))` para a fórmula de duas cláusulas, e a atribuição correspondente satisfaz as duas. Se você trocar as duas cláusulas por $(x \\lor x \\lor x) \\land (\\neg x \\lor \\neg x \\lor \\neg x)$, cada literal da primeira contradiz cada literal da segunda: qualquer escolha de um vértice por triângulo tem aresta entre os dois, o código devolve `None`, e a fórmula não tem modelo, porque pede $x$ e $\\neg x$ ao mesmo tempo. A repetição é admitida na forma 3-SAT e serve aqui só para isolar o conflito. A redução preserva a resposta nos dois sentidos."
     },
     {
       "type": "timeline",
@@ -60148,7 +60148,7 @@
     {
       "type": "code",
       "language": "bash",
-      "code": "# Preveja antes de rodar: quantos testes o bisect vai executar para 5 commits?\ngit init repo && cd repo\nprintf 'def soma(a, b):\\n    return a + b\\n' > soma.py\ngit add soma.py && git commit -m 'soma correta'\nfor i in 1 2 3 4; do\n  sed -i \"s/return .*/return a - b/\" soma.py   # o bug entra no terceiro commit\n  git commit -am \"ajuste $i\"\ndone\ngit bisect start\ngit bisect bad HEAD\ngit bisect good HEAD~4\ngit bisect run python -c 'from soma import soma; assert soma(2, 3) == 5'\ngit bisect reset\n# saida: <hash> is the first bad commit"
+      "code": "# Preveja antes de rodar: quantos testes o bisect vai executar para 5 commits?\ngit init repo && cd repo\nprintf 'def soma(a, b):\\n    return a + b\\n' > soma.py\ngit add soma.py && git commit -m 'soma correta'\nfor i in 1 2 3 4; do\n  if [ $i -eq 3 ]; then\n    sed -i \"s/return .*/return a - b/\" soma.py   # o bug entra só neste commit\n  else\n    echo \"# ajuste $i\" >> soma.py            # commit neutro: a soma continua certa\n  fi\n  git commit -am \"ajuste $i\"\ndone\ngit bisect start\ngit bisect bad HEAD\ngit bisect good HEAD~4\ngit bisect run python -c 'from soma import soma; assert soma(2, 3) == 5'\ngit bisect reset\n# saida: <hash> is the first bad commit"
     },
     {
       "type": "paragraph",
@@ -62680,11 +62680,11 @@
     {
       "type": "code",
       "language": "python",
-      "code": "import math\n\nchunks = [\n    \"O prazo de entrega e de cinco dias uteis.\",\n    \"O pagamento pode ser feito no cartao ou no pix.\",\n    \"A garantia cobre defeitos de fabricacao por um ano.\",\n    \"O frete gratis vale para compras acima de cem reais.\",\n]\n\ndef vetor(texto):\n    # Representacao didatica: contagem de letras em buckets.\n    v = [0.0] * 26\n    for c in texto.lower():\n        if \"a\" <= c <= \"z\":\n            v[ord(c) - ord(\"a\")] += 1\n    return v\n\ndef cosseno(u, v):\n    num = sum(a * b for a, b in zip(u, v))\n    nu = math.sqrt(sum(a * a for a in u))\n    nv = math.sqrt(sum(b * b for b in v))\n    return num / (nu * nv) if nu and nv else 0.0\n\nconsulta = vetor(\"qual o prazo de entrega\")\nranking = sorted(((cosseno(consulta, vetor(c)), c) for c in chunks), reverse=True)\nfor score, c in ranking[:2]:\n    print(round(score, 3), c)"
+      "code": "import math\n\nchunks = [\n    \"O prazo de entrega e de cinco dias uteis.\",\n    \"O pagamento pode ser feito no cartao ou no pix.\",\n    \"A garantia cobre defeitos de fabricacao por um ano.\",\n    \"O frete gratis vale para compras acima de cem reais.\",\n]\n\ndef vetor(texto):\n    # Brinquedo de ordenacao: contagem de letras em 26 buckets, sem acentos.\n    # Nao e embedding semantico: sem sinonimia, sem contexto, sem ordem das palavras.\n    # 'gato' e 'toga' colidem no mesmo histograma e empatam.\n    v = [0.0] * 26\n    for c in texto.lower():\n        if \"a\" <= c <= \"z\":\n            v[ord(c) - ord(\"a\")] += 1\n    return v\n\ndef cosseno(u, v):\n    num = sum(a * b for a, b in zip(u, v))\n    nu = math.sqrt(sum(a * a for a in u))\n    nv = math.sqrt(sum(b * b for b in v))\n    return num / (nu * nv) if nu and nv else 0.0\n\nconsulta = vetor(\"qual o prazo de entrega\")\nranking = sorted(((cosseno(consulta, vetor(c)), c) for c in chunks), reverse=True)\nfor score, c in ranking[:2]:\n    print(round(score, 3), c)"
     },
     {
       "type": "paragraph",
-      "text": "A saída coloca o chunk de prazo no topo com escore maior. A representação por letras é grosseira, mas o mecanismo é o mesmo: consulta e documento no mesmo espaço, similaridade por cosseno e ordenação decrescente. Num sistema real, o embedding é aprendido e o índice é aproximado."
+      "text": "A saída põe o chunk da garantia (0,832) um fio acima do chunk de prazo (0,828), mesmo com a consulta perguntando pelo prazo: este histograma é um brinquedo de ordenação, não um embedding. Ele não tem sinonímia (sinônimos distantes separam), não tem contexto nem ordem das palavras, ignora acentos e faz anagramas colidirem ('gato' e 'toga' empatam). O que ele compartilha com um sistema real é só o esqueleto: consulta e documento no mesmo espaço, similaridade por cosseno e ordenação decrescente. Num sistema real o embedding é aprendido, preserva significado e o índice é aproximado."
     },
     {
       "type": "paragraph",
@@ -64303,7 +64303,7 @@
     {
       "type": "code",
       "language": "python",
-      "code": "import math\n\ndef hit_sphere(center, radius, origin, direction):\n    oc = [origin[i] - center[i] for i in range(3)]\n    a = sum(c * c for c in direction)\n    b = 2 * sum(oc[i] * direction[i] for i in range(3))\n    c = sum(x * x for x in oc) - radius * radius\n    disc = b * b - 4 * a * c\n    if disc < 0:\n        return None\n    return (-b - math.sqrt(disc)) / (2 * a)\n\nprint(hit_sphere([0, 0, -5], 1, [0, 0, 0], [0, 0, -1]))"
+      "code": "import math\n\ndef hit_sphere(center, radius, origin, direction):\n    oc = [origin[i] - center[i] for i in range(3)]\n    a = sum(c * c for c in direction)\n    b = 2 * sum(oc[i] * direction[i] for i in range(3))\n    c = sum(x * x for x in oc) - radius * radius\n    disc = b * b - 4 * a * c\n    if disc < 0:\n        return None\n    roots = [(-b - math.sqrt(disc)) / (2 * a), (-b + math.sqrt(disc)) / (2 * a)]\n    positive = [t for t in roots if t > 0]\n    return min(positive) if positive else None\n\nprint(hit_sphere([0, 0, -5], 1, [0, 0, 0], [0, 0, -1]))"
     },
     {
       "type": "paragraph",
@@ -64817,7 +64817,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A saída mostra as duas curvas lado a lado: o easing suave e o Bézier com os mesmos pontos de controle. No meio, as duas dão 0,5; nos extremos, o Bézier acelera e desacelera de forma diferente. Troque os pontos de controle para (0, 1, 1, 1) e veja a curva passar de 0,5 antes do meio: é assim que um movimento com overshoot aparece."
+      "text": "A saída mostra as duas colunas iguais em todos os instantes (0,156 em 0,25 e 0,844 em 0,75): com pontos de controle (0, 0, 1, 1) a cúbica de Bézier é algebricamente idêntica ao smoothstep $3t^2-2t^3$, então não há diferença para ver neste caso especial. Troque os pontos de controle para (0, 1, 1, 1) e veja a curva passar de 0,5 antes do meio (em 0,25 ela já vale cerca de 0,578): é assim que um movimento com overshoot aparece."
     },
     {
       "type": "svg",
@@ -65392,15 +65392,15 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 6 — Exemplo guiado: a Ana e o caso-base da recursão"
+      "text": "Etapa 6 — Exemplo guiado: a Ana e a conta conferida à mão"
     },
     {
       "type": "paragraph",
-      "text": "Ana entendeu a ideia de recursão, mas o código dela estoura a pilha. Em vez de pedir a função pronta, ela escreve a tentativa: “minha função soma uma lista, mas nunca para”. Depois cola o contrato e pede uma pergunta. A IA responde: “o que a sua função faz quando recebe uma lista vazia?”. Ana olha o código e vê que não existe caso-base."
+      "text": "Ana errou uma conta de divisão à mão: escreveu 47 dividido por 4 igual a 12, com resto 1. Em vez de pedir a conta pronta, ela escreve a tentativa numa linha e cola o contrato pedindo uma pergunta. A IA responde: se você multiplicar o quociente 12 por 4 e somar o resto 1, o resultado volta a 47? Ana faz a conta no papel: 12 vezes 4 dá 48, mais 1 dá 49. Não volta."
     },
     {
       "type": "paragraph",
-      "text": "Ela responde que a função chamaria a si mesma para sempre, corrige com o caso vazio e pede a próxima pergunta. A IA pergunta o que muda se a lista tiver um elemento. Ana testa no papel, acerta e recebe a confirmação. No fim, ela pede a fonte: a documentação da linguagem confirma que a soma de uma lista vazia é zero. Ela registra uma linha no diário, com a data da revisão, e resolve uma variante com números negativos antes de fechar o editor."
+      "text": "Ela responde que não volta, refaz a divisão no papel e acha 11 com resto 3. A IA pergunta o que muda se o resto passar do divisor. Ana testa com outro número, confere multiplicando de volta e acerta. No fim, ela pede a fonte: a conta inversa no papel confirma que 11 vezes 4 mais 3 devolve 47. Ela registra uma linha no diário, com a data da revisão, e resolve uma variante com outros números antes de fechar o caderno."
     },
     {
       "type": "timeline",
@@ -65545,7 +65545,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Um modelo de bigramas olha duas palavras por vez. Com um corpus pequeno, ele conta quantas vezes cada par aparece e transforma a contagem em probabilidade condicional: dado o contexto, qual é a chance de cada próximo token. A tabela abaixo é o modelo inteiro, sem rede neural e sem mágica. Quatro linhas e uma coluna de probabilidades que somam um."
+      "text": "Um modelo de bigramas guarda pares de palavras consecutivas. Com um corpus pequeno, ele conta quantas vezes cada par (anterior, atual) aparece e transforma a contagem em probabilidade condicional: dado um token anterior de contexto, qual é a chance de cada próximo token. Prever com duas palavras de contexto já seria um trigrama. A tabela abaixo é o modelo inteiro, sem rede neural e sem mágica. Quatro linhas e uma coluna de probabilidades que somam um."
     },
     {
       "type": "code",
@@ -65810,7 +65810,7 @@
     {
       "type": "code",
       "language": "text",
-      "code": "RUIM: explique grafos\n\nBOM:\n1. PAPEL: você é minha revisora e não reescreve o meu texto.\n2. CONTEXTO: já estudei listas, filas e busca em largura. Não use Dijkstra sem avisar.\n3. TAREFA: aponte o primeiro erro de raciocínio na minha explicação abaixo e faça uma pergunta sobre ele.\n4. VERIFICAÇÃO: para cada apontamento, indique a fonte (livro, documentação, artigo).\n5. PARADA: quando eu corrigir o primeiro erro, encerre com um resumo de duas linhas."
+      "code": "RUIM: explique a tarefa inteira\n\nBOM:\n1. PAPEL: você é minha revisora e não reescreve o meu texto.\n2. CONTEXTO: já estudei representação, regra e o ritual de estudo. Não pule etapas sem avisar.\n3. TAREFA: aponte o primeiro erro de raciocínio na minha explicação abaixo e faça uma pergunta sobre ele.\n4. VERIFICAÇÃO: para cada apontamento, indique a fonte (livro, documentação, artigo).\n5. PARADA: quando eu corrigir o primeiro erro, encerre com um resumo de duas linhas."
     },
     {
       "type": "paragraph",
@@ -66034,7 +66034,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A força bruta funciona e não escala. Listar todos os divisores de 1071 e de 462 exige testar candidatos até a raiz quadrada, e para números grandes isso significa fatorar, que é um problema muito mais caro. O algoritmo de Euclides não fatora nada: ele só divide. Em um número de cem dígitos, a diferença entre os dois caminhos é a diferença entre segundos e séculos."
+      "text": "A força bruta funciona e não escala. Listar todos os divisores de 1071 e de 462 exige testar candidatos até a raiz quadrada, e essa faixa de busca cresce sem limite quando o número ganha dígitos. O algoritmo de Euclides não fatora nada: ele só divide. Em um número de cem dígitos, a diferença entre os dois caminhos é a diferença entre segundos e séculos."
     },
     {
       "type": "paragraph",
@@ -66533,7 +66533,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Agora compare 123 vezes 4 com 999 mais 1. A multiplicação gasta quatro somas do tambor e nenhuma delas é cascata, porque 123 vezes 4 não passa de nove em nenhuma casa. Multiplicar por 1234 gasta a soma dos algarismos, dez giros no total, e o deslocamento do carro faz o resto. O tambor não é mais esperto que a soma repetida: ele é a soma repetida feita em outra posição, com menos movimentos."
+      "text": "Agora compare 123 vezes 4 com 999 mais 1. A multiplicação gasta quatro somas do tambor, e há um vai-um simples quando a quarta parcela fecha a conta (369 mais 123 dá 492, com a unidade 9 mais 3 passando de nove), mas sem cascata longa. Multiplicar por 1234 gasta a soma dos algarismos, dez giros no total, e o deslocamento do carro faz o resto. O tambor não é mais esperto que a soma repetida: ele é a soma repetida feita em outra posição, com menos movimentos."
     },
     {
       "type": "heading",
@@ -67241,11 +67241,11 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 3 — Na prática: doze bits, três campos e uma contagem"
+      "text": "Etapa 3 — Na prática: doze posições, três campos e uma contagem"
     },
     {
       "type": "paragraph",
-      "text": "O exercício dá um cartão de doze posições, que é pequeno o bastante para caber na cabeça e grande o bastante para ter três campos. As seis primeiras posições guardam a idade em binário, a sétima guarda o sexo, as três seguintes a região, e as duas últimas não valem nada. Você escreve a leitura, a contagem por campo e a ordenação, sempre sem alterar o vetor original, que é o mesmo cuidado que o classificador tinha com os cartões."
+      "text": "O exercício dá um cartão de doze posições, que é pequeno o bastante para caber na cabeça e grande o bastante para ter três campos. Nenhuma posição guarda um número empacotado: cada posição é uma resposta possível, e o furo nela é a resposta. As seis primeiras posições são faixas de idade, com um furo só marcando a faixa; a sétima guarda o sexo, com furo para feminino e ausência para masculino; as três seguintes guardam a região, uma posição para cada região; e as duas últimas não valem nada. Você escreve a leitura (achar a posição furada de cada campo), a contagem por campo e a ordenação, sempre sem alterar o vetor original, que é o mesmo cuidado que o classificador tinha com os cartões."
     },
     {
       "type": "code",
@@ -67254,11 +67254,11 @@
     },
     {
       "type": "paragraph",
-      "text": "Comece pela leitura. O cartão `100010101000` tem idade `100010` em binário, que dá 34; a posição 6 vale 1, então feminino; as três seguintes valem `010`, região 2. Troque um único bit e o resultado muda de campo, não de valor: é o que acontece quando o operador fura a coluna vizinha. Na máquina de 1890 o erro não aparecia; no seu código também não, e essa é a lição desconfortável."
+      "text": "Comece pela leitura. O cartão `000010100100` tem o furo da idade na posição 4, então a faixa é a 4; a posição 6 tem furo, então feminino; nas posições 7, 8 e 9 o furo está na última, então região 2. Troque a posição do furo e muda a resposta do campo, não um valor escondido em bits: é o que acontece quando o operador fura a coluna vizinha. Na máquina de 1890 o erro não aparecia; no seu código também não, e essa é a lição desconfortável."
     },
     {
       "type": "paragraph",
-      "text": "Agora conte uma pilha de três cartões: `100010101000`, `100010101000` e `000110000000`. A contagem por sexo devolve dois femininos e um masculino; por região, dois na região 2 e um na região 0. Repare que você leu a pilha duas vezes, uma por pergunta. Na máquina de Hollerith, os dois contadores avançam na mesma passagem, porque cada posição tem o seu próprio circuito. É a mesma diferença entre um laço que percorre a lista por campo e um único percurso que atualiza todos os contadores."
+      "text": "Agora conte uma pilha de três cartões: `000010100100`, `000010100100` e `010000010000`. A contagem por sexo devolve dois femininos e um masculino; por região, dois na região 2 e um na região 0. Repare que você leu a pilha duas vezes, uma por pergunta. Na máquina de Hollerith, os dois contadores avançam na mesma passagem, porque cada posição tem o seu próprio circuito. É a mesma diferença entre um laço que percorre a lista por campo e um único percurso que atualiza todos os contadores."
     },
     {
       "type": "heading",
@@ -67303,7 +67303,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Pegue o cartão `100010101000`. Corte em campos: `100010` vale 34; `1` é feminino; `010` é região 2; `00` é lixo. Agora pegue `000110000000`: `000110` vale 6; `0` é masculino; `000` é região 0. Com dois cartões, a contagem por sexo dá um e um, e por região dá um na 2 e um na 0. Se você ordenar por idade, o de 6 vem antes do de 34, e a ordenação não pode embaralhar a pilha original."
+      "text": "Pegue o cartão `000010100100`. Leia posição por posição: o furo de idade está na posição 4; a posição 6 tem furo, feminino; nas posições de região o furo está na terceira, região 2; as duas últimas são lixo. Agora pegue `010000010000`: furo de idade na posição 1; posição 6 sem furo, masculino; furo de região na primeira posição, região 0. Com dois cartões, a contagem por sexo dá um e um, e por região dá um na 2 e um na 0. Se você ordenar por idade, o da faixa 1 vem antes do da faixa 4, e a ordenação não pode embaralhar a pilha original."
     },
     {
       "type": "paragraph",
@@ -67311,7 +67311,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Para conferir, rode `conta(['100010101000','100010101000','000110000000'], 'regiao')` e espere `{ '0': 1, '2': 2 }`. Se vier `{ '0': 2, '2': 1 }`, você está lendo a região nas posições erradas, provavelmente contando a partir de 1 em vez de 0. É o mesmo erro de quem fura o cartão uma coluna ao lado: o resultado é plausível, e é por isso que ele passa."
+      "text": "Para conferir, rode `conta(['000010100100','000010100100','010000010000'], 'regiao')` e espere `{ '0': 1, '2': 2 }`. Se vier `{ '0': 2, '2': 1 }`, você está lendo a região nas posições erradas, provavelmente contando a partir de 1 em vez de 0. É o mesmo erro de quem fura o cartão uma coluna ao lado: o resultado é plausível, e é por isso que ele passa."
     },
     {
       "type": "timeline",
@@ -68792,7 +68792,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O modelo é honesto sobre o que ignora. A curva real é exponencial, como Shockley escreveu em 1949, e a corrente cresce milhares de vezes para cada 100 mV a mais. A barreira cai cerca de 2 mV por grau Celsius, então um diodo quente conduz antes. Acima de uma tensão de ruptura o diodo conduz ao contrário sem se destruir, e os zener fazem disso um uso deliberado. Nada disso muda a lição: a assimetria vem da junção, e o limiar é o preço de atravessá-la."
+      "text": "O modelo é honesto sobre o que ignora. A curva real é exponencial, como Shockley escreveu em 1949, e a corrente se multiplica por cerca de 10 para cada 60 mV a mais à temperatura ambiente (quase 50 vezes em 100 mV). A barreira cai cerca de 2 mV por grau Celsius, então um diodo quente conduz antes. Acima de uma tensão de ruptura o diodo conduz ao contrário sem se destruir, e os zener fazem disso um uso deliberado. Nada disso muda a lição: a assimetria vem da junção, e o limiar é o preço de atravessá-la."
     },
     {
       "type": "heading",
@@ -69287,7 +69287,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O exercício pede cinco funções. `gate(type, a, b)` avalia `'NOT'`, `'AND'`, `'NAND'`, `'OR'` e `'NOR'` como um contato faria. `simulate({type, inputs, delay})` devolve a saída passo a passo, com `null` enquanto a armadura ainda não se moveu. `latch(set, reset, state)` guarda um bit com realimentação, e devolve `null` quando set e reset chegam juntos. `wear(cycles, life)` mede a fração da vida consumida, e `lifeInDays(hoursPerDay, lifeHours)` traduz a vida nominal em dias de operação."
+      "text": "O exercício pede cinco funções. `gate(type, a, b)` avalia `'NOT'`, `'AND'`, `'NAND'`, `'OR'` e `'NOR'` como um contato faria. `simulate({type, inputs, delay})` devolve a saída passo a passo, com `null` enquanto a armadura ainda não se moveu. `latch(set, reset, state)` guarda um bit com realimentação na trava de NORs de entradas ativas em alto, e devolve `null` quando set e reset chegam juntos, combinação proibida neste modelo. `wear(cycles, life)` mede a fração da vida consumida, e `lifeInDays(hoursPerDay, lifeHours)` traduz a vida nominal em dias de operação."
     },
     {
       "type": "code",
@@ -69358,7 +69358,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Por fim, a trava. Ligue a saída de uma NAND na entrada da outra e alimente as duas com set e reset: `latch(true, false, false)` devolve verdadeiro e o estado fica; `latch(false, false, false)` devolve falso e o estado continua guardado. É o primeiro bit de memória deste percurso, e ele é feito de realimentação, não de componente especial. Guarde o desenho: o mesmo laço vai reaparecer no registrador do processador, centenas de blocos adiante."
+      "text": "Por fim, a trava. Ligue as saídas de duas NORs cruzadas, uma realimentando a outra, e alimente as duas com set e reset ativos em alto: `latch(true, false, false)` devolve verdadeiro e o estado fica; `latch(false, false, false)` devolve falso e o estado continua guardado. Set e reset juntos é a combinação proibida que este modelo devolve como `null`: é o contrato do exercício, não uma saída física prometida. É o primeiro bit de memória deste percurso, e ele é feito de realimentação, não de componente especial. Guarde o desenho: o mesmo laço vai reaparecer no registrador do processador, centenas de blocos adiante."
     },
     {
       "type": "keyTerms",
@@ -70298,7 +70298,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O exercício modela a fábrica em cinco funções. `diesPerWafer(dieMM2, waferMM = 300)` conta quantos dies cabem no disco, descontando a borda; `defectsPerDie(dieMM2, d0)` calcula o número médio de defeitos por die a partir da densidade por centímetro quadrado; `poissonYield(dieMM2, d0)` aplica o modelo de Poisson e devolve a fração de dies bons; `goodDies` multiplica os dois; e `costPerGoodDie(dieMM2, d0, waferCost)` divide o preço do wafer pelos bons. A fórmula de contagem é a aproximação clássica de borda, e o modelo de rendimento é o mais simples que existe, ambos declarados no topo do arquivo."
+      "text": "O exercício modela a fábrica em cinco funções. `diesPerWafer(dieMM2, waferMM = 300)` conta quantos dies cabem no disco, descontando a borda; `defectsPerDie(dieMM2, d0)` calcula o número médio de defeitos por die a partir da densidade por centímetro quadrado; `poissonYield(dieMM2, d0)` aplica o modelo de Poisson e devolve a fração de dies bons; `goodDies` multiplica os dois; e `costPerGoodDie(dieMM2, d0, waferCost)` divide o preço do wafer pelos bons. A fórmula de contagem é a aproximação clássica de borda `gross = floor(pi * (waferMM/2)^2 / dieMM2 - pi * waferMM / sqrt(2 * dieMM2))`, declarada no topo do arquivo; o modelo de rendimento é o mais simples que existe."
     },
     {
       "type": "code",
@@ -71577,7 +71577,7 @@
     {
       "type": "code",
       "language": "javascript",
-      "code": "// uma palavra = 4 bits de opcode + 4 bits de operando\nconst OPS = { LOAD: 0, STORE: 1, ADD: 2, SUB: 3, JMP: 4, JZ: 5, LOADI: 6, HALT: 7 };\n\nfunction encode(op, arg = 0) {\n  return (OPS[op] << 4) | (arg & 0x0f);\n}\n\nfunction decode(word) {\n  return { op: NAMES[word >> 4], arg: word & 0x0f };\n}\n\nfunction run(memory, limit = 64) {\n  const ram = memory.slice();\n  let pc = 0, acc = 0, steps = 0, halted = false;\n  while (!halted && steps < limit) {\n    const { op, arg } = decode(ram[pc]);\n    if (op === 'LOAD') acc = ram[arg];\n    else if (op === 'STORE') ram[arg] = acc;\n    else if (op === 'ADD') acc = (acc + ram[arg]) & 0xff;\n    else if (op === 'SUB') acc = (acc - ram[arg]) & 0xff;\n    else if (op === 'JZ') pc = acc === 0 ? arg - 1 : pc;\n    else if (op === 'JMP') pc = arg - 1;\n    else if (op === 'LOADI') acc = arg;\n    else if (op === 'HALT') halted = true;\n    pc += 1;\n    steps += 1;\n  }\n  return { acc, pc, steps, halted, memory: ram };\n}\n\nconst SUM = build(\n  [encode('LOADI', 0), encode('ADD', 5), encode('ADD', 6), encode('STORE', 7), encode('HALT')],\n  { 5: 5, 6: 7 }\n);"
+      "code": "// uma palavra = 4 bits de opcode + 4 bits de operando\nconst OPS = { LOAD: 0, STORE: 1, ADD: 2, SUB: 3, JMP: 4, JZ: 5, LOADI: 6, HALT: 7 };\nconst NAMES = ['LOAD', 'STORE', 'ADD', 'SUB', 'JMP', 'JZ', 'LOADI', 'HALT'];\n\nfunction encode(op, arg = 0) {\n  return (OPS[op] << 4) | (arg & 0x0f);\n}\n\nfunction decode(word) {\n  return { op: NAMES[word >> 4], arg: word & 0x0f };\n}\n\nfunction run(memory, limit = 64) {\n  const ram = memory.slice();\n  let pc = 0, acc = 0, steps = 0, halted = false;\n  while (!halted && steps < limit) {\n    const { op, arg } = decode(ram[pc]);\n    if (op === 'LOAD') acc = ram[arg];\n    else if (op === 'STORE') ram[arg] = acc;\n    else if (op === 'ADD') acc = (acc + ram[arg]) & 0xff;\n    else if (op === 'SUB') acc = (acc - ram[arg]) & 0xff;\n    else if (op === 'JZ') pc = acc === 0 ? arg - 1 : pc;\n    else if (op === 'JMP') pc = arg - 1;\n    else if (op === 'LOADI') acc = arg;\n    else if (op === 'HALT') halted = true;\n    pc += 1;\n    steps += 1;\n  }\n  return { acc, pc, steps, halted, memory: ram };\n}\n\nfunction build(program, data = {}) {\n  const memory = new Array(16).fill(0);\n  program.forEach((word, i) => { memory[i] = word; });\n  for (const [addr, val] of Object.entries(data)) memory[Number(addr)] = val;\n  return memory;\n}\n\nconst SUM = build(\n  [encode('LOADI', 0), encode('ADD', 5), encode('ADD', 6), encode('STORE', 7), encode('HALT')],\n  { 5: 5, 6: 7 }\n);"
     },
     {
       "type": "paragraph",
@@ -71858,7 +71858,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Escrever à mão, porém, não escala. Um programa de mil instruções exige mil endereços corretos e mil opcodes decorados, e qualquer inserção desmonta o resto. O próximo bloco ataca exatamente essa dor: dar nomes aos opcodes e símbolos aos endereços, deixando que um programa traduza os nomes para números. O montador nasce dessa conta, não de uma vontade de inventar linguagem."
+      "text": "Escrever à mão, porém, não escala. Um programa de mil instruções exige mil endereços corretos e mil opcodes decorados, e qualquer inserção desmonta o resto. O bloco seguinte, `boot-kernel`, mostra onde um programa assim mora quando a máquina liga: no firmware, num endereço fixo, antes de qualquer sistema. O montador que dá nomes aos opcodes e símbolos aos endereços vem dois campos depois e resolve essa dor, traduzindo nomes para números."
     },
     {
       "type": "heading",
@@ -71871,7 +71871,7 @@
     {
       "type": "list",
       "items": [
-        "O simulador aceita `LOAD`, mas a máquina não: o nome é uma conveniência do montador, e é justamente o que o próximo bloco constrói.",
+        "O simulador aceita `LOAD`, mas a máquina não: o nome é uma conveniência do montador, e é justamente o que o montador, dois campos adiante, vai construir.",
         "O opcode não tem largura universal: quatro bits é uma escolha didática, e processadores reais usam campos de tamanhos diferentes.",
         "Oito bits de dado não significam oito bits de endereço: a memória desta CPU tem 16 posições, então o endereço cabe em quatro bits."
       ]
@@ -71964,13 +71964,13 @@
     {
       "type": "callout",
       "title": "Para levar",
-      "text": "O primeiro programa da Jornada tem cinco instruções para somar e nove para multiplicar, e nenhuma delas é multiplicação. A máquina só sabe carregar, guardar, somar, subtrair e saltar; o resto é composição. Escrever isso em números é o que chamamos de código de máquina, e a dor de corrigir endereços à mão é o motivo pelo qual o próximo bloco existe."
+      "text": "O primeiro programa da Jornada tem cinco instruções para somar e nove para multiplicar, e nenhuma delas é multiplicação. A máquina só sabe carregar, guardar, somar, subtrair e saltar; o resto é composição. Escrever isso em números é o que chamamos de código de máquina, e a dor de corrigir endereços à mão é o problema que o montador, dois campos adiante, foi inventado para resolver; o bloco seguinte mostra esse programa morando no firmware, no boot."
     }
   ],
   "mnemonicos-wilkes": [
     {
       "type": "lede",
-      "text": "No EDSAC, uma instrução de soma não se chamava `ADD` nem `0x20`: chamava-se A. Uma de subtração chamava-se S, uma de guardar chamava-se T. A equipe de Wilkes escolheu de propósito um mnemônico de uma letra para cada código de operação, e Wilkes e Wheeler escreveram um programa de 31 palavras que lia a fita e traduzia essas letras em números. Esse programa, o Initial Orders, é o primeiro montador que se tem notícia, e é a razão pela qual você não decora códigos de operação hoje."
+      "text": "No EDSAC, uma instrução de soma não se chamava `ADD` nem `0x20`: chamava-se A. Uma de subtração chamava-se S, uma de guardar chamava-se T. A equipe de Wilkes escolheu de propósito um mnemônico de uma letra para cada código de operação, e Wilkes e Wheeler escreveram um programa de 31 palavras que lia a fita e traduzia essas letras em números. Esse programa, o Initial Orders, foi o primeiro montador a entrar em serviço regular no EDSAC, e é a razão pela qual você não decora códigos de operação hoje. (Kathleen Booth já documentara um montador simbólico para o ARC em 1947, outro critério de primeiro.)"
     },
     {
       "type": "overview",
@@ -72134,7 +72134,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A terceira é achar que o montador é um luxo moderno. Ele nasceu da necessidade de fazer o computador ler o próprio programa de entrada, e o Initial Orders era carregado por comutadores porque não havia onde mais guardá-lo. O primeiro montador foi escrito em código de máquina para que os seguintes pudessem ser escritos em letras."
+      "text": "A terceira é achar que o montador é um luxo moderno. Ele nasceu da necessidade de fazer o computador ler o próprio programa de entrada, e o Initial Orders era carregado por comutadores porque não havia onde mais guardá-lo. Esse primeiro montador em serviço foi escrito em código de máquina para que os seguintes pudessem ser escritos em letras."
     },
     {
       "type": "heading",
@@ -72197,8 +72197,8 @@
         {
           "name": "Initial Orders",
           "years": "1949",
-          "role": "Primeiro montador da história",
-          "text": "Programa de 31 palavras gravado em comutadores que lia a fita, convertia letras e números decimais e entregava o controle ao programa do usuário."
+          "role": "Primeiro montador em serviço regular (EDSAC, 1949)",
+          "text": "Programa de 31 palavras gravado em comutadores que lia a fita, convertia letras e números decimais e entregava o controle ao programa do usuário. Booth documentara um montador simbólico em 1947; o critério aqui é o serviço regular."
         },
         {
           "name": "Grace Hopper",
@@ -72287,7 +72287,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O [quadro de pilha](https://pt.wikipedia.org/wiki/Pilha_%28inform%C3%A1tica%29) é a parte visível da convenção. A instrução de chamada empilha o [endereço de retorno](https://pt.wikipedia.org/wiki/Conven%C3%A7%C3%A3o_de_chamada_de_fun%C3%A7%C3%B5es) e salta; a função chamada reserva espaço para locais e salvamentos; o retorno desfaz tudo. Se o alinhamento ou a ordem dos salvamentos estiver errada, o programa quebra de um jeito que o depurador mostra como salto para o vazio."
+      "text": "O [quadro de pilha](https://pt.wikipedia.org/wiki/Pilha_%28inform%C3%A1tica%29) é a parte visível da convenção. No x86-64 (System V), a instrução `CALL` empilha o [endereço de retorno](https://pt.wikipedia.org/wiki/Conven%C3%A7%C3%A3o_de_chamada_de_fun%C3%A7%C3%B5es) e salta; no RISC-V, o `jal` escreve o endereço de volta no registrador `ra`, e a pilha só o guarda se a função, antes de uma nova chamada, salvar `ra` explicitamente. Nos dois casos, a função chamada reserva espaço para locais e salvamentos; o retorno desfaz tudo. Se o alinhamento ou a ordem dos salvamentos estiver errada, o programa quebra de um jeito que o depurador mostra como salto para o vazio."
     },
     {
       "type": "image",
@@ -72422,7 +72422,7 @@
         },
         {
           "term": "endereço de retorno",
-          "text": "Posição para onde a função deve voltar quando termina. Na convenção moderna fica na pilha, empilhada pela instrução de chamada."
+          "text": "Posição para onde a função deve voltar quando termina. No x86-64, a `CALL` a empilha; no RISC-V, o `jal` a escreve em `ra`, e a pilha só a guarda quando a função salva `ra` antes de nova chamada."
         }
       ]
     },
@@ -72507,7 +72507,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O EDSAC não tinha montador. Havia as rotinas de ordem inicial, escritas por David Wheeler, que liam letras de uma fita e emitiam as instruções correspondentes, mas sem símbolos: o endereço ia escrito como número. O programa funcionava até a primeira edição. Inserir uma instrução no meio obrigava a recontar cada alvo de salto do arquivo, e o erro aparecia muito depois, quando a máquina pulava para o lugar errado."
+      "text": "O EDSAC não tinha, de início, um montador completo. Havia as rotinas de ordem inicial, escritas por David Wheeler: o Initial Orders 1 lia letras de uma fita e emitia as instruções correspondentes, mas sem símbolos, com o endereço escrito como número. A versão seguinte, o Initial Orders 2, passou a aceitar endereços simbólicos e a realocar trechos já montados quando o programa crescia, e foi esse o passo que transformou tradução de letras em montador de verdade. O programa funcionava até a primeira edição. Inserir uma instrução no meio, na época do endereço numérico, obrigava a recontar cada alvo de salto do arquivo, e o erro aparecia muito depois, quando a máquina pulava para o lugar errado."
     },
     {
       "type": "paragraph",
@@ -72559,13 +72559,13 @@
       "items": [
         {
           "year": "1947",
-          "title": "Kathleen Booth monta o primeiro assembler",
+          "title": "Kathleen Booth monta o primeiro montador simbólico documentado",
           "text": "Para o ARC, ela cria uma notação com símbolos e o programa que a traduz, dez anos antes de o termo virar rotina de fábrica."
         },
         {
           "year": "1949",
           "title": "O EDSAC ganha ordens iniciais",
-          "text": "Wheeler escreve a rotina que lê letras da fita e emite instruções, mas os endereços continuam números escritos à mão."
+          "text": "Wheeler escreve a rotina que lê letras da fita e emite instruções; no Initial Orders 1 os endereços continuam números escritos à mão, e a versão seguinte passa a aceitar símbolos."
         },
         {
           "year": "1955",
@@ -72697,7 +72697,7 @@
           "name": "David Wheeler",
           "years": "1949",
           "role": "Programador do EDSAC",
-          "text": "Assinou as ordens iniciais que liam letras da fita e emitiam instruções. Sem símbolos ainda, mas já com a ideia de traduzir notação em código."
+          "text": "Assinou as ordens iniciais que liam letras da fita e emitiam instruções. O Initial Orders 1 ainda não tinha símbolos; a versão seguinte passou a aceitar endereços simbólicos."
         },
         {
           "name": "Stan Poley",
@@ -72855,7 +72855,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Os testes que valem não param no programa feliz. Um salto para rótulo inexistente precisa devolver erro com o nome, e não zero. Rótulo repetido precisa devolver erro, e não sobrescrever o primeiro. Mnemônico desconhecido precisa parar antes de emitir. Constante usada antes de ser definida precisa falhar na primeira passada, não na segunda. Sem esses quatro casos, o montador acerta o exemplo e mente no resto."
+      "text": "Os testes que valem não param no programa feliz. Um salto para rótulo inexistente precisa devolver erro com o nome, e não zero. Rótulo repetido precisa devolver erro, e não sobrescrever o primeiro. Mnemônico desconhecido precisa parar antes de emitir. Constante usada antes de ser definida monta sem erro, como o rótulo para frente: a primeira passada coleta constantes e rótulos do arquivo inteiro antes de a segunda emitir, então só falha a constante que não existe em nenhuma linha, e falha com o nome. Sem esses quatro casos, o montador acerta o exemplo e mente no resto."
     },
     {
       "type": "heading",
@@ -72885,7 +72885,7 @@
       "type": "list",
       "items": [
         "Rótulo no fim do programa aponta para o primeiro byte depois do código, e não para a última instrução.",
-        "Constante declarada depois do uso falha na primeira passada, porque a tabela ainda não a tem.",
+        "Constante declarada depois do uso monta igual à declarada antes: a primeira passada coleta todas as constantes do arquivo antes de emitir, e só a que não existe em nenhuma linha vira erro.",
         "`.word` ocupa um byte, não dois: misturar dado e instrução desloca todos os rótulos seguintes.",
         "Mnemônico digitado errado precisa virar erro; aceitar como `NOP` esconde o problema até a execução."
       ]
@@ -73795,7 +73795,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O primeiro programa que traduziu programa foi o A-0, de Grace Hopper, em 1952. Ele não traduzia fórmula: escolhia sub-rotinas num catálogo e resolvia endereços. O sentido moderno veio com o [FORTRAN](https://pt.wikipedia.org/wiki/Fortran), em 1957, quando uma equipe da IBM passou dois anos provando que uma fórmula podia virar código de máquina competitivo."
+      "text": "O primeiro programa chamado compilador foi o A-0, de Grace Hopper, em 1952, com outro critério de primeiro: ele não traduzia mnemônicos (Kathleen Booth já documentara um montador simbólico em 1947, e o Initial Orders traduzia letras no EDSAC desde 1949) nem fórmula; escolhia sub-rotinas num catálogo e resolvia endereços. O sentido moderno veio com o [FORTRAN](https://pt.wikipedia.org/wiki/Fortran), em 1957, quando uma equipe da IBM passou dois anos provando que uma fórmula podia virar código de máquina competitivo."
     },
     {
       "type": "paragraph",
@@ -73902,7 +73902,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O [CPython](https://pt.wikipedia.org/wiki/Python), que você chama de `python`, compila o seu arquivo para bytecode antes de executar e guarda o resultado num arquivo `.pyc`. Quando alguém diz que Python é interpretado, está descrevendo a segunda metade do processo e esquecendo a primeira. O PyPy vai além e compila em tempo de execução os laços mais quentes."
+      "text": "O [CPython](https://pt.wikipedia.org/wiki/Python), que você chama de `python`, compila o seu arquivo para bytecode em memória antes de executar; o `.pyc` em `__pycache__` só é gravado quando o arquivo é importado como módulo. Quando alguém diz que Python é interpretado, está descrevendo a segunda metade do processo e esquecendo a primeira. O PyPy vai além e compila em tempo de execução os laços mais quentes."
     },
     {
       "type": "paragraph",
@@ -74147,7 +74147,7 @@
     {
       "type": "code",
       "language": "javascript",
-      "code": "const GRAPH = {\n  FORTRAN: { year: 1957, parents: [] },\n  LISP: { year: 1958, parents: [] },\n  ALGOL60: { year: 1960, parents: ['FORTRAN'] },\n  CPL: { year: 1963, parents: ['ALGOL60'] },\n  BCPL: { year: 1967, parents: ['CPL'] },\n  B: { year: 1969, parents: ['BCPL'] },\n  C: { year: 1972, parents: ['B'] },\n  SIMULA: { year: 1967, parents: ['ALGOL60'] },\n  PASCAL: { year: 1970, parents: ['ALGOL60'] },\n  SMALLTALK: { year: 1972, parents: ['SIMULA'] },\n  ML: { year: 1973, parents: ['LISP'] },\n  SCHEME: { year: 1975, parents: ['LISP'] },\n  CPP: { year: 1985, parents: ['C'] },\n  HASKELL: { year: 1990, parents: ['ML'] },\n  PYTHON: { year: 1991, parents: ['ABC'] },\n  JAVA: { year: 1995, parents: ['CPP'] },\n  JAVASCRIPT: { year: 1995, parents: ['SCHEME'] },\n  GO: { year: 2009, parents: ['C'] },\n  RUST: { year: 2010, parents: ['CPP', 'ML'] }\n};\n\nfunction lineage(lang) {\n  const node = GRAPH[lang];\n  if (!node) return { error: 'unknown language: ' + lang };\n  const out = [];\n  for (const parent of node.parents.slice().sort()) {\n    for (const item of lineage(parent)) {\n      if (!out.includes(item)) out.push(item);\n    }\n  }\n  out.push(lang);\n  return out;\n}\n\nfunction depth(lang) {\n  const node = GRAPH[lang];\n  if (!node.parents.length) return 0;\n  return 1 + Math.max.apply(null, node.parents.map(depth));\n}\n\nfunction shared(a, b) {\n  const left = lineage(a);\n  const inRight = new Set(lineage(b));\n  let found = null;\n  for (const item of left) if (inRight.has(item)) found = item;\n  return found;\n}"
+      "code": "// lineage.js: consultas sobre o grafo de herança das linguagens\nconst GRAPH = {\n  FLOWMATIC: { year: 1955, parents: [] },\n  FORTRAN: { year: 1957, parents: [] },\n  LISP: { year: 1958, parents: [] },\n  COBOL: { year: 1959, parents: ['FLOWMATIC'] },\n  ALGOL60: { year: 1960, parents: ['FORTRAN'] },\n  CPL: { year: 1963, parents: ['ALGOL60'] },\n  SIMULA: { year: 1967, parents: ['ALGOL60'] },\n  BCPL: { year: 1967, parents: ['CPL'] },\n  B: { year: 1969, parents: ['BCPL'] },\n  PASCAL: { year: 1970, parents: ['ALGOL60'] },\n  C: { year: 1972, parents: ['B'] },\n  SMALLTALK: { year: 1972, parents: ['SIMULA'] },\n  ML: { year: 1973, parents: ['LISP'] },\n  SCHEME: { year: 1975, parents: ['LISP'] },\n  ABC: { year: 1980, parents: [] },\n  CPP: { year: 1985, parents: ['C'] },\n  HASKELL: { year: 1990, parents: ['ML'] },\n  PYTHON: { year: 1991, parents: ['ABC'] },\n  JAVA: { year: 1995, parents: ['CPP'] },\n  JAVASCRIPT: { year: 1995, parents: ['SCHEME'] },\n  GO: { year: 2009, parents: ['C'] },\n  RUST: { year: 2010, parents: ['CPP', 'ML'] }\n};\n\nfunction lineage(lang) {\n  const node = GRAPH[lang];\n  if (!node) return { error: 'unknown language: ' + lang };\n  const out = [];\n  for (const parent of node.parents.slice().sort()) {\n    for (const item of lineage(parent)) {\n      if (!out.includes(item)) out.push(item);\n    }\n  }\n  out.push(lang);\n  return out;\n}\n\nfunction depth(lang) {\n  const node = GRAPH[lang];\n  if (!node.parents.length) return 0;\n  return 1 + Math.max.apply(null, node.parents.map(depth));\n}\n\nfunction shared(a, b) {\n  const left = lineage(a);\n  const inRight = new Set(lineage(b));\n  let found = null;\n  for (const item of left) if (inRight.has(item)) found = item;\n  return found;\n}"
     },
     {
       "type": "paragraph",
@@ -75392,7 +75392,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A segunda regra é a conversão usual de tipos. Quando os dois lados têm ranks diferentes, o menor é convertido para o maior. Quando têm o mesmo rank e um é sem sinal, o resultado é sem sinal. Daí nasce a armadilha clássica: comparar `-1` com um `unsigned int` transforma o `-1` em um número enorme, e a comparação que parecia verdadeira vira falsa."
+      "text": "A segunda regra é a conversão usual de tipos (C11 6.3.1.8). Se os dois tipos são o mesmo, nada muda. Se têm o mesmo sinal, o de menor rank sobe para o de maior rank. Se um é sem sinal e o outro com sinal, há dois casos: quando o tipo sem sinal tem rank maior ou igual ao do com sinal, o com sinal converte para o sem sinal correspondente; quando o com sinal tem rank maior e representa todos os valores do sem sinal menor (em LP64, `long` tem 64 bits e representa todo `unsigned int`), o sem sinal converte para o com sinal maior, então `(long)1 + (unsigned)2` tem tipo `long`, não `unsigned long`. Daí nasce a armadilha clássica do mesmo rank: comparar `-1` com um `unsigned int` transforma o `-1` no maior valor do tipo sem sinal, e a comparação que parecia verdadeira vira falsa."
     },
     {
       "type": "paragraph",
@@ -78983,7 +78983,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O terceiro estágio é o compilador, em `Python/compile.c`. Ele percorre a AST e emite [bytecode](https://pt.wikipedia.org/wiki/Bytecode), a linguagem de uma máquina de pilha imaginária: cada operando empilha, cada operador desempilha dois e empilha um, e cada chamada de função empilha os argumentos. O resultado é um code object com o bytecode, as constantes e os nomes usados. É nesse ponto que o `__pycache__` aparece: o code object é salvo em `.pyc` para não recompilar na próxima execução."
+      "text": "O terceiro estágio é o compilador, em `Python/compile.c`. Ele percorre a AST e emite [bytecode](https://pt.wikipedia.org/wiki/Bytecode), a linguagem de uma máquina de pilha imaginária: cada operando empilha, cada operador desempilha dois e empilha um, e cada chamada de função empilha os argumentos. O resultado é um code object com o bytecode, as constantes e os nomes usados. É nesse ponto que o `__pycache__` pode aparecer: quando o arquivo é importado como módulo (ou compilado à parte com `py_compile`), o code object é salvo em `.pyc` para poupar a recompilação na próxima importação. Rodar o arquivo direto, como em `python oi.py`, recompila em memória a cada execução e não grava `.pyc` nenhum."
     },
     {
       "type": "paragraph",
@@ -79059,7 +79059,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O `.pyc` é a prova física de que existe compilação. Rode `python -m py_compile oi.py` e apareça um `__pycache__/oi.cpython-314.pyc`, com o bytecode e o cabeçalho que diz para qual versão ele vale. Se o fonte não mudou e a versão é a mesma, o Python carrega o `.pyc` e pula lexer, parser e compilador: o `python oi.py` da segunda vez começa no quarto estágio."
+      "text": "O `.pyc` é a prova física de que existe compilação. Rode `python -m py_compile oi.py` e aparece um `__pycache__/oi.cpython-314.pyc`, com o bytecode e o cabeçalho que diz para qual versão ele vale. Se outro programa importar `oi` como módulo, o fonte não tiver mudado e a versão for a mesma, o Python carrega o `.pyc` e pula lexer, parser e compilador: a importação começa no quarto estágio. Rodar `python oi.py` pela segunda vez não faz isso: o script executado direto, como `__main__`, recompila em memória a cada execução e não lê nem grava esse cache."
     },
     {
       "type": "heading",
@@ -82304,7 +82304,7 @@
     },
     {
       "type": "paragraph",
-      "text": "O SVN muda a unidade de numeração. Em vez de cada arquivo ter a sua revisão, o repositório inteiro tem uma: o commit que mudou três arquivos criou a revisão 42, e a revisão 42 é o estado inteiro do projeto naquele instante. O cliente manda junto a revisão base em que estava trabalhando, o servidor confere se ela ainda é a atual e recusa o commit inteiro quando alguém chegou antes. É essa conferência que transforma o commit numa operação com tudo ou nada."
+      "text": "O SVN muda a unidade de numeração. Em vez de cada arquivo ter a sua revisão, o repositório inteiro tem uma: o commit que mudou três arquivos criou a revisão 42, e a revisão 42 é o estado inteiro do projeto naquele instante. O cliente manda, junto das mudanças, a revisão base de cada caminho tocado (a cópia de trabalho pode ser mista, com arquivos em revisões diferentes). O servidor confere só os caminhos do commit: se algum deles mudou desde a revisão base daquele caminho, ele recusa; mudança em arquivo alheio não bloqueia nada. É essa conferência por caminho, com o commit inteiro entrando como uma revisão nova, que transforma o commit numa operação com tudo ou nada."
     },
     {
       "type": "heading",
@@ -87003,7 +87003,7 @@
     {
       "type": "code",
       "language": "bash",
-      "code": "# Um worktree é um segundo diretório de trabalho sobre o mesmo repositório.\ntmp=$(mktemp -d)\ncd \"$tmp\"\ngit init -q .\ngit config user.email \"agente@exemplo.test\"\ngit config user.name \"agente\"\nprintf 'versao 1\\n' > app.txt\ngit add app.txt\ngit commit -qm \"base\"\ngit worktree add -q \"$tmp-wt\" -b agent/paginacao\nprintf 'versao 2 do agente\\n' > app.txt\nprintf 'arvore principal: %s\\n' \"$(cat app.txt)\"\nprintf 'worktree do agente: %s\\n' \"$(cat \"$tmp-wt/app.txt\")\"\nprintf 'branch do worktree: %s\\n' \"$(git -C \"$tmp-wt\" branch --show-current)\"\ngit worktree remove --force \"$tmp-wt\"\nrm -rf \"$tmp\"\n"
+      "code": "# Um worktree é um segundo diretório de trabalho sobre o mesmo repositório.\ntmp=$(mktemp -d)\ncd \"$tmp\"\ngit init -q .\ngit config user.email \"agente@exemplo.test\"\ngit config user.name \"agente\"\nprintf 'versao 1\\n' > app.txt\ngit add app.txt\ngit commit -qm \"base\"\ngit worktree add -q \"$tmp-wt\" -b agent/paginacao\ncd \"$tmp-wt\"\nprintf 'versao 2 do agente\\n' > app.txt\ncd \"$tmp\"\nprintf 'arvore principal: %s\\n' \"$(cat app.txt)\"\nprintf 'worktree do agente: %s\\n' \"$(cat \"$tmp-wt/app.txt\")\"\nprintf 'branch do worktree: %s\\n' \"$(git -C \"$tmp-wt\" branch --show-current)\"\ngit worktree remove --force \"$tmp-wt\"\nrm -rf \"$tmp\"\n"
     },
     {
       "type": "heading",
@@ -88063,7 +88063,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A memória é linear: um bloco contíguo de bytes, dividido em páginas de 64 KiB, que o módulo enxerga por índice. Todo acesso passa por uma checagem de limite, e o módulo pode pedir mais páginas com `memory.grow`, que devolve o novo tamanho ou -1. Não existe ponteiro para a memória do JavaScript nem chamada de sistema: a única porta para fora é a tabela de imports, e cada import é uma função que o hospedeiro decidiu oferecer. Esse conjunto de restrições é o que a palavra sandbox quer dizer neste contexto."
+      "text": "A memória é linear: um bloco contíguo de bytes, dividido em páginas de 64 KiB, que o módulo enxerga por índice. Todo acesso passa por uma checagem de limite, e o módulo pode pedir mais páginas com `memory.grow`, que devolve o tamanho anterior em páginas ou -1. Não existe ponteiro para a memória do JavaScript nem chamada de sistema: a única porta para fora é a tabela de imports, e cada import é uma função que o hospedeiro decidiu oferecer. Esse conjunto de restrições é o que a palavra sandbox quer dizer neste contexto."
     },
     {
       "type": "image",
@@ -90775,7 +90775,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A condição é a [separabilidade linear](https://pt.wikipedia.org/wiki/Perceptron): precisa existir uma reta que deixe todos os zeros de um lado e todos os uns do outro. AND e OR têm essa reta. O XOR não tem, e não é falta de treino: os quatro pontos formam um X, e qualquer reta deixa dois deles do lado errado. Um perceptron de uma camada nunca vai acertar, por mais épocas que você rode."
+      "text": "A condição é a [separabilidade linear](https://pt.wikipedia.org/wiki/Perceptron): precisa existir uma reta que deixe todos os zeros de um lado e todos os uns do outro. AND e OR têm essa reta. O XOR não tem, e não é falta de treino: os quatro pontos formam um X, e qualquer reta deixa pelo menos um deles do lado errado (a melhor reta erra exatamente um). Um perceptron de uma camada nunca vai acertar, por mais épocas que você rode."
     },
     {
       "type": "image",
@@ -91069,12 +91069,12 @@
     },
     {
       "type": "paragraph",
-      "text": "O segundo programa faz a amostragem com o oráculo no lugar da rede, isto é, ele calcula o ruído exato que foi injetado. É o limite superior do que o modelo pode fazer: se a conta fecha com o oráculo, o único erro possível na prática é a rede prever ruído errado. Repare que cada passo devolve um valor mais perto de 3, a imagem original."
+      "text": "O segundo programa desce a escada com um oráculo no lugar da rede, sem vender atalho: ele parte do $x_T$ que o programa anterior calculou (cerca de 3,2387, com a mesma agenda e o mesmo ruído injetado) e, a cada passo, deriva o ruído previsto do $x_0$ verdadeiro para aplicar só a média posterior do passo reverso. Como não soma o termo de ruído $\\sigma z$ da amostragem DDPM (exceto no fim), isto não é uma amostra nova: é a trajetória determinística da média. Com o oráculo ela encosta em 3 por construção; com a rede real, que estima o ruído sem ver $x_0$, o resultado é incerto, e é exatamente esse erro de previsão que o treino reduz."
     },
     {
       "type": "code",
       "language": "javascript",
-      "code": "// Descer a escada do ruido com o oraculo no lugar da rede.\nconst passos = 4, x0 = 3, eps = 1.5;\nconst betas = [0], alphas = [1], alphaBars = [1];\nfor (let t = 1; t <= passos; t += 1) {\n  betas.push(0.0001 + ((0.02 - 0.0001) * (t - 1)) / (passos - 1));\n  alphas.push(1 - betas[t]);\n  alphaBars.push(alphaBars[t - 1] * alphas[t]);\n}\nfunction denoise(xt, t) {\n  const ab = alphaBars[t];\n  const epsPrevisto = (xt - Math.sqrt(ab) * x0) / Math.sqrt(1 - ab);\n  return (xt - (betas[t] / Math.sqrt(1 - ab)) * epsPrevisto) / Math.sqrt(alphas[t]);\n}\nlet atual = eps;\nfor (let t = passos; t >= 1; t -= 1) {\n  atual = denoise(atual, t);\n  console.log('passo', t - 1, '->', atual.toFixed(4));\n}"
+      "code": "// Descer a escada com oraculo: parte de x_T, so a media posterior (sem sigma*z).\nconst passos = 4, x0 = 3, eps = 1.5;\nconst betas = [0], alphas = [1], alphaBars = [1];\nfor (let t = 1; t <= passos; t += 1) {\n  betas.push(0.0001 + ((0.02 - 0.0001) * (t - 1)) / (passos - 1));\n  alphas.push(1 - betas[t]);\n  alphaBars.push(alphaBars[t - 1] * alphas[t]);\n}\nfunction forwardNoise(t) {\n  return Math.sqrt(alphaBars[t]) * x0 + Math.sqrt(1 - alphaBars[t]) * eps;\n}\nfunction denoise(xt, t) {\n  const ab = alphaBars[t];\n  const epsPrevisto = (xt - Math.sqrt(ab) * x0) / Math.sqrt(1 - ab);\n  return (xt - (betas[t] / Math.sqrt(1 - ab)) * epsPrevisto) / Math.sqrt(alphas[t]);\n}\nlet atual = forwardNoise(passos);\nconsole.log('x_T:', atual.toFixed(4));\nfor (let t = passos; t >= 1; t -= 1) {\n  atual = denoise(atual, t);\n  console.log('passo', t - 1, '->', atual.toFixed(4));\n}"
     },
     {
       "type": "paragraph",
@@ -92166,12 +92166,12 @@
     },
     {
       "type": "paragraph",
-      "text": "O terceiro programa faz o forward completo de um modelo de brinquedo: dois tokens de entrada, embedding somado à posição, projeção de saída e escolha do próximo token por argmax. É o mesmo caminho do GPT, com duas dimensões em vez de milhares e três palavras em vez de cem mil."
+      "text": "O terceiro programa faz um forward de brinquedo sem atenção: dois tokens de entrada, embedding somado à posição e projeção direta do último embedding para os logits, com escolha do próximo token por argmax. Ele pula a mistura de atenção mostrada no primeiro programa (num modelo completo ela entraria entre o embedding e a projeção), com duas dimensões em vez de milhares e três palavras em vez de cem mil."
     },
     {
       "type": "code",
       "language": "javascript",
-      "code": "// Um forward completo de brinquedo: embedding, posicao, atencao e logits.\nconst vocab = ['a', 'b', 'c'];\nconst tabela = [[0.2, -0.1], [0.5, 0.3], [-0.4, 0.6]];\nconst saida = [[0.1, 0.2], [0.7, -0.3], [-0.2, 0.4]];\nconst frase = 'ab';\nconst ids = frase.split('').map((c) => vocab.indexOf(c));\n\nconst posicao = (p) => [Math.sin(p), Math.cos(p)];\nconst emb = ids.map((id, p) => tabela[id].map((v, d) => v + posicao(p)[d]));\nconst ultimo = emb[emb.length - 1];\nconst logits = saida.map((linha) => linha[0] * ultimo[0] + linha[1] * ultimo[1]);\n\nconsole.log('ids:', ids);\nconsole.log('logits:', logits.map((v) => v.toFixed(3)));\nconsole.log('proximo token:', vocab[logits.indexOf(Math.max.apply(null, logits))]);"
+      "code": "// Forward de brinquedo sem atencao: embedding, posicao e projecao direta para logits.\nconst vocab = ['a', 'b', 'c'];\nconst tabela = [[0.2, -0.1], [0.5, 0.3], [-0.4, 0.6]];\nconst saida = [[0.1, 0.2], [0.7, -0.3], [-0.2, 0.4]];\nconst frase = 'ab';\nconst ids = frase.split('').map((c) => vocab.indexOf(c));\n\nconst posicao = (p) => [Math.sin(p), Math.cos(p)];\nconst emb = ids.map((id, p) => tabela[id].map((v, d) => v + posicao(p)[d]));\nconst ultimo = emb[emb.length - 1];\nconst logits = saida.map((linha) => linha[0] * ultimo[0] + linha[1] * ultimo[1]);\n\nconsole.log('ids:', ids);\nconsole.log('logits:', logits.map((v) => v.toFixed(3)));\nconsole.log('proximo token:', vocab[logits.indexOf(Math.max.apply(null, logits))]);"
     },
     {
       "type": "heading",
@@ -94207,7 +94207,7 @@
     {
       "type": "code",
       "language": "javascript",
-      "code": "// O cenário Pathfinder em miniatura, com e sem herança de prioridade.\n// L segura o mutex por 30 ticks; M acorda no tick 5; H precisa do mutex no 10.\nfunction hDone(inheritance) {\n  return inheritance ? 45 : 60;\n}\nconsole.log('H termina em', hDone(false), 'sem heranca e em', hDone(true), 'com heranca');"
+      "code": "// O cenario Pathfinder em miniatura, tick a tick: sem e com heranca.\n// L segura o mutex por 30 ticks; M acorda no tick 5; H precisa do mutex no 10.\nfunction simulaHeranca(heranca) {\n  const tarefas = [\n    { id: 'L', prio: 1, chegada: 0, trabalho: 30, feito: 0, fim: null },\n    { id: 'M', prio: 2, chegada: 5, trabalho: 20, feito: 0, fim: null },\n    { id: 'H', prio: 3, chegada: 10, trabalho: 10, feito: 0, fim: null },\n  ];\n  let tempo = 0;\n  let mutex = null;\n  while (tarefas.some((t) => t.fim === null)) {\n    const prontas = tarefas.filter((t) =>\n      t.fim === null && tempo >= t.chegada && (t.id !== 'H' || mutex === null || mutex === 'H'));\n    if (!prontas.length) { tempo += 1; continue; }\n    const prio = (t) => (heranca && t.id === 'L' && mutex === 'L' && tempo >= tarefas[2].chegada) ? 3 : t.prio;\n    prontas.sort((a, b) => prio(b) - prio(a));\n    const atual = prontas[0];\n    if (mutex === null && atual.id !== 'M') mutex = atual.id;\n    atual.feito += 1;\n    tempo += 1;\n    if (atual.feito >= atual.trabalho) {\n      atual.fim = tempo;\n      if (mutex === atual.id) mutex = null;\n    }\n  }\n  return tarefas[2].fim;\n}\nconsole.log('H termina em', simulaHeranca(false), 'sem heranca e em', simulaHeranca(true), 'com heranca');"
     },
     {
       "type": "paragraph",
@@ -94737,12 +94737,12 @@
     },
     {
       "type": "paragraph",
-      "text": "No LoRaWAN, a conta muda de unidade. Vinte bytes em SF7 cruzam o ar em 29 milissegundos; os mesmos vinte em SF12, dezenove vezes mais lentos, levam 546 ms. Como a faixa cobra duty cycle de 1 por cento, um segundo no ar exige cem segundos de silêncio: o alcance do SF12 se paga em período, não em potência."
+      "text": "No LoRaWAN, a conta muda de unidade. Vinte bytes em SF7 cruzam o ar em 57 milissegundos; os mesmos vinte em SF12, cerca de vinte e três vezes mais lentos, levam 1319 ms. Essa conta inclui preâmbulo, cabeçalho, CRC e taxa de código, e não só os bytes úteis. Como a faixa cobra duty cycle de 1 por cento, um segundo no ar exige cem segundos de silêncio: o alcance do SF12 se paga em período, não em potência."
     },
     {
       "type": "code",
       "language": "javascript",
-      "code": "// LoRaWAN: SF12 alcança longe e demora; o duty cycle cobra o período de volta.\nconst BPS = { 7: 5470, 12: 293 };\nfunction airtimeMs(bytes, sf) { return Math.round(bytes * 8 / BPS[sf] * 1000); }\nconsole.log(airtimeMs(20, 7), airtimeMs(20, 12));\nconsole.log('duty de 1 s a cada 100 s:', 1000 / 100000 * 100, 'por cento');"
+      "code": "// LoRaWAN: SF12 alcanca longe e demora; o duty cycle cobra o periodo de volta.\n// Banda de 125 kHz, preambulo de 8 simbolos, CRC ligado, CR 4/5 (indice 1).\nfunction airtimeMs(bytes, sf) {\n  const tsMs = Math.pow(2, sf) / 125;\n  const de = sf >= 11 ? 1 : 0;\n  const payloadSyms = 8 + Math.max(Math.ceil((8 * bytes - 4 * sf + 28 + 16) / (4 * (sf - 2 * de))) * 5, 0);\n  return Math.round((8 + 4.25) * tsMs + payloadSyms * tsMs);\n}\nconsole.log(airtimeMs(20, 7), airtimeMs(20, 12));\nconsole.log('duty de 1 s a cada 100 s:', 1000 / 100000 * 100, 'por cento');"
     },
     {
       "type": "heading",
@@ -95000,12 +95000,12 @@
     },
     {
       "type": "paragraph",
-      "text": "E a pergunta inversa decide os ciclos: um despertar de rádio a 160 mA por 4,5 segundos gasta 0,2 mAh, e uma célula de 220 mAh a 10 microampères de sono sustenta 18 desses ciclos por dia durante um ano. Acordar mais vezes só cabe se o orçamento de sono deixar folga; a conta fecha antes do código nascer."
+      "text": "E a pergunta inversa decide os ciclos: um despertar de rádio a 16 mA por 4,5 segundos gasta 0,02 mAh, e uma célula de 220 mAh a 10 microampères de sono sustenta 18 desses ciclos por dia durante um ano. Acordar mais vezes só cabe se o orçamento de sono deixar folga; a conta fecha antes do código nascer."
     },
     {
       "type": "code",
       "language": "javascript",
-      "code": "// Um despertar de rádio: 160 mA por 4,5 s gastam 0,2 mAh da célula.\nfunction cycleMah(ma, ms) { return Math.round(ma * (ms / 3600000) * 1000000) / 1000000; }\nconsole.log(cycleMah(160, 4500));\nconsole.log('ciclos por dia para um ano numa CR2032 de 220 mAh:', 18);"
+      "code": "// Um despertar de rádio: 16 mA por 4,5 s gastam 0,02 mAh da célula.\nfunction cycleMah(ma, ms) { return Math.round(ma * (ms / 3600000) * 1000000) / 1000000; }\nconsole.log(cycleMah(16, 4500));\nconsole.log('ciclos por dia para um ano numa CR2032 de 220 mAh:', 18);"
     },
     {
       "type": "heading",
@@ -95067,7 +95067,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Some o ciclo: a 160 mA por 4,5 segundos, um despertar gasta 0,2 mAh; com 10 microampères de sono, uma CR2032 sustenta 18 ciclos por dia por um ano. É por isso que o projeto inteiro, do protocolo ao sensor, pergunta antes de tudo quantas vezes por dia o nó pode acordar. A resposta é uma divisão, e ela se faz na primeira página do rascunho."
+      "text": "Some o ciclo: a 16 mA por 4,5 segundos, um despertar gasta 0,02 mAh; com 10 microampères de sono, uma CR2032 sustenta 18 ciclos por dia por um ano. É por isso que o projeto inteiro, do protocolo ao sensor, pergunta antes de tudo quantas vezes por dia o nó pode acordar. A resposta é uma divisão, e ela se faz na primeira página do rascunho."
     },
     {
       "type": "timeline",
@@ -95158,7 +95158,7 @@
     },
     {
       "type": "callout",
-      "text": "Responda de cabeça: por que 2400 mAh a 24 mA duram só quatro dias? Quanto um despertar de 160 mA por 4,5 s gasta? Por que o rádio, e não a CPU, manda no orçamento?"
+      "text": "Responda de cabeça: por que 2400 mAh a 24 mA duram só quatro dias? Quanto um despertar de 16 mA por 4,5 s gasta? Por que o rádio, e não a CPU, manda no orçamento?"
     }
   ],
   "depuracao-embarcada": [
@@ -97893,12 +97893,12 @@
     },
     {
       "type": "paragraph",
-      "text": "O terceiro código conta a irreversibilidade clássica: a saída 1 de AND tem duas pré imagens e a saída 0 tem três, então nenhuma função inversa devolve a entrada com certeza. Já a lista unitária devolve verdadeiro para X, Z, H e CNOT, e falso para AND."
+      "text": "O terceiro código conta a irreversibilidade clássica: a saída 1 de AND tem uma pré imagem (11) e a saída 0 tem três (00, 01, 10), então nenhuma função inversa devolve a entrada com certeza. Já a lista unitária devolve verdadeiro para X, Z, H e CNOT, e falso para AND."
     },
     {
       "type": "code",
       "language": "javascript",
-      "code": "// AND apaga informacao; porta unitaria nunca apaga.\nfunction preimagesAnd(out) { return out === 1 ? 2 : 3; }\nfunction isUnitary(name) { return [\"X\", \"Z\", \"H\", \"CNOT\"].indexOf(name) >= 0; }\nconsole.log(preimagesAnd(1), preimagesAnd(0), isUnitary(\"H\"), isUnitary(\"AND\"));"
+      "code": "// AND apaga informacao; porta unitaria nunca apaga.\nfunction preimagesAnd(out) { return out === 1 ? 1 : 3; }\nfunction isUnitary(name) { return [\"X\", \"Z\", \"H\", \"CNOT\"].indexOf(name) >= 0; }\nconsole.log(preimagesAnd(1), preimagesAnd(0), isUnitary(\"H\"), isUnitary(\"AND\"));"
     },
     {
       "type": "heading",
@@ -97952,11 +97952,11 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 6 — Exemplo guiado: dois caminhos de AND contra a volta de H duas vezes"
+      "text": "Etapa 6 — Exemplo guiado: um caminho de AND contra a volta de H duas vezes"
     },
     {
       "type": "paragraph",
-      "text": "A saída 1 de AND tem duas pré imagens, 01 e 10, e a saída 0 tem três: nenhuma porta unitária de um qubit faz isso, porque unitária é bijeção sobre o estado. Já Hadamard aplicada duas vezes devolve |0> exato, e CNOT aplicada duas vezes também devolve a entrada, prova executável da reversibilidade."
+      "text": "A saída 1 de AND tem uma pré imagem, 11, e a saída 0 tem três (00, 01, 10): nenhuma porta unitária de um qubit faz isso, porque unitária é bijeção sobre o estado. Já Hadamard aplicada duas vezes devolve |0> exato, e CNOT aplicada duas vezes também devolve a entrada, prova executável da reversibilidade."
     },
     {
       "type": "paragraph",
@@ -98045,7 +98045,7 @@
     },
     {
       "type": "callout",
-      "text": "Responda de cabeça: por que AND tem duas pré imagens na saída 1? O que CNOT faz com |+>|0>? Quanto vale a fidelidade da cópia falsa de |+>?"
+      "text": "Responda de cabeça: quantas pré imagens AND tem na saída 1 e na saída 0? O que CNOT faz com |+>|0>? Quanto vale a fidelidade da cópia falsa de |+>?"
     }
   ],
   "emaranhamento": [
@@ -101271,7 +101271,7 @@
     },
     {
       "type": "paragraph",
-      "text": "A saída mostra a política gulosa [1, 1, 1, 1], em que 1 significa andar para a direita: de qualquer posição do corredor, a melhor ação conhecida é avançar até a meta. O mecanismo é a propagação para trás: quando o agente toca a meta, o valor 1 sobe para a posição anterior; nos episódios seguintes, esse valor descontado sobe mais um passo. É a atribuição de crédito temporal funcionando em miniatura. Se você zerar a exploração, o agente otimista ainda descobre o caminho; se começar a tabela em zero e zerar a exploração, ele pode nunca sair do lugar."
+      "text": "A saída mostra a política gulosa [1, 1, 1, 1], em que 1 significa andar para a direita: de qualquer posição do corredor, a melhor ação conhecida é avançar até a meta. O mecanismo é a propagação para trás: quando o agente toca a meta, o valor 1 sobe para a posição anterior; nos episódios seguintes, esse valor descontado sobe mais um passo. É a atribuição de crédito temporal funcionando em miniatura. Se você zerar a exploração, o agente otimista ainda descobre o caminho neste corredor, mas não porque o desempate empurre para a direita: no empate inicial, melhor() escolhe a esquerda; na posição 0 essa tentativa cai na própria posição, o alvo é 0,9 e Q[0][esquerda] cai para 0,95, quebrando o empate a favor da direita. Como o mesmo acontece nas posições seguintes, o agente ondula algumas vezes e chega à meta ainda no primeiro episódio. Com a tabela começando em zero, porém, o alvo do auto-laço é zero, o empate nunca quebra e a exploração zerada prende o agente na posição 0."
     },
     {
       "type": "interactive",
