@@ -6,21 +6,25 @@
 import { build, files, version } from '$service-worker';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
+const IS_DEV = build.length === 0;
 const SHELL_CACHE = `kyc-shell-${version}`;
 const RUNTIME_CACHE = `kyc-runtime-${version}`;
 
-// Precacheia o shell da aplicação; blocos (/dados/t/*.json) e capas entram sob demanda.
-const PRECACHE_ASSETS = [
-  ...build,
-  ...files.filter((f) => !f.startsWith('/dados/t/') && !f.startsWith('/covers/'))
-];
+// Precacheia o shell imutável em produção; em `vite dev` (`build === []`) não cacheia nada.
+const PRECACHE_ASSETS = IS_DEV
+  ? []
+  : [
+      ...build,
+      ...files.filter((f) => !f.startsWith('/dados/t/') && !f.startsWith('/covers/'))
+    ];
+const IMMUTABLE_SET = new Set(PRECACHE_ASSETS);
 
 sw.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
-      .then(() => sw.skipWaiting())
+    (IS_DEV
+      ? Promise.resolve()
+      : caches.open(SHELL_CACHE).then((cache) => cache.addAll(PRECACHE_ASSETS))
+    ).then(() => sw.skipWaiting())
   );
 });
 
@@ -31,7 +35,7 @@ sw.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE)
+            .filter((k) => IS_DEV || (k !== SHELL_CACHE && k !== RUNTIME_CACHE))
             .map((k) => caches.delete(k))
         )
       )
@@ -40,11 +44,22 @@ sw.addEventListener('activate', (event) => {
 });
 
 sw.addEventListener('fetch', (event) => {
+  // Nunca interceptar requisições durante `vite dev` (evita servir HMR/módulos antigos).
+  if (IS_DEV) return;
+
   const { request } = event;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
   if (url.origin !== sw.location.origin) return;
+
+  // Assets imutáveis do shell (têm hash no nome): cache-first.
+  if (IMMUTABLE_SET.has(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached ?? fetch(request))
+    );
+    return;
+  }
 
   // Dados de bloco e capas: cache-first com revalidação em segundo plano (leitura offline).
   if (url.pathname.startsWith('/dados/') || url.pathname.startsWith('/covers/')) {
@@ -63,11 +78,10 @@ sw.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navegação e shell: rede primeiro com fallback para cache (offline).
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
+  // Navegação HTML: rede primeiro (sempre pega deploy novo), fallback para cache offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
         .then((res) => {
           if (res.ok && res.type === 'basic') {
             const copy = res.clone();
@@ -75,7 +89,12 @@ sw.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match('/index.html').then((fb) => fb ?? Response.error()));
-    })
-  );
+        .catch(() =>
+          caches
+            .match(request)
+            .then((cached) => cached ?? caches.match('/index.html'))
+            .then((fb) => fb ?? Response.error())
+        )
+    );
+  }
 });

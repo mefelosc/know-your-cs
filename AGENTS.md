@@ -75,14 +75,16 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 - **PWA / modo offline (2026-12-26)**: `static/manifest.webmanifest` +
   `src/service-worker.ts` (cache progressivo de `/dados/t/<bloco>.json` e
   `/covers/*` mantendo 100% `adapter-static`).
-- **`/campos` = Jornada editorial (2026-12-27, pedido do dono)**: spotlight
-  horizontal do passo atual (capa do campo + 1 CTA, sem contagens assustadoras)
-  → barra de filtro limpa das 7 Partes (00–06) → grade editorial de pôsteres
-  16:10 (ordem monotônica 0→31 e Parte 0→6; `controle-versao` na Parte 2;
-  `c10`/`c8` na Parte 3 sem depender de `c5`; `c5`/`c6`/`c7`/`c12` na Parte 4).
-  Campos abertos entram direto em `/campo/[id]`; campos travados abrem prévia
-  no `FieldPreviewModal` sem quebrar o cadeado. **Livros por campo** seguem em
-  `static/dados/field-books.json`, recolhidos em `/campo/[id]`.
+- **`/campos` = Jornada em trilha conectada (2026-12-27, pedido do dono)**:
+  spotlight horizontal do passo atual (capa do campo + 1 CTA) → 1 frase única
+  explicando a abertura sequencial + bússola horizontal das 7 Partes (00–06,
+  focada por padrão na Parte atual com opção de ver todas) → **trilho vertical
+  conectado** (`✓` sólido → nó âmbar atual → linha tracejada nos próximos,
+  `∞` em Matemática sempre aberta) preservando a tagline real de cada campo
+  (sem texto repetitivo "Abre após Campo N" nos cards; ordem monotônica 0→31 e
+  Parte 0→6). Campos abertos entram direto em `/campo/[id]`; paradas futuras
+  abrem prévia no `FieldPreviewModal` sem quebrar o cadeado. **Livros por
+  campo** seguem em `static/dados/field-books.json`, recolhidos em `/campo/[id]`.
 - **`/campo/[id]` = trilha (2026-12-13)**: cabeçalho compacto (Campo N · posição,
   título, tagline, progresso e **espinha** de blocos em barrinhas), cartão único
   do **passo atual** com CTA, "N concluídos" e "N travados" recolhidos em
