@@ -113,27 +113,66 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   `<details>`, capa e livros também recolhidos. Só o passo atual é clicável;
   campo travado visitado por URL mostra tela de cadeado (guard client-side
   após a hidratação, HTML pré-renderizado intacto).
+- **Metodologia pedagógica e curadoria anti-genérico — Etapa 2 (2026-12-27,
+  decisões D1–D13 aprovadas pelo dono)**: registradas em
+  `docs/auditoria-pedagogica-2026-12-27.md` e
+  `docs/relatorio-etapa2-2026-12-27.md`.
+  - **Quiz (D1-A, D2-A):** quiz **sempre aberto** (sem portão de links externos);
+    conclusão do bloco = **100% no quiz** (`PASS_SCORE = 100`). Vídeos e
+    leituras seguem como aprofundamento curado opcional (`+5 XP`). Em novas
+    tentativas (`attempt >= 1`), `prepareAttemptQuestions` embaralha ordem das
+    questões e alternativas A–D; `quizAutoAdvance` fica OFF por padrão (toggle
+    em `⚙`).
+  - **Modo Foco coeso em 9 passos (D5-A, D6-A):** Abertura (com mapa `overview`
+    renderizado nos 393 blocos) → Etapas 1–6 (absorvendo `timeline`/`figures` na
+    Etapa 1, `video` na Etapa 3, `AiEraPanel` na Etapa 4 e `callout` na Etapa 6)
+    → Prática e fechamento (`FlashcardDeck` persistido em `kyc-flashcards-v1`,
+    `MathJustInTime`, `RebuildHost` persistido em `kyc-rebuilds-v1` com cola JS
+    e dica após ≥ 2 erros — recolhido como lab opcional nas Partes 0–1,
+    `AiTutorCard` com `explainPrompt` + prompt de Tutor IA Socrático dos 393
+    `aiLab` + 3 pitfalls anti-alucinação, `PersonalNotesPanel` em `kyc-notes-v1`
+    nos 393 blocos, `ResourceCards` opcional e `Projetos`) → Quiz.
+  - **Revisão espaçada com FIRe (D7-A):** `review.ts` aplica crédito implícito
+    (`applyImplicitReview`) sobre `requires`, prioriza questões erradas
+    (`missedQids`), agenda +5d de 1ª / +2d após erro, consolida após 4 revisões
+    limpas (`>= 60d`, teto 120d) e oferece lote `3 / 5 / 10` em `/revisao`.
+  - **Onboarding e playgrounds (D8-A):** 4 blocos de apoio do Campo 0
+    (`ON_DEMAND_BLOCK_IDS`: `ingles-tecnico`, `como-uma-ia-funciona`,
+    `contrato-com-ia`, `pesquisa-eficaz`) abertos sob demanda desde o dia 1
+    ("Caixa de ferramentas", sem bloquear Campo 1 após os 3 blocos essenciais) +
+    2 novos playgrounds pré-código (`PunchCardLoom` em `por-que-computar` e
+    `AbacusEstimator` em `numeros-e-operacoes`).
+  - **Curadoria e prose anti-genérico (D11–D13):** 0 blocos 100%-Wikipédia,
+    0 links comerciais (`loja.sbm.org.br`), `paralelismo-simd`/`benchmark-e-perfil`/
+    `compressao-intro` corrigidos, 3 embeds PT no EN e 8 maratonas `"Full Course"`
+    trocados, vazamentos PT em recursos EN zerados, 4 travas novas em
+    `tools/lint_content_quality.py`, 13 blocos da rampa aprofundados (incl.
+    `.git/objects` em `git-essencial` e alinhamento de `como-estudar`), 0 despejos
+    de link, 0 slugs crus, 0 fechos robóticos e 59 explicações de quiz densificadas.
+  - **Soft-deploy Cloudflare Pages:** `static/_headers` + modo briefing editorial
+    em `FieldTrailer.svelte` quando `import.meta.env.PROD && !VITE_KYC_VIDEO_BASE`
+    (zero 404 de MP4 até a Etapa 3 com trailers bilíngues no YouTube).
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
-## Regras de conclusão (um passo por vez — 2026-12-13)
+## Regras de conclusão e acesso (atualizadas em 2026-12-27, D2-A / D4 / D8-A)
 
-- `PASS_SCORE = 100` (`src/lib/progress.ts`). Conclusão = quiz 100% **E** todos os
-  recursos marcados como vistos. **Sem parcial (2026-12-25, pedido do dono)**:
-  o antigo 80% em 3 tentativas (`PARTIAL_*`, `isBlockPartial`, selo ◐) foi
-  removido; errou → revise e refaça o quiz inteiro. `tries` legado é ignorado
-  na carga (`migrateProgress`).
-- **Cadeado sequencial fixo + Matemática sob demanda (2026-12-26, pedido do dono)**:
-  `src/lib/unlock.ts` é a porta única, pura e testada (`unlock.test.ts`), **sem
-  modo livre** (`navigationMode.ts` removido): campo abre quando `unlockAfter`
-  fecha 100%; bloco abre quando o campo abriu e o anterior do campo fechou.
-  **Exceção (`ON_DEMAND_FIELD_IDS` = `c1` Matemática):** todos os 17 blocos de
-  `c1` ficam abertos sob demanda para que os 36 links "Matemática usada aqui"
-  (`MathJustInTime`) nunca batam em tela de cadeado; `nextOpenBlock()` percorre
-  primeiro a trilha sequencial principal e só cai em `c1` ao fim de tudo.
-  Partes 0–6 e Campos 0–31 são estritamente monotônicos (testado em `fields.test.ts`
-  e fiscalizado por `tools/lint_requires.py --ladder`).
-- Dentro do bloco, o ritual segue: quiz libera após marcar os vistos; só 100% no
-  quiz + todos os vistos conclui. Bloco travado visitado por URL direta mostra tela de
+- `PASS_SCORE = 100` (`src/lib/progress.ts`). Conclusão = **quiz 100%** (o quiz
+  está sempre aberto; vídeos e leituras externos são aprofundamento curado
+  opcional com checkboxes + `+5 XP`, nunca porteira). **Sem parcial**: errou →
+  revise e refaça o quiz inteiro (ordem de questões e alternativas embaralhadas
+  na retry). `tries` legado é ignorado na carga (`migrateProgress`).
+- **Cadeado sequencial padrão + Navegação livre opcional em `⚙` + prateleiras sob demanda:**
+  `src/lib/unlock.ts` é a porta única, pura e testada (`unlock.test.ts`): por
+  padrão o campo abre quando os blocos obrigatórios de `unlockAfter` fecham 100%
+  e o bloco abre quando o anterior obrigatório fechou. Quem já programa pode
+  ligar **"Navegação livre"** (`src/lib/freeNav.ts`, `kyc-free-nav`) no menu `⚙`
+  para abrir todos os 32 campos e 393 blocos sem alterar o `%` real de domínio.
+  **Exceções sob demanda desde o dia 1:** `ON_DEMAND_FIELD_IDS` (`c1` Matemática,
+  17 blocos) e `ON_DEMAND_BLOCK_IDS` (Caixa de Ferramentas do Campo 0: 4 guias de
+  apoio). `nextOpenBlock()` percorre primeiro os blocos obrigatórios da trilha
+  principal e só cai nas prateleiras sob demanda ao fim. Partes 0–6 e Campos 0–31
+  são estritamente monotônicos (`fields.test.ts` + `tools/lint_requires.py --ladder`).
+- Bloco travado visitado por URL direta (com Navegação livre OFF) mostra tela de
   cadeado (guard client-side depois da hidratação — o HTML pré-renderizado
   continua sendo o verbete, por SEO/estático).
 - Ordem = Partes 0 → 6, com `c1` (matemática) em paralelo desde o início.

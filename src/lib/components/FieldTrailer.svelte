@@ -7,16 +7,23 @@
 
   const SPEEDS = [1, 1.25, 1.5] as const;
 
+  // Em produção estática (ex.: Cloudflare Pages) sem VITE_KYC_VIDEO_BASE, os
+  // MP4 locais não são enviados ao git/deploy: exibimos direto o briefing
+  // editorial com transcrição bilíngue, sem disparar 404 no console.
+  const VIDEO_BASE = (import.meta.env.VITE_KYC_VIDEO_BASE as string | undefined)?.replace(/\/+$/, '') ?? '';
+  const CAN_STREAM_MP4 = import.meta.env.DEV || VIDEO_BASE.length > 0;
+
   let videoEl: HTMLVideoElement | null = null;
-  let failed = false;
+  let failed = !CAN_STREAM_MP4;
   let speed: (typeof SPEEDS)[number] = 1;
   let currentTime = 0;
   let lastFieldId = '';
 
   $: video = FIELD_VIDEOS[field.id];
+  $: videoSrc = video ? (VIDEO_BASE ? `${VIDEO_BASE}${video.src}` : video.src) : '';
   $: if (field.id !== lastFieldId) {
     lastFieldId = field.id;
-    failed = false;
+    failed = !CAN_STREAM_MP4;
     currentTime = 0;
   }
   $: minutes = video
@@ -56,13 +63,19 @@
   <section class="mt-6" aria-labelledby="field-trailer-title">
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
       <p id="field-trailer-title" class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-        {locale === 'pt' ? 'Visão geral em vídeo' : 'Video overview'}
+        {failed
+          ? locale === 'pt'
+            ? 'Briefing do campo'
+            : 'Field briefing'
+          : locale === 'pt'
+            ? 'Visão geral em vídeo'
+            : 'Video overview'}
       </p>
       <div class="flex flex-wrap items-center gap-2">
-        <p class="mono text-[10.5px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 tabular-nums">
-          {minutes} · {locale === 'pt' ? 'narrado em PT' : 'Portuguese audio · EN captions'}
-        </p>
         {#if !failed}
+          <p class="mono text-[10.5px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 tabular-nums">
+            {minutes} · {locale === 'pt' ? 'narrado em PT' : 'Portuguese audio · EN captions'}
+          </p>
           <div class="inline-flex rounded-lg border border-stone-300 p-0.5 dark:border-stone-700" role="group" aria-label={locale === 'pt' ? 'Velocidade de reprodução' : 'Playback speed'}>
             {#each SPEEDS as s}
               <button
@@ -93,7 +106,7 @@
             />
             <div class="min-w-0 flex-1">
               <p class="mono text-[10px] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
-                {locale === 'pt' ? 'Briefing do campo (vídeo offline neste deploy)' : 'Field briefing (video offline in this deploy)'}
+                {locale === 'pt' ? 'Visão geral editorial' : 'Editorial field overview'}
               </p>
               <p class="serif mt-1 text-xl font-bold leading-snug">{field[locale].name}</p>
               {#if briefingParagraphs[0]}
@@ -121,7 +134,7 @@
             on:error={() => (failed = true)}
             aria-label={locale === 'pt' ? `Trailer do ${field.pt.name}` : `Trailer for ${field.en.name}`}
           >
-            <source src={video.src} type="video/mp4" />
+            <source src={videoSrc} type="video/mp4" />
             {#if video.captions}
               <track kind="captions" src={video.captions} srclang="pt" label="Português" default={locale === 'pt'} />
             {/if}

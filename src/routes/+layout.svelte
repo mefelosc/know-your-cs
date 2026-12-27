@@ -239,7 +239,7 @@
           {#if menuOpen}
             <div
               role="menu"
-              class="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[248px] rounded-2xl border border-stone-200 bg-[#faf6ee] p-1.5 shadow-xl dark:border-stone-700 dark:bg-stone-900"
+              class="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[264px] max-h-[calc(100vh-80px)] overflow-y-auto rounded-2xl border border-stone-200 bg-[#faf6ee] p-1.5 shadow-xl dark:border-stone-700 dark:bg-stone-900"
             >
               <p class="flex w-full items-center justify-between gap-4 px-2.5 py-2 text-[13.5px] font-medium text-stone-600 dark:text-stone-400">
                 <span>⚡ XP · {$gamification.xp}</span>
