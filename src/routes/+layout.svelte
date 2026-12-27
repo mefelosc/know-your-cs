@@ -20,6 +20,7 @@
   import { DEV_AVAILABLE, devUnlocked, devBypass, toggleDevBypass } from '$lib/devMode';
 
   $: counts = resourceCounts($locale);
+  $: if (browser) document.documentElement.lang = $locale === 'pt' ? 'pt-BR' : 'en';
   $: allIds = orderedBlockIds($locale);
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: gScore = globalScore($progress, allIds, counts);

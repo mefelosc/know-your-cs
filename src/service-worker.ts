@@ -11,11 +11,14 @@ const SHELL_CACHE = `kyc-shell-${version}`;
 const RUNTIME_CACHE = `kyc-runtime-${version}`;
 
 // Precacheia o shell imutável em produção; em `vite dev` (`build === []`) não cacheia nada.
+// Nunca precacheia `/videos/` (MP4s pesados) nem `/dados/t/` ou `/covers/` (cache progressivo sob demanda).
 const PRECACHE_ASSETS = IS_DEV
   ? []
   : [
       ...build,
-      ...files.filter((f) => !f.startsWith('/dados/t/') && !f.startsWith('/covers/'))
+      ...files.filter(
+        (f) => !f.startsWith('/dados/t/') && !f.startsWith('/covers/') && !f.startsWith('/videos/')
+      )
     ];
 const IMMUTABLE_SET = new Set(PRECACHE_ASSETS);
 
@@ -52,6 +55,9 @@ sw.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== sw.location.origin) return;
+
+  // Vídeos e requisições Range (HTTP 206): sempre direto na rede, sem passar pelo cache SW.
+  if (url.pathname.startsWith('/videos/') || request.headers.has('range')) return;
 
   // Assets imutáveis do shell (têm hash no nome): cache-first.
   if (IMMUTABLE_SET.has(url.pathname)) {

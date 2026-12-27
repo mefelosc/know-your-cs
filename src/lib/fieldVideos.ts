@@ -140,7 +140,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Um furo no cartão, um bit na memória, uma letra no UTF-8: o mundo inteiro vira informação quando você escolhe uma representação.\n\nDe Boole a Shannon, do bit ao UTF-8: como o mundo vira informação e a informação vira programa.\n\nVocê atravessa três paradas: Proposições e conectivos, Bits, bytes e endianness e Pensamento computacional.\n\nNa era da IA, tudo, texto, imagem, som, vira token e vetor. Entender bits, códigos e lógica é o que permite ver o que o modelo ganha e o que ele apaga na tradução.\n\nCampo dois, Lógica e informação. Comece por Proposições e conectivos. Um passo por vez.",
-    "transcriptEn": "A hole in a card, a bit in memory, a character in UTF-8: the entire world becomes information once you choose a representation.\n\nFrom Boole to Shannon, from bit to UTF-8: how the world becomes information and information becomes a program.\n\nYou cross three stops: Propositions and connectives, Bits, bytes and endianness and Computational thinking.\n\nIn the AI era, text, images and sound all become tokens and vectors. Understanding bits, encodings and logic lets you see what a model preserves and what it erases in translation.\n\nField 2, Logic and information. Start with Propositions and connectives. One step at a time."
+    "transcriptEn": "A hole in a card, a bit in memory, a character in UTF-8: the entire world becomes information once you choose a representation.\n\nFrom Boole to Shannon, from bit to UTF-8: how the world becomes information and information becomes a program.\n\nYou cross three stops: Propositions and connectives, Bits, bytes and endianness and Computational thinking.\n\nIn the AI era, text, images and sound all become tokens and vectors. Understanding bits, encodings and logic lets you see what a model preserves and what it erases in translation.\n\nField 2, Logic and information. Start with Propositions and connectives. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da reordenação de dezembro: o primeiro bloco agora é \"Proposições e conectivos\" (transcrição e roteiro já atualizados).",
+      "en": "Voiceover recorded before December reordering: the opening block is now \"Propositions and connectives\" (transcript and script already updated)."
+    }
   },
   "c1": {
     "src": "/videos/campos/c1.mp4",
@@ -180,7 +185,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "O código não pede licença para virar matemática: ele é matemática com prazo de execução.\n\nO trilho paralelo: a matemática que o código cobra, sem virar porteira.\n\nVocê atravessa três paradas: Frações, razões e porcentagem, Indução e recursão e Cálculo e otimização.\n\nNa era da IA, modelos estimam, aproximam e alucinam números com a mesma fluência. Aqui a matemática vira o detector de erro: ordem de grandeza, prova, limite e custo.\n\nCampo três, Matemática. Comece por Frações, razões e porcentagem. Um passo por vez.",
-    "transcriptEn": "Code does not ask permission to turn into mathematics: it is mathematics running on a deadline.\n\nThe parallel track: the math code charges, without becoming a gate.\n\nYou cross three stops: Fractions, ratios and percentages, Induction and recursion and Calculus and optimization.\n\nIn the AI era, models estimate, approximate and hallucinate numbers with equal fluency. Here mathematics becomes your error detector: order of magnitude, proof, limits and cost.\n\nField 3, Mathematics. Start with Fractions, ratios and percentages. One step at a time."
+    "transcriptEn": "Code does not ask permission to turn into mathematics: it is mathematics running on a deadline.\n\nThe parallel track: the math code charges, without becoming a gate.\n\nYou cross three stops: Fractions, ratios and percentages, Induction and recursion and Calculus and optimization.\n\nIn the AI era, models estimate, approximate and hallucinate numbers with equal fluency. Here mathematics becomes your error detector: order of magnitude, proof, limits and cost.\n\nField 3, Mathematics. Start with Fractions, ratios and percentages. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da reordenação de dezembro: o primeiro bloco agora é \"Frações, razões e porcentagem\" (transcrição e roteiro já atualizados).",
+      "en": "Voiceover recorded before December reordering: the opening block is now \"Fractions, ratios and percentages\" (transcript and script already updated)."
+    }
   },
   "mapa-do-predio": {
     "src": "/videos/campos/mapa-do-predio.mp4",
@@ -220,7 +230,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Toda vez que você aperta uma tecla, uma cidade inteira acorda: elétrons, portas, instruções, chamadas de sistema, pacotes, pixels.\n\nDa tecla ao pixel numa passada: dez estações, o dono de cada uma e as promissórias que as Partes 1 a 6 pagam.\n\nVocê atravessa três paradas: Da tecla ao pixel, Panorama: quando vários programas disputam a mesma máquina e Panorama: a fronteira onde a regra precisa ser aprendida.\n\nNa era da IA, o mapa fica mais importante, não menos: modelos rodam em GPU, memória, rede e cloud. Quem conhece o prédio sabe onde a IA realmente mora e onde o custo aparece.\n\nCampo quatro, O mapa. Comece por Da tecla ao pixel. Um passo por vez.",
-    "transcriptEn": "Every time you press a key, an entire city wakes up: electrons, logic gates, instructions, system calls, packets and pixels.\n\nFrom keypress to pixel in one pass: ten stations, their owners and the IOUs Parts 1 to 6 pay.\n\nYou cross three stops: From keypress to pixel, Panorama: when many programs dispute the same machine and Panorama: the frontier where the rule must be learned.\n\nIn the AI era, the map matters more, not less: models run across GPUs, memory, networks and cloud clusters. Knowing the building shows where AI really lives and where cost appears.\n\nField 4, The map. Start with From keypress to pixel. One step at a time."
+    "transcriptEn": "Every time you press a key, an entire city wakes up: electrons, logic gates, instructions, system calls, packets and pixels.\n\nFrom keypress to pixel in one pass: ten stations, their owners and the IOUs Parts 1 to 6 pay.\n\nYou cross three stops: From keypress to pixel, Panorama: when many programs dispute the same machine and Panorama: the frontier where the rule must be learned.\n\nIn the AI era, the map matters more, not less: models run across GPUs, memory, networks and cloud clusters. Knowing the building shows where AI really lives and where cost appears.\n\nField 4, The map. Start with From keypress to pixel. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da revisão de dezembro: a lista de paradas foi detalhada na transcrição e no roteiro.",
+      "en": "Voiceover recorded before December revision: the stop list has been clarified in the transcript and script."
+    }
   },
   "eletricidade-ao-chip": {
     "src": "/videos/campos/eletricidade-ao-chip.mp4",
@@ -340,7 +355,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Em 1949, o programa deixou de ser fios e cabos e passou a morar na memória. O computador moderno nasceu nesse gesto.\n\nvon Neumann, ENIAC → EDSAC, busca-decodifica-executa: aqui roda o primeiro programa.\n\nVocê atravessa três paradas: Arquitetura de computadores, Boot e kernel e RISC vs CISC.\n\nNa era da IA, todo modelo é um programa armazenado gigante: pesos na memória, instruções na GPU, dados no disco. A arquitetura de von Neumann ainda é o palco.\n\nCampo sete, O computador de programa armazenado. Comece por Arquitetura de computadores. Um passo por vez.",
-    "transcriptEn": "In 1949, the program stopped being wires and plugs and moved into memory. The modern computer was born in that shift.\n\nvon Neumann, ENIAC → EDSAC, fetch-decode-execute: here the first program runs.\n\nYou cross three stops: Computer architecture, Boot and kernel and RISC vs CISC.\n\nIn the AI era, every model is a giant stored program: weights in memory, instructions on the GPU, data on disk. The von Neumann architecture is still the stage.\n\nField 7, The stored-program computer. Start with Computer architecture. One step at a time."
+    "transcriptEn": "In 1949, the program stopped being wires and plugs and moved into memory. The modern computer was born in that shift.\n\nvon Neumann, ENIAC → EDSAC, fetch-decode-execute: here the first program runs.\n\nYou cross three stops: Computer architecture, Boot and kernel and RISC vs CISC.\n\nIn the AI era, every model is a giant stored program: weights in memory, instructions on the GPU, data on disk. The von Neumann architecture is still the stage.\n\nField 7, The stored-program computer. Start with Computer architecture. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da reordenação de dezembro: o primeiro bloco agora é \"Arquitetura de computadores\" (transcrição e roteiro já atualizados).",
+      "en": "Voiceover recorded before December reordering: the opening block is now \"Computer architecture\" (transcript and script already updated)."
+    }
   },
   "assembly-montador": {
     "src": "/videos/campos/assembly-montador.mp4",
@@ -380,7 +400,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Debaixo de toda linguagem bonita existe uma CPU esperando mnemônicos, registradores e uma pilha.\n\nMnemônicos, RISC-V, pilha, chamadas e o montador que traduz: o contrato da CPU em palavras.\n\nVocê atravessa três paradas: Assembly: falar a língua da CPU, Registradores e chamadas e Projeto: um montador completo em cem linhas.\n\nNa era da IA, assistentes escrevem assembly e código de máquina, mas só quem entende chamadas, pilha e endereçamento consegue auditar o que a máquina realmente vai executar.\n\nCampo oito, Assembly e o montador. Comece por Assembly: falar a língua da CPU. Um passo por vez.",
-    "transcriptEn": "Beneath every expressive language waits a CPU expecting mnemonics, registers and a call stack.\n\nMnemonics, RISC-V, stack, calls and the assembler that translates: the CPU contract in words.\n\nYou cross three stops: Assembly: speaking CPU language, Registers and calls and Project: a complete assembler in a hundred lines.\n\nIn the AI era, assistants generate assembly and machine code, yet only someone who grasps calls, stacks and addressing can audit what the processor will actually execute.\n\nField 8, Assembly and the assembler. Start with Assembly: speaking CPU language. One step at a time."
+    "transcriptEn": "Beneath every expressive language waits a CPU expecting mnemonics, registers and a call stack.\n\nMnemonics, RISC-V, stack, calls and the assembler that translates: the CPU contract in words.\n\nYou cross three stops: Assembly: speaking CPU language, Registers and calls and Project: a complete assembler in a hundred lines.\n\nIn the AI era, assistants generate assembly and machine code, yet only someone who grasps calls, stacks and addressing can audit what the processor will actually execute.\n\nField 8, Assembly and the assembler. Start with Assembly: speaking CPU language. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da revisão de dezembro: o título do bloco inicial foi completado na transcrição e no roteiro.",
+      "en": "Voiceover recorded before December revision: the opening block title has been completed in the transcript and script."
+    }
   },
   "primeira-geracao": {
     "src": "/videos/campos/primeira-geracao.mp4",
@@ -460,7 +485,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Quase tudo que você usa roda sobre uma biblioteca escrita em C. Entender ponteiros e memória é abrir o chão do sistema.\n\nPor que o C nasceu, ponteiros, malloc, pipes: o sistema que ainda roda.\n\nVocê atravessa três paradas: Unix e o C, C: ponteiros e memória e C em 2026.\n\nNa era da IA, o C continua em toda parte: no kernel, nos interpretadores, nas bibliotecas que servem modelos. A IA gera C com facilidade, e também gera vazamentos de memória e comportamento indefinido.\n\nCampo dez, C e Unix. Comece por Unix e o C. Um passo por vez.",
-    "transcriptEn": "Almost everything you run sits on top of a library written in C. Understanding pointers and memory opens the floor of the system.\n\nWhy C was born, pointers, malloc, pipes: the system still running.\n\nYou cross three stops: Unix and C, C: pointers and memory and C in 2026.\n\nIn the AI era, C stays everywhere: inside kernels, runtimes and libraries serving models. AI writes C effortlessly, and just as effortlessly introduces memory leaks and undefined behavior.\n\nField 10, C and Unix. Start with Unix and C. One step at a time."
+    "transcriptEn": "Almost everything you run sits on top of a library written in C. Understanding pointers and memory opens the floor of the system.\n\nWhy C was born, pointers, malloc, pipes: the system still running.\n\nYou cross three stops: Unix and C, C: pointers and memory and C in 2026.\n\nIn the AI era, C stays everywhere: inside kernels, runtimes and libraries serving models. AI writes C effortlessly, and just as effortlessly introduces memory leaks and undefined behavior.\n\nField 10, C and Unix. Start with Unix and C. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da revisão de dezembro: a parada central foi detalhada como \"C: ponteiros e memória\" na transcrição e no roteiro.",
+      "en": "Voiceover recorded before December revision: the middle stop has been clarified as \"C: pointers and memory\" in the transcript and script."
+    }
   },
   "bancada": {
     "src": "/videos/campos/bancada.mp4",
@@ -660,7 +690,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Há limites para o que qualquer máquina pode decidir. A teoria da computação é o mapa do que é possível, e do que não é.\n\nAutômatos, Turing, computabilidade, P vs NP: os limites da máquina.\n\nVocê atravessa três paradas: Linguagens regulares, NP-completude e Teoria da informação.\n\nNa era da IA, a teoria volta ao centro: modelos têm limite de contexto, problemas NP continuam caros e a pergunta “isso é computável?” vale para modelos também. Teoria é o freio contra o hype.\n\nCampo quinze, Teoria. Comece por Linguagens regulares. Um passo por vez.",
-    "transcriptEn": "There are hard limits to what any machine can decide. Theory of computation is the map of what is possible and what is not.\n\nAutomata, Turing, computability, P vs NP: the limits of the machine.\n\nYou cross three stops: Regular languages, NP-completeness and Information theory.\n\nIn the AI era, theory moves back to center stage: models have context limits, NP problems stay expensive and computability still applies. Theory is the brake against hype.\n\nField 15, Theory. Start with Regular languages. One step at a time."
+    "transcriptEn": "There are hard limits to what any machine can decide. Theory of computation is the map of what is possible and what is not.\n\nAutomata, Turing, computability, P vs NP: the limits of the machine.\n\nYou cross three stops: Regular languages, NP-completeness and Information theory.\n\nIn the AI era, theory moves back to center stage: models have context limits, NP problems stay expensive and computability still applies. Theory is the brake against hype.\n\nField 15, Theory. Start with Regular languages. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da reordenação de dezembro: este campo agora é o Campo 15 e abre por \"Linguagens regulares\" (transcrição e roteiro já atualizados).",
+      "en": "Voiceover recorded before December reordering: this field is now Field 15 and opens with \"Regular languages\" (transcript and script already updated)."
+    }
   },
   "c8": {
     "src": "/videos/campos/c8.mp4",
@@ -700,7 +735,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Toda linguagem é uma promessa: escreva isto, e o compilador transforma em algo que a máquina entende. O resto é implementação.\n\nParsing, tipos, paradigmas e VM: um compilador de verdade, pequeno.\n\nVocê atravessa três paradas: Sintaxe e gramáticas, Paradigmas de programação e Projeto: um interpretador próprio (lexer.\n\nNa era da IA, modelos geram código em dezenas de linguagens, mas errar tipo, escopo e semântica continua fácil. Entender gramática, AST e máquina virtual é o que permite revisar o que a IA escreveu.\n\nCampo dezesseis, Linguagens e compiladores. Comece por Sintaxe e gramáticas. Um passo por vez.",
-    "transcriptEn": "Every programming language is a promise: write this, and the compiler turns it into machine action. Everything else is implementation.\n\nParsing, types, paradigms and VM: a real compiler, small.\n\nYou cross three stops: Syntax and grammars, Programming paradigms and Project: your own interpreter (lexer.\n\nIn the AI era, models generate code in dozens of languages, yet slipping on types, scope and semantics stays easy. Understanding grammars, ASTs and virtual machines lets you review AI output with rigor.\n\nField 16, Languages and compilers. Start with Syntax and grammars. One step at a time."
+    "transcriptEn": "Every programming language is a promise: write this, and the compiler turns it into machine action. Everything else is implementation.\n\nParsing, types, paradigms and VM: a real compiler, small.\n\nYou cross three stops: Syntax and grammars, Programming paradigms and Project: your own interpreter (lexer.\n\nIn the AI era, models generate code in dozens of languages, yet slipping on types, scope and semantics stays easy. Understanding grammars, ASTs and virtual machines lets you review AI output with rigor.\n\nField 16, Languages and compilers. Start with Syntax and grammars. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da reordenação de dezembro: este campo agora é o Campo 16 (transcrição e roteiro já atualizados).",
+      "en": "Voiceover recorded before December reordering: this field is now Field 16 (transcript and script already updated)."
+    }
   },
   "c5": {
     "src": "/videos/campos/c5.mp4",
@@ -740,7 +780,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Vários programas, uma CPU, memória limitada: o sistema operacional é quem arbitra a briga e mantém a máquina inteira de pé.\n\nLote, tempo compartilhado, Unix, Linux: processo, memória, arquivo.\n\nVocê atravessa três paradas: Processos, Alocadores e Linux na mão.\n\nNa era da IA, o modelo é mais um processo disputando CPU, GPU e memória. Entender processos, escalonamento e virtualização é entender por que uma inferência trava, por que o container estoura e por que o custo sobe.\n\nCampo dezessete, Sistemas operacionais. Comece por Processos. Um passo por vez.",
-    "transcriptEn": "Many programs, one CPU, finite memory: the operating system arbitrates the fight and keeps the whole machine standing.\n\nBatch, time-sharing, Unix, Linux: process, memory, file.\n\nYou cross three stops: Processes, Allocators and Linux hands-on.\n\nIn the AI era, a model is another process competing for CPU, GPU and memory. Understanding processes, scheduling and virtualization explains why inference stalls, containers OOM and bills climb.\n\nField 17, Operating systems. Start with Processes. One step at a time."
+    "transcriptEn": "Many programs, one CPU, finite memory: the operating system arbitrates the fight and keeps the whole machine standing.\n\nBatch, time-sharing, Unix, Linux: process, memory, file.\n\nYou cross three stops: Processes, Allocators and Linux hands-on.\n\nIn the AI era, a model is another process competing for CPU, GPU and memory. Understanding processes, scheduling and virtualization explains why inference stalls, containers OOM and bills climb.\n\nField 17, Operating systems. Start with Processes. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da reordenação de dezembro: este campo agora é o Campo 17 (transcrição e roteiro já atualizados).",
+      "en": "Voiceover recorded before December reordering: this field is now Field 17 (transcript and script already updated)."
+    }
   },
   "c6": {
     "src": "/videos/campos/c6.mp4",
@@ -780,7 +825,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Do telégrafo à ARPANET: cada camada resolve um problema e usa a de baixo. O pacote só chega porque alguém fez o acordo.\n\nTelégrafo, ARPANET, TCP/IP, DNS, HTTP, TLS: o caminho do pacote.\n\nVocê atravessa três paradas: Modelos OSI e TCP/IP, DNS e Diagnóstico de rede.\n\nNa era da IA, treinar e servir modelos é tráfego pesado entre GPUs, data centers e usuários. Entender TCP, DNS, TLS e CDN é entender latência, custo e segurança da IA.\n\nCampo dezoito, Redes. Comece por Modelos OSI e TCP/IP. Um passo por vez.",
-    "transcriptEn": "From the telegraph to ARPANET, every network layer solves one problem and relies on the one below. A packet arrives only because both sides keep the agreement.\n\nTelegraph, ARPANET, TCP/IP, DNS, HTTP, TLS: the packet’s path.\n\nYou cross three stops: OSI and TCP/IP models, DNS and Network diagnostics.\n\nIn the AI era, training and serving models moves massive traffic across GPUs, data centers and users. Understanding TCP, DNS, TLS and CDNs explains latency, cost and security.\n\nField 18, Networks. Start with OSI and TCP/IP models. One step at a time."
+    "transcriptEn": "From the telegraph to ARPANET, every network layer solves one problem and relies on the one below. A packet arrives only because both sides keep the agreement.\n\nTelegraph, ARPANET, TCP/IP, DNS, HTTP, TLS: the packet’s path.\n\nYou cross three stops: OSI and TCP/IP models, DNS and Network diagnostics.\n\nIn the AI era, training and serving models moves massive traffic across GPUs, data centers and users. Understanding TCP, DNS, TLS and CDNs explains latency, cost and security.\n\nField 18, Networks. Start with OSI and TCP/IP models. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da reordenação de dezembro: este campo agora é o Campo 18 e abre por \"Modelos OSI e TCP/IP\" (transcrição e roteiro já atualizados).",
+      "en": "Voiceover recorded before December reordering: this field is now Field 18 and opens with \"OSI and TCP/IP models\" (transcript and script already updated)."
+    }
   },
   "c7": {
     "src": "/videos/campos/c7.mp4",
@@ -820,7 +870,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Antes do SQL, cada programa precisava saber em que byte o dado morava. O modelo relacional separou a pergunta do armazenamento.\n\nArquivo, Codd 1970, SQL, NoSQL: log, B-tree e transação.\n\nVocê atravessa três paradas: Do arquivo ao registro, Transações e ACID e Projeto: modelar.\n\nNa era da IA, bancos vetoriais e recuperação aumentada prometem memória para modelos, mas continuam dependendo de índice, transação e modelagem. Saber consultar dados e entender índices em árvore evita achar que vetor é mágica.\n\nCampo dezenove, Bancos de dados. Comece por Do arquivo ao registro. Um passo por vez.",
-    "transcriptEn": "Before SQL, every program had to know which byte held each record. The relational model separated the question from storage.\n\nFile, Codd 1970, SQL, NoSQL: log, B-tree and transaction.\n\nYou cross three stops: From file to record, Transactions and ACID and Project: model.\n\nIn the AI era, vector databases and retrieval promise memory for models, yet still rely on indexes, transactions and data modeling. Knowing queries and B-trees stops you from mistaking vectors for magic.\n\nField 19, Databases. Start with From file to record. One step at a time."
+    "transcriptEn": "Before SQL, every program had to know which byte held each record. The relational model separated the question from storage.\n\nFile, Codd 1970, SQL, NoSQL: log, B-tree and transaction.\n\nYou cross three stops: From file to record, Transactions and ACID and Project: model.\n\nIn the AI era, vector databases and retrieval promise memory for models, yet still rely on indexes, transactions and data modeling. Knowing queries and B-trees stops you from mistaking vectors for magic.\n\nField 19, Databases. Start with From file to record. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da reordenação de dezembro: este campo agora é o Campo 19 e abre por \"Do arquivo ao registro\" (transcrição e roteiro já atualizados).",
+      "en": "Voiceover recorded before December reordering: this field is now Field 19 and opens with \"From file to record\" (transcript and script already updated)."
+    }
   },
   "c12": {
     "src": "/videos/campos/c12.mp4",
@@ -900,7 +955,12 @@ export const FIELD_VIDEOS: Record<string, FieldVideo> = {
       }
     ],
     "transcript": "Em 1968, cinquenta pessoas se reuniram porque os sistemas prometidos não chegavam. O problema não era só técnico: era gente.\n\nCrise de 1968, cascata, ágil, DevOps: software com gente e com agente.\n\nVocê atravessa três paradas: A crise do software de 1968, Revisão de código com IA e Desenvolver com agentes.\n\nNa era da IA, programas escrevem código à velocidade da luz, mas o gargalo virou revisar, testar e manter. A engenharia de software é a disciplina que impede a IA de criar dívida técnica mais rápido do que a gente paga.\n\nCampo vinte e um, Engenharia de software. Comece por A crise do software de 1968. Um passo por vez.",
-    "transcriptEn": "In 1968, fifty engineers met because promised software kept arriving late and broken. The root problem was not only technical: it was people.\n\n1968 crisis, waterfall, agile, DevOps: software with people and with agents.\n\nYou cross three stops: The 1968 software crisis, AI-assisted code review and Developing with agents.\n\nIn the AI era, tools write code at light speed, shifting the bottleneck to reviewing, testing and maintaining it. Software engineering keeps AI from creating technical debt faster than teams can pay it.\n\nField 21, Software engineering. Start with The 1968 software crisis. One step at a time."
+    "transcriptEn": "In 1968, fifty engineers met because promised software kept arriving late and broken. The root problem was not only technical: it was people.\n\n1968 crisis, waterfall, agile, DevOps: software with people and with agents.\n\nYou cross three stops: The 1968 software crisis, AI-assisted code review and Developing with agents.\n\nIn the AI era, tools write code at light speed, shifting the bottleneck to reviewing, testing and maintaining it. Software engineering keeps AI from creating technical debt faster than teams can pay it.\n\nField 21, Software engineering. Start with The 1968 software crisis. One step at a time.",
+    "needsAudioSync": true,
+    "audioSyncNote": {
+      "pt": "Áudio gravado antes da reordenação de dezembro: o primeiro bloco agora é \"A crise do software de 1968\" (transcrição e roteiro já atualizados).",
+      "en": "Voiceover recorded before December reordering: the opening block is now \"The 1968 software crisis\" (transcript and script already updated)."
+    }
   },
   "c14": {
     "src": "/videos/campos/c14.mp4",
