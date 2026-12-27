@@ -148,11 +148,9 @@
       {/if}
     </header>
 
-    <FieldTrailer {field} locale={$locale} />
-
     {#if blocked}
       <!-- CAMPO FECHADO: a razão e o caminho de volta ao passo atual. -->
-      <div class="mt-8 rounded-2xl border border-stone-300 dark:border-stone-700 px-5 py-8 text-center">
+      <div class="mt-6 rounded-2xl border border-stone-300 dark:border-stone-700 px-5 py-8 text-center">
         <p class="text-2xl" aria-hidden="true">🔒</p>
         <p class="mt-2 font-bold">{$locale === 'pt' ? 'Este campo ainda não abriu.' : 'This field is not open yet.'}</p>
         <p class="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
@@ -168,6 +166,8 @@
           </a>
         {/if}
       </div>
+
+      <FieldTrailer {field} locale={$locale} />
     {:else}
       <!-- O PASSO ATUAL, sozinho: o resto do campo está recolhido abaixo. -->
       {#if nowRow}
@@ -227,6 +227,9 @@
           </a>
         {/if}
       </div>
+
+      <!-- Trailer documental abaixo do passo principal (nunca bloqueia o CTA acima da dobra). -->
+      <FieldTrailer {field} locale={$locale} />
 
       <!-- OUTROS ABERTOS (prateleira sob demanda, ex.: Matemática): todos os blocos alcançáveis. -->
       {#if otherOpenRows.length}
@@ -317,7 +320,7 @@
             <img
               src={field.cover.src}
               alt={field.cover.alt[$locale]}
-              style={coverContain ? undefined : `object-position: {field.cover.pos ?? '50% 50%'}`}
+              style={coverContain ? undefined : `object-position: ${field.cover.pos ?? '50% 50%'}`}
               class="w-full {coverContain ? 'object-contain max-h-[300px]' : 'aspect-[21/9] object-cover max-h-[280px] transition-transform duration-300 group-hover:scale-[1.02]'}"
             />
           </button>

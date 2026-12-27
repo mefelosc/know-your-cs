@@ -5,53 +5,170 @@
   export let field: FieldMeta;
   export let locale: 'pt' | 'en' = 'pt';
 
+  const SPEEDS = [1, 1.25, 1.5] as const;
+
+  let videoEl: HTMLVideoElement | null = null;
+  let failed = false;
+  let speed: (typeof SPEEDS)[number] = 1;
+  let currentTime = 0;
+  let lastFieldId = '';
+
   $: video = FIELD_VIDEOS[field.id];
+  $: if (field.id !== lastFieldId) {
+    lastFieldId = field.id;
+    failed = false;
+    currentTime = 0;
+  }
   $: minutes = video
     ? `${Math.floor(video.duration / 60)}:${String(Math.round(video.duration % 60)).padStart(2, '0')}`
     : '';
-  let failed = false;
+  $: activeChapterIdx = video
+    ? video.chapters.reduce((acc, ch, i) => (currentTime + 0.15 >= ch.start ? i : acc), 0)
+    : 0;
+  $: transcriptText = video ? (locale === 'pt' ? video.transcript : video.transcriptEn) : '';
+  $: briefingParagraphs = transcriptText.split('\n\n').filter(Boolean);
+
+  function setSpeed(s: (typeof SPEEDS)[number]) {
+    speed = s;
+    if (videoEl) videoEl.playbackRate = s;
+  }
+
+  function seekTo(sec: number) {
+    if (!videoEl || failed) return;
+    videoEl.currentTime = sec;
+    currentTime = sec;
+    videoEl.playbackRate = speed;
+    void videoEl.play().catch(() => {});
+  }
+
+  function onTimeUpdate() {
+    if (videoEl) currentTime = videoEl.currentTime;
+  }
+
+  function formatSec(sec: number): string {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
 </script>
 
 {#if video}
   <section class="mt-6" aria-labelledby="field-trailer-title">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
       <p id="field-trailer-title" class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
-        {locale === 'pt' ? 'Assista antes de começar' : 'Watch before you start'}
+        {locale === 'pt' ? 'Visão geral em vídeo' : 'Video overview'}
       </p>
-      <p class="mono text-[10.5px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 tabular-nums">
-        {locale === 'pt' ? 'Trailer do campo' : 'Field trailer'} · {minutes} · {locale === 'pt' ? 'narrado em português' : 'narrated in Portuguese'}
-      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        <p class="mono text-[10.5px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 tabular-nums">
+          {minutes} · {locale === 'pt' ? 'narrado em PT' : 'Portuguese audio · EN captions'}
+        </p>
+        {#if !failed}
+          <div class="inline-flex rounded-lg border border-stone-300 p-0.5 dark:border-stone-700" role="group" aria-label={locale === 'pt' ? 'Velocidade de reprodução' : 'Playback speed'}>
+            {#each SPEEDS as s}
+              <button
+                type="button"
+                on:click={() => setSpeed(s)}
+                aria-pressed={speed === s}
+                class="mono rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums transition-colors {speed === s
+                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                  : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'}"
+              >
+                {s}×
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </div>
     </div>
-    <div class="mt-2 overflow-hidden rounded-2xl border border-stone-200 bg-stone-900 dark:border-stone-800">
+
+    <div class="mt-2 overflow-hidden rounded-2xl border border-stone-200 bg-stone-950 dark:border-stone-800">
       {#if failed}
-        <div class="flex aspect-video items-center justify-center p-6 text-center text-sm text-stone-300">
-          {locale === 'pt' ? 'Vídeo indisponível neste ambiente.' : 'Video unavailable in this environment.'}
+        <!-- Fallback editorial limpo quando o MP4 local não está hospedado no ambiente -->
+        <div class="bg-[#faf6ee] p-5 text-stone-800 dark:bg-stone-900/80 dark:text-stone-200 sm:p-6">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <img
+              src={field.cover.src}
+              alt={field.cover.alt[locale]}
+              class="h-28 w-full rounded-xl object-cover sm:w-44 shrink-0"
+            />
+            <div class="min-w-0 flex-1">
+              <p class="mono text-[10px] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
+                {locale === 'pt' ? 'Briefing do campo (vídeo offline neste deploy)' : 'Field briefing (video offline in this deploy)'}
+              </p>
+              <p class="serif mt-1 text-xl font-bold leading-snug">{field[locale].name}</p>
+              {#if briefingParagraphs[0]}
+                <p class="mt-2 text-[13.5px] leading-relaxed text-stone-700 dark:text-stone-300">{briefingParagraphs[0]}</p>
+              {/if}
+              {#if briefingParagraphs[3]}
+                <p class="mt-2 text-[12.5px] leading-relaxed text-stone-600 dark:text-stone-400">{briefingParagraphs[3]}</p>
+              {/if}
+            </div>
+          </div>
         </div>
       {:else}
-        <video
-          class="block w-full aspect-video"
-          controls
-          preload="metadata"
-          poster={field.cover.src}
-          playsinline
-          on:error={() => (failed = true)}
-          aria-label={locale === 'pt' ? `Trailer do ${field.pt.name}` : `Trailer for ${field.en.name}`}
-        >
-          <source src={video.src} type="video/mp4" />
-          {#if video.captions}
-            <track kind="captions" src={video.captions} srclang="pt" label="Português" />
-          {/if}
-          {locale === 'pt' ? 'Seu navegador não suporta vídeo HTML5.' : 'Your browser does not support HTML5 video.'}
-        </video>
+        {#key field.id}
+          <video
+            bind:this={videoEl}
+            class="block w-full aspect-video"
+            controls
+            preload="metadata"
+            poster={field.cover.src}
+            playsinline
+            on:timeupdate={onTimeUpdate}
+            on:loadedmetadata={() => {
+              if (videoEl) videoEl.playbackRate = speed;
+            }}
+            on:error={() => (failed = true)}
+            aria-label={locale === 'pt' ? `Trailer do ${field.pt.name}` : `Trailer for ${field.en.name}`}
+          >
+            <source src={video.src} type="video/mp4" />
+            {#if video.captions}
+              <track kind="captions" src={video.captions} srclang="pt" label="Português" default={locale === 'pt'} />
+            {/if}
+            {#if video.captionsEn}
+              <track kind="captions" src={video.captionsEn} srclang="en" label="English" default={locale === 'en'} />
+            {/if}
+            {locale === 'pt' ? 'Seu navegador não suporta vídeo HTML5.' : 'Your browser does not support HTML5 video.'}
+          </video>
+        {/key}
       {/if}
     </div>
+
+    {#if !failed && video.chapters.length}
+      <!-- Segmentação (Mayer): pílulas clicáveis de capítulo para navegar direto à cena desejada -->
+      <div class="mt-2 flex flex-wrap gap-1.5" role="navigation" aria-label={locale === 'pt' ? 'Capítulos do trailer' : 'Trailer chapters'}>
+        {#each video.chapters as ch, i (ch.key)}
+          <button
+            type="button"
+            on:click={() => seekTo(ch.start)}
+            class="mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] transition-colors {i === activeChapterIdx
+              ? 'border-amber-500/70 bg-amber-500/12 text-amber-800 font-semibold dark:text-amber-200'
+              : 'border-stone-200 text-stone-600 hover:border-stone-400 hover:text-stone-900 dark:border-stone-800 dark:text-stone-400 dark:hover:border-stone-600 dark:hover:text-stone-100'}"
+          >
+            <span class="tabular-nums opacity-70">{formatSec(ch.start)}</span>
+            <span>{locale === 'pt' ? ch.pt : ch.en}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
+
+    {#if video.needsAudioSync && video.audioSyncNote}
+      <p class="mt-2 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">
+        ⓘ {video.audioSyncNote[locale]}
+      </p>
+    {/if}
+
     <details class="mt-2 rounded-xl border border-stone-200 dark:border-stone-800">
       <summary class="cursor-pointer list-none px-3 py-2 text-[12.5px] font-semibold text-stone-600 hover:bg-stone-100/60 dark:text-stone-400 dark:hover:bg-white/5">
-        {locale === 'pt' ? 'Transcrição do trailer' : 'Trailer transcript (Portuguese)'} <span class="mono ml-1 text-[10px] text-stone-400">▸</span>
+        {locale === 'pt' ? 'Transcrição do trailer' : 'Trailer transcript (English)'} <span class="mono ml-1 text-[10px] text-stone-400">▸</span>
       </summary>
       <div class="px-3 pb-3 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-        {#if locale === 'en'}<p class="mb-2 text-[11.5px] italic">This trailer is narrated in Portuguese.</p>{/if}
-        <p class="whitespace-pre-line">{video.transcript}</p>
+        {#if locale === 'en'}
+          <p class="mb-2 text-[11.5px] italic text-stone-500 dark:text-stone-400">
+            Audio track is narrated in Portuguese; English captions and transcript below match every chapter.
+          </p>
+        {/if}
+        <p class="whitespace-pre-line">{transcriptText}</p>
         <p class="mt-2 text-[11px] text-stone-500 dark:text-stone-500">
           {locale === 'pt' ? 'Imagem' : 'Image'}: {field.cover.credit} · {locale === 'pt' ? 'Narração' : 'Narration'}: Zonos3-Mini (Thiago)
         </p>

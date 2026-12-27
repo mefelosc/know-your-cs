@@ -212,13 +212,49 @@ não é credencial real”. Se um dia limpar os exemplos, trocar por
   `.opencode/opencode.json` nesta máquina. Elas não fazem parte deste handoff e
   não devem ser commitadas às cegas; se o desktop precisar delas, o dono avisa.
 
-## 9. Próximo passo
+## 10. Atualização 2026-12-27 — Revisão integral dos 32 trailers
 
-1. O dono ouve `~/Videos/kyc-aula/vozes-3/` e confirma o Thiago (ou escolhe
-   VoxCPM2/Chatterbox).
-2. Escrever o roteiro do **Campo 1** em 6–10 segmentos e mostrar ao dono antes
-   de renderizar.
-3. Gerar a narração no desktop, montar `footage.json` com 8–12 clipes
-   verificados, montar as cenas e renderizar o trailer.
-4. Commitar só o que for código/doc; subir o MP4/áudio fora do git; avisar o
-   agente de cá para puxar e integrar no site.
+Na revisão integral do atlas (2026-12-27), todos os **32 roteiros** em
+`~/Videos/kyc-aula/campos/source/scripts.json` e todas as **160 cenas HyperFrames**
+(`~/Videos/kyc-aula/campos/source/<campo>/compositions/scene-*.html`) foram
+atualizados fora do git, e o player do site (`FieldTrailer.svelte` +
+`src/lib/fieldVideos.ts`) foi modernizado:
+
+- **Tipografia alinhada ao site:** `Fraunces + Inter` substituídos por
+  `Instrument Serif + Plus Jakarta Sans + IBM Plex Mono` em todas as 5 cenas.
+- **Princípios de Mayer aplicados à cena `scene-ai.html`:** substituído o
+  parágrafo estático de 15,3 s (violação de redundância/ritmo) por **3 beats
+  visuais sequenciais** (`01 · Cenário 2026`, `02 · O que permanece`,
+  `03 · O que você confere`) sincronizados ao longo da duração da cena com trilho
+  âmbar animado.
+- **Roteiros corrigidos (0 travessões, 393 blocos exatos):**
+  - 5 números de campo atualizados após reordenação monotônica: `c10` (18→15),
+    `c8` (19→16), `c5` (15→17), `c6` (16→18), `c7` (17→19).
+  - 7 blocos iniciais atualizados: `logica-e-informacao`, `c1`,
+    `programa-armazenado`, `c6`, `c7`, `c10`, `c9`.
+  - Títulos truncados eliminados: `mapa-do-predio` (*"Panorama e Panorama"* →
+    três paradas distintas), `c-e-unix` (*"C e C em 2026"* → *"C: ponteiros e
+    memória"*), `assembly-montador` (*"Comece por Assembly"* → *"Assembly: falar
+    a língua da CPU"*).
+  - Parte de `controle-versao` corrigida (4→2) e contagens pós-P1 atualizadas
+    (`c9`: 18, `c13`: 21, `c18`: 11, `c17`: 10).
+- **Player do site (`FieldTrailer.svelte`):** movido abaixo do CTA principal em
+  `/campo/[id]`, com **capítulos clicáveis** (timestamps reais de
+  `projects_timings.json`), **velocidade (`1× / 1.25× / 1.5×`)**, **legendas
+  bilíngues PT + EN** (`static/videos/campos/*.en.vtt`), **transcrição bilíngue**
+  e **briefing editorial de fallback** quando o MP4 não está hospedado.
+
+### Fila exata de re-render no desktop (6800 XT + Zonos3 Vulkan)
+
+1. **Prioridade 1 — Re-dublar voz Thiago + re-renderizar MP4 (12 campos com
+   fala alterada):** `logica-e-informacao`, `c1`, `mapa-do-predio`,
+   `programa-armazenado`, `assembly-montador`, `c-e-unix`, `c10`, `c8`, `c5`,
+   `c6`, `c7`, `c9`. (Estes carregam aviso discreto `needsAudioSync` no site até
+   a nova narração entrar.)
+2. **Prioridade 2 — Re-renderizar só o vídeo HyperFrames (mesmos MP3s de voz,
+   nova tipografia + `scene-ai` em 3 beats + contagens atualizadas):** os
+   demais 20 campos (`controle-versao`, `c13`, `c18`, `c17` primeiro pelos números
+   na tela, depois o restante).
+3. Após renderizar, atualizar `projects_timings.json`, copiar `.mp4`/`.vtt` para
+   `static/videos/campos/` e limpar `needsAudioSync` em `src/lib/fieldVideos.ts`.
+

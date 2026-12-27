@@ -3,16 +3,27 @@ import { FIELD_VIDEOS } from './fieldVideos';
 import { FIELDS } from './fields';
 
 describe('field trailers', () => {
-  it('every field has a trailer with captions and transcript', () => {
+  it('every field has a bilingual trailer with chapters, captions and clean transcripts', () => {
     expect(Object.keys(FIELD_VIDEOS).sort()).toEqual(FIELDS.map((f) => f.id).sort());
     for (const field of FIELDS) {
       const video = FIELD_VIDEOS[field.id];
       expect(video, field.id).toBeTruthy();
       expect(video.src, field.id).toBe(`/videos/campos/${field.id}.mp4`);
       expect(video.captions, field.id).toBe(`/videos/campos/${field.id}.vtt`);
+      expect(video.captionsEn, field.id).toBe(`/videos/campos/${field.id}.en.vtt`);
       expect(video.duration, field.id).toBeGreaterThan(25);
       expect(video.duration, field.id).toBeLessThan(80);
-      expect(video.transcript.length, field.id).toBeGreaterThan(250);
+      expect(video.chapters, field.id).toHaveLength(5);
+      for (let i = 1; i < video.chapters.length; i++) {
+        expect(video.chapters[i].start, `${field.id} chapter ${i}`).toBeGreaterThan(
+          video.chapters[i - 1].start
+        );
+      }
+      expect(video.transcript.length, `${field.id} pt transcript`).toBeGreaterThan(250);
+      expect(video.transcriptEn.length, `${field.id} en transcript`).toBeGreaterThan(250);
+      expect(video.transcript, `${field.id} pt em-dash`).not.toContain('—');
+      expect(video.transcriptEn, `${field.id} en em-dash`).not.toContain('—');
+      expect(video.transcript, `${field.id} pt != en`).not.toBe(video.transcriptEn);
     }
   });
 });
