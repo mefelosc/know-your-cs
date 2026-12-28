@@ -179,17 +179,20 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
     `kyc-diagnostic-v1`), 15 questões reais em 5 pilares com *"Não sei"* e pulo
     direto em Navegação livre sem alterar `%` real; integrado em `/`, `/progresso`
     e `⚙`.
-- **Série documental dos 32 campos — Etapa 3 (2026-12-27, em produção):**
-  plano retomável em `docs/plano-serie-documental-32-campos.md` (**Estilo A —
-  Arquivo Vivo**, voz oficial **Gemini `Alnilam`**, 64 vídeos PT-BR + EN).
-  Versionados no repo: 32 roteiros bilíngues com 32 diagramas animados exclusivos
-  de `scene-03` (`data/video-scripts-v2.json`), catálogo de 24 filmagens reais
-  PD/CC (`data/footage-v2.json`), pipeline retomável em `tools/video_serie/`
-  (`fetch_footage.py`, `gen_audio.mjs`, `build_projects.py`, `render_batch.py`,
-  `sync_site.py`, `status.py`) e player bilíngue atualizado (`FieldTrailer.svelte`
-  + `fieldVideos.ts` com `srcEn`/`chaptersEn`/`voiceCredit`/`archiveCredit`).
-  Mídia pesada fica fora do git em `~/Videos/kyc-aula/serie-v2/` (24/24 filmes,
-  29/29 clipes 1080p recortados após contact sheet, 32×5 fotos históricas).
+- **Série documental dos 32 campos — Etapa 3 (2026-12-28, concluída 64/64):**
+  plano mestre em `docs/plano-serie-documental-v3-brian-64-videos.md` (**Estilo A —
+  Arquivo Vivo**, voz oficial **Microsoft Neural `en-US-BrianMultilingualNeural`**,
+  **64/64 vídeos 1080p renderizados — 32 PT-BR + 32 EN**, loudness `-13,0` a `-13,5 LUFS`,
+  `0` erros/`0` avisos no `hyperframes check`, 4 folhas QA inspecionadas).
+  Versionados no repo: 32 roteiros bilíngues (`data/video-scripts-v2.json`),
+  catálogo de 29 fontes reais PD/CC e 34 clipes (`data/footage-v2.json`, incl.
+  servidores reais NVIDIA Grace Hopper multi-GPU e filmes históricos de estudo),
+  pipeline retomável em `tools/video_serie/` (`fetch_footage.py`, `gen_audio_brian.py`,
+  `build_projects.py`, `render_batch.py`, `sync_site.py`, `status.py`) e catálogo
+  bilíngue sincronizado (`src/lib/fieldVideos.ts` + `FieldTrailer.svelte` com
+  `srcEn`/`chaptersEn`/`voiceCredit`/`archiveCredit` reais nos 32 campos).
+  Mídia pesada fica fora do git em `~/Videos/kyc-aula/serie-v2/` (espelhada em
+  `static/videos/campos/` só para `vite dev` e removida de `build/` sem `VITE_KYC_VIDEO_BASE`).
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
 ## Regras de conclusão e acesso (atualizadas em 2026-12-27, D2-A / D4 / D8-A)

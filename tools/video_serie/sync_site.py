@@ -22,6 +22,12 @@ CHAPTER_META = [
     ('close', 'Por onde começar', 'Where to start'),
 ]
 
+DEFAULT_VOICE_CREDIT = 'Microsoft Neural (Brian Multilingual)'
+
+def voice_credit_from_timings(tim: dict) -> str:
+    v = str(tim.get('voice') or '').strip()
+    return v or DEFAULT_VOICE_CREDIT
+
 def build_archive_credit(f: dict, footage_meta: dict) -> str:
     sources_by_id = {s['id']: s for s in footage_meta.get('sources', [])}
     clip_to_src = footage_meta.get('clips', {})
@@ -88,7 +94,7 @@ for fid, f in scripts.items():
             for i, seg in enumerate(tpt['segments'])
         ]
         entry['transcript'] = '\n\n'.join(f['pt']['beats'])
-        entry['voiceCredit'] = 'Gemini (Alnilam)'
+        entry['voiceCredit'] = voice_credit_from_timings(tpt)
         entry['archiveCredit'] = archive_credit
         entry.pop('needsAudioSync', None)
         entry.pop('audioSyncNote', None)
@@ -106,7 +112,7 @@ for fid, f in scripts.items():
             for i, seg in enumerate(ten['segments'])
         ]
         entry['transcriptEn'] = '\n\n'.join(f['en']['beats'])
-        entry['voiceCredit'] = 'Gemini (Alnilam)'
+        entry['voiceCredit'] = voice_credit_from_timings(ten)
         entry['archiveCredit'] = archive_credit
         updated += 1
 

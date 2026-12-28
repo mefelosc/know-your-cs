@@ -21,26 +21,27 @@ GRADE_MOD = '{"details":{"vignette":0.11,"grain":0.06,"grainSize":0.18,"grainRou
 REQ_LANG_KEYS = ('k1', 't1', 'k2', 't2', 'thesis', 'k4', 't4', 'k5', 't5', 'pins', 'beats', 'diag')
 REQ_DIAG_KEYS = ('kicker', 'title', 'leftTitle', 'leftRows', 'bus', 'rightTitle', 'u1Title', 'u1Sub', 'u1Code', 'u2Title', 'u2Sub', 'u2Val', 'reg', 'regOut', 'phases')
 
-# Larguras internas úteis (px) e parâmetros de fonte dos campos SVG de scene-03 (#box-reg alargado para 874px)
+# Larguras úteis (px) = largura do <rect> menos 32px de margem horizontal em CADA lado.
+# Para IBM Plex Mono usamos estimativa conservadora ratio=0.64 (nunca deixa texto perto da borda).
 SVG_BOXES = {
-    'leftTitle': (404, 28, 21, 0.60),
-    'leftRows':  (368, 28, 21, 0.60),
-    'bus':       (245, 28, 20, 0.60),
-    'rightTitle':(874, 28, 21, 0.60),
-    'u1Title':   (374, 30, 21, 0.56),
-    'u1Sub':     (374, 28, 21, 0.60),
-    'u1Code':    (374, 28, 21, 0.60),
-    'u2Title':   (304, 30, 21, 0.56),
-    'u2Sub':     (304, 28, 21, 0.60),
-    'u2Val':     (304, 30, 21, 0.60),
-    'reg':       (818, 28, 21, 0.60),
-    'regOut':    (818, 28, 21, 0.60),
+    'leftTitle': (396, 28, 14, 0.64),   # blk-left rect 460px - 64px
+    'leftRows':  (340, 28, 14, 0.64),   # cell rect 404px - 64px
+    'bus':       (224, 28, 14, 0.64),   # espaço entre caixas (32px de folga até blk-right)
+    'rightTitle':(886, 28, 14, 0.64),   # blk-right rect 950px - 64px
+    'u1Title':   (366, 30, 14, 0.56),   # Plus Jakarta Sans bold, box-u1 430px - 64px
+    'u1Sub':     (366, 28, 14, 0.64),
+    'u1Code':    (366, 28, 14, 0.64),
+    'u2Title':   (292, 30, 14, 0.56),   # Plus Jakarta Sans bold, box-u2 356px - 64px
+    'u2Sub':     (292, 28, 14, 0.64),
+    'u2Val':     (292, 28, 14, 0.64),
+    'reg':       (810, 28, 14, 0.64),   # box-reg 874px - 64px
+    'regOut':    (810, 28, 14, 0.64),
 }
 
 def esc(s: str) -> str:
     return html.escape(s, quote=True)
 
-def fit_font(text: str, max_px: int, base_fs: int = 28, min_fs: int = 21, ratio: float = 0.60) -> int:
+def fit_font(text: str, max_px: int, base_fs: int = 28, min_fs: int = 14, ratio: float = 0.64) -> int:
     if not text:
         return base_fs
     est = len(text) * base_fs * ratio
@@ -48,6 +49,20 @@ def fit_font(text: str, max_px: int, base_fs: int = 28, min_fs: int = 21, ratio:
         return base_fs
     fitted = int(max_px / (len(text) * ratio))
     return max(min_fs, min(base_fs, fitted))
+
+def fit_hdr_title(text: str) -> int:
+    # Cabeçalho da cena 3: Instrument Serif 60px dentro de 1704px (margem 108px cada lado).
+    return fit_font(text, 1704, 60, 44, 0.50)
+
+def validate_all_fields(fields: list[dict], verbose: bool = False) -> int:
+    total = 0
+    for f in fields:
+        for lang in ('pt', 'en'):
+            validate_field_script(f, lang)
+            total += 1
+    if verbose:
+        print(f'VALIDATE_OK: {total}/{len(fields) * 2} scripts PT/EN sem overflow (ratio=0.64, margem 32px).')
+    return total
 
 def probe_dur(p: Path) -> float:
     out = subprocess.check_output(
@@ -97,6 +112,178 @@ def validate_field_script(field: dict, lang: str):
             est = len(v) * fs * ratio
             if est > max_px + 2:
                 raise ValueError(f'SVG overflow em {fid}.{lang}.diag.{k}: "{v}" ({est:.0f}px > {max_px}px mesmo em {fs}px)')
+    # Cabeçalho da cena 3 também precisa caber com margem
+    fs_hdr = fit_hdr_title(diag['title'])
+    est_hdr = len(diag['title']) * fs_hdr * 0.50
+    if est_hdr > 1704 + 2:
+        raise ValueError(f'SVG overflow em {fid}.{lang}.diag.title: "{diag["title"]}" ({est_hdr:.0f}px > 1704px mesmo em {fs_hdr}px)')
+
+EBB_LABELS = {
+    'pt': {
+        'kicker': 'CURVA DO ESQUECIMENTO × REVISÃO ESPAÇADA',
+        'title': 'Como a memória fixa o que você estuda',
+        'days': ['Dia 0', 'Dia 1', 'Dia 5', 'Dia 21', 'Dia 60'],
+        'label_revisao': 'Revisão no limite · memória consolidada',
+        'legend_relire': 'Só reler: cai abaixo de 25%',
+        'steps': [('01 · LER', 'Entender o mecanismo'), ('02 · PRATICAR', 'Recordar sem olhar'), ('03 · REVISAR', 'Reforçar no limite')],
+    },
+    'en': {
+        'kicker': 'FORGETTING CURVE × SPACED REVIEW',
+        'title': 'How memory locks in what you study',
+        'days': ['Day 0', 'Day 1', 'Day 5', 'Day 21', 'Day 60'],
+        'label_revisao': 'Review at the limit · memory consolidated',
+        'legend_relire': 'Rereading only: drops below 25%',
+        'steps': [('01 · READ', 'Understand the mechanism'), ('02 · PRACTICE', 'Recall without looking'), ('03 · REVIEW', 'Reinforce at the limit')],
+    },
+}
+
+def build_ebbinghaus_scene03(d2: float, vo_d2: float, img_name: str, lang: str) -> str:
+    """Gráfico bespoke aprovado na Demo v3 (Curva de Ebbinghaus x Revisão Espaçada), PT/EN."""
+    lab = EBB_LABELS[lang]
+    # A Demo v3 foi animada para vo_dur=11.255s; escala proporcionalmente ao áudio novo.
+    scale = (vo_d2 / 11.255) if vo_d2 > 0 else 1.0
+    scale = max(0.75, min(1.35, scale))
+    max_t = max(0.5, d2 - 0.35)
+
+    def T(x: float) -> float:
+        return round(min(max_t, max(0.0, x * scale)), 3)
+
+    t_relire = T(1.828)
+    t_segA = T(5.633)
+    t_segB = T(7.429)
+    t_segC = T(8.149)
+    t_segD = T(8.799)
+    t_n1 = T(7.233)
+    t_n2 = T(7.909)
+    t_n3 = T(8.699)
+    t_n4 = T(9.183)
+    t_leg = T(3.828)
+    t_lab = T(0.55)
+    t_s1 = T(0.5)
+    t_s2 = T(0.65)
+    t_s3 = T(0.8)
+
+    dstr = f'{d2:.3f}'
+    html_doc = """<template>
+  <style>
+__FONT_CSS__
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    #root { position: absolute; inset: 0; background: #141210; color: #faf6ee; overflow: hidden; font-family: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif; }
+    #s3-watermark { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0.08; z-index: 0; }
+    #s3-grid { position: absolute; inset: 0; z-index: 1; background-image: linear-gradient(rgba(250,246,238,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(250,246,238,0.05) 1px, transparent 1px); background-size: 64px 64px; }
+    #s3-kicker { position: absolute; left: 108px; top: 64px; z-index: 10; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 1.2; letter-spacing: 0.12em; text-transform: uppercase; color: #fbbf24; }
+    #s3-title { position: absolute; left: 108px; top: 106px; z-index: 10; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 58px; line-height: 1.05; color: #faf6ee; }
+    #s3-stage { position: absolute; left: 96px; top: 200px; width: 1728px; height: 590px; z-index: 10; overflow: visible; }
+    .node { transform-box: fill-box; transform-origin: center; }
+    #s3-steps { position: absolute; left: 108px; right: 108px; bottom: 64px; z-index: 10; display: flex; gap: 48px; }
+    .step { flex: 1; border-top: 1px solid rgba(250,246,238,0.22); padding-top: 16px; }
+    .step-k { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 28px; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; color: #fbbf24; margin-bottom: 8px; }
+    .step-t { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 30px; line-height: 1.25; color: #faf6ee; }
+  </style>
+  <div id="root" data-composition-id="scene-03" data-width="1920" data-height="1080">
+    <img id="s3-watermark" data-layout-allow-overlap="true" src="assets/img/__IMG__" alt="" />
+    <div id="s3-grid" data-layout-allow-overlap="true"></div>
+    <p id="s3-kicker" class="clip" data-start="0" data-duration="__DUR__" data-track-index="1">__KICKER__</p>
+    <h1 id="s3-title" class="clip" data-start="0" data-duration="__DUR__" data-track-index="1">__TITLE__</h1>
+    <svg id="s3-stage" class="clip" data-start="0" data-duration="__DUR__" data-track-index="1" width="1728" height="590" viewBox="0 0 1728 590" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <mask id="m-relire">
+          <path id="m-relire-path" d="M 150 70 C 220 180 310 258 380 290 C 470 336 590 366 700 385 C 830 410 990 419 1140 420 C 1270 421 1440 430 1580 434" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="butt" pathLength="100" style="stroke-dasharray: 100 100; stroke-dashoffset: 100;" />
+        </mask>
+      </defs>
+      <!-- horizontal guides -->
+      <line x1="150" y1="70" x2="1610" y2="70" stroke="#faf6ee" stroke-opacity="0.30" stroke-width="1.5" />
+      <line x1="150" y1="265" x2="1610" y2="265" stroke="#faf6ee" stroke-opacity="0.16" stroke-width="1.5" />
+      <line x1="150" y1="460" x2="1610" y2="460" stroke="#faf6ee" stroke-opacity="0.30" stroke-width="1.5" />
+      <!-- y labels -->
+      <text x="126" y="70" text-anchor="end" dominant-baseline="middle" font-family="IBM Plex Mono, monospace" font-size="28" fill="#c7c0b8">100%</text>
+      <text x="126" y="265" text-anchor="end" dominant-baseline="middle" font-family="IBM Plex Mono, monospace" font-size="28" fill="#c7c0b8">50%</text>
+      <text x="126" y="460" text-anchor="end" dominant-baseline="middle" font-family="IBM Plex Mono, monospace" font-size="28" fill="#c7c0b8">0%</text>
+      <!-- x labels -->
+      <text x="150" y="516" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="28" fill="#c7c0b8">__D0__</text>
+      <text x="380" y="516" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="28" fill="#c7c0b8">__D1__</text>
+      <text x="700" y="516" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="28" fill="#c7c0b8">__D5__</text>
+      <text x="1140" y="516" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="28" fill="#c7c0b8">__D21__</text>
+      <text x="1580" y="516" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="28" fill="#c7c0b8">__D60__</text>
+      <!-- curve 1: only rereading (dashed, revealed by mask) -->
+      <g mask="url(#m-relire)">
+        <path id="curve-relire" d="M 150 70 C 220 180 310 258 380 290 C 470 336 590 366 700 385 C 830 410 990 419 1140 420 C 1270 421 1440 430 1580 434" fill="none" stroke="#a8a29e" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" pathLength="100" />
+      </g>
+      <!-- curve 2: spaced repetition amber sawtooth -->
+      <path id="segA" d="M 150 70 C 230 140 310 205 380 230 L 380 86" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="100" style="stroke-dasharray: 100 100; stroke-dashoffset: 100;" />
+      <path id="segB" d="M 380 86 C 470 130 590 170 700 195 L 700 82" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="100" style="stroke-dasharray: 100 100; stroke-dashoffset: 100;" />
+      <path id="segC" d="M 700 82 C 830 120 1000 150 1140 170 L 1140 78" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="100" style="stroke-dasharray: 100 100; stroke-dashoffset: 100;" />
+      <path id="segD" d="M 1140 78 C 1270 92 1440 114 1580 128" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" pathLength="100" style="stroke-dasharray: 100 100; stroke-dashoffset: 100;" />
+      <!-- nodes -->
+      <circle id="node1" class="node" cx="380" cy="86" r="10" fill="#f59e0b" stroke="#fde68a" stroke-width="2" style="opacity: 0;" />
+      <circle id="node2" class="node" cx="700" cy="82" r="10" fill="#f59e0b" stroke="#fde68a" stroke-width="2" style="opacity: 0;" />
+      <circle id="node3" class="node" cx="1140" cy="78" r="10" fill="#f59e0b" stroke="#fde68a" stroke-width="2" style="opacity: 0;" />
+      <circle id="node4" class="node" cx="1580" cy="128" r="11" fill="#f59e0b" stroke="#fde68a" stroke-width="2" style="opacity: 0;" />
+      <!-- labels -->
+      <text id="label-revisao" x="1140" y="46" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="500" font-size="28" fill="#fbbf24" style="opacity: 0;">__LABEL_REV__</text>
+      <text id="legend-relire" x="420" y="442" font-family="Plus Jakarta Sans, sans-serif" font-weight="500" font-size="28" fill="#a8a29e" style="opacity: 0;">__LEGEND__</text>
+    </svg>
+    <div id="s3-steps">
+      <div id="step1" class="step clip" data-start="0" data-duration="__DUR__" data-track-index="1">
+        <p class="step-k">__S1K__</p>
+        <p class="step-t">__S1T__</p>
+      </div>
+      <div id="step2" class="step clip" data-start="0" data-duration="__DUR__" data-track-index="1">
+        <p class="step-k">__S2K__</p>
+        <p class="step-t">__S2T__</p>
+      </div>
+      <div id="step3" class="step clip" data-start="0" data-duration="__DUR__" data-track-index="1">
+        <p class="step-k">__S3K__</p>
+        <p class="step-t">__S3T__</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.to("#m-relire-path", { strokeDashoffset: 0, duration: 1.9, ease: "power1.inOut" }, __T_RELIRE__)
+      .to("#segA", { strokeDashoffset: 0, duration: 1.6, ease: "power1.inOut" }, __T_SEGA__)
+      .to("#segB", { strokeDashoffset: 0, duration: 0.48, ease: "power1.inOut" }, __T_SEGB__)
+      .to("#segC", { strokeDashoffset: 0, duration: 0.55, ease: "power1.inOut" }, __T_SEGC__)
+      .to("#segD", { strokeDashoffset: 0, duration: 0.42, ease: "power1.inOut" }, __T_SEGD__)
+      .fromTo("#node1", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2)" }, __T_N1__)
+      .fromTo("#node2", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2)" }, __T_N2__)
+      .fromTo("#node3", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2)" }, __T_N3__)
+      .fromTo("#node4", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2)" }, __T_N4__)
+      .fromTo("#legend-relire", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, __T_LEG__)
+      .fromTo("#label-revisao", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, __T_LAB__)
+      .fromTo("#step1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, __T_S1__)
+      .fromTo("#step2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, __T_S2__)
+      .fromTo("#step3", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, __T_S3__);
+    window.__timelines["scene-03"] = tl;
+  </script>
+</template>
+"""
+    steps = lab['steps']
+    reps = {
+        '__FONT_CSS__': FONT_CSS,
+        '__IMG__': esc(img_name),
+        '__DUR__': dstr,
+        '__KICKER__': esc(lab['kicker']),
+        '__TITLE__': esc(lab['title']),
+        '__LABEL_REV__': esc(lab['label_revisao']),
+        '__LEGEND__': esc(lab['legend_relire']),
+        '__D0__': esc(lab['days'][0]),
+        '__D1__': esc(lab['days'][1]),
+        '__D5__': esc(lab['days'][2]),
+        '__D21__': esc(lab['days'][3]),
+        '__D60__': esc(lab['days'][4]),
+        '__S1K__': esc(steps[0][0]), '__S1T__': esc(steps[0][1]),
+        '__S2K__': esc(steps[1][0]), '__S2T__': esc(steps[1][1]),
+        '__S3K__': esc(steps[2][0]), '__S3T__': esc(steps[2][1]),
+        '__T_RELIRE__': str(t_relire), '__T_SEGA__': str(t_segA), '__T_SEGB__': str(t_segB),
+        '__T_SEGC__': str(t_segC), '__T_SEGD__': str(t_segD),
+        '__T_N1__': str(t_n1), '__T_N2__': str(t_n2), '__T_N3__': str(t_n3), '__T_N4__': str(t_n4),
+        '__T_LEG__': str(t_leg), '__T_LAB__': str(t_lab),
+        '__T_S1__': str(t_s1), '__T_S2__': str(t_s2), '__T_S3__': str(t_s3),
+    }
+    for k, v in reps.items():
+        html_doc = html_doc.replace(k, v)
+    return html_doc
 
 def build_credits_line(field: dict, chosen_clip_stems: list[str], footage_meta: dict) -> str:
     sources_by_id = {s['id']: s for s in footage_meta.get('sources', [])}
@@ -119,6 +306,171 @@ def build_credits_line(field: dict, chosen_clip_stems: list[str], footage_meta: 
         if c and c not in parts:
             parts.append(c)
     return ' · '.join(parts)
+
+
+def build_generic_scene03(d2: float, diag: dict, img_name: str, t_ph1: float, t_ph2: float, t_ph3: float) -> str:
+    """Diagrama técnico animado dos 31 campos (exceto o arquétipo bespoke Ebbinghaus)."""
+    r0_raw, r1_raw, r2_raw, r3_raw = diag['leftRows']
+    r0, r1, r2, r3 = [esc(x) for x in diag['leftRows']]
+    fs_lt = fit_font(diag['leftTitle'], *SVG_BOXES['leftTitle'])
+    fs_r0 = fit_font(r0_raw, *SVG_BOXES['leftRows'])
+    fs_r1 = fit_font(r1_raw, *SVG_BOXES['leftRows'])
+    fs_r2 = fit_font(r2_raw, *SVG_BOXES['leftRows'])
+    fs_r3 = fit_font(r3_raw, *SVG_BOXES['leftRows'])
+    fs_bus = fit_font(diag['bus'], *SVG_BOXES['bus'])
+    fs_rt = fit_font(diag['rightTitle'], *SVG_BOXES['rightTitle'])
+    fs_u1t = fit_font(diag['u1Title'], *SVG_BOXES['u1Title'])
+    fs_u1s = fit_font(diag['u1Sub'], *SVG_BOXES['u1Sub'])
+    fs_u1c = fit_font(diag['u1Code'], *SVG_BOXES['u1Code'])
+    fs_u2t = fit_font(diag['u2Title'], *SVG_BOXES['u2Title'])
+    fs_u2s = fit_font(diag['u2Sub'], *SVG_BOXES['u2Sub'])
+    fs_u2v = fit_font(diag['u2Val'], *SVG_BOXES['u2Val'])
+    fs_reg = fit_font(diag['reg'], *SVG_BOXES['reg'])
+    fs_rego = fit_font(diag['regOut'], *SVG_BOXES['regOut'])
+    fs_hdr = fit_hdr_title(diag['title'])
+    p0, p1, p2 = diag['phases']
+
+    html_doc = """<template>
+  <style>
+__FONT_CSS__
+    #root { position:absolute; inset:0; background:#141210; overflow:hidden; font-family:"Plus Jakarta Sans",sans-serif; color:#faf6ee; }
+    #bg-tex { position:absolute; inset:0; opacity:0.10; }
+    #bg-tex img { width:100%; height:100%; object-fit:cover; }
+    #grid { position:absolute; inset:0; background-image:linear-gradient(rgba(250,246,238,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(250,246,238,0.04) 1px, transparent 1px); background-size:64px 64px; }
+    #hdr { position:absolute; left:108px; top:72px; right:108px; z-index:10; }
+    #hdr-k { font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fbbf24; text-transform:uppercase; }
+    #hdr-t { font-family:"Instrument Serif",Georgia,serif; font-size:__FS_HDR__px; font-weight:400; color:#faf6ee; margin-top:6px; }
+    #svg-stage { position:absolute; left:80px; top:214px; width:1760px; height:640px; z-index:10; }
+    #phase-strip { position:absolute; left:108px; right:108px; bottom:70px; display:flex; gap:40px; z-index:10; }
+    .ph { flex:1; border-top:3px solid rgba(250,246,238,0.22); padding-top:16px; opacity:0.45; }
+    .ph-n { font-family:"IBM Plex Mono",monospace; font-size:28px; color:#fbbf24; letter-spacing:0.1em; }
+    .ph-l { margin-top:6px; font-size:30px; font-weight:600; color:#faf6ee; }
+  </style>
+  <div id="root" data-composition-id="scene-03" data-width="1920" data-height="1080">
+    <div id="bg-tex" class="clip" data-start="0" data-duration="__D2__" data-track-index="0"><img src="assets/img/__IMG__" alt="" /></div>
+    <div id="grid"></div>
+    <div id="hdr" class="clip" data-start="0" data-duration="__D2__" data-track-index="1">
+      <p id="hdr-k">__KICKER__</p>
+      <h2 id="hdr-t">__TITLE__</h2>
+    </div>
+    <svg id="svg-stage" class="clip" data-start="0" data-duration="__D2__" data-track-index="2" viewBox="0 0 1760 640" fill="none">
+      <g id="blk-left">
+        <rect x="40" y="56" width="460" height="504" rx="16" fill="#1c1917" stroke="#78716c" stroke-width="2.5"/>
+        <text data-layout-ignore="true" x="72" y="110" fill="#fbbf24" font-family="IBM Plex Mono" font-size="__FS_LT__">__LEFT_TITLE__</text>
+        <rect id="cell-0" x="68" y="144" width="404" height="72" rx="8" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
+        <text data-layout-ignore="true" x="100" y="190" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="__FS_R0__">__R0__</text>
+        <rect id="cell-1" x="68" y="236" width="404" height="72" rx="8" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
+        <text data-layout-ignore="true" x="100" y="282" fill="#faf6ee" font-family="IBM Plex Mono" font-size="__FS_R1__">__R1__</text>
+        <rect id="cell-2" x="68" y="328" width="404" height="72" rx="8" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
+        <text data-layout-ignore="true" x="100" y="374" fill="#a8a29e" font-family="IBM Plex Mono" font-size="__FS_R2__">__R2__</text>
+        <rect id="cell-3" x="68" y="438" width="404" height="84" rx="8" fill="#181614" stroke="#57534e" stroke-dasharray="8 6" stroke-width="1.5"/>
+        <text data-layout-ignore="true" x="100" y="490" fill="#a8a29e" font-family="IBM Plex Mono" font-size="__FS_R3__">__R3__</text>
+      </g>
+      <path id="bus-base" d="M 500 272 L 720 272 L 720 188 L 800 188" stroke="#57534e" stroke-width="4" pathLength="100"/>
+      <path id="bus-glow" d="M 500 272 L 720 272 L 720 188 L 800 188" stroke="#f59e0b" stroke-width="6" stroke-dasharray="100 120" stroke-dashoffset="110" pathLength="100"/>
+      <text data-layout-ignore="true" x="514" y="318" fill="#a8a29e" font-family="IBM Plex Mono" font-size="__FS_BUS__">__BUS__</text>
+      <g id="blk-right">
+        <rect x="770" y="56" width="950" height="504" rx="16" fill="#181614" stroke="#78716c" stroke-width="2.5"/>
+        <text data-layout-ignore="true" x="802" y="110" fill="#fbbf24" font-family="IBM Plex Mono" font-size="__FS_RT__">__RIGHT_TITLE__</text>
+        <rect id="box-u1" x="808" y="144" width="430" height="178" rx="12" fill="#292524" stroke="#57534e" stroke-width="2"/>
+        <text data-layout-ignore="true" x="840" y="192" fill="#faf6ee" font-family="Plus Jakarta Sans" font-weight="700" font-size="__FS_U1T__">__U1T__</text>
+        <text data-layout-ignore="true" id="u1-sub" x="840" y="242" fill="#fbbf24" font-family="IBM Plex Mono" font-size="__FS_U1S__">__U1S__</text>
+        <text data-layout-ignore="true" id="u1-code" x="840" y="290" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="__FS_U1C__">__U1C__</text>
+        <path id="wire-u1-u2" d="M 1238 232 L 1326 232" stroke="#f59e0b" stroke-width="5" stroke-dasharray="100 120" stroke-dashoffset="110" pathLength="100"/>
+        <rect id="box-u2" x="1326" y="144" width="356" height="178" rx="12" fill="#292524" stroke="#57534e" stroke-width="2"/>
+        <text data-layout-ignore="true" x="1358" y="192" fill="#faf6ee" font-family="Plus Jakarta Sans" font-weight="700" font-size="__FS_U2T__">__U2T__</text>
+        <text data-layout-ignore="true" x="1358" y="238" fill="#a8a29e" font-family="IBM Plex Mono" font-size="__FS_U2S__">__U2S__</text>
+        <text data-layout-ignore="true" id="u2-val" x="1358" y="290" fill="#fbbf24" font-family="IBM Plex Mono" font-size="__FS_U2V__">__U2V__</text>
+        <rect id="box-reg" x="808" y="362" width="874" height="156" rx="12" fill="#201d1b" stroke="#57534e" stroke-width="2"/>
+        <text data-layout-ignore="true" x="840" y="416" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="__FS_REG__">__REG__</text>
+        <text data-layout-ignore="true" id="reg-out" x="840" y="476" fill="#fbbf24" font-family="IBM Plex Mono" font-size="__FS_REGO__">__REGO__</text>
+      </g>
+      <circle id="pkt" cx="500" cy="272" r="13" fill="#fbbf24" opacity="0"/>
+    </svg>
+    <div id="phase-strip" class="clip" data-start="0" data-duration="__D2__" data-track-index="3">
+      <div id="ph-1" class="ph"><p class="ph-n">__P0N__</p><p class="ph-l">__P0L__</p></div>
+      <div id="ph-2" class="ph"><p class="ph-n">__P1N__</p><p class="ph-l">__P1L__</p></div>
+      <div id="ph-3" class="ph"><p class="ph-n">__P2N__</p><p class="ph-l">__P2L__</p></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#blk-left", { x: -24, opacity: 0.7 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0)
+      .fromTo("#blk-right", { x: 24, opacity: 0.7 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.15)
+      .set(["#u1-sub", "#u1-code", "#u2-val", "#reg-out"], { opacity: 0 }, 0)
+      .to("#cell-1", { stroke: "#fbbf24", fill: "#451a03", duration: 0.35 }, __TPH1__)
+      .to("#ph-1", { opacity: 1, borderTopColor: "#fbbf24", duration: 0.35 }, __TPH1__)
+      .to("#bus-glow", { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, __T_PH1_A__)
+      .fromTo("#pkt", { opacity: 1, cx: 500, cy: 272 }, { cx: 720, cy: 272, duration: 0.45, ease: "none" }, __T_PH1_A__)
+      .to("#pkt", { cx: 720, cy: 188, duration: 0.25, ease: "none" }, __T_PH1_B__)
+      .to("#pkt", { cx: 800, cy: 188, duration: 0.25, ease: "none" }, __T_PH1_C__)
+      .to("#pkt", { opacity: 0, duration: 0.15 }, __T_PH1_D__)
+      .to("#u1-sub", { opacity: 1, duration: 0.3 }, __T_PH1_E__)
+      .to("#ph-2", { opacity: 1, borderTopColor: "#fbbf24", duration: 0.35 }, __TPH2__)
+      .to("#box-u1", { stroke: "#fbbf24", fill: "#36200b", duration: 0.35 }, __TPH2__)
+      .to("#u1-code", { opacity: 1, duration: 0.35 }, __T_PH2_A__)
+      .to("#wire-u1-u2", { strokeDashoffset: 0, duration: 0.6, ease: "power2.out" }, __T_PH2_B__)
+      .to("#ph-3", { opacity: 1, borderTopColor: "#fbbf24", duration: 0.35 }, __TPH3__)
+      .to("#box-u2", { stroke: "#fbbf24", fill: "#3d2208", duration: 0.35 }, __TPH3__)
+      .to("#u2-val", { opacity: 1, duration: 0.35 }, __T_PH3_A__)
+      .to("#box-reg", { stroke: "#fbbf24", duration: 0.35 }, __T_PH3_B__)
+      .to("#reg-out", { opacity: 1, duration: 0.35 }, __T_PH3_C__);
+    window.__timelines["scene-03"] = tl;
+  </script>
+</template>
+"""
+    reps = {
+        '__FONT_CSS__': FONT_CSS,
+        '__D2__': str(d2),
+        '__IMG__': esc(img_name),
+        '__KICKER__': esc(diag['kicker']),
+        '__TITLE__': esc(diag['title']),
+        '__FS_HDR__': str(fs_hdr),
+        '__FS_LT__': str(fs_lt),
+        '__FS_R0__': str(fs_r0),
+        '__FS_R1__': str(fs_r1),
+        '__FS_R2__': str(fs_r2),
+        '__FS_R3__': str(fs_r3),
+        '__FS_BUS__': str(fs_bus),
+        '__FS_RT__': str(fs_rt),
+        '__FS_U1T__': str(fs_u1t),
+        '__FS_U1S__': str(fs_u1s),
+        '__FS_U1C__': str(fs_u1c),
+        '__FS_U2T__': str(fs_u2t),
+        '__FS_U2S__': str(fs_u2s),
+        '__FS_U2V__': str(fs_u2v),
+        '__FS_REG__': str(fs_reg),
+        '__FS_REGO__': str(fs_rego),
+        '__LEFT_TITLE__': esc(diag['leftTitle']),
+        '__R0__': r0, '__R1__': r1, '__R2__': r2, '__R3__': r3,
+        '__BUS__': esc(diag['bus']),
+        '__RIGHT_TITLE__': esc(diag['rightTitle']),
+        '__U1T__': esc(diag['u1Title']),
+        '__U1S__': esc(diag['u1Sub']),
+        '__U1C__': esc(diag['u1Code']),
+        '__U2T__': esc(diag['u2Title']),
+        '__U2S__': esc(diag['u2Sub']),
+        '__U2V__': esc(diag['u2Val']),
+        '__REG__': esc(diag['reg']),
+        '__REGO__': esc(diag['regOut']),
+        '__P0N__': esc(p0[0]), '__P0L__': esc(p0[1]),
+        '__P1N__': esc(p1[0]), '__P1L__': esc(p1[1]),
+        '__P2N__': esc(p2[0]), '__P2L__': esc(p2[1]),
+        '__TPH1__': str(t_ph1), '__TPH2__': str(t_ph2), '__TPH3__': str(t_ph3),
+        '__T_PH1_A__': str(round(t_ph1 + 0.1, 2)),
+        '__T_PH1_B__': str(round(t_ph1 + 0.55, 2)),
+        '__T_PH1_C__': str(round(t_ph1 + 0.80, 2)),
+        '__T_PH1_D__': str(round(t_ph1 + 1.05, 2)),
+        '__T_PH1_E__': str(round(t_ph1 + 0.95, 2)),
+        '__T_PH2_A__': str(round(t_ph2 + 0.2, 2)),
+        '__T_PH2_B__': str(round(t_ph2 + 0.5, 2)),
+        '__T_PH3_A__': str(round(t_ph3 + 0.15, 2)),
+        '__T_PH3_B__': str(round(t_ph3 + 0.6, 2)),
+        '__T_PH3_C__': str(round(t_ph3 + 0.7, 2)),
+    }
+    for k, v in reps.items():
+        html_doc = html_doc.replace(k, v)
+    return html_doc
 
 def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = False):
     fid = field['id']
@@ -191,7 +543,7 @@ def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = Fal
 
     # Créditos reais completos: todos os 5 clipes (incluindo CC BY / CC BY-SA) + todas as 4 fotos usadas
     cred_line = build_credits_line(field, chosen_stems, footage_meta)
-    voice_lbl = 'Narração: Gemini (Alnilam)' if lang == 'pt' else 'Narration: Gemini (Alnilam)'
+    voice_lbl = 'Narração: Microsoft Neural (Brian)' if lang == 'pt' else 'Narration: Microsoft Neural (Brian)'
     field_kicker = f"KNOW YOUR CS · {'CAMPO' if lang == 'pt' else 'FIELD'} {field['num']:02d}"
     field_title = field['namePt'] if lang == 'pt' else field['nameEn']
     next_lbl = f"Comece por: {field['firstBlockPt']} →" if lang == 'pt' else f"Start with: {field['firstBlockEn']} →"
@@ -261,9 +613,9 @@ def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = Fal
     .full {{ position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; }}
     .full img, video.full {{ width:100%; height:100%; object-fit:cover; display:block; }}
     .full img.framed {{ object-fit:contain; padding:56px 96px 140px; background:#141210; }}
-    #scrim {{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,16,15,0.28) 0%, rgba(17,16,15,0.06) 45%, rgba(17,16,15,0.84) 100%); z-index:10; }}
+    #scrim {{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,16,15,0.30) 0%, rgba(17,16,15,0.08) 42%, rgba(17,16,15,0.78) 72%, rgba(17,16,15,0.94) 100%); z-index:10; }}
     #lt {{ position:absolute; left:108px; bottom:94px; z-index:20; max-width:1360px; }}
-    #lt-meta {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fbbf24; text-transform:uppercase; }}
+    #lt-meta {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fcd34d; text-transform:uppercase; }}
     #lt-rule {{ margin:14px 0 16px; width:180px; height:4px; background:#d97706; transform-origin:left center; }}
     #lt-title {{ font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:74px; line-height:1.04; letter-spacing:-0.01em; color:#faf6ee; }}
   </style>
@@ -299,12 +651,12 @@ def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = Fal
     .full {{ position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; }}
     .full img, video.full {{ width:100%; height:100%; object-fit:cover; display:block; }}
     .full img.framed {{ object-fit:contain; padding:56px 96px 140px; background:#141210; }}
-    #scrim {{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,16,15,0.22) 0%, rgba(17,16,15,0.12) 48%, rgba(17,16,15,0.86) 100%); z-index:10; }}
+    #scrim {{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,16,15,0.30) 0%, rgba(17,16,15,0.10) 42%, rgba(17,16,15,0.80) 72%, rgba(17,16,15,0.94) 100%); z-index:10; }}
     #wipe-mask {{ position:absolute; inset:0; z-index:3; overflow:hidden; }}
     #lt {{ position:absolute; left:108px; bottom:94px; z-index:20; max-width:1380px; }}
-    #lt-meta {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fbbf24; text-transform:uppercase; }}
+    #lt-meta {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fcd34d; text-transform:uppercase; }}
     #lt-title {{ margin-top:12px; font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:78px; line-height:1.03; color:#faf6ee; }}
-    #thesis {{ position:absolute; right:108px; top:96px; z-index:20; padding:22px 32px; background:rgba(17,16,15,0.84); border-left:5px solid #d97706; }}
+    #thesis {{ position:absolute; right:108px; top:96px; z-index:20; padding:22px 32px; background:rgba(17,16,15,0.94); border-left:5px solid #d97706; }}
     #thesis p {{ font-family:"IBM Plex Mono",monospace; font-size:30px; letter-spacing:0.08em; color:#faf6ee; }}
   </style>
   <div id="root" data-composition-id="scene-02" data-width="1920" data-height="1080">
@@ -325,121 +677,22 @@ def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = Fal
     const tl = gsap.timeline({{ paused: true }});
     tl.fromTo("#wipe-mask", {{ clipPath: "inset(0 100% 0 0)" }}, {{ clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "power3.inOut" }}, {wipe1})
       .fromTo("#photo-2", {{ scale: 1.08 }}, {{ scale: 1.01, duration: {round(d1-wipe1,2)}, ease: "none" }}, {wipe1})
-      .fromTo("#thesis", {{ x: 36, opacity: 0 }}, {{ x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }}, {round(wipe1+0.2,2)})
+      .fromTo("#thesis", {{ x: 28 }}, {{ x: 0, duration: 0.35, ease: "power3.out" }}, {round(wipe1+0.15,2)})
       .fromTo("#lt-title", {{ y: 12 }}, {{ y: 0, duration: 0.55, ease: "power3.out" }}, 0);
     window.__timelines["scene-02"] = tl;
   </script>
 </template>
 """)
 
-    # Scene 03: Diagrama técnico animado exclusivo do campo (sincronizado às 3 fases da fala!)
-    r0_raw, r1_raw, r2_raw, r3_raw = diag['leftRows']
-    r0, r1, r2, r3 = [esc(x) for x in diag['leftRows']]
-    fs_lt = fit_font(diag['leftTitle'], *SVG_BOXES['leftTitle'])
-    fs_r0 = fit_font(r0_raw, *SVG_BOXES['leftRows'])
-    fs_r1 = fit_font(r1_raw, *SVG_BOXES['leftRows'])
-    fs_r2 = fit_font(r2_raw, *SVG_BOXES['leftRows'])
-    fs_r3 = fit_font(r3_raw, *SVG_BOXES['leftRows'])
-    fs_bus = fit_font(diag['bus'], *SVG_BOXES['bus'])
-    fs_rt = fit_font(diag['rightTitle'], *SVG_BOXES['rightTitle'])
-    fs_u1t = fit_font(diag['u1Title'], *SVG_BOXES['u1Title'])
-    fs_u1s = fit_font(diag['u1Sub'], *SVG_BOXES['u1Sub'])
-    fs_u1c = fit_font(diag['u1Code'], *SVG_BOXES['u1Code'])
-    fs_u2t = fit_font(diag['u2Title'], *SVG_BOXES['u2Title'])
-    fs_u2s = fit_font(diag['u2Sub'], *SVG_BOXES['u2Sub'])
-    fs_u2v = fit_font(diag['u2Val'], *SVG_BOXES['u2Val'])
-    fs_reg = fit_font(diag['reg'], *SVG_BOXES['reg'])
-    fs_rego = fit_font(diag['regOut'], *SVG_BOXES['regOut'])
-    p0, p1, p2 = diag['phases']
-    (proj / 'compositions/scene-03.html').write_text(f"""<template>
-  <style>
-    {FONT_CSS}
-    #root {{ position:absolute; inset:0; background:#141210; overflow:hidden; font-family:"Plus Jakarta Sans",sans-serif; color:#faf6ee; }}
-    #bg-tex {{ position:absolute; inset:0; opacity:0.10; }}
-    #bg-tex img {{ width:100%; height:100%; object-fit:cover; }}
-    #grid {{ position:absolute; inset:0; background-image:linear-gradient(rgba(250,246,238,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(250,246,238,0.04) 1px, transparent 1px); background-size:64px 64px; }}
-    #hdr {{ position:absolute; left:108px; top:72px; right:108px; z-index:10; }}
-    #hdr-k {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fbbf24; text-transform:uppercase; }}
-    #hdr-t {{ font-family:"Instrument Serif",Georgia,serif; font-size:60px; font-weight:400; color:#faf6ee; margin-top:6px; }}
-    #svg-stage {{ position:absolute; left:80px; top:214px; width:1760px; height:640px; z-index:10; }}
-    #phase-strip {{ position:absolute; left:108px; right:108px; bottom:70px; display:flex; gap:40px; z-index:10; }}
-    .ph {{ flex:1; border-top:3px solid rgba(250,246,238,0.22); padding-top:16px; opacity:0.45; }}
-    .ph-n {{ font-family:"IBM Plex Mono",monospace; font-size:28px; color:#fbbf24; letter-spacing:0.1em; }}
-    .ph-l {{ margin-top:6px; font-size:30px; font-weight:600; color:#faf6ee; }}
-  </style>
-  <div id="root" data-composition-id="scene-03" data-width="1920" data-height="1080">
-    <div id="bg-tex" class="clip" data-start="0" data-duration="{d2}" data-track-index="0"><img src="assets/img/{img3}" alt="" /></div>
-    <div id="grid"></div>
-    <div id="hdr" class="clip" data-start="0" data-duration="{d2}" data-track-index="1">
-      <p id="hdr-k">{esc(diag['kicker'])}</p>
-      <h2 id="hdr-t">{esc(diag['title'])}</h2>
-    </div>
-    <svg id="svg-stage" class="clip" data-start="0" data-duration="{d2}" data-track-index="2" viewBox="0 0 1760 640" fill="none">
-      <g id="blk-left">
-        <rect x="40" y="56" width="460" height="504" rx="16" fill="#1c1917" stroke="#78716c" stroke-width="2.5"/>
-        <text x="68" y="110" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_lt}" letter-spacing="1.5">{esc(diag['leftTitle'])}</text>
-        <rect id="cell-0" x="68" y="144" width="404" height="72" rx="8" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
-        <text x="86" y="190" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="{fs_r0}">{r0}</text>
-        <rect id="cell-1" x="68" y="236" width="404" height="72" rx="8" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
-        <text x="86" y="282" fill="#faf6ee" font-family="IBM Plex Mono" font-size="{fs_r1}">{r1}</text>
-        <rect id="cell-2" x="68" y="328" width="404" height="72" rx="8" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
-        <text x="86" y="374" fill="#a8a29e" font-family="IBM Plex Mono" font-size="{fs_r2}">{r2}</text>
-        <rect id="cell-3" x="68" y="438" width="404" height="84" rx="8" fill="#181614" stroke="#57534e" stroke-dasharray="8 6" stroke-width="1.5"/>
-        <text x="86" y="490" fill="#a8a29e" font-family="IBM Plex Mono" font-size="{fs_r3}">{r3}</text>
-      </g>
-      <path id="bus-base" d="M 500 272 L 720 272 L 720 188 L 800 188" stroke="#57534e" stroke-width="4" pathLength="100"/>
-      <path id="bus-glow" d="M 500 272 L 720 272 L 720 188 L 800 188" stroke="#f59e0b" stroke-width="6" stroke-dasharray="100 120" stroke-dashoffset="110" pathLength="100"/>
-      <text x="514" y="318" fill="#a8a29e" font-family="IBM Plex Mono" font-size="{fs_bus}">{esc(diag['bus'])}</text>
-      <g id="blk-right">
-        <rect x="770" y="56" width="950" height="504" rx="16" fill="#181614" stroke="#78716c" stroke-width="2.5"/>
-        <text x="808" y="110" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_rt}" letter-spacing="1.5">{esc(diag['rightTitle'])}</text>
-        <rect id="box-u1" x="808" y="144" width="430" height="178" rx="12" fill="#292524" stroke="#57534e" stroke-width="2"/>
-        <text x="836" y="192" fill="#faf6ee" font-family="Plus Jakarta Sans" font-weight="700" font-size="{fs_u1t}">{esc(diag['u1Title'])}</text>
-        <text id="u1-sub" x="836" y="242" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_u1s}">{esc(diag['u1Sub'])}</text>
-        <text id="u1-code" x="836" y="290" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="{fs_u1c}">{esc(diag['u1Code'])}</text>
-        <path id="wire-u1-u2" d="M 1238 232 L 1326 232" stroke="#f59e0b" stroke-width="5" stroke-dasharray="100 120" stroke-dashoffset="110" pathLength="100"/>
-        <rect id="box-u2" x="1326" y="144" width="356" height="178" rx="12" fill="#292524" stroke="#57534e" stroke-width="2"/>
-        <text x="1352" y="192" fill="#faf6ee" font-family="Plus Jakarta Sans" font-weight="700" font-size="{fs_u2t}">{esc(diag['u2Title'])}</text>
-        <text x="1352" y="238" fill="#a8a29e" font-family="IBM Plex Mono" font-size="{fs_u2s}">{esc(diag['u2Sub'])}</text>
-        <text id="u2-val" x="1352" y="290" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_u2v}">{esc(diag['u2Val'])}</text>
-        <rect id="box-reg" x="808" y="362" width="874" height="156" rx="12" fill="#201d1b" stroke="#57534e" stroke-width="2"/>
-        <text x="836" y="416" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="{fs_reg}">{esc(diag['reg'])}</text>
-        <text id="reg-out" x="836" y="476" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_rego}">{esc(diag['regOut'])}</text>
-      </g>
-      <circle id="pkt" cx="500" cy="272" r="13" fill="#fbbf24" opacity="0"/>
-    </svg>
-    <div id="phase-strip" class="clip" data-start="0" data-duration="{d2}" data-track-index="3">
-      <div id="ph-1" class="ph"><p class="ph-n">{esc(p0[0])}</p><p class="ph-l">{esc(p0[1])}</p></div>
-      <div id="ph-2" class="ph"><p class="ph-n">{esc(p1[0])}</p><p class="ph-l">{esc(p1[1])}</p></div>
-      <div id="ph-3" class="ph"><p class="ph-n">{esc(p2[0])}</p><p class="ph-l">{esc(p2[1])}</p></div>
-    </div>
-  </div>
-  <script>
-    const tl = gsap.timeline({{ paused: true }});
-    tl.fromTo("#blk-left", {{ x: -24, opacity: 0.7 }}, {{ x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }}, 0)
-      .fromTo("#blk-right", {{ x: 24, opacity: 0.7 }}, {{ x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }}, 0.15)
-      .set(["#u1-sub", "#u1-code", "#u2-val", "#reg-out"], {{ opacity: 0 }}, 0)
-      .to("#cell-1", {{ stroke: "#fbbf24", fill: "#451a03", duration: 0.35 }}, {t_ph1})
-      .to("#ph-1", {{ opacity: 1, borderTopColor: "#fbbf24", duration: 0.35 }}, {t_ph1})
-      .to("#bus-glow", {{ strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }}, {round(t_ph1+0.1,2)})
-      .fromTo("#pkt", {{ opacity: 1, cx: 500, cy: 272 }}, {{ cx: 720, cy: 272, duration: 0.45, ease: "none" }}, {round(t_ph1+0.1,2)})
-      .to("#pkt", {{ cx: 720, cy: 188, duration: 0.25, ease: "none" }}, {round(t_ph1+0.55,2)})
-      .to("#pkt", {{ cx: 800, cy: 188, duration: 0.25, ease: "none" }}, {round(t_ph1+0.80,2)})
-      .to("#pkt", {{ opacity: 0, duration: 0.15 }}, {round(t_ph1+1.05,2)})
-      .to("#u1-sub", {{ opacity: 1, duration: 0.3 }}, {round(t_ph1+0.95,2)})
-      .to("#ph-2", {{ opacity: 1, borderTopColor: "#fbbf24", duration: 0.35 }}, {t_ph2})
-      .to("#box-u1", {{ stroke: "#fbbf24", fill: "#36200b", duration: 0.35 }}, {t_ph2})
-      .to("#u1-code", {{ opacity: 1, duration: 0.35 }}, {round(t_ph2+0.2,2)})
-      .to("#wire-u1-u2", {{ strokeDashoffset: 0, duration: 0.6, ease: "power2.out" }}, {round(t_ph2+0.5,2)})
-      .to("#ph-3", {{ opacity: 1, borderTopColor: "#fbbf24", duration: 0.35 }}, {t_ph3})
-      .to("#box-u2", {{ stroke: "#fbbf24", fill: "#3d2208", duration: 0.35 }}, {t_ph3})
-      .to("#u2-val", {{ opacity: 1, duration: 0.35 }}, {round(t_ph3+0.15,2)})
-      .to("#box-reg", {{ stroke: "#fbbf24", duration: 0.35 }}, {round(t_ph3+0.6,2)})
-      .to("#reg-out", {{ opacity: 1, duration: 0.35 }}, {round(t_ph3+0.7,2)});
-    window.__timelines["scene-03"] = tl;
-  </script>
-</template>
-""")
+    # Scene 03: Campo 00 usa o gráfico bespoke Ebbinghaus; demais campos usam o diagrama técnico.
+    if diag.get('archetype') == 'ebbinghaus' or fid == 'aprender-a-aprender':
+        (proj / 'compositions/scene-03.html').write_text(
+            build_ebbinghaus_scene03(d2, b2['vo_dur'], img2, lang)
+        )
+    else:
+        (proj / 'compositions/scene-03.html').write_text(
+            build_generic_scene03(d2, diag, img3, t_ph1, t_ph2, t_ph3)
+        )
 
     # Scene 04: Filmagem real -> foto macro histórica com 3 rótulos cronometrados
     d3 = b3['dur']
@@ -455,12 +708,12 @@ def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = Fal
     .full {{ position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; }}
     .full img, video.full {{ width:100%; height:100%; object-fit:cover; display:block; }}
     .full img.framed {{ object-fit:contain; padding:56px 96px 140px; background:#141210; }}
-    #scrim {{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,16,15,0.22) 0%, rgba(17,16,15,0.18) 50%, rgba(17,16,15,0.88) 100%); z-index:10; }}
+    #scrim {{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,16,15,0.30) 0%, rgba(17,16,15,0.12) 42%, rgba(17,16,15,0.80) 72%, rgba(17,16,15,0.94) 100%); z-index:10; }}
     #lt {{ position:absolute; left:108px; bottom:88px; z-index:20; max-width:1400px; }}
-    #lt-meta {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fbbf24; text-transform:uppercase; }}
+    #lt-meta {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fcd34d; text-transform:uppercase; }}
     #lt-title {{ margin-top:10px; font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:74px; line-height:1.03; }}
     #pins-row {{ position:absolute; left:108px; right:108px; top:190px; z-index:22; display:flex; justify-content:space-between; align-items:flex-start; gap:24px; }}
-    .pin {{ flex:0 1 auto; max-width:32%; background:rgba(17,16,15,0.88); border-left:5px solid #fbbf24; padding:16px 24px; font-family:"IBM Plex Mono",monospace; font-size:26px; line-height:1.25; color:#faf6ee; letter-spacing:0.05em; }}
+    .pin {{ flex:0 1 auto; max-width:32%; background:rgba(17,16,15,0.94); border-left:5px solid #fbbf24; padding:16px 24px; font-family:"IBM Plex Mono",monospace; font-size:30px; line-height:1.2; color:#faf6ee; letter-spacing:0.03em; }}
   </style>
   <div id="root" data-composition-id="scene-04" data-width="1920" data-height="1080">
     <video id="arch-v4" class="full clip" muted src="assets/video/{v4}" data-start="0" data-duration="{round(cut3+0.08,2)}" data-media-start="0" data-track-index="1" style="z-index:1"></video>
@@ -481,17 +734,30 @@ def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = Fal
   <script>
     const tl = gsap.timeline({{ paused: true }});
     tl.fromTo("#macro-img", {{ scale: 1.05, y: 0 }}, {{ scale: 1.15, y: -26, duration: {round(d3-cut3,2)}, ease: "none" }}, {cut3})
-      .fromTo("#pin-1", {{ x: -20, opacity: 0 }}, {{ x: 0, opacity: 1, duration: 0.4, ease: "power3.out" }}, {tp1})
-      .fromTo("#pin-2", {{ x: -20, opacity: 0 }}, {{ x: 0, opacity: 1, duration: 0.4, ease: "power3.out" }}, {tp2})
-      .fromTo("#pin-3", {{ x: -20, opacity: 0 }}, {{ x: 0, opacity: 1, duration: 0.4, ease: "power3.out" }}, {tp3});
+      .fromTo("#pin-1", {{ x: -18 }}, {{ x: 0, duration: 0.35, ease: "power3.out" }}, {tp1})
+      .fromTo("#pin-2", {{ x: -18 }}, {{ x: 0, duration: 0.35, ease: "power3.out" }}, {tp2})
+      .fromTo("#pin-3", {{ x: -18 }}, {{ x: 0, duration: 0.35, ease: "power3.out" }}, {tp3});
     window.__timelines["scene-04"] = tl;
   </script>
 </template>
 """)
 
     # Scene 05: Dois planos reais em HD do mundo moderno (2026 / Era da IA)
+    # Respeita a duração exata dos clipes (ai-nvidia-gpus-1 = 8.0s; ai-nvidia-gpus-2 = 13.0s)
     d4 = b4['dur']
-    cut4 = round(max(2.0, min(dv5a - 0.15, max(d4 * 0.44, d4 - dv5b + 0.15))), 2)
+    max_v1 = max(0.5, dv5a - 0.10)
+    max_v2 = max(0.5, dv5b - 0.10)
+    min_cut = max(0.5, d4 - max_v2)
+    preferred = max(d4 * 0.44, min_cut)
+    cut4 = round(min(max_v1, preferred), 2)
+    cut4 = round(max(0.50, min(cut4, d4 - 0.50)), 2)
+    if d4 - cut4 > dv5b:
+        cut4 = round(max(0.50, d4 - dv5b), 2)
+        cut4 = round(min(cut4, max_v1), 2)
+    dur_v1 = round(min(cut4 + 0.08, dv5a), 2)
+    dur_v2 = round(min(d4 - cut4, dv5b), 2)
+    if d4 - cut4 > dv5b + 0.05:
+        print(f'  [WARN] {fid}-{lang}: cena 5 ({d4:.2f}s) maior que soma dos clipes ({dv5a + dv5b:.2f}s)', file=sys.stderr)
     (proj / 'compositions/scene-05.html').write_text(f"""<template>
   <style>
     {FONT_CSS}
@@ -503,8 +769,8 @@ def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = Fal
     #lt-title {{ margin-top:12px; font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:76px; line-height:1.03; }}
   </style>
   <div id="root" data-composition-id="scene-05" data-width="1920" data-height="1080">
-    <video id="mod-v1" class="full clip" muted src="assets/video/{v5a}" data-start="0" data-duration="{round(cut4+0.08,2)}" data-media-start="0" data-track-index="1" style="z-index:1"></video>
-    <video id="mod-v2" class="full clip" muted src="assets/video/{v5b}" data-start="{cut4}" data-hf-media-start-basis="local" data-duration="{round(d4-cut4,2)}" data-media-start="0" data-track-index="2" style="z-index:2"></video>
+    <video id="mod-v1" class="full clip" muted src="assets/video/{v5a}" data-start="0" data-duration="{dur_v1}" data-media-start="0" data-track-index="1" style="z-index:1"></video>
+    <video id="mod-v2" class="full clip" muted src="assets/video/{v5b}" data-start="{cut4}" data-hf-media-start-basis="local" data-duration="{dur_v2}" data-media-start="0" data-track-index="2" style="z-index:2"></video>
     <div id="scrim"></div>
     <div id="lt" class="clip" data-start="0" data-duration="{d4}" data-track-index="3">
       <p id="lt-meta">{esc(L['k5'])}</p>
@@ -519,20 +785,23 @@ def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = Fal
 </template>
 """)
 
-    # Scene 06: Cartela museu em papel quente + créditos verificados
+    # Scene 06: Cartela museu em papel quente + marca-d'água do campo + créditos verificados
     d5 = b5['dur']
+    fs_s6_title = fit_font(field_title, 1640, 94, 56, 0.50)
     (proj / 'compositions/scene-06.html').write_text(f"""<template>
   <style>
     {FONT_CSS}
     #root {{ position:absolute; inset:0; background:#faf6ee; overflow:hidden; font-family:"Plus Jakarta Sans",sans-serif; color:#1c1917; }}
-    #wrap {{ position:absolute; left:140px; right:140px; top:250px; }}
+    #watermark {{ position:absolute; right:96px; top:190px; font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:330px; line-height:0.85; color:#b45309; opacity:0.09; z-index:0; }}
+    #wrap {{ position:absolute; left:140px; right:140px; top:250px; z-index:2; }}
     #kicker {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.2em; color:#b45309; text-transform:uppercase; }}
-    #title {{ margin-top:20px; font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:94px; line-height:1.0; letter-spacing:-0.02em; color:#1c1917; }}
+    #title {{ margin-top:20px; font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:{fs_s6_title}px; line-height:1.0; letter-spacing:-0.02em; color:#1c1917; }}
     #rule {{ margin-top:34px; width:260px; height:5px; background:#d97706; transform-origin:left center; }}
     #next {{ margin-top:34px; font-size:34px; font-weight:600; color:#44403c; }}
-    #credits {{ position:absolute; left:140px; right:140px; bottom:74px; font-family:"IBM Plex Mono",monospace; font-size:22px; line-height:1.5; color:#78716c; }}
+    #credits {{ position:absolute; left:140px; right:140px; bottom:74px; z-index:2; font-family:"IBM Plex Mono",monospace; font-size:22px; line-height:1.5; color:#78716c; }}
   </style>
   <div id="root" data-composition-id="scene-06" data-width="1920" data-height="1080">
+    <div id="watermark" data-layout-allow-overlap="true">{field['num']:02d}</div>
     <div id="wrap" class="clip" data-start="0" data-duration="{d5}" data-track-index="1">
       <p id="kicker">{esc(field_kicker)}</p>
       <h1 id="title">{esc(field_title)}</h1>
@@ -581,9 +850,12 @@ def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = Fal
         except json.JSONDecodeError as ex:
             print(f'  CHECK FAIL {fid}-{lang}: JSON inválido ({ex})', file=sys.stderr)
             return False
+        strict_cats = ('lint', 'layout', 'contrast', 'craft', 'audio')
         errs = sum(j.get(k, {}).get('errorCount', 0) for k in ('lint', 'runtime', 'layout', 'contrast', 'craft', 'audio'))
-        if errs > 0 or res.returncode != 0:
-            print(f'  CHECK FAIL {fid}-{lang}: errors={errs} exit={res.returncode}', file=sys.stderr)
+        warns = sum(j.get(k, {}).get('warningCount', 0) for k in strict_cats)
+        if errs > 0 or warns > 0 or res.returncode != 0:
+            detail = {k: (j.get(k, {}).get('errorCount', 0), j.get(k, {}).get('warningCount', 0)) for k in ('lint', 'layout', 'contrast', 'craft', 'audio', 'runtime')}
+            print(f'  CHECK FAIL {fid}-{lang}: errors={errs} warnings={warns} exit={res.returncode} {detail}', file=sys.stderr)
             return False
         (proj / 'checked.ok').write_text(json.dumps({'ok': True, 'total': total}))
     else:
@@ -597,10 +869,14 @@ def main():
     ap.add_argument('--fields', help='CSV de field ids')
     ap.add_argument('--lang', default='both', choices=['pt', 'en', 'both'])
     ap.add_argument('--skip-check', action='store_true')
+    ap.add_argument('--validate-all', action='store_true', help='Só valida schema/overflow dos 64 scripts e sai')
     args = ap.parse_args()
 
     data = json.loads((ROOT / 'data/video-scripts-v2.json').read_text())['fields']
     footage_meta = json.loads((ROOT / 'data/footage-v2.json').read_text())
+    validated = validate_all_fields(data, verbose=True)
+    if args.validate_all:
+        return
     fset = set(args.fields.split(',')) if args.fields else None
     langs = ['pt', 'en'] if args.lang == 'both' else [args.lang]
 
