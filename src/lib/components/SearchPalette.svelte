@@ -10,6 +10,7 @@
   import { devBypass } from '$lib/devMode';
   import { freeNav } from '$lib/freeNav';
   import { portal } from '$lib/portal';
+  import { lockBodyScroll, unlockBodyScroll } from '$lib/lightbox';
   import {
     buildSearchIndex,
     buildFieldSearchIndex,
@@ -172,10 +173,22 @@
     }
   }
 
-  $: if (browser) document.body.style.overflow = open ? 'hidden' : '';
+  let scrollLocked = false;
+  $: if (browser) {
+    if (open && !scrollLocked) {
+      scrollLocked = true;
+      lockBodyScroll();
+    } else if (!open && scrollLocked) {
+      scrollLocked = false;
+      unlockBodyScroll();
+    }
+  }
   onDestroy(() => {
     if (browser) {
-      document.body.style.overflow = '';
+      if (scrollLocked) {
+        scrollLocked = false;
+        unlockBodyScroll();
+      }
       searchPaletteOpen.set(false);
     }
   });

@@ -7,7 +7,7 @@ Uso: python3 kyc_qcheck.py <bloco> "<qi>:<frag_pt>[|<frag_en>]" ...
 Ex.:  python3 kyc_qcheck.py tcp-udp "1:Confirmar os bytes|Confirm the received"
 """
 import json, pathlib, sys
-ROOT = pathlib.Path('/home/felos/projects/foss/know-your-cs')
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 blk = sys.argv[1]
 bad = 0
 for spec in sys.argv[2:]:

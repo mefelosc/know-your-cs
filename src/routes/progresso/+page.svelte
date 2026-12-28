@@ -73,6 +73,12 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Meu progresso · Know Your CS' : 'My progress · Know Your CS'}</title>
+  <meta
+    name="description"
+    content={$locale === 'pt'
+      ? 'Acompanhe seu domínio nas 8 camadas, 7 Partes, lacunas abertas, trilhas por objetivo e certificados no Know Your CS.'
+      : 'Track your mastery across the 8 layers, 7 Parts, open gaps, goal tracks and certificates in Know Your CS.'}
+  />
 </svelte:head>
 
 <div class="max-w-6xl 2xl:max-w-[1500px] mx-auto px-4 sm:px-6 pb-20">
@@ -557,6 +563,37 @@
             </p>
           {:else}
             <div class="mt-6 grid items-start gap-8 md:grid-cols-2">
+              {#if snap.dueReviewIds.length}
+                <div>
+                  <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+                    {$locale === 'pt' ? 'Revisões vencidas hoje' : 'Reviews due today'} · {snap.dueReviewIds.length}
+                  </p>
+                  <div class="mt-3 rounded-2xl border border-amber-500/45 bg-amber-500/[0.07] p-4">
+                    <p class="text-[14px] font-semibold text-stone-900 dark:text-stone-100">
+                      {$locale === 'pt'
+                        ? `${snap.dueReviewIds.length} ${snap.dueReviewIds.length === 1 ? 'bloco pronto' : 'blocos prontos'} para revisão espaçada.`
+                        : `${snap.dueReviewIds.length} ${snap.dueReviewIds.length === 1 ? 'block ready' : 'blocks ready'} for spaced review.`}
+                    </p>
+                    <p class="mt-1 text-[12.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+                      {$locale === 'pt'
+                        ? 'Faça uma rodada curta para fixar os conceitos e priorizar questões erradas.'
+                        : 'Take a short round to lock in concepts and revisit missed questions.'}
+                    </p>
+                    <a
+                      href="/revisao"
+                      class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-bold text-stone-50 transition-opacity hover:opacity-90 dark:bg-stone-100 dark:text-stone-950"
+                    >
+                      <span>↻</span>
+                      <span>
+                        {$locale === 'pt'
+                          ? `Abrir revisão (${snap.dueReviewIds.length})`
+                          : `Open review (${snap.dueReviewIds.length})`} →
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              {/if}
+
               {#if snap.inProgressGaps.length}
                 <div>
                   <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">

@@ -9,6 +9,7 @@ import { resetRebuildProgress } from './rebuildProgress';
 import { resetStudyNotes } from './notes';
 import { resetFlashcardGrades } from './flashcards';
 import { resetDiagnostic } from './diagnostic';
+import { resetMarginalia } from './marginalia';
 import { migrateBlockKeys, migrateResourceKeys } from './aliases';
 import type { ProgressState } from './types';
 
@@ -91,10 +92,17 @@ export function resetProgress() {
   resetStudyNotes();
   resetFlashcardGrades();
   resetDiagnostic();
+  resetMarginalia();
   // Reset de verdade: as celebrações de fim de campo também somem, senão o
   // "recomeçar do zero" mentiria.
   resetCelebratedFields();
-  if (browser) localStorage.removeItem(KEY);
+  if (browser) {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      // ignora
+    }
+  }
 }
 
 // ---- conclusão por bloco (D2-A, 2026-12-27: 100% no quiz fecha o bloco; recursos são aprofundamento curado opcional) ----

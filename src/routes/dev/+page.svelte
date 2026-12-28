@@ -143,7 +143,11 @@
             {$locale === 'pt' ? 'Atlas Explorer · Visão do Desenvolvedor' : 'Atlas Explorer · Developer View'}
           </h1>
           <p class="mono mt-1.5 text-[12px] text-stone-600 dark:text-stone-400 tabular-nums">
-            {FIELDS.length} campos · {allRows.length} blocos · {totalQuestions.toLocaleString($locale === 'pt' ? 'pt-BR' : 'en-US')} questões · {totalDone}/{allRows.length} concluídos localmente
+            {#if $locale === 'pt'}
+              {FIELDS.length} campos · {allRows.length} blocos · {totalQuestions.toLocaleString('pt-BR')} questões · {totalDone}/{allRows.length} concluídos localmente
+            {:else}
+              {FIELDS.length} fields · {allRows.length} blocks · {totalQuestions.toLocaleString('en-US')} questions · {totalDone}/{allRows.length} completed locally
+            {/if}
           </p>
         </div>
 
@@ -157,7 +161,13 @@
               : 'border border-stone-300 bg-white text-stone-800 hover:border-stone-500 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-200'}"
           >
             <span>{$devBypass ? '🔓' : '🔒'}</span>
-            <span>{$devBypass ? 'Bypass ON (tudo aberto)' : 'Bypass OFF (visão de aluno)'}</span>
+            <span>
+              {#if $devBypass}
+                {$locale === 'pt' ? 'Bypass ON (tudo aberto)' : 'Bypass ON (all unlocked)'}
+              {:else}
+                {$locale === 'pt' ? 'Bypass OFF (visão de aluno)' : 'Bypass OFF (learner view)'}
+              {/if}
+            </span>
           </button>
 
           <a
@@ -180,22 +190,22 @@
           type="button"
           on:click={quickCompleteFirstBlock}
           class="mono rounded-lg border border-stone-300 bg-white/80 px-2.5 py-1 text-[11.5px] font-medium hover:border-stone-500 dark:border-stone-700 dark:bg-stone-950"
-        >+1 bloco (abre /progresso)</button>
+        >{$locale === 'pt' ? '+1 bloco (abre /progresso)' : '+1 block (opens /progresso)'}</button>
         <button
           type="button"
           on:click={quickCompleteField0}
           class="mono rounded-lg border border-stone-300 bg-white/80 px-2.5 py-1 text-[11.5px] font-medium hover:border-stone-500 dark:border-stone-700 dark:bg-stone-950"
-        >Completar Campo 0</button>
+        >{$locale === 'pt' ? 'Completar Campo 0' : 'Complete Field 0'}</button>
         <button
           type="button"
           on:click={() => resetProgress()}
           class="mono rounded-lg border border-red-300/80 bg-white/80 px-2.5 py-1 text-[11.5px] font-medium text-red-700 hover:bg-red-50 dark:border-red-900/60 dark:bg-stone-950 dark:text-red-300 dark:hover:bg-red-950/40"
-        >Zerar localStorage</button>
+        >{$locale === 'pt' ? 'Zerar localStorage' : 'Clear localStorage'}</button>
       </div>
     </header>
 
     <!-- FILTROS E CONTROLES DE VISUALIZAÇÃO -->
-    <section class="mt-6 rounded-2xl border border-stone-200 bg-white/75 p-4 dark:border-stone-800 dark:bg-stone-900/40" aria-label="Filtros do Atlas Dev">
+    <section class="mt-6 rounded-2xl border border-stone-200 bg-white/75 p-4 dark:border-stone-800 dark:bg-stone-900/40" aria-label={$locale === 'pt' ? 'Filtros do Atlas Dev' : 'Atlas Dev filters'}>
       <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
         <input
           type="search"
@@ -206,10 +216,10 @@
 
         <select
           bind:value={partFilter}
-          aria-label="Filtrar por Parte"
+          aria-label={$locale === 'pt' ? 'Filtrar por Parte' : 'Filter by Part'}
           class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-950"
         >
-          <option value="all">Todas as Partes (0–6)</option>
+          <option value="all">{$locale === 'pt' ? 'Todas as Partes (0–6)' : 'All Parts (0–6)'}</option>
           {#each partsList as p (p)}
             <option value={p}>{partLabel(p, $locale)}</option>
           {/each}
@@ -217,10 +227,10 @@
 
         <select
           bind:value={fieldFilter}
-          aria-label="Filtrar por Campo"
+          aria-label={$locale === 'pt' ? 'Filtrar por Campo' : 'Filter by Field'}
           class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-950"
         >
-          <option value="all">Todos os Campos ({FIELDS.length})</option>
+          <option value="all">{$locale === 'pt' ? `Todos os Campos (${FIELDS.length})` : `All Fields (${FIELDS.length})`}</option>
           {#each FIELDS as f (f.id)}
             {@const lbl = fieldLabel(f, $locale)}
             <option value={f.id}>{lbl.num} · {lbl.title} ({f.id})</option>
@@ -229,10 +239,10 @@
 
         <select
           bind:value={kindFilter}
-          aria-label="Filtrar por Tipo"
+          aria-label={$locale === 'pt' ? 'Filtrar por Tipo' : 'Filter by Kind'}
           class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-950"
         >
-          <option value="all">Todos os Tipos</option>
+          <option value="all">{$locale === 'pt' ? 'Todos os Tipos' : 'All Kinds'}</option>
           {#each BLOCK_KINDS as k (k)}
             <option value={k}>{kindLabel(k, $locale)} ({k})</option>
           {/each}
@@ -240,10 +250,10 @@
 
         <select
           bind:value={layerFilter}
-          aria-label="Filtrar por Camada"
+          aria-label={$locale === 'pt' ? 'Filtrar por Camada' : 'Filter by Layer'}
           class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-950"
         >
-          <option value="all">Camadas (L0–L7)</option>
+          <option value="all">{$locale === 'pt' ? 'Camadas (L0–L7)' : 'Layers (L0–L7)'}</option>
           {#each LAYERS as l (l.layer)}
             <option value={l.layer}>L{l.layer} · {l[$locale].name}</option>
           {/each}
@@ -253,11 +263,11 @@
       <div class="mt-3 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-1.5">
           {#each [
-            ['all', 'Todos'],
-            ['done', 'Concluídos'],
-            ['pending', 'Pendentes'],
+            ['all', $locale === 'pt' ? 'Todos' : 'All'],
+            ['done', $locale === 'pt' ? 'Concluídos' : 'Done'],
+            ['pending', $locale === 'pt' ? 'Pendentes' : 'Pending'],
             ['math', 'Math JIT'],
-            ['blackbox', 'Caixas-pretas']
+            ['blackbox', $locale === 'pt' ? 'Caixas-pretas' : 'Black boxes']
           ] as [val, label] (val)}
             <button
               type="button"
@@ -272,13 +282,15 @@
               type="button"
               on:click={resetFilters}
               class="mono ml-1 text-[11px] underline underline-offset-4 text-amber-800 dark:text-amber-200"
-            >Limpar filtros</button>
+            >{$locale === 'pt' ? 'Limpar filtros' : 'Clear filters'}</button>
           {/if}
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <span class="mono text-[11.5px] tabular-nums text-stone-500 dark:text-stone-400">
-            {filteredRows.length}/{allRows.length} blocos · {fieldGroups.length} campos
+            {$locale === 'pt'
+              ? `${filteredRows.length}/${allRows.length} blocos · ${fieldGroups.length} campos`
+              : `${filteredRows.length}/${allRows.length} blocks · ${fieldGroups.length} fields`}
           </span>
 
           {#if viewMode === 'fields'}
@@ -286,15 +298,15 @@
               type="button"
               on:click={() => setAllExpanded(true)}
               class="mono rounded-lg border border-stone-200 px-2 py-1 text-[11px] hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-white/5"
-            >Expandir</button>
+            >{$locale === 'pt' ? 'Expandir' : 'Expand'}</button>
             <button
               type="button"
               on:click={() => setAllExpanded(false)}
               class="mono rounded-lg border border-stone-200 px-2 py-1 text-[11px] hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-white/5"
-            >Recolher</button>
+            >{$locale === 'pt' ? 'Recolher' : 'Collapse'}</button>
           {/if}
 
-          <div class="inline-flex rounded-lg border border-stone-300 p-0.5 text-[11.5px] font-semibold dark:border-stone-700" role="group" aria-label="Modo de visualização">
+          <div class="inline-flex rounded-lg border border-stone-300 p-0.5 text-[11.5px] font-semibold dark:border-stone-700" role="group" aria-label={$locale === 'pt' ? 'Modo de visualização' : 'View mode'}>
             <button
               type="button"
               on:click={() => (viewMode = 'fields')}
@@ -302,7 +314,7 @@
               class="rounded-md px-2.5 py-1 transition-colors {viewMode === 'fields'
                 ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
                 : 'text-stone-600 dark:text-stone-400'}"
-            >Por Campo</button>
+            >{$locale === 'pt' ? 'Por Campo' : 'By Field'}</button>
             <button
               type="button"
               on:click={() => (viewMode = 'table')}
@@ -310,7 +322,7 @@
               class="rounded-md px-2.5 py-1 transition-colors {viewMode === 'table'
                 ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
                 : 'text-stone-600 dark:text-stone-400'}"
-            >Tabela (393)</button>
+            >{$locale === 'pt' ? `Tabela (${allRows.length})` : `Table (${allRows.length})`}</button>
           </div>
         </div>
       </div>
@@ -319,7 +331,9 @@
     <!-- RESULTADOS -->
     {#if filteredRows.length === 0}
       <p class="mt-10 text-center text-sm text-stone-500 dark:text-stone-400">
-        Nenhum bloco encontrado para os filtros ativos.
+        {$locale === 'pt'
+          ? 'Nenhum bloco encontrado para os filtros ativos.'
+          : 'No blocks match the active filters.'}
       </p>
     {:else if viewMode === 'fields'}
       <div class="mt-6 space-y-4">
@@ -354,16 +368,16 @@
                     </code>
                   </span>
                   <span class="mono mt-0.5 flex flex-wrap items-center gap-x-2 text-[10.5px] text-stone-500 dark:text-stone-400">
-                    <span>{group.rows.length}/{group.totalCount} blocos</span>
+                    <span>{group.rows.length}/{group.totalCount} {$locale === 'pt' ? 'blocos' : 'blocks'}</span>
                     <span>·</span>
-                    <span>concluídos {group.doneCount}/{group.totalCount}</span>
+                    <span>{$locale === 'pt' ? 'concluídos' : 'done'} {group.doneCount}/{group.totalCount}</span>
                     {#if (group.field.unlockAfter?.length ?? 0) > 0}
                       <span>· unlockAfter: [{group.field.unlockAfter?.join(', ')}]</span>
                     {:else}
-                      <span>· raiz</span>
+                      <span>· {$locale === 'pt' ? 'raiz' : 'root'}</span>
                     {/if}
                     {#if group.onDemand}
-                      <span class="text-amber-700 dark:text-amber-200">· sob demanda</span>
+                      <span class="text-amber-700 dark:text-amber-200">· {$locale === 'pt' ? 'sob demanda' : 'on demand'}</span>
                     {/if}
                   </span>
                 </span>
@@ -376,14 +390,16 @@
                   class="mono rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors {allDoneInField
                     ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-950'
                     : 'border-stone-300 hover:border-stone-500 dark:border-stone-700'}"
-                  title={allDoneInField ? 'Desmarcar campo inteiro' : 'Marcar campo inteiro como concluído'}
-                >{allDoneInField ? '✓ Campo' : '○ Campo'}</button>
+                  title={allDoneInField
+                    ? ($locale === 'pt' ? 'Desmarcar campo inteiro' : 'Unmark entire field')
+                    : ($locale === 'pt' ? 'Marcar campo inteiro como concluído' : 'Mark entire field done')}
+                >{allDoneInField ? ($locale === 'pt' ? '✓ Campo' : '✓ Field') : ($locale === 'pt' ? '○ Campo' : '○ Field')}</button>
 
                 <button
                   type="button"
                   on:click={() => openWithBypass(`/campo/${group.field.id}`, !group.openNormally)}
                   class="mono rounded-lg border border-stone-300 px-2.5 py-1 text-[11px] font-semibold hover:bg-stone-200/70 dark:border-stone-700 dark:hover:bg-white/5"
-                >Abrir campo →</button>
+                >{$locale === 'pt' ? 'Abrir campo →' : 'Open field →'}</button>
               </div>
             </div>
 
@@ -394,7 +410,9 @@
                     <button
                       type="button"
                       on:click={() => devMarkBlock(row.block.id, counts, !row.done)}
-                      title={row.done ? 'Desmarcar bloco' : 'Marcar bloco concluído'}
+                      title={row.done
+                        ? ($locale === 'pt' ? 'Desmarcar bloco' : 'Unmark block')
+                        : ($locale === 'pt' ? 'Marcar bloco concluído' : 'Mark block done')}
                       class="mono grid h-6 w-6 shrink-0 place-items-center rounded-md border text-[11px] font-bold transition-colors {row.done
                         ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-950'
                         : 'border-stone-300 text-stone-400 hover:border-stone-500 dark:border-stone-700'}"
@@ -428,7 +446,7 @@
                           <span class="text-amber-700 dark:text-amber-200">· bb</span>
                         {/if}
                         {#if !row.openNormally && !row.done}
-                          <span>· 🔒 aluno</span>
+                          <span>· 🔒 {$locale === 'pt' ? 'aluno' : 'learner'}</span>
                         {/if}
                       </div>
                     </div>
@@ -438,7 +456,7 @@
                         type="button"
                         on:click={() => openWithBypass(`/bloco/${row.block.id}`, !row.openNormally)}
                         class="mono rounded-lg border border-stone-300 px-2.5 py-1 text-[11px] font-semibold hover:bg-stone-200/70 dark:border-stone-700 dark:hover:bg-white/5"
-                      >Verbete</button>
+                      >{$locale === 'pt' ? 'Verbete' : 'Lesson'}</button>
                       <button
                         type="button"
                         on:click={() => openWithBypass(`/bloco/${row.block.id}?tab=quiz`, true)}
@@ -453,18 +471,18 @@
         {/each}
       </div>
     {:else}
-      <!-- TABELA PLANA DOS 393 BLOCOS -->
+      <!-- TABELA PLANA DOS BLOCOS -->
       <div class="mt-6 overflow-x-auto rounded-2xl border border-stone-200 bg-white/80 dark:border-stone-800 dark:bg-stone-900/40">
         <table class="w-full border-collapse text-left text-[12.5px]">
           <thead class="mono border-b border-stone-200 bg-stone-100/70 text-[10.5px] uppercase tracking-[0.14em] text-stone-500 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
             <tr>
               <th class="px-3 py-2.5">#</th>
-              <th class="px-3 py-2.5">Campo</th>
-              <th class="px-3 py-2.5">Bloco / Slug</th>
-              <th class="px-3 py-2.5">L / Tipo</th>
-              <th class="px-3 py-2.5">Mídia / Q</th>
+              <th class="px-3 py-2.5">{$locale === 'pt' ? 'Campo' : 'Field'}</th>
+              <th class="px-3 py-2.5">{$locale === 'pt' ? 'Bloco / Slug' : 'Block / Slug'}</th>
+              <th class="px-3 py-2.5">{$locale === 'pt' ? 'L / Tipo' : 'L / Kind'}</th>
+              <th class="px-3 py-2.5">{$locale === 'pt' ? 'Mídia / Q' : 'Media / Q'}</th>
               <th class="px-3 py-2.5">Requires</th>
-              <th class="px-3 py-2.5 text-right">Ações</th>
+              <th class="px-3 py-2.5 text-right">{$locale === 'pt' ? 'Ações' : 'Actions'}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-stone-200/70 dark:divide-stone-800/70">
@@ -505,7 +523,7 @@
                       type="button"
                       on:click={() => openWithBypass(`/bloco/${row.block.id}`, !row.openNormally)}
                       class="mono rounded border border-stone-300 px-2 py-0.5 text-[10.5px] hover:bg-stone-200/70 dark:border-stone-700"
-                    >Ver</button>
+                    >{$locale === 'pt' ? 'Ver' : 'Open'}</button>
                     <button
                       type="button"
                       on:click={() => openWithBypass(`/bloco/${row.block.id}?tab=quiz`, true)}

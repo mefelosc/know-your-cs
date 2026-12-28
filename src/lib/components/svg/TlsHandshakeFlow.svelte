@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'handshake tls 1.3 · 1-rtt até a primeira chave',

@@ -52,7 +52,7 @@
         ? 'SELECT * FROM alunos LEFT JOIN cursos ON cursos.aluno_id = alunos.id;'
         : 'SELECT * FROM alunos RIGHT JOIN cursos ON cursos.aluno_id = alunos.id;';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { null: 'sem par: NULL aparece', rows: 'linhas' }
       : { null: 'no match: NULL shows up', rows: 'rows' };

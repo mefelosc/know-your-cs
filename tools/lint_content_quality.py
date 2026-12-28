@@ -167,9 +167,20 @@ def check_quizzes(errors: list[str]) -> None:
     q_en = json.loads((DATA / "quiz-v2.en.json").read_text(encoding="utf-8"))
     for lang, corpus in [("pt", q_pt), ("en", q_en)]:
         taut_re = TAUTOLOGY_Q_PT if lang == "pt" else TAUTOLOGY_Q_EN
+        allowed_sections = (
+            {"Fundamentos", "Aplicação", "Armadilhas"}
+            if lang == "pt"
+            else {"Foundations", "Application", "Traps"}
+        )
         for bid, qlist in corpus.items():
             for q in qlist:
                 qid = q.get("id", "?")
+                for sec_key in ("section", "quizSection"):
+                    sec_val = q.get(sec_key)
+                    if sec_val is not None and sec_val != "" and sec_val not in allowed_sections:
+                        errors.append(
+                            f"quiz-section-invalid {lang}/{bid}/{qid}.{sec_key}: {sec_val!r}"
+                        )
                 kind = q.get("kind")
                 if not kind:
                     errors.append(f"quiz-no-kind {lang}/{bid}/{qid}")
@@ -286,6 +297,32 @@ def check_rebuild_starters(errors: list[str]) -> None:
             errors.append(f"rebuild-missing-solutionCheckEn {bid}")
 
 
+def check_pt_diacritics(errors: list[str]) -> None:
+    """Trava anti-ASCII: mastery.pt, deepDive.pt e table.pt (>80 chars) devem ter acentuacao PT."""
+    v3 = json.loads((DATA / "v3-meta.json").read_text(encoding="utf-8"))
+    for bid, entry in v3.items():
+        m = entry.get("mastery")
+        if not isinstance(m, dict):
+            continue
+        pt_parts: list[str] = []
+        for val in m.values():
+            if isinstance(val, dict) and "pt" in val:
+                pt_parts.append(json.dumps(val["pt"], ensure_ascii=False))
+        joined = " ".join(pt_parts)
+        if len(joined) > 80 and not PT_DIACRITICS.search(joined):
+            errors.append(f"pt-no-diacritics mastery/{bid}: {len(joined)} chars sem acentos")
+
+    arts_pt = json.loads((DATA / "articles.pt.json").read_text(encoding="utf-8"))
+    for bid, items in arts_pt.items():
+        for idx, it in enumerate(items):
+            t = it.get("type")
+            if t not in ("deepDive", "table"):
+                continue
+            raw = json.dumps(it, ensure_ascii=False)
+            if len(raw) > 80 and not PT_DIACRITICS.search(raw):
+                errors.append(f"pt-no-diacritics {t}/{bid}[{idx}]: {len(raw)} chars sem acentos")
+
+
 def main() -> int:
     field_order = load_field_order()
     errors: list[str] = []
@@ -295,6 +332,7 @@ def main() -> int:
     check_resources(errors)
     check_embed_meta_and_internal_links(field_order, errors)
     check_rebuild_starters(errors)
+    check_pt_diacritics(errors)
     if errors:
         print(f"VERMELHO: {len(errors)} problema(s) de qualidade editorial:")
         for e in errors[:40]:

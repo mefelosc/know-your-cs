@@ -84,7 +84,7 @@
     lastPath = [];
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { step: 'Inserir próximo', reset: 'Zerar', path: 'caminho' }
       : { step: 'Insert next', reset: 'Reset', path: 'path' };

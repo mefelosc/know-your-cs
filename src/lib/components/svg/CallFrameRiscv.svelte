@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'pilha de chamadas risc-v',
@@ -48,13 +48,13 @@
 
   const AMBER = 'text-amber-600 dark:text-amber-400';
 
-  const CALLER_ROWS = [
+  $: CALLER_ROWS = [
     { y: 96, label: T.args },
     { y: 130, label: T.ra },
     { y: 164, label: T.fpSaved },
     { y: 198, label: T.locals }
   ];
-  const CALLEE_ROWS = [
+  $: CALLEE_ROWS = [
     { y: 278, label: T.raSaved },
     { y: 312, label: T.fpSavedCallee },
     { y: 346, label: T.localsCallee },

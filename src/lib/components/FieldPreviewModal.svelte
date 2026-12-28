@@ -10,6 +10,7 @@
   import { devBypass } from '$lib/devMode';
   import { freeNav } from '$lib/freeNav';
   import { portal } from '$lib/portal';
+  import { lockBodyScroll, unlockBodyScroll } from '$lib/lightbox';
 
   export let field: FieldMeta | null = null;
   export let onClose: () => void = () => {};
@@ -37,9 +38,21 @@
     void tick().then(() => modalEl?.querySelector<HTMLElement>('button, a')?.focus());
   }
 
-  $: if (browser) document.body.style.overflow = field ? 'hidden' : '';
+  let scrollLocked = false;
+  $: if (browser) {
+    if (field && !scrollLocked) {
+      scrollLocked = true;
+      lockBodyScroll();
+    } else if (!field && scrollLocked) {
+      scrollLocked = false;
+      unlockBodyScroll();
+    }
+  }
   onDestroy(() => {
-    if (browser) document.body.style.overflow = '';
+    if (browser && scrollLocked) {
+      scrollLocked = false;
+      unlockBodyScroll();
+    }
   });
 
   function onModalKey(e: KeyboardEvent) {

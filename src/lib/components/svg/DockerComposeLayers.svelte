@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'docker · camadas + compose',
@@ -95,7 +95,7 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const LAYERS = [
+  $: LAYERS = [
     { y: 160, title: T.app, sub: T.appSub, hot: false },
     { y: 218, title: T.deps, sub: T.depsSub, hot: false },
     { y: 276, title: T.runtime, sub: T.runtimeSub, hot: false },

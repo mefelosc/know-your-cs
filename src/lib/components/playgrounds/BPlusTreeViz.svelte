@@ -30,7 +30,7 @@
     height: number;
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'B+ tree · ordem 4',

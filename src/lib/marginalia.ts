@@ -499,3 +499,14 @@ if (browser) {
     }
   });
 }
+
+export function resetMarginalia() {
+  marginaliaProgress.set(emptyMarginaliaState());
+  if (browser) {
+    try {
+      localStorage.removeItem(MARGINALIA_KEY);
+    } catch {
+      // ignora
+    }
+  }
+}

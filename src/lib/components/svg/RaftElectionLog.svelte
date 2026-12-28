@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'consenso raft · eleição + log',
@@ -61,7 +61,7 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const NODES = [
+  $: NODES = [
     { id: 'N1', x: 40, center: 100, role: T.follower, vote: T.voteYes, hot: false, voteHot: true },
     { id: 'N2', x: 210, center: 270, role: T.follower, vote: T.voteYes, hot: false, voteHot: true },
     { id: 'N3', x: 370, center: 430, role: T.candidate, vote: T.selfVote, hot: true, voteHot: true },

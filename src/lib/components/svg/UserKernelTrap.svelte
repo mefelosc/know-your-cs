@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'modo usuário ↔ modo kernel: a syscall read()',
@@ -62,7 +62,7 @@
 
   const AMBER = 'text-amber-600 dark:text-amber-400';
 
-  const KERNEL_BOXES = [
+  $: KERNEL_BOXES = [
     { x: 44, title: T.handler, sub: T.handlerSub },
     { x: 224, title: T.table, sub: T.tableSub },
     { x: 404, title: T.driver, sub: T.driverSub },

@@ -144,11 +144,36 @@ describe('pickPrereqQuestions (§8)', () => {
 
 describe('gradeReview com chute/dúvida (anti-chute)', () => {
   it('acertou no chute agenda +2d sem dobrar intervalo nem subir streak', () => {
-    const base = { a: { due: D, intervalDays: 10, streak: 2 } };
-    const next = gradeReview(base, 'a', true, D, { guessed: true });
+    const base = { a: { due: D, intervalDays: 10, streak: 2, missedQids: ['a1'] } };
+    const next = gradeReview(base, 'a', true, D, { guessed: true, questionId: 'a1' });
     expect(next.a.due).toBe('2026-09-07');
     expect(next.a.intervalDays).toBe(3);
     expect(next.a.streak).toBe(2);
     expect(next.a.graduated).toBeUndefined();
+    // No chute não limpa missedQids
+    expect(next.a.missedQids).toEqual(['a1']);
+  });
+
+  it('limpa questionId de missedQids no acerto firme e adiciona (sem duplicar) no erro', () => {
+    const base: ReviewState = { a: { due: D, intervalDays: 6, streak: 1, missedQids: ['q1', 'q2'] } };
+    const cleared = gradeReview(base, 'a', true, D, { questionId: 'q1' });
+    expect(cleared.a.missedQids).toEqual(['q2']);
+    const emptyMissed = gradeReview(cleared, 'a', true, D, { questionId: 'q2' });
+    expect(emptyMissed.a.missedQids).toBeUndefined();
+
+    const failed1 = gradeReview(base, 'a', false, D, { questionId: 'q3' });
+    expect(failed1.a.missedQids).toEqual(['q1', 'q2', 'q3']);
+    const failedDup = gradeReview(failed1, 'a', false, D, { questionId: 'q3' });
+    expect(failedDup.a.missedQids).toEqual(['q1', 'q2', 'q3']);
+  });
+
+  it('scheduleDone preserva agenda existente quando bloco já tem streak > 0 ou graduated', () => {
+    const withStreak: ReviewState = { a: { due: '2026-09-20', intervalDays: 12, streak: 2 } };
+    const afterRetake = scheduleDone(withStreak, 'a', D, { firstTry: false });
+    expect(afterRetake.a).toEqual({ due: '2026-09-20', intervalDays: 12, streak: 2 });
+
+    const grad: ReviewState = { b: { due: '2026-11-01', intervalDays: 60, streak: 4, graduated: true } };
+    const afterGrad = scheduleDone(grad, 'b', D, { firstTry: false });
+    expect(afterGrad.b).toEqual(grad.b);
   });
 });

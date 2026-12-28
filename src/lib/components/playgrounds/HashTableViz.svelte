@@ -3,7 +3,7 @@
 
   type Entry = { key: string; value: string };
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Tabela hash com encadeamento',
@@ -63,7 +63,7 @@
   let n = 0;
   let keyInput = '';
   let valueInput = '';
-  let message = T.example;
+  let message: string | null = null;
   let lastSlot: number | null = null;
   let lastKey = '';
 
@@ -149,6 +149,7 @@
   $: highLoad = alpha > 0.75;
   $: previewSlot = keyInput.trim() ? slotOf(keyInput.trim()) : null;
   $: focusedSlot = lastSlot;
+  $: shownMessage = message ?? T.example;
 </script>
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
@@ -216,5 +217,5 @@
     <span class={highLoad ? 'text-amber-600 dark:text-amber-400' : ''}>{highLoad ? T.high : T.low}</span>
   </div>
 
-  <p class="mono text-xs text-stone-600 dark:text-stone-300 mt-3 min-h-[18px]" aria-live="polite">{message}</p>
+  <p class="mono text-xs text-stone-600 dark:text-stone-300 mt-3 min-h-[18px]" aria-live="polite">{shownMessage}</p>
 </div>

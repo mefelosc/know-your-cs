@@ -56,7 +56,7 @@
   let step = 0;
   $: s = STEPS[step];
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { step: 'Passo', reset: 'Zerar', stack: 'pilha (frames)', heap: 'heap (blocos)' }
       : { step: 'Step', reset: 'Reset', stack: 'stack (frames)', heap: 'heap (blocks)' };

@@ -7,7 +7,7 @@
   type Vec3 = { x: number; y: number; z: number };
   type Tri = [number, number, number];
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Rasterizador interativo',

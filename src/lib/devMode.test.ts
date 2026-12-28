@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveDevEnv, verifyDevKey, applyDevMarkBlocks } from './devMode';
+import { DEV_AVAILABLE, resolveDevEnv, verifyDevKey, applyDevMarkBlocks } from './devMode';
 import { buildDevRows, filterDevRows, groupDevRowsByField, type DevFilterState } from './devExplorer';
 import { resourceCounts } from './curriculum';
 import { FIELDS } from './fields';
@@ -10,6 +10,13 @@ function emptyProgress(): ProgressState {
 }
 
 describe('devMode — isolamento exclusivo do desenvolvedor', () => {
+  it('DEV_AVAILABLE é booleano estático e acompanha import.meta.env.DEV', () => {
+    expect(typeof DEV_AVAILABLE).toBe('boolean');
+    expect(DEV_AVAILABLE).toBe(
+      import.meta.env.DEV || Boolean((import.meta.env.VITE_KYC_DEV_KEY ?? '').trim())
+    );
+  });
+
   it('desabilita completamente em build de produção sem chave local', () => {
     const prod = resolveDevEnv({ DEV: false, VITE_KYC_DEV_KEY: '' });
     expect(prod.isViteDev).toBe(false);

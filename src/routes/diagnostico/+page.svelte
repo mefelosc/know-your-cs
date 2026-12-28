@@ -3,6 +3,7 @@
   import { locale } from '$lib/i18n';
   import { getField, fieldLabel } from '$lib/fields';
   import { setFreeNav } from '$lib/freeNav';
+  import { renderInline } from '$lib/richtext';
   import {
     DIAGNOSTIC_QUESTIONS,
     diagnosticResult,
@@ -53,6 +54,12 @@
 
 <svelte:head>
   <title>{pt ? 'Diagnóstico de lacunas · Know Your CS' : 'Gap diagnostic · Know Your CS'}</title>
+  <meta
+    name="description"
+    content={pt
+      ? 'Diagnóstico rápido de 15 questões em 5 pilares para mapear suas lacunas em Ciência da Computação.'
+      : 'Quick 15-question diagnostic across 5 pillars to map your Computer Science gaps.'}
+  />
 </svelte:head>
 
 <div class="mx-auto max-w-3xl px-4 pb-20 pt-8 sm:pt-12">
@@ -116,7 +123,7 @@
 
     <div class="mt-6 rounded-3xl border border-stone-200 bg-[#faf6ee]/80 p-6 sm:p-8 dark:border-stone-800 dark:bg-stone-900/45">
       <h1 class="serif text-2xl sm:text-[1.85rem] leading-snug text-stone-950 dark:text-stone-50">
-        {currentQ.question[$locale]}
+        {@html renderInline(currentQ.question[$locale])}
       </h1>
 
       <div class="mt-6 grid gap-2.5">
@@ -129,7 +136,7 @@
             <span class="mono mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border border-stone-300 text-[10px] font-bold text-stone-600 dark:border-stone-700 dark:text-stone-400">
               {String.fromCharCode(65 + oi)}
             </span>
-            <span>{opt}</span>
+            <span>{@html renderInline(opt)}</span>
           </button>
         {/each}
       </div>
@@ -266,12 +273,12 @@
             : 'border-amber-500/45 bg-amber-500/[0.06]'}">
             <p class="font-semibold leading-snug">
               <span class="mr-1.5 {right ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}">{right ? '✓' : '○'}</span>
-              {qi + 1}. {q.question[$locale]}
+              {qi + 1}. {@html renderInline(q.question[$locale])}
             </p>
             <p class="mt-1 text-stone-600 dark:text-stone-400">
-              <strong>{pt ? 'Resposta certa:' : 'Correct answer:'}</strong> {q.options[$locale][q.correctIndex]}
+              <strong>{pt ? 'Resposta certa:' : 'Correct answer:'}</strong> {@html renderInline(q.options[$locale][q.correctIndex])}
             </p>
-            <p class="mt-1 leading-relaxed text-stone-600 dark:text-stone-400">{q.explanation[$locale]}</p>
+            <p class="mt-1 leading-relaxed text-stone-600 dark:text-stone-400">{@html renderInline(q.explanation[$locale])}</p>
           </div>
         {/each}
       </div>

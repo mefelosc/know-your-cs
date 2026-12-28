@@ -10,7 +10,7 @@
   ];
   const LAST = 5;
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Diffie-Hellman sobre Zp',

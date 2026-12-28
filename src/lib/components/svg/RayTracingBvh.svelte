@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'ray tracing · raios + bvh',
@@ -85,7 +85,7 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const LEAVES = [
+  $: LEAVES = [
     { cx: 572, hot: false, pruned: true, status: T.missLeaf2 },
     { cx: 656, hot: false, pruned: true, status: T.missLeaf2 },
     { cx: 740, hot: true, pruned: false, status: T.hitLeaf },

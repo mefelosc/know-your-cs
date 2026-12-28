@@ -23,6 +23,7 @@
   } from '$lib/quiz';
   import { createEventDispatcher, onMount, onDestroy } from 'svelte';
   import CodeBlock from './CodeBlock.svelte';
+  import { renderInline } from '$lib/richtext';
 
   export let questions: QuizQuestion[];
   export let reviewLabel = 'Revisar o conteúdo';
@@ -152,7 +153,7 @@
   }
 
   function toggleRevealPause() {
-    if (!checked || !isCorrect || reduceMotion) return;
+    if (!checked || !isCorrect || reduceMotion || !$quizAutoAdvance) return;
     if (revealPaused) {
       revealPaused = false;
       runRevealTimer(Math.max(600, revealRemaining));
@@ -181,7 +182,16 @@
   // $: com referências DIRETAS (nunca chamada de função no template:
   // o Svelte 5 não reavalia `disabled={!canCheck()}` — bug 2026-09-05)
   $: canCheckVal = canCheckAnswer(kind, order.length, matchIds, matchSel, selected);
-  $: section = quizSection(idx, activeQuestions.length, $locale);
+  $: section = (() => {
+    if (!q) return '';
+    const explicit = (q as QuizQuestion & { section?: string }).section;
+    if (explicit) return explicit;
+    if (attempt >= 1) {
+      const origIdx = questions.findIndex((item) => item.id === q.id);
+      if (origIdx >= 0) return quizSection(origIdx, questions.length, $locale);
+    }
+    return quizSection(idx, activeQuestions.length, $locale);
+  })();
   $: rights = q && kind === 'match' ? shuffledRights(q, attempt) : [];
   $: elapsedSec = Math.max(0, Math.round(((finishedAt ?? now) - startedAt) / 1000));
   $: elapsedLabel = `${String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:${String(elapsedSec % 60).padStart(2, '0')}`;
@@ -253,7 +263,7 @@
         return;
       }
     }
-    if (e.key === ' ' && checked && isCorrect && !reduceMotion && target?.tagName !== 'BUTTON') {
+    if (e.key === ' ' && checked && isCorrect && $quizAutoAdvance && !reduceMotion && target?.tagName !== 'BUTTON') {
       e.preventDefault();
       toggleRevealPause();
       return;
@@ -301,6 +311,7 @@
     correctCount = 0;
     finished = false;
     reviewFilter = 'all';
+    revealedAnswers = {};
     answers = activeQuestions.map(() => null);
     startedAt = Date.now();
     now = startedAt;
@@ -360,14 +371,18 @@
       <p class="mono text-[10.5px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400 mb-1">{section}</p>
     {/if}
 
-    <h3 class="text-[16px] sm:text-lg font-semibold leading-snug mb-2.5">{q.question}</h3>
+    <h3 class="text-[16px] sm:text-lg font-semibold leading-snug mb-2.5">{@html renderInline(q.question)}</h3>
 
     {#if kind === 'visual' && q.image}
       <figure class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[460px] mb-2.5">
         <img src={q.image.src} alt={q.image.alt} loading="lazy" class="w-full max-h-[150px] sm:max-h-[200px] object-cover object-top" />
         {#if q.image.credit}
           <figcaption class="px-3 py-1 text-[10.5px] text-stone-600 dark:text-stone-400">
-            {@html q.image.creditUrl ? `<a href="${q.image.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${q.image.credit}</a>` : q.image.credit}
+            {#if q.image.creditUrl && /^https:\/\//.test(q.image.creditUrl)}
+              <a href={q.image.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2">{q.image.credit}</a>
+            {:else}
+              {q.image.credit}
+            {/if}
           </figcaption>
         {/if}
       </figure>
@@ -384,7 +399,7 @@
         {#each order as item, i}
           <li class="flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[14px] {checked ? 'border-stone-200 dark:border-stone-800 opacity-80' : 'border-stone-200 dark:border-stone-800 bg-transparent'}">
             <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums w-5">{i + 1}.</span>
-            <span class="flex-1 min-w-0">{item}</span>
+            <span class="flex-1 min-w-0">{@html renderInline(item)}</span>
             {#if !checked}
               <span class="flex gap-1 shrink-0">
                 <button on:click={() => moveItem(i, -1)} disabled={i === 0} aria-label={tt($locale, 'move_up')} class="mono w-8 h-8 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 disabled:opacity-30 transition-colors">↑</button>
@@ -401,7 +416,7 @@
       <div class="grid gap-1.5">
         {#each q.pairs ?? [] as p}
           <label class="flex min-w-0 flex-col gap-1.5 rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-[14px] sm:flex-row sm:items-center sm:gap-2 {checked ? 'opacity-80' : ''}">
-            <span class="min-w-0 flex-1 font-medium">{p.left}</span>
+            <span class="min-w-0 flex-1 font-medium">{@html renderInline(p.left)}</span>
             <span class="hidden sm:inline text-stone-600 dark:text-stone-400">=</span>
             <select
               bind:value={matchSel[p.id]}
@@ -436,7 +451,7 @@
               <span class="mono mt-0.5 w-5 h-5 rounded border border-current flex items-center justify-center text-[10px] font-bold shrink-0 opacity-70">
                 {String.fromCharCode(65 + i)}
               </span>
-              <span>{opt}</span>
+              <span>{@html renderInline(opt)}</span>
             </span>
           </button>
         {/each}
@@ -469,7 +484,7 @@
               </button>
             {/if}
           </div>
-          <p class="leading-relaxed text-stone-700 dark:text-stone-300">{q.explanation}</p>
+          <p class="leading-relaxed text-stone-700 dark:text-stone-300">{@html renderInline(q.explanation)}</p>
           {#if !record.ok}
             <div class="mt-2 flex flex-wrap gap-2">
               {#if ctx}
@@ -610,7 +625,7 @@
           class="rounded-xl border {rec?.ok === false ? 'border-red-600/40 bg-red-50/40 dark:border-red-500/40 dark:bg-red-950/20' : 'border-stone-200 dark:border-stone-800'} px-4 py-3"
         >
           <summary class="text-sm font-medium cursor-pointer leading-snug">
-            <span class="mr-1.5 {rec?.ok === false ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}">{rec?.ok === false ? '✗' : '✓'}</span>{ri + 1}. {rq.question}
+            <span class="mr-1.5 {rec?.ok === false ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}">{rec?.ok === false ? '✗' : '✓'}</span>{ri + 1}. {@html renderInline(rq.question)}
           </summary>
           <div class="mt-2 text-[13px] space-y-1">
             {#if rctx}
@@ -619,10 +634,10 @@
                 {#if rctx.fieldName} · {rctx.fieldName}{/if}
               </p>
             {/if}
-            <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Sua resposta:' : 'Your answer:'} <strong class={rec?.ok === false ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}>{rec?.userText ?? '—'}</strong></p>
+            <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Sua resposta:' : 'Your answer:'} <strong class={rec?.ok === false ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}>{@html renderInline(rec?.userText ?? '—')}</strong></p>
             {#if rec && !rec.ok}
               {#if passed || reviewMode || revealedAnswers[rq.id]}
-                <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Correta:' : 'Correct:'} <strong class="text-emerald-700 dark:text-emerald-300">{rec.correctText}</strong></p>
+                <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Correta:' : 'Correct:'} <strong class="text-emerald-700 dark:text-emerald-300">{@html renderInline(rec.correctText)}</strong></p>
               {:else}
                 <p class="text-stone-600 dark:text-stone-400">
                   <button
@@ -635,7 +650,7 @@
                 </p>
               {/if}
             {/if}
-            <p class="text-stone-600 dark:text-stone-400 leading-relaxed">{rq.explanation}</p>
+            <p class="text-stone-600 dark:text-stone-400 leading-relaxed">{@html renderInline(rq.explanation)}</p>
           </div>
         </details>
       {/each}

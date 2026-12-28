@@ -1,9 +1,14 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { locale } from '$lib/i18n';
 
   $: id = $page.params.id ?? '';
   $: dest = `/campo/${id}`;
+  onMount(() => {
+    if (id) void goto(dest, { replaceState: true });
+  });
 </script>
 
 <svelte:head>

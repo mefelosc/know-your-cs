@@ -138,10 +138,20 @@ export function scheduleDone(
   today: string,
   opts?: { firstTry?: boolean; missedQids?: string[] }
 ): ReviewState {
-  const intervalDays =
-    opts?.firstTry === true ? 5 : opts?.firstTry === false ? 2 : 3;
   const prev = r[blockId];
   const missed = [...new Set([...(prev?.missedQids ?? []), ...(opts?.missedQids ?? [])])].slice(-10);
+  // Preserva a agenda se o bloco já foi agendado/tem progresso de revisão (evita resetar para +2d em retakes).
+  if (prev && ((prev.streak ?? 0) > 0 || prev.graduated || (prev.due !== '' && prev.intervalDays > 0))) {
+    return {
+      ...r,
+      [blockId]: {
+        ...prev,
+        ...(missed.length ? { missedQids: missed } : {})
+      }
+    };
+  }
+  const intervalDays =
+    opts?.firstTry === true ? 5 : opts?.firstTry === false ? 2 : 3;
   return {
     ...r,
     [blockId]: {
@@ -196,15 +206,19 @@ export function gradeReview(
   blockId: string,
   ok: boolean,
   today: string,
-  opts?: { guessed?: boolean }
+  opts?: { guessed?: boolean; questionId?: string }
 ): ReviewState {
   const cur = r[blockId];
   const prev = cur && cur.intervalDays > 0 ? cur.intervalDays : 3;
+  const prevMissed = cur?.missedQids ?? [];
   if (!ok) {
+    const nextMissed = opts?.questionId
+      ? [...new Set([...prevMissed, opts.questionId])].slice(-10)
+      : prevMissed;
     return {
       ...r,
       [blockId]: {
-        ...(cur?.missedQids?.length ? { missedQids: cur.missedQids } : {}),
+        ...(nextMissed.length ? { missedQids: nextMissed } : {}),
         due: shiftDay(today, 3),
         intervalDays: 3,
         streak: 0
@@ -215,20 +229,23 @@ export function gradeReview(
     return {
       ...r,
       [blockId]: {
-        ...(cur?.missedQids?.length ? { missedQids: cur.missedQids } : {}),
+        ...(prevMissed.length ? { missedQids: prevMissed } : {}),
         due: shiftDay(today, 2),
         intervalDays: Math.min(prev, 3),
         streak: cur?.streak ?? 0
       }
     };
   }
+  const nextMissed = opts?.questionId
+    ? prevMissed.filter((id) => id !== opts.questionId)
+    : prevMissed;
   const intervalDays = Math.min(MAX_INTERVAL_DAYS, prev * 2);
   const streak = (cur?.streak ?? 0) + 1;
   const graduated = streak >= GRADUATE_STREAK && intervalDays >= 60;
   return {
     ...r,
     [blockId]: {
-      ...(cur?.missedQids?.length ? { missedQids: cur.missedQids } : {}),
+      ...(nextMissed.length ? { missedQids: nextMissed } : {}),
       due: shiftDay(today, intervalDays),
       intervalDays,
       streak,

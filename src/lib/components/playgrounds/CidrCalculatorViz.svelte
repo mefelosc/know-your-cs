@@ -54,7 +54,7 @@
   $: totalText = formatNumber(total);
   $: hostText = formatNumber(total - 2);
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Calculadora de sub-redes IPv4 · CIDR',

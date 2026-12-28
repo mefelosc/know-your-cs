@@ -3,7 +3,8 @@
 
   type Station = { name: string; owner: string };
   type Copy = { stations: Station[]; note: string; aria: string };
-  const T: Copy =
+  let T: Copy;
+  $: T =
     locale === 'pt'
       ? {
           stations: [

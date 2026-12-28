@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { locale } from '$lib/i18n';
 
@@ -6,6 +8,9 @@
   // Destino canônico: /bloco/:id (template Jornada›Campo›Bloco).
   $: id = $page.params.id ?? '';
   $: dest = `/bloco/${id}`;
+  onMount(() => {
+    if (id) void goto(dest, { replaceState: true });
+  });
 </script>
 
 <svelte:head>

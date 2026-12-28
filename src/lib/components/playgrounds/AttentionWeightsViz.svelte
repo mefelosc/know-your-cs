@@ -8,7 +8,7 @@
     focus: Record<number, Record<number, number>>;
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'self-attention · uma linha por vez',
@@ -47,17 +47,17 @@
           aria: 'Self-attention visualizer. The sentence appears as clickable words; the chosen word becomes the Query. Below, the panel shows the Q·Kᵀ score divided by the square root of d, the weight bar after softmax, and the attention line whose thickness follows the weight. The largest weight is amber.'
         };
 
-  const SENTENCES: Sentence[] =
-    locale === 'pt'
+  function buildSentences(loc: 'pt' | 'en', sent1: string, sent2: string): Sentence[] {
+    return loc === 'pt'
       ? [
           {
-            label: T.sent1,
+            label: sent1,
             tokens: ['O', 'banco', 'bloqueou', 'o', 'cartão', 'porque', 'ele', 'expirou'],
             query: 6,
             focus: { 6: { 4: 4.6, 1: 1.3, 2: 0.7 } }
           },
           {
-            label: T.sent2,
+            label: sent2,
             tokens: ['Pilha', 'cresce', 'para', 'baixo,', 'heap', 'cresce', 'para', 'cima'],
             query: 1,
             focus: { 1: { 0: 3.8, 4: 0.5 }, 5: { 4: 3.8, 0: 0.5 } }
@@ -65,18 +65,21 @@
         ]
       : [
           {
-            label: T.sent1,
+            label: sent1,
             tokens: ['The', 'bank', 'blocked', 'the', 'card', 'because', 'it', 'expired'],
             query: 6,
             focus: { 6: { 4: 4.6, 1: 1.3, 2: 0.7 } }
           },
           {
-            label: T.sent2,
+            label: sent2,
             tokens: ['The', 'stack', 'grows', 'down,', 'the', 'heap', 'grows', 'up'],
             query: 2,
             focus: { 2: { 1: 3.8, 5: 0.5 }, 6: { 5: 3.8, 1: 0.5 } }
           }
         ];
+  }
+
+  $: SENTENCES = buildSentences(locale, T.sent1, T.sent2);
 
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';

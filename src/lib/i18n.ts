@@ -7,7 +7,12 @@ const KEY = 'kyc-lang';
 
 function initialLocale(): Locale {
   if (!browser) return 'pt';
-  const saved = localStorage.getItem(KEY);
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {
+    // storage bloqueado (iframe / modo privado)
+  }
   if (saved === 'pt' || saved === 'en') return saved;
   return navigator.language.toLowerCase().startsWith('en') ? 'en' : 'pt';
 }
@@ -16,7 +21,11 @@ export const locale = writable<Locale>(initialLocale());
 
 if (browser) {
   locale.subscribe((l) => {
-    localStorage.setItem(KEY, l);
+    try {
+      localStorage.setItem(KEY, l);
+    } catch {
+      // storage cheio/bloqueado: ignora
+    }
     document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'en';
   });
 }
@@ -25,46 +34,17 @@ export function toggleLocale() {
   locale.update((l) => (l === 'pt' ? 'en' : 'pt'));
 }
 
-const dict = {
+export const dict = {
   nav_path: { pt: 'Jornada', en: 'Journey' },
   nav_progress: { pt: 'Meu progresso', en: 'My progress' },
   nav_faq: { pt: 'FAQ', en: 'FAQ' },
-  how_1_t: { pt: '1. A base abre em paralelo', en: '1. The base opens in parallel' },
-  how_1_d: {
-    pt: 'Campo 0 — Aprender a aprender e Campo 3 — Matemática abrem juntos desde o início; os demais seguem as dependências do mapa.',
-    en: 'Field 0 — Learning how to learn and Field 3 — Mathematics open together from the start; the rest follow the map’s dependencies.'
-  },
-  how_2_t: { pt: '2. Aprofundamento curado', en: '2. Curated deep dive' },
-  how_2_d: {
-    pt: 'Cada bloco traz vídeos e fontes primárias opcionais para ir mais fundo. Marcar vistos rende XP, sem travar o quiz.',
-    en: 'Each block includes optional videos and primary sources to go deeper. Ticking them earns XP without locking the quiz.'
-  },
-  how_3_t: { pt: '3. 100% no quiz', en: '3. 100% on the quiz' },
-  how_3_d: {
-    pt: '100% no quiz é domínio pleno e abre o próximo bloco. Errou? Revise e refaça com questões embaralhadas: sem média e sem meio-termo.',
-    en: '100% on the quiz is full mastery and opens the next block. Missed one? Review and retake with shuffled questions: no averages, no partial credit.'
-  },
   topics: { pt: 'blocos', en: 'blocks' },
-  trilhas_title: { pt: 'Trilhas do campo', en: 'Field tracks' },
-  trilha_label: { pt: 'Trilha', en: 'Track' },
-  chain_current: { pt: 'Trilha atual', en: 'Current track' },
-  fact_track: { pt: 'Trilha', en: 'Track' },
   continue_cta: { pt: 'Continue', en: 'Continue' },
   continue_here: { pt: 'sua vez', en: 'your turn' },
-  drag_explore: { pt: 'Arraste para explorar', en: 'Drag to explore' },
   questions: { pt: 'questões', en: 'questions' },
-  learn_tab: { pt: 'Estudar', en: 'Study' },
-  quiz_tab: { pt: 'Quiz', en: 'Quiz' },
-  cards_tab: { pt: 'Cartões', en: 'Flashcards' },
-  block_mode: { pt: 'Modo do bloco', en: 'Block mode' },
-  scroll_left: { pt: 'Rolar para a esquerda', en: 'Scroll left' },
-  scroll_right: { pt: 'Rolar para a direita', en: 'Scroll right' },
   video: { pt: 'Vídeos', en: 'Videos' },
   reading: { pt: 'Websites', en: 'Websites' },
   book: { pt: 'Livros', en: 'Books' },
-  go_deeper: { pt: 'Aprofunde-se', en: 'Go deeper' },
-  explain_check: { pt: 'Você consegue explicar isso?', en: 'Can you explain this?' },
-  can_explain: { pt: 'Sei explicar', en: 'I can explain' },
   almost: { pt: 'Mais ou menos', en: 'Sort of' },
   cannot: { pt: 'Ainda não', en: 'Not yet' },
   check_answer: { pt: 'Verificar', en: 'Check' },
@@ -79,116 +59,36 @@ const dict = {
   theme: { pt: 'Tema', en: 'Theme' },
   done_label: { pt: 'Concluído', en: 'Done' },
   seen_of: { pt: 'vistos', en: 'seen' },
-  quiz_locked_hint: {
-    pt: 'O quiz está aberto: 100% fecha o bloco.',
-    en: 'The quiz is open: 100% closes the block.'
-  },
-  streak_title: { pt: 'Sequência', en: 'Streak' },
-  tips_1_t: { pt: 'Ordem com folga', en: 'Loose order' },
-  tips_1_d: {
-    pt: 'Siga a ordem sugerida, mas pule sem culpa o que você já domina. Travou? Volte uma etapa: quase sempre é pré-requisito.',
-    en: 'Follow the suggested order, but guiltlessly skip what you own. Stuck? Go back one step: almost always a prerequisite.'
-  },
-  tips_2_t: { pt: 'Matemática em paralelo', en: 'Math in parallel' },
-  tips_2_d: {
-    pt: 'Lógica e probabilidade rendem mais junto do código do que antes dele. Intercale, não empilhe.',
-    en: 'Logic and probability pay off alongside code, not before it. Interleave, don’t stack.'
-  },
-  tips_3_t: { pt: 'Recordação ativa', en: 'Active recall' },
-  tips_3_d: {
-    pt: 'Quiz 100% para concluir. Errou? Revise e refaça o quiz inteiro. Explique em voz alta: o esforço de lembrar é o que fixa.',
-    en: 'A 100% quiz closes the block. Missed one? Review and retake the whole quiz. Explain out loud: retrieval effort is what sticks.'
-  },
-  tips_4_t: { pt: 'Constância vence intensidade', en: 'Consistency beats intensity' },
-  tips_4_d: {
-    pt: '1h por dia supera 7h no sábado. Marque vistos, durma sobre o assunto e volte sempre.',
-    en: '1h daily beats 7h on Saturday. Mark seen, sleep on it, keep coming back.'
-  },
   up_next: { pt: 'Próximo', en: 'Up next' },
-  toc_title: { pt: 'Nesta página', en: 'On this page' },
-  fact_sheet: { pt: 'Ficha do bloco', en: 'Block at a glance' },
   fact_area: { pt: 'Campo', en: 'Field' },
-  fact_step: { pt: 'Bloco', en: 'Block' },
-  fact_resources: { pt: 'Recursos', en: 'Resources' },
-  fact_exam: { pt: 'Quiz', en: 'Quiz' },
   fact_questions: { pt: 'questões', en: 'questions' },
-  exam_title: { pt: 'Quiz do bloco', en: 'Block quiz' },
-  exam_sub: { pt: '100% é domínio pleno: erre uma e refaça o quiz.', en: '100% is full mastery: miss one and retake the quiz.' },
-  start_exam: { pt: 'Fazer o quiz (100% para domínio) →', en: 'Take the quiz (100% for mastery) →' },
   footer_note: {
     pt: 'Cada bloco fecha com 100% no quiz. Errou? Revise e refaça.',
     en: 'Each block closes with 100% on the quiz. Missed one? Review and retake.'
   },
-  circuit_kicker: { pt: 'Jornada · do alicerce à fluência', en: 'Journey · from bedrock to fluency' },
-  circuit_title_a: { pt: 'A Ciência da Computação inteira,', en: 'All of computer science,' },
-  circuit_title_b: { pt: 'numa jornada até a', en: 'on one journey to' },
-  circuit_lede: {
-    pt: 'Do ábaco à máquina que aprende: cada bloco abre o próximo, e você só avança quando domina de verdade. Feito para todos que querem saber, de verdade.',
-    en: 'From the abacus to the learning machine: each block opens the next, and you only move on when you truly master it. Made for everyone who wants to know, for real.'
-  },
-  chapters_sub: {
-    pt: 'Conclua cada bloco com 100% no quiz para desbloquear o próximo.',
-    en: 'Complete each block with 100% on the quiz to unlock the next.'
-  },
   back_chapters: { pt: '← Todos os campos', en: '← All fields' },
-  block_not_found: { pt: 'Bloco inexistente', en: 'Block not found' },
   next_block: { pt: 'Próximo bloco', en: 'Next block' },
-  prev_block: { pt: 'Bloco anterior', en: 'Previous block' },
   review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },
   review_retry: {
     pt: 'Errou alguma: o intervalo volta para 3 dias. Revise a explicação e tente de novo.',
     en: 'Missed one: the interval resets to 3 days. Review the explanation and try again.'
   },
-  review_kicker: { pt: 'Revisão de hoje', en: 'Today’s review' },
   mastered_label: { pt: 'Dominado', en: 'Mastered' },
   start_circuit: { pt: 'Iniciar jornada →', en: 'Start the journey →' },
-  start_modal_title: { pt: 'Como a jornada funciona', en: 'How the journey works' },
-  start_modal_body: {
-    pt: 'Três regras, sem beco sem saída: a base abre em paralelo, o quiz está sempre liberado e 100% no quiz destrava o próximo.',
-    en: 'Three rules, no dead ends: the base opens in parallel, the quiz is always open, and a 100% quiz unlocks the next block.'
-  },
-  start_modal_go: { pt: 'Ver meu próximo passo →', en: 'See my next step →' },
   start_modal_back: { pt: 'Fechar', en: 'Close' },
-  how_it_works_short: { pt: 'Como funciona', en: 'How it works' },
-  parallel_note: {
-    pt: 'Campo 0 — Aprender a aprender e Campo 3 — Matemática correm em paralelo desde o início.',
-    en: 'Field 0 — Learning how to learn and Field 3 — Mathematics run in parallel from the start.'
-  },
-  ladder_field_title: { pt: 'Escada deste campo', en: 'This field’s ladder' },
-  ladder_before: { pt: 'Vem depois de', en: 'Comes after' },
-  ladder_tracks: { pt: 'Trilhas deste campo, em ordem', en: 'Tracks in this field, in order' },
-  ladder_after: { pt: 'Destrava a seguir', en: 'Unlocks next' },
-  ladder_starts_here: { pt: 'Começa aqui, sem pré-requisito', en: 'Starts here, no prerequisites' },
   ladder_final_step: { pt: 'Último degrau da jornada', en: 'Final step of the journey' },
-  ladder_no_unlocks: {
-    pt: 'Nenhum campo depende diretamente deste.',
-    en: 'No field depends directly on this one.'
-  },
-  ladder_all_fields: { pt: 'Ver todos', en: 'See all' },
-  chain_parallel: { pt: 'Paralelo desde o início', en: 'Parallel from day one' },
-  filter_label: { pt: 'Filtrar campos', en: 'Filter fields' },
-  filter_all: { pt: 'Todos', en: 'All' },
-  filter_empty: { pt: 'Nenhum campo neste filtro ainda.', en: 'No field in this filter yet.' },
-  filter_clear: { pt: 'Ver todos os campos', en: 'Show all fields' },
   base_needed: { pt: 'Base necessária', en: 'Required base' },
   prepares_for: { pt: 'Prepara você para', en: 'Prepares you for' },
   base_none: { pt: 'Ponto de partida: nenhuma base anterior.', en: 'Starting point: no prior base.' },
   next_field: { pt: 'Próximo campo', en: 'Next field' },
-  next_step: { pt: 'Próximo passo recomendado', en: 'Recommended next step' },
-  continue_where: { pt: 'Continuar de onde parou', en: 'Pick up where you left off' },
-  see_plan: { pt: 'Ver plano', en: 'See plan' },
-  journey_complete: { pt: 'Jornada concluída', en: 'Journey complete' },
   reading_time: { pt: 'min de leitura', en: 'min read' },
   elapsed_time: { pt: 'Tempo decorrido', en: 'Elapsed time' },
-  toc_sections: { pt: 'seções', en: 'sections' },
   search_open: { pt: 'Pesquisar', en: 'Search' },
   search_placeholder: { pt: 'Pesquisar bloco, termo ou campo…', en: 'Search blocks, terms or fields…' },
   search_empty: { pt: 'Nada encontrado. Tente outro termo.', en: 'Nothing found. Try another term.' },
   search_start: { pt: 'Busque por título, tema ou campo.', en: 'Search by title, topic or field.' },
   copy_code: { pt: 'Copiar', en: 'Copy' },
   copied_code: { pt: 'Copiado!', en: 'Copied!' },
-  code_label: { pt: 'Código', en: 'Code' },
-  pseudocode_label: { pt: 'Pseudocódigo', en: 'Pseudocode' },
   back_to_content: { pt: '← Voltar ao conteúdo', en: '← Back to content' },
   move_up: { pt: 'Mover para cima', en: 'Move up' },
   move_down: { pt: 'Mover para baixo', en: 'Move down' },
@@ -205,30 +105,13 @@ const dict = {
     en: 'You finished every field, from the abacus to production AI. That is rare, congratulations, for real.'
   },
   phase_done_close: { pt: 'Continuar estudando', en: 'Keep studying' },
-  read_full_history: { pt: 'Ler a história completa →', en: 'Read the full history →' },
   level_final: { pt: 'fim da Jornada, até aqui, de verdade', en: 'end of the Journey, you made it this far' },
-  uses_from: { pt: 'Se apoia em', en: 'Builds on' },
-  exp_title_a: { pt: 'Do alicerce', en: 'From bedrock' },
-  exp_title_b: { pt: 'à fluência.', en: 'to fluency.' },
-  exp_lede: {
-    pt: 'Um campo por vez. 100% no quiz para avançar.',
-    en: 'One field at a time. 100% on the quiz to move on.'
-  },
-  exp_next: { pt: 'Continuar', en: 'Continue' },
-  briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },
   how_read_t: { pt: 'Como ler este bloco', en: 'How to read this block' },
   how_read_d: {
     pt: 'Construção em etapas: cada parte só usa palavras já explicadas acima. Travou? Volte uma etapa, quase sempre é pré-requisito, não inteligência.',
     en: 'Built in steps: each part only uses words already explained above. Stuck? Go back one step, it is almost always a prerequisite, not intelligence.'
   },
-  /* --- Metodologia v3 (Fase A-2): chips, promissórias, camadas, reconstrução e IA --- */
-  v3_chip_kind: { pt: 'Tipo de bloco', en: 'Block kind' },
-  v3_era: { pt: 'Era', en: 'Era' },
-  v3_asof: { pt: 'Carimbo', en: 'Stamped' },
-  v3_asof_fresh: { pt: 'em dia', en: 'current' },
-  v3_asof_stale: { pt: 'revisar', en: 'review' },
-  v3_asof_future: { pt: 'adiantado', en: 'ahead' },
-  v3_asof_invalid: { pt: 'inválido', en: 'invalid' },
+  /* --- Metodologia v3 (Fase A-2): promissórias, reconstrução e CPU --- */
   v3_ledger_title: { pt: 'Caderno de promissórias', en: 'IOU ledger' },
   v3_ledger_kicker: { pt: 'Movimento 0', en: 'Movement 0' },
   v3_ledger_opens: { pt: 'Abre aqui', en: 'Opens here' },
@@ -255,30 +138,6 @@ const dict = {
   v3_ledger_status_paid: { pt: 'paga', en: 'paid' },
   v3_ledger_status_planned: { pt: 'planejada', en: 'planned' },
   v3_ledger_mine: { pt: 'Minha jornada', en: 'My journey' },
-  v3_layer_title: { pt: 'Onde este bloco vive', en: 'Where this block lives' },
-  v3_layer_kind: { pt: 'Tipo', en: 'Kind' },
-  v3_layer_down: { pt: '↓ Desça um nível', en: '↓ Go down one level' },
-  v3_layer_down_hint: {
-    pt: 'Os blocos da camada de baixo que este bloco usa de verdade.',
-    en: 'The blocks from the layer below that this block actually uses.'
-  },
-  v3_layer_down_none: {
-    pt: 'O andar de baixo é a física dos semicondutores: é o piso declarado do guia.',
-    en: 'The floor below is semiconductor physics: that is the guide’s declared floor.'
-  },
-  v3_layer_nearest: {
-    pt: 'Não há bloco exatamente um andar abaixo: estes são os mais próximos.',
-    en: 'No block sits exactly one layer below: these are the closest.'
-  },
-  v3_layer_same: {
-    pt: 'A base mais próxima está no mesmo andar: este bloco afina a ideia, não desce.',
-    en: 'The nearest base sits on the same layer: this block refines the idea, it does not go down.'
-  },
-  v3_layer_no_requires: {
-    pt: 'Sem pré-requisitos declarados: aqui a escada começa.',
-    en: 'No declared prerequisites: the ladder starts here.'
-  },
-  v3_layer_of: { pt: 'Camada', en: 'Layer' },
   v3_rebuild_kicker: { pt: 'Movimento 5 · reconstrua', en: 'Movement 5 · rebuild' },
   v3_rebuild_editor: { pt: 'Seu código', en: 'Your code' },
   v3_rebuild_run: { pt: 'Executar e testar', en: 'Run and test' },
@@ -306,11 +165,6 @@ const dict = {
   v3_rebuild_runtime_sql: { pt: 'SQL em memória', en: 'In-memory SQL' },
   v3_rebuild_runtime_regex: { pt: 'Expressão regular', en: 'Regular expression' },
   v3_rebuild_runtime_none: { pt: 'Reconstrução no papel', en: 'Rebuild on paper' },
-  v3_rebuild_offline: {
-    pt: 'Sem rede: o runtime pesado não carregou. Leia o código, preveja a saída e conecte quando der.',
-    en: 'Offline: the heavy runtime did not load. Read the code, predict the output and connect when you can.'
-  },
-  v3_rebuild_loading: { pt: 'Carregando runtime…', en: 'Loading runtime…' },
   v3_rebuild_expected: { pt: 'esperado', en: 'expected' },
   v3_rebuild_got: { pt: 'obtido', en: 'got' },
   v3_cpu_regs: { pt: 'Registradores', en: 'Registers' },
@@ -323,16 +177,7 @@ const dict = {
   v3_cpu_halted: { pt: 'parou (HALT)', en: 'halted (HALT)' },
   v3_cpu_running: { pt: 'rodando', en: 'running' },
   v3_cpu_first: { pt: 'início', en: 'start' },
-  v3_predecessor_title: { pt: 'Como era antes', en: 'How it was before' },
-  v3_predecessor_before: { pt: 'Antes', en: 'Before' },
-  v3_predecessor_pain: { pt: 'A dor', en: 'The pain' },
-  v3_predecessor_invention: { pt: 'A invenção', en: 'The invention' },
   v3_jump_rebuild: { pt: 'Reconstrua', en: 'Rebuild' },
-  v3_jump_lab: { pt: 'Laboratório com IA', en: 'AI lab' },
-  v3_part_filter: { pt: 'Parte', en: 'Part' },
-  v3_part_all: { pt: 'Todas as partes', en: 'All parts' },
-  v3_part_empty: { pt: 'Nenhum campo nesta parte.', en: 'No field in this part.' },
-  v3_show_legacy_prompt: { pt: 'Ver a pergunta original', en: 'See the original question' },
   math_jit_kicker: {
     pt: 'Trilho paralelo · chamada no momento do uso',
     en: 'Parallel track · called at the moment of use'
@@ -354,7 +199,7 @@ const dict = {
   math_jit_progress: { pt: 'concluídas', en: 'done' },
   math_jit_status_full: { pt: 'concluída (100%)', en: 'done (100%)' },
   math_jit_status_open: { pt: 'aberta, ainda não concluída', en: 'open, not done yet' },
-  /* --- B3/C1/C2: capas, cards de recurso e mapa das Partes --- */
+  /* --- B3/C1/C2: capas e cards de recurso --- */
   res_video: { pt: 'Aula em vídeo', en: 'Video lesson' },
   res_docs: { pt: 'Documentação', en: 'Documentation' },
   res_article: { pt: 'Artigo', en: 'Article' },
@@ -362,17 +207,7 @@ const dict = {
   res_paper: { pt: 'Paper', en: 'Paper' },
   res_site: { pt: 'Site', en: 'Website' },
   res_book_ref: { pt: 'Livro de referência', en: 'Reference book' },
-  res_source: { pt: 'Fonte', en: 'Source' },
-  field_status_progress: { pt: 'Em andamento', en: 'In progress' },
-  field_status_open: { pt: 'Disponível', en: 'Available' },
-  parts_map_title: { pt: 'Mapa das 7 Partes', en: 'Map of the 7 Parts' },
-  parts_map_hint: {
-    pt: 'Parte 0 → 6, do alicerce à fronteira. Toque numa parte para filtrar os campos dela.',
-    en: 'Part 0 → 6, from bedrock to the frontier. Tap a part to filter its fields.'
-  },
-  parts_map_fields: { pt: 'campos', en: 'fields' },
   cover_enlarge: { pt: 'ampliar', en: 'enlarge' },
-  cover_diagram: { pt: 'Diagrama — exibido inteiro, sem corte', en: 'Diagram — shown whole, uncropped' },
   /* --- Shell enxuto (Spec A): menu ⚙, modo de leitura e backup --- */
   menu_reading: { pt: 'Modo de leitura', en: 'Reading mode' },
   menu_reading_focus: { pt: 'Foco', en: 'Focus' },

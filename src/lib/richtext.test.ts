@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { escapeHtml, renderInline } from '$lib/richtext';
 
 describe('richtext (links wiki, crase e enfase nos verbetes)', () => {
-  it('escapa HTML', () => {
-    expect(escapeHtml('<b>&"')).toBe('&lt;b&gt;&amp;&quot;');
+  it('escapa HTML incluindo aspas simples', () => {
+    expect(escapeHtml(`<b>&"'`)).toBe('&lt;b&gt;&amp;&quot;&#39;');
   });
 
   it('texto puro passa intacto (escapado)', () => {

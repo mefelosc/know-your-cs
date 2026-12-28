@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'pipeline ci/cd · deploy canário',
@@ -73,7 +73,7 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const STEPS = [
+  $: STEPS = [
     { x: 40, w: 110, n: '1', title: T.push, sub: T.pushSub, sub2: T.pushSub2, hot: false },
     { x: 190, w: 140, n: '2', title: T.build, sub: T.buildSub, sub2: T.buildSub2, hot: false },
     { x: 370, w: 140, n: '3', title: T.image, sub: T.imageSub, sub2: T.imageSub2, hot: false },

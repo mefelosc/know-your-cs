@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'teorema cap + pacelc',
@@ -89,7 +89,7 @@
   <title>{T.title}</title>
 
   <text x="24" y="28" font-size="10" letter-spacing="2" fill="currentColor" opacity="0.55" font-family="monospace">{T.title.toUpperCase()}</text>
-  <text x="876" y="28" text-anchor="end" font-size="9" fill="currentColor" opacity="0.4" font-family="monospace">P → C ou A · SENÃO → L ou C</text>
+  <text x="876" y="28" text-anchor="end" font-size="9" fill="currentColor" opacity="0.4" font-family="monospace">{locale === 'pt' ? 'P → C ou A · SENÃO → L ou C' : 'P → C or A · ELSE → L or C'}</text>
 
   <!-- painel CAP -->
   <rect x="16" y="48" width="414" height="452" rx="12" fill="currentColor" fill-opacity="0.015" stroke="currentColor" stroke-width="1" stroke-opacity="0.25" />

@@ -20,7 +20,7 @@
   ];
   const PRESETS = [0x2a, 0x5f, 0x14, 0xe3];
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Tradutor de endereço virtual',

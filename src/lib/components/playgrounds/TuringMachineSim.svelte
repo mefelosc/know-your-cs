@@ -62,7 +62,7 @@
   let timer: ReturnType<typeof setInterval> | null = null;
   let reduceMotion = false;
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Simulador de máquina de Turing',

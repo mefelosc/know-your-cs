@@ -9,7 +9,7 @@
    * com os dois checkboxes persistidos em `kyc-marginalia-v1`. Sem margem
    * para o bloco, o componente não renderiza nada.
    */
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, onDestroy } from 'svelte';
   import type { Locale } from '$lib/i18n';
   import {
     getMarginalia,
@@ -61,6 +61,9 @@
 
   let copied = false;
   let copyTimer: ReturnType<typeof setTimeout> | null = null;
+  onDestroy(() => {
+    if (copyTimer) clearTimeout(copyTimer);
+  });
   async function copyCommand(command: string) {
     try {
       await navigator.clipboard.writeText(command);

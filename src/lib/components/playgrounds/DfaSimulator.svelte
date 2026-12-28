@@ -47,7 +47,7 @@
     if (done === null) done = state === 'C';
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { run: 'Rodar', step: 'Passo', reset: 'Zerar', accept: 'ACEITA ✓', reject: 'REJEITA ✗', hint: 'DFA que aceita strings terminadas em “01”. Digite 0s e 1s.' }
       : { run: 'Run', step: 'Step', reset: 'Reset', accept: 'ACCEPTS ✓', reject: 'REJECTS ✗', hint: 'DFA accepting strings ending in “01”. Type 0s and 1s.' };

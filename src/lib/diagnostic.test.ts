@@ -56,4 +56,17 @@ describe('diagnostic — mapa rápido de lacunas', () => {
     expect(rep.totalCorrect).toBe(15);
     expect(rep.recommendedFieldIds).toEqual([]);
   });
+
+  it('correctIndex está balanceado (~4/4/4/3) entre 0..3 e explicações não contêm travessão', () => {
+    const counts = [0, 0, 0, 0];
+    for (const q of DIAGNOSTIC_QUESTIONS) {
+      counts[q.correctIndex] += 1;
+      expect(q.explanation.pt).not.toContain('—');
+      expect(q.explanation.en).not.toContain('—');
+    }
+    expect(counts).toEqual([4, 4, 4, 3]);
+    const esc2 = DIAGNOSTIC_QUESTIONS.find((q) => q.id === 'diag-esc-2')!;
+    expect(esc2.options.pt.join(' ')).toContain('quaisquer dois quóruns');
+    expect(esc2.options.pt.join(' ')).not.toContain('qualquer dois quóruns');
+  });
 });

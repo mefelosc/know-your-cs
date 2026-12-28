@@ -55,6 +55,7 @@
     stopToastWatch();
     if (toastTimer) clearTimeout(toastTimer);
     if (resetTimer) clearTimeout(resetTimer);
+    if (backupTimer) clearTimeout(backupTimer);
   });
 
   // Menu ⚙ do header: tema/idioma, navegação, backup e reset agrupados (a fileira fica limpa).
@@ -136,7 +137,11 @@
   >{$t('skip_to_content')}</a>
   <header class="kyc-header border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
     <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-2.5 sm:px-4 py-2.5 sm:py-3 flex items-center gap-1 sm:gap-2">
-      <a href="/" class="flex items-center gap-1.5 sm:gap-2 shrink-0" title="Know Your CS — Atlas da Computação">
+      <a
+        href="/"
+        class="flex items-center gap-1.5 sm:gap-2 shrink-0"
+        title={$locale === 'pt' ? 'Know Your CS — Atlas da Computação' : 'Know Your CS — Computer Science Atlas'}
+      >
         <svg viewBox="0 0 32 32" class="w-7 h-7 sm:w-8 sm:h-8" aria-hidden="true">
           <rect width="32" height="32" rx="8" class="fill-stone-900 dark:fill-stone-100" />
           <path d="M16 5 L18.5 13.5 L27 16 L18.5 18.5 L16 27 L13.5 18.5 L5 16 L13.5 13.5 Z" class="fill-stone-50 dark:fill-stone-950" />

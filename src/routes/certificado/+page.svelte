@@ -52,18 +52,25 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Certificado da Jornada' : 'Journey certificate'} · Know Your CS</title>
+  <meta
+    name="description"
+    content={$locale === 'pt'
+      ? 'Certificado de conclusão da Jornada Know Your CS com 100% no quiz de cada bloco.'
+      : 'Know Your CS Journey completion certificate awarded with 100% on every block quiz.'}
+  />
 </svelte:head>
 
 <div class="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:pt-10">
   {#if !mounted}
+    <h1 class="sr-only">{$locale === 'pt' ? 'Certificado da Jornada' : 'Journey certificate'}</h1>
     <p class="text-[14px] text-stone-500 dark:text-stone-400" aria-live="polite">
       {$locale === 'pt' ? 'Conferindo a sua Jornada…' : 'Checking your Journey…'}
     </p>
   {:else if !done}
     <div class="mx-auto mt-4 max-w-2xl rounded-2xl border border-stone-200 px-5 py-8 text-center dark:border-stone-800">
-      <p class="font-bold">
+      <h1 class="serif text-2xl sm:text-3xl font-bold">
         {$locale === 'pt' ? 'A Jornada ainda não fechou.' : 'The Journey is not complete yet.'}
-      </p>
+      </h1>
       <p class="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
           ? `Você concluiu ${fieldsDone} de ${FIELDS.length} campos e ${blocksDone} de ${blocksTotal} blocos. Feche os ${FIELDS.length} campos para gerar o certificado da Jornada.`
@@ -114,12 +121,12 @@
         <p class="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
           {#if displayName}
             {$locale === 'pt'
-              ? `concluiu os ${FIELDS.length} campos e os ${blocksTotal} blocos da Jornada, do alicerce à fronteira, com todos os recursos vistos e 100% no quiz de cada bloco.`
-              : `completed all ${FIELDS.length} fields and ${blocksTotal} Journey blocks, from bedrock to the frontier, with every resource seen and a 100% quiz in each block.`}
+              ? `concluiu os ${FIELDS.length} campos e os ${blocksTotal} blocos da Jornada, do alicerce à fronteira, com 100% no quiz de cada bloco.`
+              : `completed all ${FIELDS.length} fields and ${blocksTotal} Journey blocks, from bedrock to the frontier, with 100% on every block's quiz.`}
           {:else}
             {$locale === 'pt'
-              ? `Jornada concluída com domínio pleno nos ${FIELDS.length} campos e ${blocksTotal} blocos, do alicerce à fronteira, com todos os recursos vistos e 100% em cada quiz.`
-              : `Journey completed with full mastery across all ${FIELDS.length} fields and ${blocksTotal} blocks, from bedrock to the frontier, with every resource seen and 100% on every quiz.`}
+              ? `Jornada concluída com domínio pleno nos ${FIELDS.length} campos e ${blocksTotal} blocos, do alicerce à fronteira, com 100% no quiz de cada bloco.`
+              : `Journey completed with full mastery across all ${FIELDS.length} fields and ${blocksTotal} blocks, from bedrock to the frontier, with 100% on every block's quiz.`}
           {/if}
         </p>
         <dl class="mx-auto mt-7 grid max-w-lg grid-cols-3 gap-3 text-center">

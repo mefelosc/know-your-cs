@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'deadlock: espera circular por dois mutexes',
@@ -56,7 +56,7 @@
 
   const AMBER = 'text-amber-600 dark:text-amber-400';
 
-  const CARDS = [
+  $: CARDS = [
     { n: '1', t: T.c1, s: T.c1s },
     { n: '2', t: T.c2, s: T.c2s },
     { n: '3', t: T.c3, s: T.c3s },

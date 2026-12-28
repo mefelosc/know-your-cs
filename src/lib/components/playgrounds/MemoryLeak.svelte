@@ -55,7 +55,7 @@
 
   onDestroy(stop);
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { gc: 'GC ligado', iter: 'Iterar', auto: 'Auto', reset: 'Zerar', live: 'vivos', leak: 'vazados', oom: 'OOM! heap estourou.' }
       : { gc: 'GC on', iter: 'Iterate', auto: 'Auto', reset: 'Reset', live: 'live', leak: 'leaked', oom: 'OOM! heap burst.' };

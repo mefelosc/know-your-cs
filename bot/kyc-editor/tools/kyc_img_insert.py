@@ -14,7 +14,7 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path('/home/felos/projects/foss/know-your-cs')
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 
 def find_idx(blocks, pos, lang):

@@ -5,7 +5,7 @@
 
   type Algo = 'fast' | 'slow';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Laboratório de hash + salt',

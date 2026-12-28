@@ -26,6 +26,18 @@ describe('gamification XP', () => {
     expect(s.xp).toBe(20);
   });
 
+  it('quiz-attempt incrementa tentativas sem dar XP nem alterar streak/lastActiveDay', () => {
+    let s = emptyGamification();
+    s = applyActivity(s, { type: 'quiz-attempt', blockId: 'a' }, D);
+    expect(s.quizAttempts.a).toBe(1);
+    expect(s.xp).toBe(0);
+    expect(s.streak).toBe(0);
+    expect(s.lastActiveDay).toBe('');
+    s = applyActivity(s, { type: 'quiz-attempt', blockId: 'a' }, D);
+    expect(s.quizAttempts.a).toBe(2);
+    expect(s.xp).toBe(0);
+  });
+
   it('quiz: 50 primeira vez, 10 repetição; registra tentativas e clean', () => {
     let s = emptyGamification();
     s = applyActivity(s, { type: 'quiz-pass', blockId: 'a', attempts: 3, clean: false, firstTime: true }, D);

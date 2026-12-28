@@ -40,7 +40,7 @@
   $: filled = new Set(ORDER.slice(0, step).map(([i, w]) => `${i}-${w}`));
   $: cur = step < ORDER.length ? ORDER[step] : null;
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { step: 'Preencher próxima', reset: 'Zerar', items: 'itens (peso, valor)', cap: 'capacidade 5' }
       : { step: 'Fill next', reset: 'Reset', items: 'items (weight, value)', cap: 'capacity 5' };

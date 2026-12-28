@@ -32,9 +32,17 @@ describe('jsRunner — guarda de passos', () => {
     expect(injectLoopGuards('obj.for (x) { y(); }')).toBe('obj.for (x) { y(); }');
   });
 
-  it('injeta em cada laço do código, inclusive aninhado', () => {
+  it('injeta em cada laço do código, inclusive aninhado e do..while', () => {
     const code = 'for (let i = 0; i < 2; i++) { while (i) { i--; } }';
     expect(injectLoopGuards(code).match(/__tick\(\);/g)).toHaveLength(2);
+    expect(injectLoopGuards('do { x++; } while (x < 3);')).toBe('do {__tick(); x++; } while (x < 3);');
+  });
+
+  it('lida com literais regex contendo aspas sem pular laços seguintes', () => {
+    const code = "const r = /'/; while (x > 0) { x--; }";
+    expect(injectLoopGuards(code)).toBe("const r = /'/; while (x > 0) {__tick(); x--; }");
+    const inCond = "while (/'/.test(s)) { s = s.slice(1); }";
+    expect(injectLoopGuards(inCond)).toBe("while (/'/.test(s)) {__tick(); s = s.slice(1); }");
   });
 });
 
@@ -76,12 +84,15 @@ function get(k) { return buckets.get(k) ?? null; }`,
     expect(run.ok).toBe(true);
   });
 
-  it('derruba loop infinito pelo orçamento de passos (sem travar)', () => {
+  it('derruba loop infinito pelo orçamento de passos (sem travar), inclusive do..while', () => {
     const started = Date.now();
     const run = runJs('while (true) { }', { budget: 5_000, maxMs: 5_000 });
     expect(run.error).toContain('orçamento de passos');
     expect(run.tests).toEqual([]);
     expect(Date.now() - started).toBeLessThan(2_000);
+
+    const doRun = runJs('do { } while (true);', { budget: 5_000, maxMs: 5_000 });
+    expect(doRun.error).toContain('orçamento de passos');
   });
 
   it('erro de sintaxe vira mensagem, não exceção', () => {
@@ -121,6 +132,57 @@ describe('matchesExpected', () => {
     expect(matchesExpected([1, 2], '[1,2]')).toBe(true);
     expect(matchesExpected([2, 1], '[1,2]')).toBe(false);
     expect(matchesExpected('abc', "'abc'")).toBe(true);
+  });
+
+  it('reconhece literais Python (True/False/None, tuplas, listas/dicts com aspas simples) e falhas determinísticas', () => {
+    expect(matchesExpected('True', 'True')).toBe(true);
+    expect(matchesExpected('False', 'True')).toBe(false);
+    expect(matchesExpected('__WRONG__', 'True')).toBe(false);
+    expect(matchesExpected('None', 'None')).toBe(true);
+    expect(matchesExpected('1', 'None')).toBe(false);
+    expect(matchesExpected("(2, 0)", '(2, 0)')).toBe(true);
+    expect(matchesExpected("(2, 1)", '(2, 0)')).toBe(false);
+    expect(matchesExpected("(['a', 'b'], 9)", "(['a', 'b'], 9)")).toBe(true);
+    expect(matchesExpected("(['a'], 9)", "(['a', 'b'], 9)")).toBe(false);
+    expect(matchesExpected("{'caracteres': 4, 'bytes': 6}", "{'caracteres': 4, 'bytes': 6}")).toBe(true);
+    expect(matchesExpected('__WRONG__', "{'caracteres': 4, 'bytes': 6}")).toBe(false);
+    expect(matchesExpected('{"a":1}', '"{\\"a\\":1}"')).toBe(true);
+    expect(matchesExpected('__WRONG__', '"{\\"a\\":1}"')).toBe(false);
+    expect(matchesExpected('__WRONG__', 'meta atingida')).toBe(false);
+    expect(matchesExpected('meta atingida', 'meta atingida')).toBe(true);
+  });
+
+  it('regressão global: nenhum dos 327 rebuilds Python/JS retorna manual (null) para saída errada "__WRONG__"', async () => {
+    const v3 = (await import('../../../data/v3-meta.json')).default as Record<
+      string,
+      {
+        rebuild?: {
+          runtime: string;
+          tests?: { name: string; input?: string; expected: string }[];
+          testsEn?: { name: string; input?: string; expected: string }[];
+        };
+      }
+    >;
+    const entries = Object.entries(v3).filter(([, m]) => Boolean(m?.rebuild));
+    expect(entries.length).toBeGreaterThanOrEqual(327);
+    const leaked: string[] = [];
+    for (const [bid, m] of entries) {
+      const rb = m.rebuild!;
+      if (rb.runtime !== 'js' && rb.runtime !== 'pyodide') continue;
+      for (const [lang, arr] of [
+        ['pt', rb.tests ?? []],
+        ['en', rb.testsEn ?? []]
+      ] as const) {
+        for (const t of arr) {
+          if (!t.input?.trim()) continue;
+          const verdict = matchesExpected('__WRONG__', t.expected);
+          if (verdict !== false) {
+            leaked.push(`${bid}[${lang}] (${rb.runtime}): expected=${JSON.stringify(t.expected)} -> ${String(verdict)}`);
+          }
+        }
+      }
+    }
+    expect(leaked).toEqual([]);
   });
 
   it('aceita negação com ! e devolve null para prosa', () => {
@@ -384,6 +446,47 @@ ORDER BY soma DESC;`;
 
     const expAfter = runSql(`CREATE TABLE u (id, email); CREATE INDEX idx_email ON u (email); INSERT INTO u VALUES (1, 'a@b'); EXPLAIN QUERY PLAN SELECT * FROM u WHERE email = 'a@b';`);
     expect(String(expAfter.rows[0][0])).toContain('USING INDEX idx_email');
+  });
+
+  it('MIN/MAX comparam números numericamente, BETWEEN/NOT BETWEEN funcionam com AND, WHERE ignora = em strings e coluna ausente falha', () => {
+    const agg = runSql(`
+      CREATE TABLE nums (v, nome);
+      INSERT INTO nums VALUES (2, 'b'), (10, 'a'), (5, 'c');
+      SELECT MIN(v) AS mn, MAX(v) AS mx, MIN(nome) AS first_n, MAX(nome) AS last_n FROM nums;
+    `);
+    expect(agg.ok).toBe(true);
+    expect(agg.rows).toEqual([[2, 10, 'a', 'c']]);
+
+    const btw = runSql(`
+      CREATE TABLE pessoas (nome, idade, ativo);
+      INSERT INTO pessoas VALUES ('Ada', 20, 1), ('Alan', 40, 1), ('Grace', 70, 1), ('Linus', 30, 0);
+      SELECT nome FROM pessoas WHERE ativo = 1 AND idade BETWEEN 18 AND 65 ORDER BY idade ASC;
+    `);
+    expect(btw.ok).toBe(true);
+    expect(btw.rows).toEqual([['Ada'], ['Alan']]);
+
+    const notBtw = runSql(`
+      CREATE TABLE pessoas (nome, idade);
+      INSERT INTO pessoas VALUES ('Ada', 20), ('Grace', 70);
+      SELECT nome FROM pessoas WHERE idade NOT BETWEEN 18 AND 65;
+    `);
+    expect(notBtw.ok).toBe(true);
+    expect(notBtw.rows).toEqual([['Grace']]);
+
+    const urlQuery = runSql(`
+      CREATE TABLE reqs (id, url);
+      INSERT INTO reqs VALUES (1, '/api?foo=bar'), (2, '/health');
+      SELECT id FROM reqs WHERE url = '/api?foo=bar';
+    `);
+    expect(urlQuery.ok).toBe(true);
+    expect(urlQuery.rows).toEqual([[1]]);
+
+    const missingCol = runSqlTests('CREATE TABLE t (a); INSERT INTO t VALUES (1); SELECT a FROM t;', [
+      { name: 'coluna inexistente', expected: 'b = 1' }
+    ]);
+    expect(missingCol.ok).toBe(false);
+    expect(missingCol.tests[0].status).toBe('fail');
+    expect(missingCol.tests[0].actual).toBe('coluna "b" ausente');
   });
 
   it('todos os rebuilds runtime=sql do v3-meta.json executam limpos e os starters ainda não passam 100%', async () => {

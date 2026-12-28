@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'pipeline gráfico 3d · do vértice ao pixel',
@@ -61,7 +61,7 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const ROWS = [
+  $: ROWS = [
     { title: T.model, desc: T.modelDesc, chip: T.modelChip, hot: false },
     { title: T.world, desc: T.worldDesc, chip: T.worldChip, hot: false },
     { title: T.view, desc: T.viewDesc, chip: T.viewChip, hot: false },

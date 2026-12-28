@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'viés × variância · o dilema do ajuste',
@@ -138,7 +138,7 @@
     return 'M ' + parts.join(' L ');
   }
 
-  const PANELS = [
+  $: PANELS = [
     {
       bx: 32,
       deg: 1,

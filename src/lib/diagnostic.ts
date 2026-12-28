@@ -96,10 +96,10 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       en: 'In C (64-bit where sizeof(int) = 4), if `int *p` points to `0x1000`, what address does `p + 3` point to?'
     },
     options: {
-      pt: ['0x1003 (soma 3 bytes)', '0x100C (soma 3 × 4 = 12 bytes)', '0x1018 (soma 3 × 8 = 24 bytes)', 'Erro de compilação: não se soma inteiro a ponteiro'],
-      en: ['0x1003 (adds 3 bytes)', '0x100C (adds 3 × 4 = 12 bytes)', '0x1018 (adds 3 × 8 = 24 bytes)', 'Compile error: integers cannot be added to pointers']
+      pt: ['0x100C (soma 3 × 4 = 12 bytes)', '0x1003 (soma 3 bytes)', '0x1018 (soma 3 × 8 = 24 bytes)', 'Erro de compilação: não se soma inteiro a ponteiro'],
+      en: ['0x100C (adds 3 × 4 = 12 bytes)', '0x1003 (adds 3 bytes)', '0x1018 (adds 3 × 8 = 24 bytes)', 'Compile error: integers cannot be added to pointers']
     },
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: {
       pt: 'A aritmética de ponteiros em C escala pelo tamanho do tipo apontado: p + k avança k × sizeof(*p) bytes (3 × 4 = 12 = 0xC).',
       en: 'Pointer arithmetic in C scales by the pointed type size: p + k advances by k × sizeof(*p) bytes (3 × 4 = 12 = 0xC).'
@@ -114,10 +114,10 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       en: 'Why is traversing a 2D array in C row by row typically much faster than column by column?'
     },
     options: {
-      pt: ['Porque o compilador remove o laço interno automaticamente', 'Por localidade espacial: elementos da mesma linha ficam contíguos na mesma linha de cache L1', 'Porque endereços pares acessam a RAM em paralelo', 'Porque colunas sempre ficam gravadas no disco virtual'],
-      en: ['Because the compiler deletes the inner loop automatically', 'Because of spatial locality: elements in the same row sit contiguously in the same L1 cache line', 'Because even addresses read RAM in parallel', 'Because columns are always stored on virtual disk']
+      pt: ['Porque o compilador remove o laço interno automaticamente', 'Porque colunas sempre ficam gravadas no disco virtual', 'Porque endereços pares acessam a RAM em paralelo', 'Por localidade espacial: elementos da mesma linha ficam contíguos na mesma linha de cache L1'],
+      en: ['Because the compiler deletes the inner loop automatically', 'Because columns are always stored on virtual disk', 'Because even addresses read RAM in parallel', 'Because of spatial locality: elements in the same row sit contiguously in the same L1 cache line']
     },
-    correctIndex: 1,
+    correctIndex: 3,
     explanation: {
       pt: 'Em C a memória é row-major: ler elementos vizinhos traz blocos inteiros (64 bytes) para a cache L1, evitando cache misses a cada passo.',
       en: 'C stores matrices in row-major order: reading adjacent elements loads whole 64-byte cache lines into L1, avoiding cache misses on every step.'
@@ -170,10 +170,10 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       en: 'Why does standard Dijkstra fail when a graph contains negative edge weights?'
     },
     options: {
-      pt: ['Porque não consegue usar fila de prioridade', 'Porque assume que a menor distância até um vértice fechado nunca mais pode diminuir por um caminho futuro', 'Porque entra em loop infinito em qualquer grafo cíclico', 'Porque exige que todos os vértices tenham o mesmo grau'],
-      en: ['Because it cannot use a priority queue', 'Because it assumes a finalized vertex distance can never be lowered later via another path', 'Because it loops forever on any cyclic graph', 'Because it requires every vertex to have equal degree']
+      pt: ['Porque assume que a menor distância até um vértice fechado nunca mais pode diminuir por um caminho futuro', 'Porque não consegue usar fila de prioridade', 'Porque entra em loop infinito em qualquer grafo cíclico', 'Porque exige que todos os vértices tenham o mesmo grau'],
+      en: ['Because it assumes a finalized vertex distance can never be lowered later via another path', 'Because it cannot use a priority queue', 'Because it loops forever on any cyclic graph', 'Because it requires every vertex to have equal degree']
     },
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: {
       pt: 'A escolha gulosa de Dijkstra fecha o nó de menor distância atual; uma aresta negativa descoberta depois quebra essa invariante (use Bellman-Ford).',
       en: 'Dijkstra greedily finalizes the closest node; a negative edge reached later can beat that distance (use Bellman-Ford instead).'
@@ -188,10 +188,10 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       en: 'What does it mean to say a problem is NP-complete?'
     },
     options: {
-      pt: ['É impossível de resolver por qualquer computador', 'Está em NP (solução verificável em tempo polinomial) e todo problema de NP se reduz a ele em tempo polinomial', 'Leva obrigatoriamente tempo O(n²) para rodar', 'Só pode ser resolvido por computadores quânticos'],
-      en: ['It is impossible to solve on any computer', 'It is in NP (solutions are poly-time verifiable) and every problem in NP reduces to it in polynomial time', 'It strictly takes O(n²) time to run', 'It can only be solved on quantum computers']
+      pt: ['É impossível de resolver por qualquer computador', 'Só pode ser resolvido por computadores quânticos', 'Leva obrigatoriamente tempo O(n²) para rodar', 'Está em NP (solução verificável em tempo polinomial) e todo problema de NP se reduz a ele em tempo polinomial'],
+      en: ['It is impossible to solve on any computer', 'It can only be solved on quantum computers', 'It strictly takes O(n²) time to run', 'It is in NP (solutions are poly-time verifiable) and every problem in NP reduces to it in polynomial time']
     },
-    correctIndex: 1,
+    correctIndex: 3,
     explanation: {
       pt: 'NP-completo junta pertinência a NP com ser NP-difícil: um algoritmo polinomial para um único deles resolveria todos os problemas de NP em tempo polinomial.',
       en: 'NP-complete combines membership in NP with NP-hardness: a poly-time algorithm for any one of them would solve all of NP in polynomial time.'
@@ -213,8 +213,8 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
     },
     correctIndex: 1,
     explanation: {
-      pt: 'Cada thread tem sua própria pilha e registradores, mas divide o heap do processo — criando risco de condição de corrida sem sincronização.',
-      en: 'Each thread has its own stack and registers, yet shares the process heap — creating race conditions without synchronization.'
+      pt: 'Cada thread tem sua própria pilha e registradores, mas divide o heap do processo, criando risco de condição de corrida sem sincronização.',
+      en: 'Each thread has its own stack and registers, yet shares the process heap, creating race conditions without synchronization.'
     }
   },
   {
@@ -244,10 +244,10 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       en: 'What is the safe way to store user passwords in a database?'
     },
     options: {
-      pt: ['Criptografar com AES-256 usando uma chave fixa no código', 'Salvar SHA-256 simples sem salt', 'Usar função lenta resistente a GPU (Argon2id ou bcrypt) com salt único por usuário', 'Codificar em Base64 dentro de uma coluna oculta'],
-      en: ['Encrypt with AES-256 using a fixed key in code', 'Store plain SHA-256 without a salt', 'Use a slow GPU-resistant hash (Argon2id or bcrypt) with a unique per-user salt', 'Encode in Base64 inside a hidden column']
+      pt: ['Usar função lenta resistente a GPU (Argon2id ou bcrypt) com salt único por usuário', 'Salvar SHA-256 simples sem salt', 'Criptografar com AES-256 usando uma chave fixa no código', 'Codificar em Base64 dentro de uma coluna oculta'],
+      en: ['Use a slow GPU-resistant hash (Argon2id or bcrypt) with a unique per-user salt', 'Store plain SHA-256 without a salt', 'Encrypt with AES-256 using a fixed key in code', 'Encode in Base64 inside a hidden column']
     },
-    correctIndex: 2,
+    correctIndex: 0,
     explanation: {
       pt: 'Salt único impede tabelas arco-íris e ataques em lote, enquanto Argon2id/bcrypt tornam força bruta com GPU cara demais.',
       en: 'A unique salt defeats rainbow tables and batch attacks, while Argon2id/bcrypt makes GPU brute-force prohibitively expensive.'
@@ -264,13 +264,13 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       en: 'An API receives 500 requests/s and each takes 200 ms (0.2 s) on average. By Little’s Law (L = λW), how many requests are in flight simultaneously?'
     },
     options: {
-      pt: ['10 requisições', '100 requisições', '2.500 requisições', '500 requisições'],
-      en: ['10 requests', '100 requests', '2,500 requests', '500 requests']
+      pt: ['10 requisições', '2.500 requisições', '100 requisições', '500 requisições'],
+      en: ['10 requests', '2,500 requests', '100 requests', '500 requests']
     },
-    correctIndex: 1,
+    correctIndex: 2,
     explanation: {
-      pt: 'L = 500 req/s × 0,2 s = 100 requisições simultâneas — se seu pool de conexões ou workers tiver só 50 slots, começa a enfileirar imediatamente.',
-      en: 'L = 500 req/s × 0.2 s = 100 concurrent requests — if your connection pool or worker pool has only 50 slots, queueing starts immediately.'
+      pt: 'L = 500 req/s × 0,2 s = 100 requisições simultâneas: se seu pool de conexões ou workers tiver só 50 slots, começa a enfileirar imediatamente.',
+      en: 'L = 500 req/s × 0.2 s = 100 concurrent requests: if your connection pool or worker pool has only 50 slots, queueing starts immediately.'
     }
   },
   {
@@ -282,10 +282,10 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       en: 'In the Raft consensus protocol on a 5-node cluster, why does a network partition isolating 2 nodes stop that minority side from committing writes?'
     },
     options: {
-      pt: ['Porque o Raft só funciona com número par de nós', 'Porque confirmar uma entrada exige maioria (quórum de 3 nós), garantindo que qualquer dois quóruns se intersectem e nunca haja dois líderes válidos', 'Porque 2 nós não têm memória suficiente para guardar o log', 'Porque o TCP fecha conexões em partições menores'],
-      en: ['Because Raft only works with an even number of nodes', 'Because committing requires a majority quorum (3 nodes), ensuring any two quorums overlap and preventing split-brain commits', 'Because 2 nodes lack memory to store the log', 'Because TCP closes sockets in small partitions']
+      pt: ['Porque o Raft só funciona com número par de nós', 'Porque o TCP fecha conexões em partições menores', 'Porque 2 nós não têm memória suficiente para guardar o log', 'Porque confirmar uma entrada exige maioria (quórum de 3 nós), garantindo que quaisquer dois quóruns se intersectem e nunca haja dois líderes válidos'],
+      en: ['Because Raft only works with an even number of nodes', 'Because TCP closes sockets in small partitions', 'Because 2 nodes lack memory to store the log', 'Because committing requires a majority quorum (3 nodes), ensuring any two quorums overlap and preventing split-brain commits']
     },
-    correctIndex: 1,
+    correctIndex: 3,
     explanation: {
       pt: 'Sem quórum (⌊5/2⌋ + 1 = 3), o grupo isolado não pode eleger líder nem avançar commitIndex, evitando divergência irreversível.',
       en: 'Without a quorum (⌊5/2⌋ + 1 = 3), the minority cannot elect a leader or advance commitIndex, preventing split-brain divergence.'
@@ -320,10 +320,10 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       en: 'In Transformer scaled dot-product attention (`softmax(QKᵀ / √d_k) V`), why divide by `√d_k` before softmax?'
     },
     options: {
-      pt: ['Para reduzir o número de parâmetros do modelo pela metade', 'Porque sem essa escala, produtos internos grandes em alta dimensão saturam o softmax e fazem os gradientes sumirem', 'Para impedir que o modelo leia tokens futuros', 'Para converter números negativos em positivos'],
-      en: ['To cut the model parameter count in half', 'Because without scaling, large dot products in high dimensions saturate softmax and cause vanishing gradients', 'To stop the model from seeing future tokens', 'To turn negative numbers into positive ones']
+      pt: ['Porque sem essa escala, produtos internos grandes em alta dimensão saturam o softmax e fazem os gradientes sumirem', 'Para reduzir o número de parâmetros do modelo pela metade', 'Para impedir que o modelo leia tokens futuros', 'Para converter números negativos em positivos'],
+      en: ['Because without scaling, large dot products in high dimensions saturate softmax and cause vanishing gradients', 'To cut the model parameter count in half', 'To stop the model from seeing future tokens', 'To turn negative numbers into positive ones']
     },
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: {
       pt: 'A variância do produto interno cresce proporcionalmente a d_k; dividir por √d_k mantém variância ~1 e evita saturação do softmax.',
       en: 'Dot-product variance grows linearly with d_k; dividing by √d_k keeps variance near 1 and prevents softmax saturation.'
@@ -338,10 +338,10 @@ export const DIAGNOSTIC_QUESTIONS: DiagnosticQuestion[] = [
       en: 'By Amdahl’s Law, if 20% of a program’s runtime is strictly serial, what is the maximum possible speedup even with 1,000 cores?'
     },
     options: {
-      pt: ['Até 800× mais rápido', 'No máximo 5× mais rápido (1 / 0,20)', 'No máximo 20× mais rápido', 'Infinito se a memória for compartilhada'],
-      en: ['Up to 800× faster', 'At most 5× faster (1 / 0.20)', 'At most 20× faster', 'Unlimited if memory is shared']
+      pt: ['Até 800× mais rápido', 'No máximo 20× mais rápido', 'No máximo 5× mais rápido (1 / 0,20)', 'Infinito se a memória for compartilhada'],
+      en: ['Up to 800× faster', 'At most 20× faster', 'At most 5× faster (1 / 0.20)', 'Unlimited if memory is shared']
     },
-    correctIndex: 1,
+    correctIndex: 2,
     explanation: {
       pt: 'Mesmo reduzindo os 80% paralelos a quase zero, os 20% sequenciais continuam lá: teto = 1 / 0,20 = 5×.',
       en: 'Even if the 80% parallel section drops near zero, the 20% serial fraction remains: ceiling = 1 / 0.20 = 5×.'

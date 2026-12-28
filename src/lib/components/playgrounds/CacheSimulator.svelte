@@ -9,7 +9,7 @@
   const SETS = 8;
   const WAYS: Record<Policy, number> = { direct: 1, '2way': 2 };
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Simulador de cache',

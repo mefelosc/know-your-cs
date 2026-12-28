@@ -38,15 +38,18 @@
 
   let loading = false;
   let exam: QuizQuestion[] = [];
-  let loadedLocale = '';
+  let loadedKey = '';
   let retryNonce = 0;
+  let reqSeq = 0;
 
   async function loadExam() {
-    if (!field) return;
+    if (!field || blocked) return;
     const loc = $locale;
+    const key = `${field.id}:${loc}:${retryNonce}`;
     const seed = `${field.id}:${todayLocal()}:${retryNonce}`;
+    const myReq = ++reqSeq;
     loading = true;
-    loadedLocale = loc;
+    loadedKey = key;
     const sources: ExamSource[] = await Promise.all(
       eligibleBlocks().map(async (bid) => {
         try {
@@ -58,18 +61,19 @@
         }
       })
     );
+    if (myReq !== reqSeq) return;
     exam = buildExam(sources, seed, 20);
     loading = false;
   }
 
   // Reativo (não onMount): em engines com flush preguiçoso o onMount pode
   // disparar antes de `field` existir e a carga se perder sem reagendar.
-  $: if (mounted && field && !loading && (!loadedLocale || loadedLocale !== $locale)) loadExam();
-  $: examKey = `${field?.id ?? ''}:${$locale}:${retryNonce}`;
+  $: wantedKey = field ? `${field.id}:${$locale}:${retryNonce}` : '';
+  $: if (mounted && field && !blocked && wantedKey !== loadedKey) void loadExam();
+  $: examKey = wantedKey;
 
   function retry() {
     retryNonce += 1;
-    loadExam();
   }
   function backToField() {
     if (field) goto(`/campo/${field.id}`);

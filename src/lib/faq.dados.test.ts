@@ -18,12 +18,39 @@ function numeros() {
   const quizzes = blocos.reduce((n, b) => n + (b.quiz?.length ?? 0), 0);
   const sites = new Set<string>();
   for (const b of blocos) for (const r of b.readings ?? []) sites.add(r.url);
+  const countWords = (s: unknown) =>
+    typeof s === 'string' ? s.split(/\s+/).filter(Boolean).length : 0;
   const palavras = Object.values(artsPt).reduce((total, blocks) => {
     let t = 0;
-    for (const b of blocks as { text?: string; title?: string; items?: { term?: string; text?: string }[] }[]) {
-      t += (b.text ?? '').split(/\s+/).filter(Boolean).length;
-      t += (b.title ?? '').split(/\s+/).filter(Boolean).length;
-      for (const i of b.items ?? []) t += `${i.term ?? ''} ${i.text ?? ''}`.split(/\s+/).filter(Boolean).length;
+    for (const b of blocks as {
+      text?: string;
+      title?: string;
+      summary?: string;
+      caption?: string;
+      paragraphs?: string[];
+      headers?: string[];
+      rows?: string[][];
+      items?: (string | Record<string, unknown>)[];
+    }[]) {
+      t += countWords(b.text) + countWords(b.title) + countWords(b.summary) + countWords(b.caption);
+      for (const p of b.paragraphs ?? []) t += countWords(p);
+      for (const h of b.headers ?? []) t += countWords(h);
+      for (const row of b.rows ?? []) for (const cell of row ?? []) t += countWords(cell);
+      for (const i of b.items ?? []) {
+        if (typeof i === 'string') t += countWords(i);
+        else if (i && typeof i === 'object') {
+          t +=
+            countWords(i.term) +
+            countWords(i.text) +
+            countWords(i.label) +
+            countWords(i.name) +
+            countWords(i.bio) +
+            countWords(i.role) +
+            countWords(i.event) +
+            countWords(i.desc) +
+            countWords(i.title);
+        }
+      }
     }
     return total + t;
   }, 0);

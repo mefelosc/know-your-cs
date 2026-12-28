@@ -34,7 +34,8 @@ export function escapeHtml(s: string): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 const CODE_CLS = 'mono text-[0.92em] bg-stone-100 dark:bg-white/10 rounded px-1 py-0.5 break-words';

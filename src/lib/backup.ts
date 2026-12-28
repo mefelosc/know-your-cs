@@ -38,6 +38,7 @@ export const BACKUP_KEYS = [
   'kyc-project-checks-v1',
   'kyc-diagnostic-v1',
   'kyc-last-backup-v1',
+  'kyc-level',
   // Legados: aceitos em backups antigos.
   'kyc-nav-mode',
   'kyc-fundamentals-v1'
@@ -59,6 +60,7 @@ export type BackupParseResult =
 export interface BackupStorageLike {
   getItem(key: string): string | null;
   setItem?(key: string, value: string): void;
+  removeItem?(key: string): void;
 }
 
 function defaultStorage(): BackupStorageLike | null {
@@ -102,9 +104,59 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
+const STRING_BACKUP_KEYS = new Set<BackupKey>([
+  'kyc-lang',
+  'kyc-theme',
+  'kyc-reading-mode',
+  'kyc-learner-name',
+  'kyc-last-backup-v1',
+  'kyc-nav-mode'
+]);
+
+const FLAG_BACKUP_KEYS = new Set<BackupKey>(['kyc-free-nav', 'kyc-quiz-autoadvance']);
+
+const JSON_ARRAY_BACKUP_KEYS = new Set<BackupKey>(['kyc-celebrated-v1']);
+
+function tryParseJson(raw: string): { ok: true; value: unknown } | { ok: false } {
+  try {
+    return { ok: true, value: JSON.parse(raw) as unknown };
+  } catch {
+    return { ok: false };
+  }
+}
+
+function isValidEntryValue(key: BackupKey, value: unknown): boolean {
+  if (STRING_BACKUP_KEYS.has(key)) {
+    return typeof value === 'string';
+  }
+  if (FLAG_BACKUP_KEYS.has(key)) {
+    return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
+  }
+  if (key === 'kyc-level') {
+    if (typeof value === 'number') return Number.isInteger(value) && value >= 1 && value <= 4;
+    if (typeof value === 'string') return /^[1-4]$/.test(value.trim());
+    return false;
+  }
+  if (JSON_ARRAY_BACKUP_KEYS.has(key)) {
+    if (Array.isArray(value)) return true;
+    if (typeof value === 'string') {
+      const parsed = tryParseJson(value);
+      return parsed.ok && Array.isArray(parsed.value);
+    }
+    return false;
+  }
+  // Demais chaves são objetos JSON (progresso, gamificação, revisão, notas, etc.).
+  if (isPlainObject(value)) return true;
+  if (typeof value === 'string') {
+    const parsed = tryParseJson(value);
+    return parsed.ok && isPlainObject(parsed.value);
+  }
+  return false;
+}
+
 /**
- * Valida o texto de um backup: JSON válido, objeto, `version: 1` e chaves
- * de `entries` todas dentro da lista permitida. Nunca lança.
+ * Valida o texto de um backup: JSON válido, objeto, `version: 1`, chaves
+ * de `entries` todas dentro da lista permitida e tipos de valor coerentes. Nunca lança.
  */
 export function parseBackupPayload(rawText: string): BackupParseResult {
   let parsed: unknown;
@@ -131,6 +183,9 @@ export function parseBackupPayload(rawText: string): BackupParseResult {
     if (!allowed.has(key)) {
       return { ok: false, error: `Chave não permitida no backup: ${key}.` };
     }
+    if (!isValidEntryValue(key as BackupKey, value)) {
+      return { ok: false, error: `Valor inválido no backup para a chave: ${key}.` };
+    }
     entries[key as BackupKey] = value;
   }
   const payload: BackupPayload = {
@@ -142,7 +197,7 @@ export function parseBackupPayload(rawText: string): BackupParseResult {
   return { ok: true, payload, entries };
 }
 
-/** Grava as entradas validadas no storage (string crua fica crua; objeto vira JSON). */
+/** Grava as entradas validadas no storage e remove chaves ausentes para evitar flags obsoletas. */
 export function applyBackupEntries(
   entries: BackupPayload['entries'],
   storage: BackupStorageLike | null = defaultStorage()
@@ -151,7 +206,10 @@ export function applyBackupEntries(
   try {
     for (const key of BACKUP_KEYS) {
       const value = entries[key];
-      if (value === undefined) continue;
+      if (value === undefined) {
+        storage.removeItem?.(key);
+        continue;
+      }
       storage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
     }
     return true;
@@ -176,7 +234,7 @@ export function exportBackupFile(
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     recordBackupExport(payload.exportedAt, storage && typeof storage.setItem === 'function' ? storage as Pick<Storage, 'setItem'> : null);
     return true;
   } catch {

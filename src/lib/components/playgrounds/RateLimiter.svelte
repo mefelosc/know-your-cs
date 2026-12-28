@@ -68,7 +68,7 @@
 
   onDestroy(stop);
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { bucket: 'balde: 1 token / 2s, teto 5', send: 'Enviar requisição', auto: 'Rajadas auto', reset: 'Zerar', ok: 'passaram', no: '429 (sem token)' }
       : { bucket: 'bucket: 1 token / 2s, cap 5', send: 'Send request', auto: 'Auto bursts', reset: 'Reset', ok: 'passed', no: '429 (no token)' };

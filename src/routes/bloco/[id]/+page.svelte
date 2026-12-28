@@ -15,7 +15,7 @@
   import { orderForLearning, extractTocKind, readingMinutes, articleSteps, focusSections as buildFocusSections } from '$lib/article';
   import { hasMathTrack, mathTrackLinks } from '$lib/mathjit';
   import { renderInline as rt } from '$lib/richtext';
-  import { progress, recordBlockScore, toggleViewed, viewedCount, isBlockDone, isBlockFull } from '$lib/progress';
+  import { progress, PASS_SCORE, recordBlockScore, toggleViewed, viewedCount, isBlockDone, isBlockFull } from '$lib/progress';
   import {
     gamification,
     applyActivity,
@@ -26,7 +26,7 @@
   } from '$lib/gamification';
   import { review, scheduleDone, applyImplicitReview, recordMissedQuestions } from '$lib/review';
   import { celebratedFields, celebrateOnce } from '$lib/celebration';
-  import { blockLock, fieldLock, nextOpenBlock } from '$lib/unlock';
+  import { blockLock, fieldLock, nextOpenBlock, isFieldGateComplete } from '$lib/unlock';
   import { devBypass } from '$lib/devMode';
   import { freeNav } from '$lib/freeNav';
   import { readingMode } from '$lib/readingMode';
@@ -80,7 +80,8 @@
   // 1..N = etapas do verbete, extras e quiz. Leitura contínua só em Ajustes ⚙.
   let focusStep = 0;
   let marginaliaActive: string | null = null;
-  let quizKey = 0;
+  let quizMountKey = 0;
+  let quizAttempt = 0;
   let showFieldDone = false;
 
   // Modo aula: o header global rola embora (CSS) e só o trilho gruda; na prova
@@ -102,18 +103,27 @@
   $: resetForTopic(id);
   function resetForTopic(_id: string) {
     if (!_id) return;
-    // 1ª montagem: mantém a aba do deep-link (?tab=); nas trocas de bloco, volta a Estudar.
+    // 1ª montagem: mantém a aba do deep-link (?tab=); nas trocas de bloco, volta a Estudar
+    // salvo quando o link novo pede explicitamente ?tab=quiz.
     if (lastTopicId === '') {
       lastTopicId = _id;
       return;
     }
     if (_id === lastTopicId) return;
     lastTopicId = _id;
-    tab = 'learn';
-    quizKey += 1;
+    const wantQuiz = browser && $page.url.searchParams.get('tab') === 'quiz';
+    tab = wantQuiz ? 'quiz' : 'learn';
+    quizMountKey += 1;
+    quizAttempt = 0;
     showFieldDone = false;
     marginaliaActive = null;
-    focusStep = 0;
+    stepMenuOpen = false;
+    for (const k of Object.keys(scrollByTab) as ('learn' | 'quiz')[]) {
+      delete scrollByTab[k];
+    }
+    focusStep = wantQuiz && get(readingMode) === 'focus'
+      ? (focusQuizStep || Math.max(0, focusRailSteps.length - 1))
+      : 0;
   }
   // Margem Viva (piloto mantido): a nota clicada acende e leva o verbete
   // até a etapa dela (o índice `stepIndex` é o nº da etapa).
@@ -133,13 +143,14 @@
   }
   $: found = getBlock($locale, id);
   /** Título da aba/SEO: as páginas de bloco são as canônicas de conteúdo. */
-  $: docTitle = block ? `${block.title} · Know Your CS` : 'Bloco · Know Your CS';
+  $: docTitle = block
+    ? `${block.title} · Know Your CS`
+    : `${$locale === 'pt' ? 'Bloco' : 'Block'} · Know Your CS`;
   /** Ver comentário no onMount: força re-render do corpo quando o idioma ≠ PT. */
   let bodyKey = 0;
   /** Payload pesado (verbete + quiz + recursos): vem do `load` de /dados/t/<id>.json —
    *  pré-renderizado no build e servido do cache HTTP na navegação. */
   export let data: { bundle: TopicBundle | null };
-  let topicErr = '';
   $: bundle = data.bundle;
   $: topic = payloadFor(bundle, $locale);
   $: fpos = blockField(id);
@@ -352,12 +363,12 @@
     const pos = blockField(block.id);
     if (!pos || pos.blockIdx > 0) return [];
     const deps = unlockDependencies(pos.field.id);
-    const missing = deps.filter((d) => !isFieldDone($progress, counts, d.id));
+    const missing = deps.filter((d) => !isFieldGateComplete($progress, counts, d.id));
     return missing.length ? missing : deps;
   })();
   $: gateChips = gateDeps.map((dep) => ({
     dep,
-    done: isFieldDone($progress, counts, dep.id)
+    done: isFieldGateComplete($progress, counts, dep.id)
   }));
 
   // Barra de progresso de leitura + marcação do índice
@@ -446,39 +457,40 @@
     if (missedQids.length) {
       review.update((r) => recordMissedQuestions(r, block.id, missedQids));
     }
-    gamification.update((g) =>
-      applyActivity(
-        g,
-        {
-          type: 'quiz-pass',
-          blockId: block.id,
-          attempts: prevAttempts + 1,
-          clean: e.detail.errors === 0,
-          firstTime: prevBest < 100 && e.detail.score >= 100
-        },
-        today
-      )
-    );
-    // D2-A: 100% no quiz fecha o bloco (materiais externos são aprofundamento curado opcional).
-    const mastered = e.detail.score >= 100;
+    const mastered = e.detail.score >= PASS_SCORE;
     if (mastered) {
-      const firstTry = prevAttempts === 0 && quizKey === 0;
-      review.update((r) =>
-        applyImplicitReview(
-          scheduleDone(r, block.id, today, { firstTry, missedQids }),
-          block.requires ?? [],
+      gamification.update((g) =>
+        applyActivity(
+          g,
+          {
+            type: 'quiz-pass',
+            blockId: block.id,
+            attempts: prevAttempts + 1,
+            clean: e.detail.errors === 0,
+            firstTime: prevBest < PASS_SCORE
+          },
           today
         )
       );
+      if (prevBest < PASS_SCORE || !get(review)[block.id]?.due) {
+        const firstTry = prevAttempts === 0 && quizAttempt === 0;
+        review.update((r) =>
+          applyImplicitReview(
+            scheduleDone(r, block.id, today, { firstTry, missedQids }),
+            block.requires ?? [],
+            today
+          )
+        );
+      }
       gamification.update((g) => {
         const { state, fresh } = syncBadges(markBlockDone(g, block.id, $locale, today), badgeCtx());
         if (fresh.length) pushToast(fresh);
         return state;
       });
-      // fim de campo: última aula + campo 100% + ainda não celebrada → popup 1×
+      // fim de campo: qualquer bloco que feche 100% do campo (ainda não celebrado) → popup 1×
       {
         const pos = blockField(block.id);
-        if (pos && pos.blockIdx === pos.field.blockIds.length - 1 && isFieldDone(get(progress), counts, pos.field.id)) {
+        if (pos && isFieldDone(get(progress), counts, pos.field.id)) {
           const { list, fresh } = celebrateOnce(get(celebratedFields), pos.field.id);
           if (fresh) {
             celebratedFields.set(list);
@@ -486,6 +498,10 @@
           }
         }
       }
+    } else {
+      gamification.update((g) =>
+        applyActivity(g, { type: 'quiz-attempt', blockId: block.id }, today)
+      );
     }
   }
 
@@ -507,6 +523,7 @@
     // Na aba Quiz nada rouba tecla (evita perder a prova com seta acidental).
     if (tab === 'quiz') return;
     if (focusActive && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      if (t?.closest('button, [role="button"], [role="slider"], [role="tablist"], [data-interactive], .playground, details summary, a')) return;
       e.preventDefault();
       void goStep(currentStepIdx + (e.key === 'ArrowRight' ? 1 : -1));
       return;
@@ -523,7 +540,8 @@
   const scrollByTab: Partial<Record<'learn' | 'quiz', number>> = {};
 
   function retry() {
-    quizKey += 1;
+    quizMountKey += 1;
+    quizAttempt += 1;
   }
 
   async function setTab(next: 'learn' | 'quiz') {
@@ -767,7 +785,12 @@
               {block.cover.caption}
               {#if block.cover.credit}
                 <span class="opacity-80">
-                  · {@html block.cover.creditUrl ? `<a href="${block.cover.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${block.cover.credit}</a>` : block.cover.credit}
+                  ·
+                  {#if block.cover.creditUrl && /^https:\/\//.test(block.cover.creditUrl)}
+                    <a href={block.cover.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2">{block.cover.credit}</a>
+                  {:else}
+                    {block.cover.credit}
+                  {/if}
                 </span>
               {/if}
             </figcaption>
@@ -842,9 +865,11 @@
               <AiEraPanel text={v3Full.aiEra[$locale] ?? ''} asOf={v3Full.asOf} locale={$locale} />
             {/if}
           {/key}
-        {:else if topicErr || !bundle}
+        {:else if !bundle}
           <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-600 dark:text-stone-400">
-            {topicErr}
+            {$locale === 'pt'
+              ? 'Não foi possível carregar o conteúdo deste bloco agora.'
+              : 'Could not load this block’s content right now.'}
           </p>
         {:else}
           <div class="animate-pulse space-y-3" aria-hidden="true">
@@ -1143,10 +1168,10 @@
         {/if}
 
         <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-3 sm:p-4">
-          {#key quizKey}
+          {#key quizMountKey}
             <QuizPlayer
               questions={topic?.quiz ?? []}
-              attempt={quizKey}
+              attempt={quizAttempt}
               seedPrefix={block.id}
               alreadyFull={full}
               reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste bloco' : 'Review this block’s content'}

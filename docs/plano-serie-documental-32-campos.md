@@ -12,7 +12,7 @@
   - **Cena 3 sob medida em cada campo:** diagrama técnico animado que nasce peça por peça em sincronia exata com os 3 verbos/etapas narrados pela voz.
   - Tratamento fílmico de grão fino e vinheta via `npx hyperframes media-treatment` (nunca filtros CSS).
   - Cartela final em papel quente (`#faf6ee`, `Instrument Serif + Plus Jakarta Sans + IBM Plex Mono`) com nome do campo, primeiro bloco e créditos oficiais do acervo.
-- **Voz oficial aprovada:** **Gemini `Alnilam`** (escolhida por não errar a pronúncia em português brasileiro), via `gemini-3.8-flash-tts` (com `gemini-3.8-flash-lite-tts` / `gemini-3.1-flash-tts-preview` apenas se validado que mantêm o mesmo timbre e pronúncia limpa).
+- **Voz oficial aprovada:** **Gemini `Alnilam`** (escolhida por não errar a pronúncia em português brasileiro), via `gemini-3.8-flash-tts` (com `gemini-3.8-flash-lite-tts` / `gemini-2.5-flash-preview-tts` apenas se validado que mantêm o mesmo timbre e pronúncia limpa).
   - Números e anos **sempre escritos por extenso** no texto enviado ao TTS (*"mil novecentos e quarenta e seis"*, *"nineteen forty-six"*).
   - Normalização de estúdio: `-16 LUFS` e pico real `-1.5 dBTP` em 44,1 kHz mono; trilha ambiente em `0.13`; mix final medido em torno de `-14 LUFS` e `<= -1 dBTP`.
 - **Escopo total:** **64 vídeos** — **32 em PT-BR** + **32 em EN** (áudio nativo separado por idioma + legendas `.vtt` em PT e EN).
@@ -22,7 +22,7 @@
 
 ---
 
-## 2. Estrutura fixa de 6 cenas por campo (~52–62 s cada)
+## 2. Estrutura fixa de 6 cenas por campo (~65–85 s cada, ritmo natural)
 
 | Cena | Papel narrativo | Visual obrigatório (Estilo A) | Duração típica |
 |---|---|---|---|
@@ -114,7 +114,7 @@ Toda a linha de produção usa 4 scripts idempotentes em `tools/video_serie/` le
 2. **`tools/video_serie/gen_audio.mjs`**
    - Lê `.env.local` (`GEMINI_API_KEY`) sem nunca imprimir o segredo.
    - Usa **`Alnilam`** (família `gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts` com `speech_metadata`, ou `gemini-2.5-flash-preview-tts` sem instrução concatenada).
-   - **Modo determinístico padrão (`--mode beats`):** gera 1 WAV exato por cena (6 por vídeo) com validação estrita de duração por contagem de palavras.
+   - **Modo padrão (`--mode single`):** sintetiza os 6 trechos em 1 única requisição por vídeo e fatia com alinhamento local via `whisper.cpp` (fallback por `silencedetect`), economizando 6× cota no Free Tier; `--mode beats` fica disponível quando desejar 1 chamada determinística por cena.
    - **Retomável:** pula todo arquivo `.wav` já existente e válido; se bater `HTTP 429` de cota diária, pausa limpo preservando tudo que já foi salvo.
    - Normaliza cada segmento em `-16 LUFS / -1.5 dBTP` (44,1 kHz mono) e grava `timings.json` + legendas `.vtt` (PT e EN).
 

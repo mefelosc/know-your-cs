@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'hazards no pipeline de 5 estágios',
@@ -40,7 +40,8 @@
   type Cell = { stage: string; cycle: number; tone: Tone };
 
   const Y = [84, 138, 196, 250];
-  const ROWS: { label: string; cells: Cell[] }[] = [
+  let ROWS: { label: string; cells: Cell[] }[];
+  $: ROWS = [
     {
       label: T.add,
       cells: [

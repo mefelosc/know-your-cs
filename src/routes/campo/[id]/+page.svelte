@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
+  import { goto } from '$app/navigation';
   import { onDestroy, onMount } from 'svelte';
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockDone, fieldBreakdown } from '$lib/progress';
@@ -37,7 +38,10 @@
 
   // A porta: campo fechado não abre na cara (salvo Navegação livre em ⚙ ou DEV).
   let mounted = false;
-  onMount(() => (mounted = true));
+  onMount(() => {
+    mounted = true;
+    if (legacyDest) void goto(legacyDest, { replaceState: true });
+  });
   $: unlockedAll = $freeNav || $devBypass;
   $: lock = field ? fieldLock($progress, counts, field.id, unlockedAll) : { open: true, missing: [] };
   $: blocked = mounted && !lock.open;
@@ -103,6 +107,8 @@
   {#if legacy}
     <meta http-equiv="refresh" content="0;url={legacyDest}" />
     <link rel="canonical" href={legacyDest} />
+  {:else if field}
+    <meta name="description" content={field[$locale].tagline} />
   {/if}
 </svelte:head>
 

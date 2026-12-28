@@ -20,7 +20,7 @@
     active: 'tx1' | 'tx2' | null;
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'ACID · isolamento entre transações',

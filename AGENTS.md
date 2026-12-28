@@ -398,7 +398,9 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 
 ## Anti-metas (não fazer)
 
-- Sem backend/auth por email agora; sem ranks; sem diagnóstico; **cadeado sequencial é regra** (2026-12-13: só o próximo passo abre — não reintroduzir acesso livre sem pedido do dono);
+- Sem backend/auth por email agora; sem ranks; **cadeado sequencial é padrão**
+  (com exceção das prateleiras sob demanda `c1` + Caixa de Ferramentas do Campo 0
+  e da opção **Navegação livre** em `⚙`, que não altera o `%` real);
   cor só didática (âmbar no `why`, caixa O Problema e feedback de quiz — sem selo ◐ parcial desde 2026-12-25);
   sem URL não verificada; sem editar campos gerados de `curriculum.*.json` à mão
   (fontes em `articles`/`quiz-v2`/`videos`/`covers`/`v3-meta`/`requires` +
@@ -449,45 +451,42 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   o header global vira estático no modo aula; barra mostra "3/6 · título",
   dots, prev/next e menu com todas as etapas) → verbete em coluna única `max-w-[46rem]` (`ArticleBody` com
   `kyc-reader`: 1.0625rem/1.78, primeiro parágrafo de cada etapa maior, headings
-  com número serifado âmbar e régua) → **Cartões de memória** logo depois do
-  verbete (mesmo `FlashcardDeck`, `bindKeys={false}`; seção "Revisão ativa",
-  fora da contagem de vistos) → prática (`RebuildHost`) → **Fechamento**:
-  marcar materiais (`ResourceCards`) e CTA do quiz. O bloco `overview` do
-  verbete fica nos dados (schema/lint), mas não é exibido: a checklist de
-  fundamentos foi removida da UI em 2026-12-25 (autoavaliação sem consequência
-  e passo extra no foco). A
-  auto-checagem "Explique e prove" e o prompt de IA foram removidos em
-  2026-12-13 (layout estourava e não pagava o custo); a prova fica na barra
-  fixa e na tela do quiz → contexto em `<details>` (cadeia
-  base/prepara com chips travados sem link, livro-razão, "como ler") →
-  **modo foco como padrão (2026-12-26, pedido do dono)**: `src/lib/readingMode.ts`
-  (`kyc-reading-mode`, entra no backup JSON): todo bloco abre em modo foco com
-  **Etapa 0 — Abertura** (título, promessa, meta, capa e "Começar leitura →"),
-  seguida pelas etapas do verbete, extras e quiz via setas `← →` e trilho no
-  topo; a opção **Página inteira** (`continuous`) fica apenas em Configurações ⚙
-  (no lugar do antigo modo livre). Sem botões ou avisos de "dois modos" na
-  abertura nem no trilho.
-  **Quiz é o portão** (2026-12-13): é uma tela do bloco com "← Voltar ao
-  estudo" (sem aba); mostra 🔒 até `allSeen`; 10 questões, 3 partes, só 100%
-  conclui (errou → refaz o quiz inteiro, sem parcial);
-  o próximo bloco só abre com o quiz (isBlockDone), e a nav travada vira CTA
-  "Faça o quiz para abrir". A chave legada `kyc-fundamentals-v1` e `kyc-nav-mode`
-  seguem aceitas no backup por compatibilidade (features removidas).
+  com número serifado âmbar e régua) → **Modo Foco em 9 passos** (D5-A, D6-A):
+  Abertura (com mapa `overview` renderizado nos 393 blocos) → Etapas 1–6
+  (absorvendo `timeline`/`figures` na Etapa 1, `video` na Etapa 3, `AiEraPanel`
+  na Etapa 4 e `callout` na Etapa 6) → Prática e fechamento (`FlashcardDeck`
+  persistido em `kyc-flashcards-v1`, `MathJustInTime`, `RebuildHost` persistido
+  em `kyc-rebuilds-v1`, `AiTutorCard`, `PersonalNotesPanel` em `kyc-notes-v1`,
+  `ResourceCards` opcional e `Projetos`) → Quiz.
+  **Modo de leitura** (`src/lib/readingMode.ts`, `kyc-reading-mode`, no backup
+  JSON): todo bloco abre em modo foco (`focus`), e a opção **Página inteira**
+  (`continuous`) fica em Configurações ⚙.
+  **Quiz sempre aberto (D1-A, D2-A):** tela do bloco com "← Voltar ao estudo",
+  10 questões em 3 partes; só **100%** conclui (errou → refaz o quiz inteiro com
+  ordem de questões e alternativas embaralhadas na retry). Recursos externos
+  (`ResourceCards`) são aprofundamento opcional (`+5 XP`), nunca porteira.
+  O próximo bloco obrigatório só abre com `isBlockDone`. Chaves legadas
+  (`kyc-fundamentals-v1`, `kyc-nav-mode`, `tries`) seguem aceitas/ignoradas na
+  carga por compatibilidade.
   Fim de campo → popup 1× (`celebrateOnce`).
 - Metodologia: hook antes de conteúdo; narrativa com conflito/fracasso; progressive
   disclosure (H3 puláveis pelo TOC); retrieval practice (cartões + quiz do porquê);
-  spaced repetition (+3d); mastery gate 100% (sem parcial); todo recurso
-  com justificativa ou não entra. **Projetos de campo** (`src/lib/projetos.ts`):
-  3 sugestões no último bloco do campo, marcáveis como concluídos em
-  `kyc-projects-v1` (entra no backup; não mexe em porta/XP).
+  revisão espaçada com FIRe (`+5d` na 1ª / `+2d` após erro / crédito implícito);
+  mastery gate 100% (sem parcial); todo recurso com justificativa ou não entra.
+  **Projetos de campo** (`src/lib/projetos.ts`): sugestões no último bloco do
+  campo em `kyc-projects-v1`, mais os **32 projetos principais guiados** em
+  `src/lib/dados/guided-projects.json` (`FieldProjectGuide.svelte`, checklist em
+  `kyc-project-checks-v1`).
   **Modo de leitura** em Ajustes ⚙ (`kyc-reading-mode`, `src/lib/readingMode.ts`):
   `focus` (padrão, uma etapa por vez) ou `continuous` (página inteira); vai para
-  o backup. **Revisão espaçada** é funcional em
-  `/revisao` (até 3 questões vencidas, intervalo dobra/volta a 3, +2 XP por
-  acerto). **Certificados**: `/certificado/[campoId]` e `/certificado` (Jornada
-  completa, print/save PDF). **Mídia**: `tools/audit_media.py` (oEmbed +
-  HEAD/GET + capas locais; `--report` JSON). Plano de lançamento v1.0
-  (31/12/2026): `docs/plano-v1-2026-12-31.md`.
+  o backup. **Revisão espaçada (FIRe)** é funcional em `/revisao` (lotes de
+  `3 / 5 / 10` questões vencidas, `+5d` na 1ª, `+2d` após erro ou *"↺ Chutei (+2d)"*,
+  consolidação após 4 revisões limpas com teto 120d, +2 XP por acerto).
+  **Diagnóstico**: `/diagnostico` (`src/lib/diagnostic.ts`, `kyc-diagnostic-v1`).
+  **Certificados**: `/certificado/[campoId]` e `/certificado` (Jornada completa,
+  print/save PDF). **Mídia**: `tools/audit_media.py` (oEmbed + HEAD/GET + capas
+  locais; `--report` JSON). Plano de lançamento v1.0 (31/12/2026):
+  `docs/plano-v1-2026-12-31.md`.
 - Pendências pós-handoff (concluídas na v3): `/topic/:id` virou redirect para
   `/bloco/:id`; schema pleno
   problem/answer/concept/terms/practice/resources realizado via `v3-meta.json`
@@ -529,9 +528,11 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
 
 ## Gamificação, revisão e playgrounds (spec §1–4)
 
-- Stores: `kyc-progress-v2` (vistos/quiz/tentativas `tries`), `kyc-gamification-v1`
-  (XP/streak/badges), `kyc-review-v1` (revisões), `kyc-celebrated-v1` (campos celebrados).
-  `resetProgress` zera os três primeiros. Migração silenciosa sempre: prefixo F→C
+- Stores: `kyc-progress-v2` (vistos/quiz; `tries` legado é ignorado em `migrateProgress`),
+  `kyc-gamification-v1` (XP/streak/badges), `kyc-review-v1` (revisões FIRe),
+  `kyc-celebrated-v1` (campos celebrados), `kyc-free-nav`, `kyc-flashcards-v1`,
+  `kyc-rebuilds-v1`, `kyc-notes-v1`, `kyc-project-checks-v1` e `kyc-diagnostic-v1`.
+  `resetProgress` zera o progresso principal. Migração silenciosa sempre: prefixo F→C
   (`celebrated`, buildsOn), `topicsCompletedAt` → `blocksCompletedAt` (fallback legado),
   tipos→blocos nos dados via `tools/apply_curriculum.py`. Nomes das chaves NUNCA mudam.
 - XP via `applyActivity` (`gamification.ts`, pura): visto 1× (+5), quiz 1ª vez (+50) /
@@ -539,25 +540,26 @@ do dono; regra em `src/lib/unlock.ts`, com a matemática `c1` em paralelo).
   (+25 na transição 6→7). Antifraude: `viewsAwarded`, `selfcheckAwarded`.
 - Níveis `LEVELS_XP` (1 Calouro → 10 Turing 🏆); badges em `BADGES` + `earnedBadges`
   (derivados; todos os tópicos com badge existem desde 2026-09-05).
-- Revisão espaçada (`review.ts`): concluiu → +3d; ok dobra, erro volta a 3;
-  `pickReviewQuestions` determinístico por dia (máx 3, tópicos distintos).
+- Revisão espaçada FIRe (`review.ts`): concluiu → `+5d`; erro ou *"↺ Chutei (+2d)"* →
+  `+2d`; crédito implícito (`applyImplicitReview`) em pré-requisitos (`requires`);
+  consolida após 4 revisões limpas (`>= 60d`, teto 120d); lote `3 / 5 / 10` em `/revisao`
+  priorizando `missedQids`.
 - Quiz `kind`: multiple (default) | ordering (`items` = ordem correta; embaralha com
   seed do qid) | match (`pairs` com id) | visual (`image` Commons) | editing (`code`).
   Gabarito 14–40% conta multiple/visual/editing; ordering/match sem correctIndex.
-- Blocos: `svg` (registry `svgRegistry.ts`, exceção Commons aprovada), `interactive`
-  (registry `playgrounds/`, `PlaygroundHost`), `overview` (mapa mental, P2).
-  Fallback gracioso p/ id desconhecido. 1 playground = 1 commit.
-- **Reconstrua (`RebuildHost.svelte`)**: 322 blocos com `rebuild` em
-  `data/v3-meta.json` (314 `js` via `jsRunner.ts`, 7 `cpu-sim` via
-  `cpuSimRunner.ts`, 1 `regex` via `regexRunner.ts`), com suporte a
-  `starterCodeEn`/`testsEn` para localização coordenada em EN (36 blocos de
-  `logica-e-informacao`, `c1` e `c3` localizados em P2-3). Contrato auditado na
-  Fase E e P0–P2: todo `starterCode` carrega sem erro de sintaxe/crash e **falha**
-  no estado inicial (nada de solução vazada); 2 `cpu-sim` sem starter usam
-  o exemplo da CPU. **39 playgrounds interativos** registrados em
-  `src/lib/components/playgrounds/playgroundRegistry.ts` (`kyc_svg_check.py`).
-  `AiLab.svelte` (prompt de uma linha sobre o tema do bloco,
-  pra copiar pra IA do aluno) e `MathJustInTime.svelte` (matemática
-  just-in-time) completam a prática guiada fora do quiz.
+- Blocos: `svg` (registry `svgRegistry.ts`, **81 SVGs**, exceção Commons aprovada),
+  `interactive` (registry `playgrounds/`, `PlaygroundHost`), `overview` (mapa mental,
+  renderizado nos 393 blocos). Fallback gracioso p/ id desconhecido. 1 playground = 1 commit.
+- **Reconstrua (`RebuildHost.svelte`)**: **327 blocos** com `rebuild` em
+  `data/v3-meta.json` (**283 `js`** via `jsRunner.ts`, **29 `pyodide`** via
+  Python em WebAssembly, **7 `sql`** via `sqlRunner.ts` offline, **7 `cpu-sim`**
+  via `cpuSimRunner.ts` e **1 `regex`** via `regexRunner.ts`), com suporte a
+  `starterCodeEn`/`testsEn` e `solutionCheckEn` bilíngues. Contrato auditado:
+  todo `starterCode` carrega sem erro de sintaxe/crash e **falha** no estado
+  inicial (nada de solução vazada). **51 playgrounds interativos** registrados
+  em `src/lib/components/playgrounds/playgroundRegistry.ts` (`kyc_svg_check.py`).
+  `AiTutorCard.svelte` (prompt de Tutor IA Socrático + `explainPrompt` + 3 pitfalls)
+  e `MathJustInTime.svelte` (matemática just-in-time) completam a prática guiada
+  fora do quiz.
 - QuizPlayer emite `finish {score, correct, total, errors}`; caller calcula
   attempts/firstTime via stores.

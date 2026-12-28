@@ -5,13 +5,14 @@
   import { fieldOrder, type FieldMeta } from '$lib/fields';
   import { nextOpenBlock } from '$lib/unlock';
   import { freeNav } from '$lib/freeNav';
+  import { devBypass } from '$lib/devMode';
   import FieldShowcase from '$lib/components/FieldShowcase.svelte';
   import FieldPreviewModal from '$lib/components/FieldPreviewModal.svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
-  $: nextId = nextOpenBlock($progress, counts, $freeNav);
+  $: nextId = nextOpenBlock($progress, counts, $freeNav || $devBypass);
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: startHref = nextId ? `/bloco/${nextId}` : '/campos';
 
@@ -75,6 +76,12 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}</title>
+  <meta
+    name="description"
+    content={$locale === 'pt'
+      ? 'Atlas gratuito da Ciência da Computação do zero à IA em 32 campos organizados camada por camada, sem cadastro.'
+      : 'Free Computer Science atlas from zero to AI across 32 fields organized layer by layer, with no login required.'}
+  />
 </svelte:head>
 
 <div class="pb-16 sm:pb-24">

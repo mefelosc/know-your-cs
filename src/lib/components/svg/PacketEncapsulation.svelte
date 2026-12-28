@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'encapsulamento tcp/ip · descer a pilha',
@@ -59,14 +59,14 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const ROWS = [
+  $: ROWS = [
     { y: 92, x: 470, w: 230, label: T.l1, action: T.a1, actionAmber: false },
     { y: 180, x: 370, w: 330, label: T.l2, action: T.a2, actionAmber: true },
     { y: 268, x: 270, w: 430, label: T.l3, action: T.a3, actionAmber: true },
     { y: 356, x: 170, w: 590, label: T.l4, action: T.a4, actionAmber: true }
   ];
 
-  const CELLS = [
+  $: CELLS = [
     { x: 170, w: 100, main: T.eth, sub: T.ethSub },
     { x: 270, w: 100, main: T.ip, sub: T.ipSub },
     { x: 370, w: 100, main: T.tcp, sub: T.tcpSub }

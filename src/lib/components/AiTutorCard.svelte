@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import type { Locale } from '$lib/i18n';
   import type { BlockAiLab, SelfCheck } from '$lib/types';
   import { studyNotes, setBlockExplain } from '$lib/notes';
@@ -18,6 +19,13 @@
 
   let copiedPrompt = false;
   let copiedCmd = false;
+  let promptTimer: ReturnType<typeof setTimeout> | null = null;
+  let cmdTimer: ReturnType<typeof setTimeout> | null = null;
+
+  onDestroy(() => {
+    if (promptTimer) clearTimeout(promptTimer);
+    if (cmdTimer) clearTimeout(cmdTimer);
+  });
 
   function onDraftInput(e: Event) {
     const val = (e.currentTarget as HTMLTextAreaElement).value;
@@ -62,7 +70,8 @@
     try {
       await navigator.clipboard.writeText(fullPrompt);
       copiedPrompt = true;
-      setTimeout(() => (copiedPrompt = false), 2200);
+      if (promptTimer) clearTimeout(promptTimer);
+      promptTimer = setTimeout(() => (copiedPrompt = false), 2200);
     } catch {
       copiedPrompt = false;
     }
@@ -73,7 +82,8 @@
     try {
       await navigator.clipboard.writeText(aiLab.verifyCommand);
       copiedCmd = true;
-      setTimeout(() => (copiedCmd = false), 2000);
+      if (cmdTimer) clearTimeout(cmdTimer);
+      cmdTimer = setTimeout(() => (copiedCmd = false), 2000);
     } catch {
       copiedCmd = false;
     }

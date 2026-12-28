@@ -4,22 +4,50 @@ build_projects.py — Monta projetos HyperFrames no Estilo A (Arquivo Vivo — M
 para todo (campo, idioma) que já tiver narração Alnilam pronta em serie-v2/audio/.
 Aplica media-treatment (grão/vinheta fílmica, zero filtro CSS) e roda hyperframes check --json.
 """
-import argparse, html, json, shutil, subprocess, sys
+import argparse, html, json, os, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SERIE = Path.home() / 'Videos/kyc-aula/serie-v2'
 SHARED_FONTS = Path.home() / 'Videos/kyc-aula/campos/shared-fonts'
 OLD_AUDIO = Path.home() / 'Videos/kyc-aula/campos/source/contar-e-calcular/assets/audio'
-SKILLS = Path('/home/felosthink/.config/orca/agy-sessions/8f362711289481ef9883e1cac270682d/skills')
+SKILLS = Path(os.environ.get('SKILLS_DIR', '/home/felosthink/.config/orca/agy-sessions/8f362711289481ef9883e1cac270682d/skills'))
 HF_CLI = str(SKILLS / 'hyperframes/scripts/plugin-cli.mjs')
 
 FONT_CSS = (SHARED_FONTS / 'fonts.css').read_text().replace('../shared-fonts/', 'assets/fonts/')
 GRADE_ARCH = '{"preset":"vintage-wash","intensity":0.32,"details":{"vignette":0.14,"grain":0.10,"grainSize":0.20,"grainRoughness":0.6}}'
 GRADE_MOD = '{"details":{"vignette":0.11,"grain":0.06,"grainSize":0.18,"grainRoughness":0.55}}'
 
+REQ_LANG_KEYS = ('k1', 't1', 'k2', 't2', 'thesis', 'k4', 't4', 'k5', 't5', 'pins', 'beats', 'diag')
+REQ_DIAG_KEYS = ('kicker', 'title', 'leftTitle', 'leftRows', 'bus', 'rightTitle', 'u1Title', 'u1Sub', 'u1Code', 'u2Title', 'u2Sub', 'u2Val', 'reg', 'regOut', 'phases')
+
+# Larguras internas úteis (px) e parâmetros de fonte dos campos SVG de scene-03 (#box-reg alargado para 874px)
+SVG_BOXES = {
+    'leftTitle': (404, 28, 21, 0.60),
+    'leftRows':  (368, 28, 21, 0.60),
+    'bus':       (245, 28, 20, 0.60),
+    'rightTitle':(874, 28, 21, 0.60),
+    'u1Title':   (374, 30, 21, 0.56),
+    'u1Sub':     (374, 28, 21, 0.60),
+    'u1Code':    (374, 28, 21, 0.60),
+    'u2Title':   (304, 30, 21, 0.56),
+    'u2Sub':     (304, 28, 21, 0.60),
+    'u2Val':     (304, 30, 21, 0.60),
+    'reg':       (818, 28, 21, 0.60),
+    'regOut':    (818, 28, 21, 0.60),
+}
+
 def esc(s: str) -> str:
     return html.escape(s, quote=True)
+
+def fit_font(text: str, max_px: int, base_fs: int = 28, min_fs: int = 21, ratio: float = 0.60) -> int:
+    if not text:
+        return base_fs
+    est = len(text) * base_fs * ratio
+    if est <= max_px:
+        return base_fs
+    fitted = int(max_px / (len(text) * ratio))
+    return max(min_fs, min(base_fs, fitted))
 
 def probe_dur(p: Path) -> float:
     out = subprocess.check_output(
@@ -27,12 +55,79 @@ def probe_dur(p: Path) -> float:
     ).decode().strip()
     return float(out)
 
-def build_one(field: dict, lang: str, skip_check: bool = False):
+def probe_dims(p: Path) -> tuple[int, int]:
+    out = subprocess.check_output(
+        ['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', str(p)]
+    ).decode().strip()
+    w, h = out.split(',')
+    return int(w), int(h)
+
+def is_extreme_photo(p: Path) -> bool:
+    w, h = probe_dims(p)
+    if h == 0:
+        return True
+    ratio = w / h
+    return ratio < 0.85 or ratio > 2.25 or w < 640
+
+def validate_field_script(field: dict, lang: str):
+    fid = field['id']
+    L = field.get(lang)
+    if not isinstance(L, dict):
+        raise ValueError(f'Schema inválido: {fid}.{lang} ausente')
+    for k in REQ_LANG_KEYS:
+        if k not in L or not L[k]:
+            raise ValueError(f'Schema inválido: {fid}.{lang}.{k} ausente ou vazio')
+    if len(L['beats']) != 6:
+        raise ValueError(f'Schema inválido: {fid}.{lang}.beats deve ter 6 itens')
+    if len(L['pins']) != 3:
+        raise ValueError(f'Schema inválido: {fid}.{lang}.pins deve ter 3 itens')
+    diag = L['diag']
+    for k in REQ_DIAG_KEYS:
+        if k not in diag or not diag[k]:
+            raise ValueError(f'Schema inválido: {fid}.{lang}.diag.{k} ausente ou vazio')
+    if len(diag['leftRows']) != 4:
+        raise ValueError(f'Schema inválido: {fid}.{lang}.diag.leftRows deve ter 4 itens')
+    if len(diag['phases']) != 3:
+        raise ValueError(f'Schema inválido: {fid}.{lang}.diag.phases deve ter 3 itens')
+    # Checa overflow SVG mesmo no tamanho mínimo permitido
+    for k, (max_px, base_fs, min_fs, ratio) in SVG_BOXES.items():
+        vals = diag['leftRows'] if k == 'leftRows' else [diag[k]]
+        for v in vals:
+            fs = fit_font(v, max_px, base_fs, min_fs, ratio)
+            est = len(v) * fs * ratio
+            if est > max_px + 2:
+                raise ValueError(f'SVG overflow em {fid}.{lang}.diag.{k}: "{v}" ({est:.0f}px > {max_px}px mesmo em {fs}px)')
+
+def build_credits_line(field: dict, chosen_clip_stems: list[str], footage_meta: dict) -> str:
+    sources_by_id = {s['id']: s for s in footage_meta.get('sources', [])}
+    clip_to_src = footage_meta.get('clips', {})
+    parts = []
+    # 1. Créditos de TODOS os 5 clipes usados (exigência legal CC BY / CC BY-SA)
+    for stem in chosen_clip_stems:
+        sid = clip_to_src.get(stem)
+        src = sources_by_id.get(sid) if sid else None
+        if src:
+            c = (src.get('credit') or '').strip()
+            if c and c not in parts:
+                parts.append(c)
+    # 2. Créditos de TODAS as 4 fotos usadas (photo-0 = fieldCover, photo-1..3 = field['photos'][:3])
+    fc = (field.get('fieldCredit') or '').strip()
+    if fc and fc not in parts:
+        parts.append(fc)
+    for ph in field.get('photos', [])[:3]:
+        c = (ph.get('credit') or '').strip()
+        if c and c not in parts:
+            parts.append(c)
+    return ' · '.join(parts)
+
+def build_one(field: dict, lang: str, footage_meta: dict, skip_check: bool = False):
     fid = field['id']
     aud_dir = SERIE / 'audio' / f'{fid}-{lang}'
     timings_p = aud_dir / 'timings.json'
     if not timings_p.exists():
         return False
+
+    validate_field_script(field, lang)
 
     timings = json.loads(timings_p.read_text())
     segs = timings['segments']
@@ -60,13 +155,17 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
     clips_dir = SERIE / 'footage/clips'
     fallbacks = ['clip-univac-room', 'clip-univac-tape', 'clip-apollo-mcc', 'clip-nasa-aisle', 'clip-nasa-blades']
     chosen_clips = []
+    chosen_stems = []
     clip_durs = []
     for idx, cid in enumerate(field['clips']):
         p = clips_dir / f'{cid}.mp4'
         if not p.exists():
-            p = clips_dir / f'{fallbacks[idx % len(fallbacks)]}.mp4'
+            fb = fallbacks[idx % len(fallbacks)]
+            print(f'  [WARN] {fid}-{lang}: clipe ausente {cid}.mp4; usando fallback {fb}.mp4', file=sys.stderr)
+            p = clips_dir / f'{fb}.mp4'
         shutil.copy2(p, proj / 'assets/video' / p.name)
         chosen_clips.append(p.name)
+        chosen_stems.append(p.stem)
         clip_durs.append(probe_dur(p))
     v1, v2, v4, v5a, v5b = chosen_clips
     dv1, dv2, dv4, dv5a, dv5b = clip_durs
@@ -77,19 +176,21 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
     if not avail_imgs:
         raise RuntimeError(f'Sem fotos locais para {fid}; rode fetch_footage.py primeiro')
     img_names = []
+    img_extreme = {}
     for im in avail_imgs:
-        shutil.copy2(im, proj / 'assets/img' / im.name)
+        dst_im = proj / 'assets/img' / im.name
+        shutil.copy2(im, dst_im)
         img_names.append(im.name)
+        img_extreme[im.name] = is_extreme_photo(dst_im)
     def pick_img(i): return img_names[i % len(img_names)]
     img1, img2, img3, img4 = pick_img(0), pick_img(1), pick_img(2), pick_img(3)
 
-    # Créditos reais do campo
-    photo_credits = []
-    for ph in field.get('photos', [])[:3]:
-        c = (ph.get('credit') or '').split(',')[0].strip()
-        if c and c not in photo_credits:
-            photo_credits.append(c)
-    cred_line = ' · '.join(photo_credits[:3] + ['NASA / Internet Archive / Wikimedia Commons (PD/CC)'])
+    img1_cls = 'framed' if img_extreme.get(img1) else ''
+    img2_cls = 'framed' if img_extreme.get(img2) else ''
+    img4_cls = 'framed' if img_extreme.get(img4) else ''
+
+    # Créditos reais completos: todos os 5 clipes (incluindo CC BY / CC BY-SA) + todas as 4 fotos usadas
+    cred_line = build_credits_line(field, chosen_stems, footage_meta)
     voice_lbl = 'Narração: Gemini (Alnilam)' if lang == 'pt' else 'Narration: Gemini (Alnilam)'
     field_kicker = f"KNOW YOUR CS · {'CAMPO' if lang == 'pt' else 'FIELD'} {field['num']:02d}"
     field_title = field['namePt'] if lang == 'pt' else field['nameEn']
@@ -159,6 +260,7 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
     #root {{ position:absolute; inset:0; background:#11100f; overflow:hidden; font-family:"Plus Jakarta Sans",sans-serif; color:#faf6ee; }}
     .full {{ position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; }}
     .full img, video.full {{ width:100%; height:100%; object-fit:cover; display:block; }}
+    .full img.framed {{ object-fit:contain; padding:56px 96px 140px; background:#141210; }}
     #scrim {{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,16,15,0.28) 0%, rgba(17,16,15,0.06) 45%, rgba(17,16,15,0.84) 100%); z-index:10; }}
     #lt {{ position:absolute; left:108px; bottom:94px; z-index:20; max-width:1360px; }}
     #lt-meta {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fbbf24; text-transform:uppercase; }}
@@ -167,7 +269,7 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
   </style>
   <div id="root" data-composition-id="scene-01" data-width="1920" data-height="1080">
     <div id="hero-wrap" class="full clip" data-start="0" data-duration="{round(cut0+0.08,2)}" data-track-index="1" style="z-index:1">
-      <img id="hero-img" src="assets/img/{img1}" alt="{esc(field_title)}" />
+      <img id="hero-img" class="{img1_cls}" src="assets/img/{img1}" alt="{esc(field_title)}" />
     </div>
     <video id="arch-v1" class="full clip" muted src="assets/video/{v1}" data-start="{cut0}" data-hf-media-start-basis="local" data-duration="{round(d0-cut0,2)}" data-media-start="0" data-track-index="2" style="z-index:2"></video>
     <div id="scrim"></div>
@@ -196,6 +298,7 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
     #root {{ position:absolute; inset:0; background:#11100f; overflow:hidden; font-family:"Plus Jakarta Sans",sans-serif; color:#faf6ee; }}
     .full {{ position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; }}
     .full img, video.full {{ width:100%; height:100%; object-fit:cover; display:block; }}
+    .full img.framed {{ object-fit:contain; padding:56px 96px 140px; background:#141210; }}
     #scrim {{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,16,15,0.22) 0%, rgba(17,16,15,0.12) 48%, rgba(17,16,15,0.86) 100%); z-index:10; }}
     #wipe-mask {{ position:absolute; inset:0; z-index:3; overflow:hidden; }}
     #lt {{ position:absolute; left:108px; bottom:94px; z-index:20; max-width:1380px; }}
@@ -207,7 +310,7 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
   <div id="root" data-composition-id="scene-02" data-width="1920" data-height="1080">
     <video id="arch-v2" class="full clip" muted src="assets/video/{v2}" data-start="0" data-duration="{round(min(d1, wipe1+0.85),2)}" data-media-start="0" data-track-index="1" style="z-index:1"></video>
     <div id="wipe-mask" class="clip" data-start="{wipe1}" data-duration="{round(d1-wipe1,2)}" data-track-index="2">
-      <div class="full"><img id="photo-2" src="assets/img/{img2}" alt="" /></div>
+      <div class="full"><img id="photo-2" class="{img2_cls}" src="assets/img/{img2}" alt="" /></div>
     </div>
     <div id="scrim"></div>
     <div id="thesis" class="clip" data-start="{round(wipe1+0.15,2)}" data-duration="{round(d1-wipe1-0.15,2)}" data-track-index="3">
@@ -230,7 +333,23 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
 """)
 
     # Scene 03: Diagrama técnico animado exclusivo do campo (sincronizado às 3 fases da fala!)
+    r0_raw, r1_raw, r2_raw, r3_raw = diag['leftRows']
     r0, r1, r2, r3 = [esc(x) for x in diag['leftRows']]
+    fs_lt = fit_font(diag['leftTitle'], *SVG_BOXES['leftTitle'])
+    fs_r0 = fit_font(r0_raw, *SVG_BOXES['leftRows'])
+    fs_r1 = fit_font(r1_raw, *SVG_BOXES['leftRows'])
+    fs_r2 = fit_font(r2_raw, *SVG_BOXES['leftRows'])
+    fs_r3 = fit_font(r3_raw, *SVG_BOXES['leftRows'])
+    fs_bus = fit_font(diag['bus'], *SVG_BOXES['bus'])
+    fs_rt = fit_font(diag['rightTitle'], *SVG_BOXES['rightTitle'])
+    fs_u1t = fit_font(diag['u1Title'], *SVG_BOXES['u1Title'])
+    fs_u1s = fit_font(diag['u1Sub'], *SVG_BOXES['u1Sub'])
+    fs_u1c = fit_font(diag['u1Code'], *SVG_BOXES['u1Code'])
+    fs_u2t = fit_font(diag['u2Title'], *SVG_BOXES['u2Title'])
+    fs_u2s = fit_font(diag['u2Sub'], *SVG_BOXES['u2Sub'])
+    fs_u2v = fit_font(diag['u2Val'], *SVG_BOXES['u2Val'])
+    fs_reg = fit_font(diag['reg'], *SVG_BOXES['reg'])
+    fs_rego = fit_font(diag['regOut'], *SVG_BOXES['regOut'])
     p0, p1, p2 = diag['phases']
     (proj / 'compositions/scene-03.html').write_text(f"""<template>
   <style>
@@ -258,34 +377,34 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
     <svg id="svg-stage" class="clip" data-start="0" data-duration="{d2}" data-track-index="2" viewBox="0 0 1760 640" fill="none">
       <g id="blk-left">
         <rect x="40" y="56" width="460" height="504" rx="16" fill="#1c1917" stroke="#78716c" stroke-width="2.5"/>
-        <text x="68" y="110" fill="#fbbf24" font-family="IBM Plex Mono" font-size="28" letter-spacing="2">{esc(diag['leftTitle'])}</text>
+        <text x="68" y="110" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_lt}" letter-spacing="1.5">{esc(diag['leftTitle'])}</text>
         <rect id="cell-0" x="68" y="144" width="404" height="72" rx="8" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
-        <text x="86" y="190" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="28">{r0}</text>
+        <text x="86" y="190" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="{fs_r0}">{r0}</text>
         <rect id="cell-1" x="68" y="236" width="404" height="72" rx="8" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
-        <text x="86" y="282" fill="#faf6ee" font-family="IBM Plex Mono" font-size="28">{r1}</text>
+        <text x="86" y="282" fill="#faf6ee" font-family="IBM Plex Mono" font-size="{fs_r1}">{r1}</text>
         <rect id="cell-2" x="68" y="328" width="404" height="72" rx="8" fill="#292524" stroke="#44403c" stroke-width="1.5"/>
-        <text x="86" y="374" fill="#a8a29e" font-family="IBM Plex Mono" font-size="28">{r2}</text>
+        <text x="86" y="374" fill="#a8a29e" font-family="IBM Plex Mono" font-size="{fs_r2}">{r2}</text>
         <rect id="cell-3" x="68" y="438" width="404" height="84" rx="8" fill="#181614" stroke="#57534e" stroke-dasharray="8 6" stroke-width="1.5"/>
-        <text x="86" y="490" fill="#a8a29e" font-family="IBM Plex Mono" font-size="28">{r3}</text>
+        <text x="86" y="490" fill="#a8a29e" font-family="IBM Plex Mono" font-size="{fs_r3}">{r3}</text>
       </g>
       <path id="bus-base" d="M 500 272 L 720 272 L 720 188 L 800 188" stroke="#57534e" stroke-width="4" pathLength="100"/>
       <path id="bus-glow" d="M 500 272 L 720 272 L 720 188 L 800 188" stroke="#f59e0b" stroke-width="6" stroke-dasharray="100 120" stroke-dashoffset="110" pathLength="100"/>
-      <text x="514" y="318" fill="#a8a29e" font-family="IBM Plex Mono" font-size="28">{esc(diag['bus'])}</text>
+      <text x="514" y="318" fill="#a8a29e" font-family="IBM Plex Mono" font-size="{fs_bus}">{esc(diag['bus'])}</text>
       <g id="blk-right">
         <rect x="770" y="56" width="950" height="504" rx="16" fill="#181614" stroke="#78716c" stroke-width="2.5"/>
-        <text x="808" y="110" fill="#fbbf24" font-family="IBM Plex Mono" font-size="28" letter-spacing="2">{esc(diag['rightTitle'])}</text>
+        <text x="808" y="110" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_rt}" letter-spacing="1.5">{esc(diag['rightTitle'])}</text>
         <rect id="box-u1" x="808" y="144" width="430" height="178" rx="12" fill="#292524" stroke="#57534e" stroke-width="2"/>
-        <text x="836" y="192" fill="#faf6ee" font-family="Plus Jakarta Sans" font-weight="700" font-size="30">{esc(diag['u1Title'])}</text>
-        <text id="u1-sub" x="836" y="242" fill="#fbbf24" font-family="IBM Plex Mono" font-size="28">{esc(diag['u1Sub'])}</text>
-        <text id="u1-code" x="836" y="290" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="28">{esc(diag['u1Code'])}</text>
+        <text x="836" y="192" fill="#faf6ee" font-family="Plus Jakarta Sans" font-weight="700" font-size="{fs_u1t}">{esc(diag['u1Title'])}</text>
+        <text id="u1-sub" x="836" y="242" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_u1s}">{esc(diag['u1Sub'])}</text>
+        <text id="u1-code" x="836" y="290" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="{fs_u1c}">{esc(diag['u1Code'])}</text>
         <path id="wire-u1-u2" d="M 1238 232 L 1326 232" stroke="#f59e0b" stroke-width="5" stroke-dasharray="100 120" stroke-dashoffset="110" pathLength="100"/>
-        <rect id="box-u2" x="1326" y="144" width="356" height="252" rx="12" fill="#292524" stroke="#57534e" stroke-width="2"/>
-        <text x="1352" y="192" fill="#faf6ee" font-family="Plus Jakarta Sans" font-weight="700" font-size="30">{esc(diag['u2Title'])}</text>
-        <text x="1352" y="238" fill="#a8a29e" font-family="IBM Plex Mono" font-size="28">{esc(diag['u2Sub'])}</text>
-        <text id="u2-val" x="1352" y="316" fill="#fbbf24" font-family="IBM Plex Mono" font-size="30">{esc(diag['u2Val'])}</text>
-        <rect id="box-reg" x="808" y="362" width="480" height="156" rx="12" fill="#201d1b" stroke="#57534e" stroke-width="2"/>
-        <text x="836" y="416" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="28">{esc(diag['reg'])}</text>
-        <text id="reg-out" x="836" y="476" fill="#fbbf24" font-family="IBM Plex Mono" font-size="28">{esc(diag['regOut'])}</text>
+        <rect id="box-u2" x="1326" y="144" width="356" height="178" rx="12" fill="#292524" stroke="#57534e" stroke-width="2"/>
+        <text x="1352" y="192" fill="#faf6ee" font-family="Plus Jakarta Sans" font-weight="700" font-size="{fs_u2t}">{esc(diag['u2Title'])}</text>
+        <text x="1352" y="238" fill="#a8a29e" font-family="IBM Plex Mono" font-size="{fs_u2s}">{esc(diag['u2Sub'])}</text>
+        <text id="u2-val" x="1352" y="290" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_u2v}">{esc(diag['u2Val'])}</text>
+        <rect id="box-reg" x="808" y="362" width="874" height="156" rx="12" fill="#201d1b" stroke="#57534e" stroke-width="2"/>
+        <text x="836" y="416" fill="#d6d3d1" font-family="IBM Plex Mono" font-size="{fs_reg}">{esc(diag['reg'])}</text>
+        <text id="reg-out" x="836" y="476" fill="#fbbf24" font-family="IBM Plex Mono" font-size="{fs_rego}">{esc(diag['regOut'])}</text>
       </g>
       <circle id="pkt" cx="500" cy="272" r="13" fill="#fbbf24" opacity="0"/>
     </svg>
@@ -335,24 +454,25 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
     #root {{ position:absolute; inset:0; background:#11100f; overflow:hidden; font-family:"Plus Jakarta Sans",sans-serif; color:#faf6ee; }}
     .full {{ position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; }}
     .full img, video.full {{ width:100%; height:100%; object-fit:cover; display:block; }}
+    .full img.framed {{ object-fit:contain; padding:56px 96px 140px; background:#141210; }}
     #scrim {{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(17,16,15,0.22) 0%, rgba(17,16,15,0.18) 50%, rgba(17,16,15,0.88) 100%); z-index:10; }}
     #lt {{ position:absolute; left:108px; bottom:88px; z-index:20; max-width:1400px; }}
     #lt-meta {{ font-family:"IBM Plex Mono",monospace; font-size:28px; letter-spacing:0.16em; color:#fbbf24; text-transform:uppercase; }}
     #lt-title {{ margin-top:10px; font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:74px; line-height:1.03; }}
-    .pin {{ position:absolute; z-index:22; background:rgba(17,16,15,0.88); border-left:5px solid #fbbf24; padding:16px 26px; font-family:"IBM Plex Mono",monospace; font-size:30px; color:#faf6ee; letter-spacing:0.06em; }}
-    #pin-1 {{ left:140px; top:190px; }}
-    #pin-2 {{ left:720px; top:350px; }}
-    #pin-3 {{ left:1180px; top:200px; }}
+    #pins-row {{ position:absolute; left:108px; right:108px; top:190px; z-index:22; display:flex; justify-content:space-between; align-items:flex-start; gap:24px; }}
+    .pin {{ flex:0 1 auto; max-width:32%; background:rgba(17,16,15,0.88); border-left:5px solid #fbbf24; padding:16px 24px; font-family:"IBM Plex Mono",monospace; font-size:26px; line-height:1.25; color:#faf6ee; letter-spacing:0.05em; }}
   </style>
   <div id="root" data-composition-id="scene-04" data-width="1920" data-height="1080">
     <video id="arch-v4" class="full clip" muted src="assets/video/{v4}" data-start="0" data-duration="{round(cut3+0.08,2)}" data-media-start="0" data-track-index="1" style="z-index:1"></video>
     <div id="macro-wrap" class="full clip" data-start="{cut3}" data-duration="{round(d3-cut3,2)}" data-track-index="2" style="z-index:2">
-      <img id="macro-img" src="assets/img/{img4}" alt="" />
+      <img id="macro-img" class="{img4_cls}" src="assets/img/{img4}" alt="" />
     </div>
     <div id="scrim"></div>
-    <div id="pin-1" class="pin clip" data-start="{tp1}" data-duration="{round(d3-tp1,2)}" data-track-index="3">{pin1}</div>
-    <div id="pin-2" class="pin clip" data-start="{tp2}" data-duration="{round(d3-tp2,2)}" data-track-index="4">{pin2}</div>
-    <div id="pin-3" class="pin clip" data-start="{tp3}" data-duration="{round(d3-tp3,2)}" data-track-index="5">{pin3}</div>
+    <div id="pins-row">
+      <div id="pin-1" class="pin clip" data-start="{tp1}" data-duration="{round(d3-tp1,2)}" data-track-index="3">{pin1}</div>
+      <div id="pin-2" class="pin clip" data-start="{tp2}" data-duration="{round(d3-tp2,2)}" data-track-index="4">{pin2}</div>
+      <div id="pin-3" class="pin clip" data-start="{tp3}" data-duration="{round(d3-tp3,2)}" data-track-index="5">{pin3}</div>
+    </div>
     <div id="lt" class="clip" data-start="0" data-duration="{d3}" data-track-index="6">
       <p id="lt-meta">{esc(L['k4'])}</p>
       <h2 id="lt-title">{esc(L['t4'])}</h2>
@@ -451,11 +571,19 @@ def build_one(field: dict, lang: str, skip_check: bool = False):
 
     if not skip_check:
         res = subprocess.run(['node', HF_CLI, 'check', str(proj), '--json'], capture_output=True, text=True)
-        raw = res.stdout
-        j = json.loads(raw[raw.find('{'):raw.rfind('}')+1])
-        errs = sum(j[k]['errorCount'] for k in ('lint', 'runtime', 'layout', 'contrast', 'craft', 'audio'))
-        if errs > 0:
-            print(f'  CHECK FAIL {fid}-{lang}: errors={errs}', file=sys.stderr)
+        raw = res.stdout or ''
+        s_idx, e_idx = raw.find('{'), raw.rfind('}')
+        if s_idx < 0 or e_idx <= s_idx:
+            print(f'  CHECK FAIL {fid}-{lang}: saída não-JSON (exit={res.returncode}): {(res.stderr or raw)[:240]}', file=sys.stderr)
+            return False
+        try:
+            j = json.loads(raw[s_idx:e_idx + 1])
+        except json.JSONDecodeError as ex:
+            print(f'  CHECK FAIL {fid}-{lang}: JSON inválido ({ex})', file=sys.stderr)
+            return False
+        errs = sum(j.get(k, {}).get('errorCount', 0) for k in ('lint', 'runtime', 'layout', 'contrast', 'craft', 'audio'))
+        if errs > 0 or res.returncode != 0:
+            print(f'  CHECK FAIL {fid}-{lang}: errors={errs} exit={res.returncode}', file=sys.stderr)
             return False
         (proj / 'checked.ok').write_text(json.dumps({'ok': True, 'total': total}))
     else:
@@ -472,6 +600,7 @@ def main():
     args = ap.parse_args()
 
     data = json.loads((ROOT / 'data/video-scripts-v2.json').read_text())['fields']
+    footage_meta = json.loads((ROOT / 'data/footage-v2.json').read_text())
     fset = set(args.fields.split(',')) if args.fields else None
     langs = ['pt', 'en'] if args.lang == 'both' else [args.lang]
 
@@ -480,7 +609,7 @@ def main():
         if fset and f['id'] not in fset:
             continue
         for lang in langs:
-            if build_one(f, lang, skip_check=args.skip_check):
+            if build_one(f, lang, footage_meta, skip_check=args.skip_check):
                 built += 1
     print(f'BUILD_PROJECTS DONE: {built} projetos montados e validados.')
 

@@ -3,7 +3,7 @@
 
   const LAST = 5;
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Ponteiros em C, passo a passo',
@@ -52,7 +52,7 @@
           note: 'illustrative addresses on the stack; p takes 8 bytes because the pointer is 64-bit.'
         };
 
-  const NOTES =
+  $: NOTES =
     locale === 'pt'
       ? [
           'int x = 10 reserva 4 bytes em 0x1000 e grava o valor 10.',

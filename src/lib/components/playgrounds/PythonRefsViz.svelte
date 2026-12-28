@@ -4,7 +4,7 @@
   let step = 1;
   const LAST = 5;
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Referências em Python, passo a passo',

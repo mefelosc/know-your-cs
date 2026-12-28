@@ -175,6 +175,7 @@ function splitByKeyword(expr: string, kw: 'and' | 'or'): string[] {
   let depth = 0;
   let quote: string | null = null;
   let start = 0;
+  let awaitingBetweenAnd = false;
   const len = kw.length;
   for (let i = 0; i < expr.length; i++) {
     const ch = expr[i];
@@ -192,10 +193,27 @@ function splitByKeyword(expr: string, kw: 'and' | 'or'): string[] {
     if (ch === '(') depth += 1;
     if (ch === ')') depth -= 1;
     if (depth === 0) {
-      const slice = expr.slice(i, i + len).toLowerCase();
       const prev = i === 0 ? ' ' : expr[i - 1];
+      if (kw === 'and') {
+        const bNext = i + 7 >= expr.length ? ' ' : expr[i + 7];
+        if (
+          expr.slice(i, i + 7).toLowerCase() === 'between' &&
+          /[\s()]/.test(prev) &&
+          /[\s()]/.test(bNext)
+        ) {
+          awaitingBetweenAnd = true;
+          i += 6;
+          continue;
+        }
+      }
+      const slice = expr.slice(i, i + len).toLowerCase();
       const next = i + len >= expr.length ? ' ' : expr[i + len];
       if (slice === kw && /[\s()]/.test(prev) && /[\s()]/.test(next)) {
+        if (kw === 'and' && awaitingBetweenAnd) {
+          awaitingBetweenAnd = false;
+          i += len - 1;
+          continue;
+        }
         out.push(expr.slice(start, i).trim());
         start = i + len;
         i += len - 1;
@@ -317,6 +335,19 @@ function evalCondition(expr: string, row: RowObj): boolean {
   const notM = /^not\s+([\s\S]+)$/i.exec(s);
   if (notM) return !evalCondition(notM[1], row);
 
+  const betweenM = /^([\s\S]+?)\s+(not\s+)?between\s+([\s\S]+?)\s+and\s+([\s\S]+)$/i.exec(s);
+  if (betweenM) {
+    const val = evalScalar(betweenM[1], row);
+    const lo = evalScalar(betweenM[3], row);
+    const hi = evalScalar(betweenM[4], row);
+    if (val === null || lo === null || hi === null) return false;
+    const hit =
+      typeof val === 'number' && typeof lo === 'number' && typeof hi === 'number'
+        ? val >= lo && val <= hi
+        : String(val) >= String(lo) && String(val) <= String(hi);
+    return betweenM[2] ? !hit : hit;
+  }
+
   const isNullM = /^([\s\S]+?)\s+is\s+(not\s+)?null$/i.exec(s);
   if (isNullM) {
     const val = evalScalar(isNullM[1], row);
@@ -413,10 +444,16 @@ function evalAggregateOrScalar(expr: string, groupRows: RowObj[]): SqlValue {
       return Math.round((sum / vals.length) * 100) / 100;
     }
     if (fn === 'min') {
-      return vals.reduce((best, v) => (Number(v) < Number(best) || String(v) < String(best) ? v : best));
+      return vals.reduce((best, v) => {
+        if (typeof v === 'number' && typeof best === 'number') return v < best ? v : best;
+        return String(v) < String(best) ? v : best;
+      });
     }
     if (fn === 'max') {
-      return vals.reduce((best, v) => (Number(v) > Number(best) || String(v) > String(best) ? v : best));
+      return vals.reduce((best, v) => {
+        if (typeof v === 'number' && typeof best === 'number') return v > best ? v : best;
+        return String(v) > String(best) ? v : best;
+      });
     }
   }
   return groupRows.length ? evalScalar(s, groupRows[0]) : null;
@@ -465,11 +502,16 @@ function parseSelectClauses(stmt: string) {
   return { distinct, selectRaw, fromRaw: tail, whereRaw, groupByRaw, havingRaw, orderByRaw, limit };
 }
 
+function stripSqlStringLiterals(text: string): string {
+  return text.replace(/'(?:''|[^'])*'|"(?:""|[^"])*"/g, "''");
+}
+
 function extractWhereColumns(whereRaw: string): string[] {
+  const scrubbed = stripSqlStringLiterals(whereRaw);
   const cols: string[] = [];
   const rx = /(?:\b\w+\.)?(\w+)\s*(?:=|!=|<>|<|<=|>|>=)/g;
   let m: RegExpExecArray | null;
-  while ((m = rx.exec(whereRaw)) !== null) {
+  while ((m = rx.exec(scrubbed)) !== null) {
     cols.push(m[1].toLowerCase());
   }
   return cols;
@@ -976,8 +1018,17 @@ export function runSqlTests(sql: string, tests: readonly RebuildTest[] = []): Ru
 
     // col = val (row 0)
     const cell = /^(\w+)\s*=\s*(.+)$/.exec(raw);
-    if (cell && parsed.headers.includes(cell[1].toLowerCase())) {
-      const index = parsed.headers.indexOf(cell[1].toLowerCase());
+    if (cell) {
+      const col = cell[1].toLowerCase();
+      const index = parsed.headers.indexOf(col);
+      if (index < 0) {
+        return {
+          name: test.name,
+          status: 'fail' as const,
+          expected: test.expected,
+          actual: `coluna "${col}" ausente`
+        };
+      }
       const actual = parsed.rows[0]?.[index];
       const wanted = parseSqlValue(cell[2]);
       const pass = actual === wanted || String(actual ?? '') === String(wanted);

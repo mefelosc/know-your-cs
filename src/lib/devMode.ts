@@ -45,17 +45,16 @@ export function verifyDevKey(candidate: string | null | undefined, expected: str
   return diff === 0;
 }
 
-const RUNTIME = resolveDevEnv({
-  DEV: import.meta.env.DEV,
-  VITE_KYC_DEV_KEY: import.meta.env.VITE_KYC_DEV_KEY as string | undefined
-});
+const IS_VITE_DEV = Boolean(import.meta.env.DEV);
+const CONFIGURED_DEV_KEY = String(import.meta.env.VITE_KYC_DEV_KEY ?? '').trim();
 
 /** Verdadeiro somente em `vite dev` local ou quando `VITE_KYC_DEV_KEY` foi injetada no build local. */
-export const DEV_AVAILABLE = RUNTIME.available;
+export const DEV_AVAILABLE =
+  import.meta.env.DEV || Boolean((import.meta.env.VITE_KYC_DEV_KEY ?? '').trim());
 
 function readInitialAuth(): boolean {
   if (!DEV_AVAILABLE) return false;
-  if (RUNTIME.isViteDev) return true;
+  if (IS_VITE_DEV) return true;
   if (!browser) return false;
   try {
     return sessionStorage.getItem(SESSION_KEY_AUTH) === '1';
@@ -91,13 +90,13 @@ export const devBypass = derived([authStore, bypassPrefStore], ([$auth, $pref]) 
 /** Tenta desbloquear via `?key=<VITE_KYC_DEV_KEY>` num preview estático local. */
 export function tryUnlockDevFromSearch(search: string): boolean {
   if (!DEV_AVAILABLE) return false;
-  if (RUNTIME.isViteDev) {
+  if (IS_VITE_DEV) {
     authStore.set(true);
     return true;
   }
   const params = new URLSearchParams(search);
   const key = params.get('key');
-  if (verifyDevKey(key, RUNTIME.configuredKey)) {
+  if (verifyDevKey(key, CONFIGURED_DEV_KEY)) {
     authStore.set(true);
     if (browser) {
       try {

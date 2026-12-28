@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'rest · ciclo de uma requisição http',
@@ -101,7 +101,7 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const IDEMPOTENT = [
+  $: IDEMPOTENT = [
     { method: 'GET', effect: T.getEffect, watch: T.getWatch },
     { method: 'PUT', effect: T.putEffect, watch: T.putWatch },
     { method: 'DELETE', effect: T.deleteEffect, watch: T.deleteWatch }

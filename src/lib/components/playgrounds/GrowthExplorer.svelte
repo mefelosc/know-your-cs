@@ -23,7 +23,7 @@
   let logScale = false;
   let selected: Record<Key, boolean> = { one: true, log: true, n: true, nlogn: true, sq: true, exp: true };
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Explorador de crescimento',
@@ -67,15 +67,15 @@
     return `${mant.toFixed(1)} × 10${String(exp).split('').map((c) => SUP[c] ?? c).join('')}`;
   }
 
-  function formatCount(v: number): string {
+  function formatCount(v: number, loc: 'pt' | 'en' = locale): string {
     if (!Number.isFinite(v)) return '∞';
-    if (v < 1000) return v < 10 ? v.toFixed(1).replace('.0', '') : Math.round(v).toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US');
-    if (v < 1e6) return Math.round(v).toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US');
+    if (v < 1000) return v < 10 ? v.toFixed(1).replace('.0', '') : Math.round(v).toLocaleString(loc === 'pt' ? 'pt-BR' : 'en-US');
+    if (v < 1e6) return Math.round(v).toLocaleString(loc === 'pt' ? 'pt-BR' : 'en-US');
     return sci(v);
   }
 
-  function formatTime(seconds: number): string {
-    const pt = locale === 'pt';
+  function formatTime(seconds: number, loc: 'pt' | 'en' = locale): string {
+    const pt = loc === 'pt';
     if (seconds < 1e-6) return `${(seconds * 1e9).toFixed(1)} ns`;
     if (seconds < 1e-3) return `${(seconds * 1e6).toFixed(1)} µs`;
     if (seconds < 1) return `${(seconds * 1e3).toFixed(1)} ms`;
@@ -139,7 +139,7 @@
     {/each}
   </div>
 
-  <div class="mt-3 flex gap-1.5" role="group" aria-label="escala">
+  <div class="mt-3 flex gap-1.5" role="group" aria-label={locale === 'pt' ? 'escala' : 'scale'}>
     <button
       type="button"
       aria-pressed={!logScale}
@@ -162,7 +162,7 @@
         <div>
           <div class="flex items-baseline justify-between gap-2 mono text-[11px]">
             <span class="font-bold {row.tone === 'amber' ? 'text-amber-700 dark:text-amber-300' : 'text-stone-700 dark:text-stone-300'}">{row.label}</span>
-            <span class="tabular-nums text-stone-600 dark:text-stone-400">{formatCount(row.value)} {T.ops} · {formatTime(row.value / 1e9)}</span>
+            <span class="tabular-nums text-stone-600 dark:text-stone-400">{formatCount(row.value, locale)} {T.ops} · {formatTime(row.value / 1e9, locale)}</span>
           </div>
           <div class="mt-1 h-2 rounded-full bg-stone-100 dark:bg-white/5 overflow-hidden" aria-hidden="true">
             <div

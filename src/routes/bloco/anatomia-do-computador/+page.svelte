@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
   import { locale } from '$lib/i18n';
   import { LEGACY_BLOCK_REDIRECTS } from '$lib/aliases';
 
@@ -8,6 +10,7 @@
   const redirect = LEGACY_BLOCK_REDIRECTS['anatomia-do-computador'];
   $: dest = `/bloco/${redirect.to}`;
   $: why = redirect.why[$locale];
+  onMount(() => void goto(dest, { replaceState: true }));
 </script>
 
 <svelte:head>

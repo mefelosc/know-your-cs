@@ -33,7 +33,7 @@
     if (!done && lo > hi) done = 'missing';
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { target: 'Alvo', step: 'Passo', reset: 'Zerar', comp: 'comparações', found: 'achou!', missing: 'não existe' }
       : { target: 'Target', step: 'Step', reset: 'Reset', comp: 'comparisons', found: 'found!', missing: 'absent' };

@@ -3,7 +3,7 @@
 
   const BITS = ['0', '1', '0', '0', '0', '0', '0', '1'];
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           binary: 'binário',

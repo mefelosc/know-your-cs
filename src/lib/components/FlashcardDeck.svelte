@@ -3,8 +3,8 @@
    * Deck de cartões do bloco (inspiração facul.dev, 2026-12-11): uma carta por
    * termo dos Conceitos-chave — clique/espaço vira, ←/→ navega, "Sei/Não sei"
    * gradua, e dá pra revisar só os que não soube ou ver todas com respostas.
-   * Sessão local (não persiste): reabrir o bloco zera as grades, como no
-   * facul.dev o contador é da sessão. Sem XP: isto é ensaio, não prova.
+   * Persistido localmente em `kyc-flashcards-v1`: as grades "Sei/Não sei" ficam
+   * salvas por bloco no navegador. Sem XP: isto é ensaio, não prova.
    */
   import { locale as localeStore } from '$lib/i18n';
   import {

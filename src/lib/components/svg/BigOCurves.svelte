@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { x: 'tamanho da entrada n', y: 'operações', note: 'cada curva é uma promessa de crescimento; a constante só decide a corrida curta' }
       : { x: 'input size n', y: 'operations', note: 'each curve is a growth promise; the constant only decides the short race' };

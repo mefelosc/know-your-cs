@@ -19,7 +19,7 @@
     { name: 'XOR', shape: 'xor', iec: '=1', expr: 'Y = A ⊕ B', rows: [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]] }
   ];
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { note: 'o mesmo bloco lógico tem dois desenhos; a tabela-verdade é o contrato entre eles.' }
       : { note: 'the same logic block has two drawings; the truth table is the contract between them.' };

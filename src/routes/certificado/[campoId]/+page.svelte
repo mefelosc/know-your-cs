@@ -51,6 +51,12 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Certificado' : 'Certificate'} · {lbl.title || 'Know Your CS'}</title>
+  <meta
+    name="description"
+    content={$locale === 'pt'
+      ? `Certificado de conclusão do campo ${lbl.title || fieldId} com 100% no quiz de cada bloco.`
+      : `Completion certificate for ${lbl.title || fieldId} with 100% on every block's quiz.`}
+  />
 </svelte:head>
 
 <div class="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:pt-10">
@@ -112,12 +118,12 @@
         <p class="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
           {#if displayName}
             {$locale === 'pt'
-              ? `concluiu todos os ${bd.total} blocos do campo ${lbl.title} no Know Your CS, com todos os materiais vistos e quiz 100% em cada bloco.`
-              : `completed all ${bd.total} blocks of ${lbl.title} in Know Your CS, with every resource seen and a 100% quiz in each block.`}
+              ? `concluiu todos os ${bd.total} blocos do campo ${lbl.title} no Know Your CS, com 100% no quiz de cada bloco.`
+              : `completed all ${bd.total} blocks of ${lbl.title} in Know Your CS, with 100% on every block's quiz.`}
           {:else}
             {$locale === 'pt'
-              ? `Conclusão com domínio pleno nos ${bd.total} blocos deste campo do Know Your CS, com todos os materiais vistos e 100% em cada quiz.`
-              : `Completed with full mastery across all ${bd.total} blocks of this Know Your CS field, with every resource seen and 100% on each quiz.`}
+              ? `Conclusão com domínio pleno nos ${bd.total} blocos deste campo do Know Your CS, com 100% no quiz de cada bloco.`
+              : `Completed with full mastery across all ${bd.total} blocks of this Know Your CS field, with 100% on every block's quiz.`}
           {/if}
         </p>
         <div class="mx-auto mt-8 h-px w-56 bg-stone-300 dark:bg-stone-700" aria-hidden="true"></div>

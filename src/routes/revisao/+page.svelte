@@ -26,7 +26,7 @@
   let contexts: (QuestionContext | null)[] = [];
   let totalDueAtLoad = 0;
   let graded: { right: number; total: number; remaining: number } | null = null;
-  let passedPicks: { blockId: string; title: string }[] = [];
+  let passedPicks: { blockId: string; title: string; questionId: string }[] = [];
   let guessedBlocks: Record<string, boolean> = {};
   let reviewBeforeGrade: Record<string, import('$lib/review').ReviewEntry> = {};
 
@@ -104,13 +104,18 @@
     const outcomes = picks.map((pick, i) => ({
       blockId: pick.blockId,
       title: contexts[i]?.title ?? pick.blockId,
+      questionId: pick.question.id,
       ok: e.detail.results[i] ?? false
     }));
     const right = outcomes.filter((o) => o.ok).length;
     reviewBeforeGrade = structuredClone(get(review));
-    passedPicks = outcomes.filter((o) => o.ok).map(({ blockId, title }) => ({ blockId, title }));
+    passedPicks = outcomes
+      .filter((o) => o.ok)
+      .map(({ blockId, title, questionId }) => ({ blockId, title, questionId }));
     guessedBlocks = {};
-    review.update((r) => outcomes.reduce((acc, o) => gradeReview(acc, o.blockId, o.ok, today), r));
+    review.update((r) =>
+      outcomes.reduce((acc, o) => gradeReview(acc, o.blockId, o.ok, today, { questionId: o.questionId }), r)
+    );
     if (right > 0) {
       gamification.update((g) => {
         let next = g;
@@ -122,14 +127,14 @@
     graded = { right, total: picks.length, remaining };
   }
 
-  function toggleGuessed(blockId: string) {
+  function toggleGuessed(blockId: string, questionId: string) {
     const today = todayLocal();
     const nextVal = !guessedBlocks[blockId];
     guessedBlocks = { ...guessedBlocks, [blockId]: nextVal };
     const baseEntry = reviewBeforeGrade[blockId];
     review.update((r) => {
       const restored = baseEntry ? { ...r, [blockId]: baseEntry } : r;
-      return gradeReview(restored, blockId, true, today, { guessed: nextVal });
+      return gradeReview(restored, blockId, true, today, { guessed: nextVal, questionId });
     });
   }
 
@@ -147,6 +152,12 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Revisão de hoje' : 'Today’s review'} · Know Your CS</title>
+  <meta
+    name="description"
+    content={$locale === 'pt'
+      ? 'Revisão espaçada dos blocos concluídos no Know Your CS, priorizando questões que você errou antes.'
+      : 'Spaced review of completed blocks in Know Your CS, prioritizing questions you missed before.'}
+  />
 </svelte:head>
 
 <div class="max-w-3xl mx-auto px-4 pb-10 pt-5 sm:pt-7">
@@ -231,7 +242,7 @@
             {#each passedPicks as pp (pp.blockId)}
               <button
                 type="button"
-                on:click={() => toggleGuessed(pp.blockId)}
+                on:click={() => toggleGuessed(pp.blockId, pp.questionId)}
                 aria-pressed={!!guessedBlocks[pp.blockId]}
                 class="rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors {guessedBlocks[pp.blockId]
                   ? 'border-amber-600 bg-amber-500/15 text-amber-900 dark:border-amber-400 dark:text-amber-200'

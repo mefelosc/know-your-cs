@@ -65,10 +65,59 @@ function skipString(code: string, i: number): number {
   return code.length;
 }
 
+const REGEX_PREV_KEYWORDS = new Set([
+  'return',
+  'case',
+  'throw',
+  'typeof',
+  'void',
+  'delete',
+  'in',
+  'instanceof',
+  'of',
+  'new',
+  'yield',
+  'await',
+  'else',
+  'do'
+]);
+
+function canStartRegex(prev: string): boolean {
+  if (!prev) return true;
+  if (REGEX_PREV_KEYWORDS.has(prev)) return true;
+  // Depois de identificador, número, string ou fechamento de expressão, `/` é divisão.
+  if (/^[A-Za-z0-9_$)\]]/.test(prev)) return false;
+  return true;
+}
+
+/** Pula um literal regex `/.../` (respeitando escapes e classes `[...]`). */
+function skipRegex(code: string, i: number): number {
+  let j = i + 1;
+  let inClass = false;
+  while (j < code.length) {
+    const ch = code[j];
+    if (ch === '\\') {
+      j += 2;
+      continue;
+    }
+    if (ch === '\n' || ch === '\r') return i + 1;
+    if (ch === '[') inClass = true;
+    else if (ch === ']' && inClass) inClass = false;
+    else if (ch === '/' && !inClass) {
+      j += 1;
+      while (j < code.length && /[a-zA-Z]/.test(code[j])) j += 1;
+      return j;
+    }
+    j += 1;
+  }
+  return i + 1;
+}
+
 /** Índice do `)` que fecha o `(` em `open`; -1 se desbalanceado. */
 function matchParen(code: string, open: number): number {
   let depth = 0;
   let i = open;
+  let previous = '';
   while (i < code.length) {
     const ch = code[i];
     if (ch === '/' && code[i + 1] === '/') {
@@ -79,8 +128,24 @@ function matchParen(code: string, open: number): number {
       i = skipBlockComment(code, i);
       continue;
     }
+    if (ch === '/' && canStartRegex(previous)) {
+      const next = skipRegex(code, i);
+      if (next > i + 1) {
+        i = next;
+        previous = 'x';
+        continue;
+      }
+    }
     if (ch === '"' || ch === "'" || ch === '`') {
       i = skipString(code, i);
+      previous = 'x';
+      continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      let j = i;
+      while (j < code.length && /[\w$]/.test(code[j])) j += 1;
+      previous = code.slice(i, j);
+      i = j;
       continue;
     }
     if (ch === '(') depth += 1;
@@ -88,14 +153,15 @@ function matchParen(code: string, open: number): number {
       depth -= 1;
       if (depth === 0) return i;
     }
+    if (!/\s/.test(ch)) previous = ch;
     i += 1;
   }
   return -1;
 }
 
 /**
- * Injeta `__tick();` no começo do corpo (`{`) dos laços. Código sem corpo em
- * bloco (`while (x) y++;`) não é tocado — nesse caso só o prazo protege.
+ * Injeta `__tick();` no começo do corpo (`{`) dos laços (`for`, `while`, `do`).
+ * Código sem corpo em bloco (`while (x) y++;`) não é tocado — nesse caso só o prazo protege.
  * Exportado para teste: a transformação é o coração da guarda.
  */
 export function injectLoopGuards(code: string): string {
@@ -112,6 +178,14 @@ export function injectLoopGuards(code: string): string {
       i = skipBlockComment(code, i);
       continue;
     }
+    if (ch === '/' && canStartRegex(previous)) {
+      const next = skipRegex(code, i);
+      if (next > i + 1) {
+        i = next;
+        previous = 'x';
+        continue;
+      }
+    }
     if (ch === '"' || ch === "'" || ch === '`') {
       i = skipString(code, i);
       previous = 'x';
@@ -121,6 +195,16 @@ export function injectLoopGuards(code: string): string {
       let j = i;
       while (j < code.length && /[\w$]/.test(code[j])) j += 1;
       const word = code.slice(i, j);
+      if (word === 'do' && previous !== '.') {
+        let body = j;
+        while (body < code.length && /\s/.test(code[body])) body += 1;
+        if (code[body] === '{') {
+          inserts.push(body + 1);
+          i = body + 1;
+          previous = '{';
+          continue;
+        }
+      }
       if ((word === 'for' || word === 'while') && previous !== '.') {
         let k = j;
         while (k < code.length && /\s/.test(code[k])) k += 1;
@@ -153,8 +237,312 @@ export function injectLoopGuards(code: string): string {
 }
 
 /* ------------------------------------------------------------------ *
- * Comparação de expectativas
+ * Comparação de expectativas (JS + Python reprs + valores compactos)
  * ------------------------------------------------------------------ */
+
+interface PyTuple {
+  readonly __pyTuple: readonly unknown[];
+}
+
+function isPyTuple(v: unknown): v is PyTuple {
+  return typeof v === 'object' && v !== null && '__pyTuple' in v;
+}
+
+/**
+ * Parser recursivo pequeno para literais JSON e Python:
+ * `True`/`False`/`None`, `true`/`false`/`null`, números, strings com aspas
+ * simples/duplas e escapes, listas `[...]`, tuplas `(...)` e dicts `{...}`.
+ */
+function parseStructuredLiteral(src: string): { ok: true; value: unknown } | { ok: false } {
+  const s = src.trim();
+  if (!s) return { ok: false };
+  let i = 0;
+
+  const skipWs = () => {
+    while (i < s.length && /\s/.test(s[i])) i += 1;
+  };
+
+  const parseString = (): { ok: true; value: string } | { ok: false } => {
+    const quote = s[i];
+    if (quote !== '"' && quote !== "'") return { ok: false };
+    i += 1;
+    let out = '';
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === '\\') {
+        i += 1;
+        if (i >= s.length) return { ok: false };
+        const esc = s[i];
+        if (esc === 'n') out += '\n';
+        else if (esc === 'r') out += '\r';
+        else if (esc === 't') out += '\t';
+        else if (esc === '\\') out += '\\';
+        else if (esc === '"') out += '"';
+        else if (esc === "'") out += "'";
+        else if (esc === 'x' && /^[0-9a-fA-F]{2}/.test(s.slice(i + 1, i + 3))) {
+          out += String.fromCharCode(parseInt(s.slice(i + 1, i + 3), 16));
+          i += 2;
+        } else if (esc === 'u' && /^[0-9a-fA-F]{4}/.test(s.slice(i + 1, i + 5))) {
+          out += String.fromCharCode(parseInt(s.slice(i + 1, i + 5), 16));
+          i += 4;
+        } else {
+          out += esc;
+        }
+        i += 1;
+        continue;
+      }
+      if (ch === quote) {
+        i += 1;
+        return { ok: true, value: out };
+      }
+      out += ch;
+      i += 1;
+    }
+    return { ok: false };
+  };
+
+  const parseValue = (): { ok: true; value: unknown } | { ok: false } => {
+    skipWs();
+    if (i >= s.length) return { ok: false };
+    const ch = s[i];
+
+    if (ch === '"' || ch === "'") return parseString();
+
+    if (ch === '[') {
+      i += 1;
+      const arr: unknown[] = [];
+      skipWs();
+      if (s[i] === ']') {
+        i += 1;
+        return { ok: true, value: arr };
+      }
+      while (i < s.length) {
+        const item = parseValue();
+        if (!item.ok) return { ok: false };
+        arr.push(item.value);
+        skipWs();
+        if (s[i] === ',') {
+          i += 1;
+          skipWs();
+          if (s[i] === ']') {
+            i += 1;
+            return { ok: true, value: arr };
+          }
+          continue;
+        }
+        if (s[i] === ']') {
+          i += 1;
+          return { ok: true, value: arr };
+        }
+        return { ok: false };
+      }
+      return { ok: false };
+    }
+
+    if (ch === '(') {
+      i += 1;
+      const items: unknown[] = [];
+      let sawComma = false;
+      skipWs();
+      if (s[i] === ')') {
+        i += 1;
+        return { ok: true, value: { __pyTuple: items } satisfies PyTuple };
+      }
+      while (i < s.length) {
+        const item = parseValue();
+        if (!item.ok) return { ok: false };
+        items.push(item.value);
+        skipWs();
+        if (s[i] === ',') {
+          sawComma = true;
+          i += 1;
+          skipWs();
+          if (s[i] === ')') {
+            i += 1;
+            return { ok: true, value: { __pyTuple: items } satisfies PyTuple };
+          }
+          continue;
+        }
+        if (s[i] === ')') {
+          i += 1;
+          return { ok: true, value: sawComma ? ({ __pyTuple: items } satisfies PyTuple) : items[0] };
+        }
+        return { ok: false };
+      }
+      return { ok: false };
+    }
+
+    if (ch === '{') {
+      i += 1;
+      const obj: Record<string, unknown> = {};
+      skipWs();
+      if (s[i] === '}') {
+        i += 1;
+        return { ok: true, value: obj };
+      }
+      while (i < s.length) {
+        const key = parseValue();
+        if (!key.ok) return { ok: false };
+        skipWs();
+        if (s[i] !== ':') return { ok: false };
+        i += 1;
+        const val = parseValue();
+        if (!val.ok) return { ok: false };
+        obj[String(key.value)] = val.value;
+        skipWs();
+        if (s[i] === ',') {
+          i += 1;
+          skipWs();
+          if (s[i] === '}') {
+            i += 1;
+            return { ok: true, value: obj };
+          }
+          continue;
+        }
+        if (s[i] === '}') {
+          i += 1;
+          return { ok: true, value: obj };
+        }
+        return { ok: false };
+      }
+      return { ok: false };
+    }
+
+    // Keywords (JS + Python)
+    for (const [kw, val] of [
+      ['true', true],
+      ['false', false],
+      ['null', null],
+      ['True', true],
+      ['False', false],
+      ['None', null]
+    ] as const) {
+      if (s.startsWith(kw, i) && !/[\w$]/.test(s[i + kw.length] ?? '')) {
+        i += kw.length;
+        return { ok: true, value: val };
+      }
+    }
+
+    // Number
+    const numM = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(s.slice(i));
+    if (numM && !/[\w$]/.test(s[i + numM[0].length] ?? '')) {
+      i += numM[0].length;
+      return { ok: true, value: Number(numM[0]) };
+    }
+
+    return { ok: false };
+  };
+
+  const res = parseValue();
+  if (!res.ok) return { ok: false };
+  skipWs();
+  return i === s.length ? res : { ok: false };
+}
+
+function deepEqualLiteral(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a === 'number' && typeof b === 'number') {
+    return Object.is(a, b) || (Number.isFinite(a) && Number.isFinite(b) && a === b);
+  }
+  if (isPyTuple(a) || isPyTuple(b)) {
+    const aa = isPyTuple(a) ? a.__pyTuple : Array.isArray(a) ? a : null;
+    const bb = isPyTuple(b) ? b.__pyTuple : Array.isArray(b) ? b : null;
+    if (!aa || !bb || aa.length !== bb.length) return false;
+    return aa.every((v, idx) => deepEqualLiteral(v, bb[idx]));
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    return a.every((v, idx) => deepEqualLiteral(v, b[idx]));
+  }
+  if (
+    typeof a === 'object' &&
+    a !== null &&
+    typeof b === 'object' &&
+    b !== null &&
+    !Array.isArray(a) &&
+    !Array.isArray(b)
+  ) {
+    const ka = Object.keys(a as Record<string, unknown>);
+    const kb = Object.keys(b as Record<string, unknown>);
+    if (ka.length !== kb.length) return false;
+    return ka.every(
+      (k) =>
+        Object.prototype.hasOwnProperty.call(b, k) &&
+        deepEqualLiteral((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])
+    );
+  }
+  return false;
+}
+
+const PROSE_STARTERS = new Set([
+  'o',
+  'a',
+  'os',
+  'as',
+  'um',
+  'uma',
+  'uns',
+  'umas',
+  'ambos',
+  'ambas',
+  'both',
+  'cada',
+  'each',
+  'todo',
+  'toda',
+  'todos',
+  'todas',
+  'nenhum',
+  'nenhuma',
+  'sem',
+  'com',
+  'nao',
+  'not',
+  'the',
+  'all',
+  'any',
+  'some',
+  'deve',
+  'should',
+  'must',
+  'este',
+  'esta',
+  'esse',
+  'essa',
+  'isto',
+  'isso',
+  'no',
+  'na',
+  'em',
+  'de',
+  'do',
+  'da'
+]);
+
+/**
+ * Identifica expectativas determinísticas compactas (tokens sem espaços,
+ * mensagens de erro/formato com pontuação técnica, opcodes, fórmulas lógicas
+ * curtas ou códigos de status de 2 palavras) sem confundir com prosa livre.
+ */
+function isCompactDeterministicText(raw: string): boolean {
+  if (!raw) return false;
+  // Token único sem espaço (identificadores, caminhos, URLs, códigos de erro, palavras-chave)
+  if (!/\s/.test(raw)) return true;
+  // Saída estruturada/formatada com símbolos técnicos (erros `TypeError: ...`, pipes `|`, `=`, `*`, `!`, etc.)
+  if (/[:|=*+/\\()[\]{}<>!#$%^&;]/.test(raw)) return true;
+  // Opcode + argumento (ex.: `PUSH 5`)
+  if (/^[A-Z][A-Z0-9_]+\s+\S+$/.test(raw)) return true;
+  // Resumo de execução com duração (ex.: `2 passed in 0.01s`)
+  if (/\b\d+(?:\.\d+)?s\b/.test(raw)) return true;
+  // Fórmula lógica com quantificador + negação + átomo (ex.: `existe não p`, `exists not p`)
+  if (/^(?:todo|existe|all|exists)\s+(?:não|nao|not)\s+[a-z]$/i.test(raw)) return true;
+  // Etiqueta curta de status em 2 palavras ASCII minúsculas (ex.: `meta atingida`, `orcamento esgotado`)
+  if (/^[a-z][a-z0-9-]+\s+[a-z][a-z0-9-]+$/.test(raw)) {
+    const first = raw.split(/\s+/)[0];
+    if (!PROSE_STARTERS.has(first)) return true;
+  }
+  return false;
+}
 
 /** `true`/`false` quando dá para decidir; `null` quando a expectativa é prosa. */
 export function matchesExpected(actual: unknown, expected: string): boolean | null {
@@ -172,26 +560,20 @@ export function matchesExpected(actual: unknown, expected: string): boolean | nu
 
   if (typeof actual === 'string' && actual === raw) return true;
 
-  const looksLiteral = /^(-?\d+(\.\d+)?|true|false|null|"[^"]*"|'[^']*'|\[.*\]|\{.*\})$/s.test(raw);
-  if (looksLiteral) {
-    if (raw === 'true') return actual === true || actualText === 'true';
-    if (raw === 'false') return actual === false || actualText === 'false';
-    if (raw === 'null') return actual === null || actualText === 'null';
-    try {
-      const parsed: unknown = JSON.parse(raw.replace(/^'|'$/g, '"'));
-      if (typeof parsed === 'number') return Number(actualText) === parsed || actual === parsed;
-      if (typeof parsed === 'string') return actualText === parsed || actual === parsed;
-      return JSON.stringify(parsed) === JSON.stringify(actual);
-    } catch {
-      // não era JSON válido: cai no caso numérico abaixo
+  const parsedExpected = parseStructuredLiteral(raw);
+  if (parsedExpected.ok) {
+    const exp = parsedExpected.value;
+    if (typeof actual === 'string') {
+      if (typeof exp === 'string' && actual === exp) return true;
+      const parsedActual = parseStructuredLiteral(actual);
+      if (parsedActual.ok) return deepEqualLiteral(parsedActual.value, exp);
+      return false;
     }
-    const numeric = Number(raw);
-    if (!Number.isNaN(numeric)) return Number(actualText) === numeric || actual === numeric;
+    return deepEqualLiteral(actual, exp);
   }
 
-  // números simples sem JSON (ex.: "0000 com carry 1" não entra aqui)
-  if (/^-?\d+(\.\d+)?$/.test(raw)) {
-    return Number(actualText) === Number(raw);
+  if (isCompactDeterministicText(raw)) {
+    return actualText === raw;
   }
 
   // prosa: não dá para decidir automaticamente

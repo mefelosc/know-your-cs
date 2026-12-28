@@ -1,5 +1,5 @@
 import json, sys, pathlib
-ROOT = pathlib.Path('/home/felos/projects/foss/know-your-cs')
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 qp = json.loads((ROOT/'data/quiz-v2.pt.json').read_text())
 qe = json.loads((ROOT/'data/quiz-v2.en.json').read_text())
 blk = sys.argv[1]

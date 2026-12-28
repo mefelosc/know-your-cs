@@ -4,15 +4,27 @@ render_batch.py — Renderiza projetos HyperFrames prontos (serie-v2/source/<cam
 codifica em 1080p CRF 20 + faststart, copia para serie-v2/out/ e static/videos/campos/,
 e atualiza src/lib/fieldVideos.ts com suporte nativo PT + EN e créditos reais.
 """
-import argparse, json, shutil, subprocess
+import argparse, json, os, re, shutil, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SERIE = Path.home() / 'Videos/kyc-aula/serie-v2'
 OUT_DIR = SERIE / 'out'
 STATIC_VID = ROOT / 'static/videos/campos'
-SKILLS = Path('/home/felosthink/.config/orca/agy-sessions/8f362711289481ef9883e1cac270682d/skills')
+SKILLS = Path(os.environ.get('SKILLS_DIR', '/home/felosthink/.config/orca/agy-sessions/8f362711289481ef9883e1cac270682d/skills'))
 HF_CLI = str(SKILLS / 'hyperframes/scripts/plugin-cli.mjs')
+
+def measure_loudness(mp4: Path) -> str:
+    r = subprocess.run(
+        ['ffmpeg', '-hide_banner', '-nostats', '-i', str(mp4), '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+        capture_output=True, text=True
+    )
+    txt = r.stderr or ''
+    mi = re.search(r'I:\s*([-\d.]+)\s*LUFS', txt)
+    mp = re.search(r'Peak:\s*([-\d.]+)\s*dBFS', txt)
+    if mi and mp:
+        return f'I={mi.group(1)} LUFS, TP={mp.group(1)} dBTP'
+    return 'loudness=n/a'
 
 def render_one(fid: str, lang: str, force: bool = False) -> bool:
     proj = SERIE / 'source' / f'{fid}-{lang}'
@@ -38,7 +50,8 @@ def render_one(fid: str, lang: str, force: bool = False) -> bool:
     shutil.copy2(out_mp4, STATIC_VID / out_mp4.name)
     shutil.copy2(out_vtt, STATIC_VID / out_vtt.name)
     mb = out_mp4.stat().st_size / 1048576
-    print(f'  RENDERED OK {out_mp4.name} ({mb:.1f} MB)', flush=True)
+    loud = measure_loudness(out_mp4)
+    print(f'  RENDERED OK {out_mp4.name} ({mb:.1f} MB, {loud})', flush=True)
     return True
 
 def main():
@@ -55,6 +68,8 @@ def main():
 
     done = 0
     for f in data:
+        if done >= args.limit:
+            break
         if fset and f['id'] not in fset:
             continue
         for lang in langs:

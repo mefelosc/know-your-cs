@@ -3,24 +3,36 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
 
-import { build, files, version } from '$service-worker';
+import { base, build, files, version } from '$service-worker';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const IS_DEV = build.length === 0;
 const SHELL_CACHE = `kyc-shell-${version}`;
 const RUNTIME_CACHE = `kyc-runtime-${version}`;
+const COVERS_CACHE = 'kyc-covers-v1';
+const ROOT_PATH = `${base}/`;
+const KATEX_LEGACY_FONT_RE = /\/KaTeX_[^/]+\.(?:ttf|woff)$/i;
 
 // Precacheia o shell imutável em produção; em `vite dev` (`build === []`) não cacheia nada.
-// Nunca precacheia `/videos/` (MP4s pesados) nem `/dados/t/` ou `/covers/` (cache progressivo sob demanda).
-const PRECACHE_ASSETS = IS_DEV
+// Nunca precacheia `/videos/` (MP4s pesados), `/dados/t/`, `/covers/` (cache progressivo sob demanda),
+// arquivos de plataforma (`/_headers`, `/_redirects`) nem fontes legadas KaTeX (.ttf/.woff; mantém .woff2).
+const STATIC_ASSETS = IS_DEV
   ? []
   : [
       ...build,
       ...files.filter(
-        (f) => !f.startsWith('/dados/t/') && !f.startsWith('/covers/') && !f.startsWith('/videos/')
+        (f) =>
+          !f.endsWith('/_headers') &&
+          !f.endsWith('/_redirects') &&
+          !f.startsWith(`${base}/dados/t/`) &&
+          !f.startsWith(`${base}/covers/`) &&
+          !f.startsWith(`${base}/videos/`) &&
+          !KATEX_LEGACY_FONT_RE.test(f)
       )
     ];
-const IMMUTABLE_SET = new Set(PRECACHE_ASSETS);
+
+const PRECACHE_ASSETS = IS_DEV ? [] : Array.from(new Set([ROOT_PATH, ...STATIC_ASSETS]));
+const IMMUTABLE_SET = new Set(STATIC_ASSETS);
 
 sw.addEventListener('install', (event) => {
   event.waitUntil(
@@ -38,7 +50,7 @@ sw.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => IS_DEV || (k !== SHELL_CACHE && k !== RUNTIME_CACHE))
+            .filter((k) => IS_DEV || (k !== SHELL_CACHE && k !== RUNTIME_CACHE && k !== COVERS_CACHE))
             .map((k) => caches.delete(k))
         )
       )
@@ -57,10 +69,10 @@ sw.addEventListener('fetch', (event) => {
   if (url.origin !== sw.location.origin) return;
 
   // Vídeos e requisições Range (HTTP 206): sempre direto na rede, sem passar pelo cache SW.
-  if (url.pathname.startsWith('/videos/') || request.headers.has('range')) return;
+  if (url.pathname.startsWith(`${base}/videos/`) || request.headers.has('range')) return;
 
   // Assets imutáveis do shell (têm hash no nome): cache-first.
-  if (IMMUTABLE_SET.has(url.pathname)) {
+  if (request.mode !== 'navigate' && IMMUTABLE_SET.has(url.pathname)) {
     event.respondWith(
       caches.match(request).then((cached) => cached ?? fetch(request))
     );
@@ -68,18 +80,25 @@ sw.addEventListener('fetch', (event) => {
   }
 
   // Dados de bloco e capas: cache-first com revalidação em segundo plano (leitura offline).
-  if (url.pathname.startsWith('/dados/') || url.pathname.startsWith('/covers/')) {
-    event.respondWith(
-      caches.open(RUNTIME_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        const fetched = fetch(request)
-          .then((res) => {
-            if (res.ok) cache.put(request, res.clone());
-            return res;
-          })
-          .catch(() => cached);
-        return cached ?? (await fetched) ?? Response.error();
+  const isDados = url.pathname.startsWith(`${base}/dados/`);
+  const isCover = url.pathname.startsWith(`${base}/covers/`);
+  if (isDados || isCover) {
+    const cacheName = isCover ? COVERS_CACHE : RUNTIME_CACHE;
+    const cachePromise = caches.open(cacheName);
+    const fetched = fetch(request)
+      .then(async (res) => {
+        if (res.ok && res.status === 200) {
+          const cache = await cachePromise;
+          await cache.put(request, res.clone());
+        }
+        return res;
       })
+      .catch(() => undefined);
+    event.waitUntil(fetched);
+    event.respondWith(
+      cachePromise
+        .then((cache) => cache.match(request))
+        .then(async (cached) => cached ?? (await fetched) ?? Response.error())
     );
     return;
   }
@@ -89,18 +108,18 @@ sw.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          if (res.ok && res.type === 'basic') {
+          if (res.ok && res.status === 200 && res.type === 'basic') {
             const copy = res.clone();
-            caches.open(RUNTIME_CACHE).then((c) => c.put(request, copy));
+            event.waitUntil(caches.open(RUNTIME_CACHE).then((c) => c.put(request, copy)));
           }
           return res;
         })
-        .catch(() =>
-          caches
-            .match(request)
-            .then((cached) => cached ?? caches.match('/index.html'))
-            .then((fb) => fb ?? Response.error())
-        )
+        .catch(async () => {
+          const cached = await caches.match(request);
+          if (cached) return cached;
+          const fallback = (await caches.match(ROOT_PATH)) ?? (await caches.match('/'));
+          return fallback ?? Response.error();
+        })
     );
   }
 });

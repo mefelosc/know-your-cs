@@ -7,7 +7,7 @@
   $: h = q <= 0 || q >= 1 ? 0 : -(q * Math.log2(q) + (1 - q) * Math.log2(1 - q));
   $: h4 = 2; // dado justo de 4 faces: sempre 2 bits
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           coin: 'Moeda viciada: % de cara',

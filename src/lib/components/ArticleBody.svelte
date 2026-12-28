@@ -118,7 +118,7 @@
       <figure class="my-8 mx-auto max-w-[560px] overflow-hidden rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-lg bg-stone-100 dark:bg-stone-900/40">
         <button
           type="button"
-          on:click={() => openLightbox({ src: b.src, alt: b.alt, caption: plainCaption(b.caption), credit: b.credit, creditUrl: b.creditUrl })}
+          on:click={() => openLightbox({ src: b.src, alt: b.alt, caption: plainCaption(b.caption), credit: b.credit, creditUrl: b.creditUrl, lightPlate })}
           aria-label="{b.alt}, {locale === 'pt' ? 'ampliar' : 'enlarge'}"
           class="block w-full cursor-zoom-in {lightPlate ? 'bg-[#faf6ee] p-3' : 'bg-stone-100 dark:bg-stone-900'}"
         >
@@ -128,7 +128,12 @@
           {@html rt(b.caption)}
           {#if b.credit}
             <span class="opacity-80">
-              · {@html b.creditUrl ? `<a href="${b.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${b.credit}</a>` : b.credit}
+              ·
+              {#if b.creditUrl && /^https:\/\//.test(b.creditUrl)}
+                <a href={b.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2">{b.credit}</a>
+              {:else}
+                {b.credit}
+              {/if}
             </span>
           {/if}
         </figcaption>
@@ -219,7 +224,11 @@
                 <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1.5 leading-relaxed">{@html rt(item.text)}</p>
                 {#if item.credit}
                   <p class="text-[11px] text-stone-600 dark:text-stone-400 mt-1.5">
-                    {@html item.creditUrl ? `<a href="${item.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${item.credit}</a>` : item.credit}
+                    {#if item.creditUrl && /^https:\/\//.test(item.creditUrl)}
+                      <a href={item.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2">{item.credit}</a>
+                    {:else}
+                      {item.credit}
+                    {/if}
                   </p>
                 {/if}
               </div>

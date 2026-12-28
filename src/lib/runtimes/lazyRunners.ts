@@ -55,6 +55,7 @@ export function loadPyodide(
       const pyodide = await loader({ indexURL: PYODIDE_CDN.replace(/pyodide\.mjs$/, '') });
       return { ok: true as const, pyodide };
     } catch (error) {
+      pyodidePromise = null;
       const detail = error instanceof Error ? error.message : String(error);
       return { ok: false as const, error: `${locale === 'pt' ? OFFLINE_PT : OFFLINE_EN} (${detail})` };
     }
@@ -72,14 +73,17 @@ const PY_SETUP = `import sys, io, ast
 __kyc_out = io.StringIO()
 __kyc_old = sys.stdout
 sys.stdout = __kyc_out
+__kyc_ns = {}
+def __kyc_exec(src):
+    exec(compile(src, '<codigo>', 'exec'), __kyc_ns)
 def __kyc_eval(src):
     tree = ast.parse(src, mode='exec')
     if tree.body and isinstance(tree.body[-1], ast.Expr):
         head = ast.Module(body=tree.body[:-1], type_ignores=[])
         if head.body:
-            exec(compile(head, '<teste>', 'exec'), globals())
-        return eval(compile(ast.Expression(tree.body[-1].value), '<teste>', 'eval'), globals())
-    exec(compile(tree, '<teste>', 'exec'), globals())
+            exec(compile(head, '<teste>', 'exec'), __kyc_ns)
+        return eval(compile(ast.Expression(tree.body[-1].value), '<teste>', 'eval'), __kyc_ns)
+    exec(compile(tree, '<teste>', 'exec'), __kyc_ns)
     return None`;
 
 const PY_TEARDOWN = `sys.stdout = __kyc_old
@@ -113,7 +117,8 @@ export async function runPython(
 
   try {
     pyodide.runPython(PY_SETUP);
-    await (pyodide.runPythonAsync ? pyodide.runPythonAsync(code) : pyodide.runPython(code));
+    const execStmt = `__kyc_exec(${JSON.stringify(code)})`;
+    await (pyodide.runPythonAsync ? pyodide.runPythonAsync(execStmt) : pyodide.runPython(execStmt));
   } catch (error) {
     return {
       ok: false,

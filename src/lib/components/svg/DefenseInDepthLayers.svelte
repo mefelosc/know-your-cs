@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'defesa em profundidade · camadas independentes',
@@ -67,7 +67,7 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const LAYERS = [
+  $: LAYERS = [
     { n: '1', title: T.l1, sub: T.l1Sub, y: 110 },
     { n: '2', title: T.l2, sub: T.l2Sub, y: 150 },
     { n: '3', title: T.l3, sub: T.l3Sub, y: 190 },
@@ -82,7 +82,7 @@
     { x: 375, y: 300 }
   ];
 
-  const ITEMS = [
+  $: ITEMS = [
     { n: '1', title: T.i1, sub: T.i1Sub, y: 132 },
     { n: '2', title: T.i2, sub: T.i2Sub, y: 184 },
     { n: '3', title: T.i3, sub: T.i3Sub, y: 236 },
@@ -102,7 +102,7 @@
   <title>{T.title}</title>
 
   <text x="24" y="28" font-size="10" letter-spacing="2" fill="currentColor" opacity="0.55" font-family="monospace">{T.title.toUpperCase()}</text>
-  <text x="916" y="28" text-anchor="end" font-size="9" fill="currentColor" opacity="0.4" font-family="monospace">1 FALHA ≠ TUDO PERDIDO</text>
+  <text x="916" y="28" text-anchor="end" font-size="9" fill="currentColor" opacity="0.4" font-family="monospace">{locale === 'pt' ? '1 FALHA ≠ TUDO PERDIDO' : '1 FAILURE ≠ TOTAL LOSS'}</text>
 
   <!-- camadas concêntricas -->
   <rect x="40" y="90" width="520" height="420" rx="26" fill="currentColor" fill-opacity="0.015" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55" />

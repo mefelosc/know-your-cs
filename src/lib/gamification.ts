@@ -144,12 +144,22 @@ export function last7Dots(streak: number, lastActiveDay: string, today: string):
 
 export type Activity =
   | { type: 'view'; rid: string }
+  | { type: 'quiz-attempt'; blockId: string }
   | { type: 'quiz-pass'; blockId: string; attempts: number; clean: boolean; firstTime: boolean }
   | { type: 'selfcheck'; blockId: string }
   | { type: 'review-ok' };
 
 /** Aplica 1 atividade: XP + streak + bônus diário (+10) + bônus streak-7 (+25 ao atingir). XP nunca diminui. */
 export function applyActivity(s: GamificationState, a: Activity, today: string): GamificationState {
+  if (a.type === 'quiz-attempt') {
+    return {
+      ...s,
+      quizAttempts: {
+        ...s.quizAttempts,
+        [a.blockId]: (s.quizAttempts[a.blockId] ?? 0) + 1
+      }
+    };
+  }
   const t = touchDay(s, today);
   let { xp, streak } = { xp: s.xp, streak: t.streak };
   if (t.isNewDay) xp += 10; // bônus diário

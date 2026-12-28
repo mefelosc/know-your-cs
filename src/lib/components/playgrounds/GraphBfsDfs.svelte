@@ -113,7 +113,7 @@
     }
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { start: 'Início', addV: '+vértice', addE: '±aresta', step: 'Passo', reset: 'Zerar', visited: 'visitados', struct: '' }
       : { start: 'Start', addV: '+vertex', addE: '±edge', step: 'Step', reset: 'Reset', visited: 'visited', struct: '' };
@@ -129,7 +129,7 @@
   <button on:click={addVertex} disabled={verts.length >= SLOTS.length} title={T.addV} class="mono rounded-lg border px-3 py-1.5 text-xs font-bold border-stone-300 dark:border-stone-700 disabled:opacity-30">+○</button>
   <button on:click={() => (mode = 'addE')} aria-pressed={mode === 'addE'} title={T.addE} class="mono rounded-lg border px-3 py-1.5 text-xs font-bold {mode === 'addE' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700'}">○–○</button>
 </div>
-<svg viewBox="0 0 460 220" class="w-full h-auto rounded-lg bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800" role="img" aria-label="grafo">
+<svg viewBox="0 0 460 220" class="w-full h-auto rounded-lg bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800" role="img" aria-label={locale === 'pt' ? 'grafo' : 'graph'}>
   {#each edges as [a, b]}
     {@const va = verts.find((v) => v.id === a)}
     {@const vb = verts.find((v) => v.id === b)}
@@ -141,7 +141,7 @@
     {@const isStart = v.id === startId}
     {@const isVisited = visited.includes(v.id)}
     {@const inFrontier = frontier.includes(v.id)}
-    <g on:click|stopPropagation={() => onNode(v.id)} class="cursor-pointer" role="button" aria-label="vértice {v.id}" tabindex="0" on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onNode(v.id))}>
+    <g on:click|stopPropagation={() => onNode(v.id)} class="cursor-pointer" role="button" aria-label={locale === 'pt' ? `vértice ${v.id}` : `vertex ${v.id}`} tabindex="0" on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onNode(v.id))}>
       {#if inFrontier && !isVisited}
         <circle cx={v.x} cy={v.y} r="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7" />
       {/if}

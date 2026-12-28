@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'hash consistente · anel 0 … 2³²−1',
@@ -78,7 +78,7 @@
     { id: 'N3b', angle: 285 }
   ];
 
-  const KEYS = [
+  $: KEYS = [
     { id: 'k1', label: T.k1, angle: 20, target: 25, hot: false },
     { id: 'k2', label: T.k2, angle: 60, target: 125, hot: false },
     { id: 'k3', label: T.k3, angle: 110, target: 125, hot: false },

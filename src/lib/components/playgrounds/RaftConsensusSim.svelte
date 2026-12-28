@@ -21,7 +21,7 @@
     | 'reset';
   type Ev = { code: EvCode; node?: string; term?: number; cmd?: string; n?: number };
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Simulador de consenso Raft',

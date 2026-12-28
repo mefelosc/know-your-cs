@@ -115,7 +115,7 @@
 
   onDestroy(stop);
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { step: 'Passo', play: 'Rodar', pause: 'Pausar', reset: 'Zerar', speed: 'Vel.', comp: 'comparações', swaps: 'trocas' }
       : { step: 'Step', play: 'Run', pause: 'Pause', reset: 'Reset', speed: 'Speed', comp: 'comparisons', swaps: 'swaps' };

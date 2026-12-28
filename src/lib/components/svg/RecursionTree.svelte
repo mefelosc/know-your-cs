@@ -3,7 +3,7 @@
 
   const LEVEL2: [number, string][] = [[39, 'T(n/4)'], [191, 'T(n/4)'], [343, 'T(n/4)'], [495, 'T(n/4)']];
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           levels: 'log₂ n níveis',

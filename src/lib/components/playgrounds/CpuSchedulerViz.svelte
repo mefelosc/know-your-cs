@@ -6,7 +6,7 @@
   type Seg = { pid: string; idx: number; start: number; end: number; kind: 'run' | 'idle' };
   type Metric = Proc & { completion: number; waiting: number; turnaround: number };
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Escalonamento de CPU',
@@ -193,8 +193,10 @@
 
   const OPS = [0.16, 0.11, 0.07, 0.04];
   const AMBER = 'text-amber-600 dark:text-amber-400';
-  const ALGO_LABEL: Record<Algo, string> = { fifo: T.fifo, sjf: T.sjf, rr: T.rr };
-  const ALGO_NOTE: Record<Algo, string> = { fifo: T.fifoNote, sjf: T.sjfNote, rr: T.rrNote };
+  let ALGO_LABEL: Record<Algo, string>;
+  $: ALGO_LABEL = { fifo: T.fifo, sjf: T.sjf, rr: T.rr };
+  let ALGO_NOTE: Record<Algo, string>;
+  $: ALGO_NOTE = { fifo: T.fifoNote, sjf: T.sjfNote, rr: T.rrNote };
 </script>
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">

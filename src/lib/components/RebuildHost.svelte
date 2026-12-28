@@ -7,6 +7,7 @@
    * (Pyodide) baixa do CDN no clique; C devolve o comando local em vez de
    * fingir que compila. Verde/vermelho só aqui e no quiz, como manda a paleta.
    */
+  import { onDestroy } from 'svelte';
   import { browser } from '$app/environment';
   import { tt } from '$lib/i18n';
   import type { Locale } from '$lib/i18n';
@@ -95,6 +96,12 @@
   // "Rodar no seu PC": o mesmo código, fora do navegador, com o comando local.
   let showLocal = false;
   let copiedLocal = false;
+  let copyTimer: ReturnType<typeof setTimeout> | null = null;
+  let runSeq = 0;
+
+  onDestroy(() => {
+    if (copyTimer) clearTimeout(copyTimer);
+  });
   const LOCAL_LABELS = {
     pt: {
       tab: 'Rodar no seu PC',
@@ -152,7 +159,8 @@
     try {
       await navigator.clipboard.writeText(localCmd);
       copiedLocal = true;
-      setTimeout(() => {
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
         copiedLocal = false;
       }, 2000);
     } catch {
@@ -228,41 +236,47 @@
 
   async function execute() {
     if (running) return;
+    const targetBlockId = blockId;
+    const targetDraftKey = draftKey;
+    const seq = ++runSeq;
     running = true;
     cpuRun = null;
     sqlResult = null;
     regexResult = null;
+    let nextRun: RuntimeRun | null = null;
+    let nextCpuRun: CpuRun | null = null;
+    let nextSqlResult: SqlResult | null = null;
+    let nextRegexResult: RegexResult | null = null;
     try {
       switch (rebuild.runtime) {
         case 'cpu-sim': {
           const result = runCpuTests(code, tests);
-          run = result;
-          cpuRun = result.run;
-          stepIdx = result.run.trace.length - 1;
+          nextRun = result;
+          nextCpuRun = result.run;
           break;
         }
         case 'regex': {
           const result = runRegexTests(code, tests);
-          run = result;
-          regexResult = result.result;
+          nextRun = result;
+          nextRegexResult = result.result;
           break;
         }
         case 'sql': {
           const result = runSqlTests(code, tests);
-          run = result;
-          sqlResult = result.result;
+          nextRun = result;
+          nextSqlResult = result.result;
           break;
         }
         case 'pyodide': {
-          run = await runPython(code, tests, locale);
+          nextRun = await runPython(code, tests, locale);
           break;
         }
         case 'c-wasm': {
-          run = runCLocal(code, tests, locale);
+          nextRun = runCLocal(code, tests, locale);
           break;
         }
         case 'none': {
-          run = {
+          nextRun = {
             ok: false,
             logs: [],
             error: null,
@@ -271,18 +285,24 @@
           break;
         }
         default: {
-          run = runJs(code, { tests });
+          nextRun = runJs(code, { tests });
         }
       }
-      const evaluated = run?.tests ?? [];
+      if (seq !== runSeq || draftKey !== targetDraftKey) return;
+      run = nextRun;
+      cpuRun = nextCpuRun;
+      if (nextCpuRun) stepIdx = nextCpuRun.trace.length - 1;
+      sqlResult = nextSqlResult;
+      regexResult = nextRegexResult;
+      const evaluated = nextRun?.tests ?? [];
       if (evaluated.length > 0 && evaluated.every((t) => t.status === 'pass')) {
-        markRebuildDone(blockId, todayLocal());
+        markRebuildDone(targetBlockId, todayLocal());
         failedRuns = 0;
-      } else if (evaluated.length > 0 || run?.error) {
+      } else if (evaluated.length > 0 || nextRun?.error) {
         failedRuns += 1;
       }
     } finally {
-      running = false;
+      if (seq === runSeq) running = false;
     }
   }
 
@@ -290,6 +310,35 @@
   $: pendingTests = !run && tests.length > 0 ? tests : [];
   $: testPassed = rowsForTests.filter((r) => r.status === 'pass').length;
   $: testTotal = run ? rowsForTests.length : tests.length;
+
+  $: debugHint = ((): string => {
+    if (locale === 'pt') {
+      switch (rebuild.runtime) {
+        case 'pyodide':
+          return 'Use print(...) dentro da função para inspecionar os valores intermediários, compare sua saída com o gabarito abaixo e comece fazendo passar o 1º teste antes dos casos de borda.';
+        case 'sql':
+          return 'Teste um SELECT intermediário por vez (primeiro o FROM/JOIN, depois o WHERE, depois o GROUP BY/ORDER BY) para conferir as linhas antes da consulta final.';
+        case 'regex':
+          return 'Monte o padrão um passo por vez: confirme primeiro um literal ou classe simples, observe onde os casamentos começam (@índice) e só então adicione quantificadores e âncoras.';
+        case 'cpu-sim':
+          return 'Use os botões ‹ e › no rastreador da CPU para avançar instrução por instrução, conferindo R0–R3, PC e as flags Z/N em cada ciclo.';
+        default:
+          return 'Use console.log(...) dentro da função para inspecionar os valores intermediários, compare sua saída com o gabarito abaixo e comece fazendo passar o 1º teste antes dos casos de borda.';
+      }
+    }
+    switch (rebuild.runtime) {
+      case 'pyodide':
+        return 'Add print(...) inside your function to inspect intermediate values, compare against the check summary below, and get test #1 passing before handling edge cases.';
+      case 'sql':
+        return 'Test one intermediate SELECT at a time (FROM/JOIN first, then WHERE, then GROUP BY/ORDER BY) to verify rows before the final query.';
+      case 'regex':
+        return 'Build the pattern one step at a time: match a simple literal or character class first, check the match offsets (@index), then add quantifiers and anchors.';
+      case 'cpu-sim':
+        return 'Use the ‹ and › controls in the CPU trace to step one instruction at a time, checking R0–R3, PC and the Z/N flags at each cycle.';
+      default:
+        return 'Add console.log(...) inside your function to inspect intermediate values, compare against the check summary below, and get test #1 passing before handling edge cases.';
+    }
+  })();
 
   /** Rótulos e cores prontos por linha: o template não chama função que lê estado. */
   $: rowsForTests = (run?.tests ?? []).map((test) => ({
@@ -566,11 +615,7 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
       <p class="mono text-[10px] font-bold uppercase tracking-[0.16em]">
         {locale === 'pt' ? 'Dica de depuração' : 'Debugging hint'}
       </p>
-      <p class="mt-1">
-        {locale === 'pt'
-          ? 'Use console.log(...) dentro da função para inspecionar os valores intermediários, compare sua saída com o gabarito abaixo e comece fazendo passar o 1º teste antes dos casos de borda.'
-          : 'Add console.log(...) inside your function to inspect intermediate values, compare against the check summary below, and get test #1 passing before handling edge cases.'}
-      </p>
+      <p class="mt-1">{debugHint}</p>
     </div>
   {/if}
 

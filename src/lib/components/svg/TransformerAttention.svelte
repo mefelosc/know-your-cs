@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'self-attention · o que o pronome olha',
@@ -71,9 +71,9 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const TOKENS = locale === 'pt' ? ['a', 'raposa', 'correu', 'e', 'ela'] : ['the', 'fox', 'ran', 'and', 'it'];
+  $: TOKENS = locale === 'pt' ? ['a', 'raposa', 'correu', 'e', 'ela'] : ['the', 'fox', 'ran', 'and', 'it'];
 
-  const ROWS = [
+  $: ROWS = [
     { label: TOKENS[0], scores: [1.1, 0.3, 0.2, 0.4, 0.5] },
     { label: TOKENS[1], scores: [0.5, 3.1, 1.2, 0.2, 0.6] },
     { label: TOKENS[2], scores: [0.8, 2.4, 1.9, 0.3, 0.5] },

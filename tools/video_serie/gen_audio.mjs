@@ -12,10 +12,13 @@
  *  - Rotaciona automaticamente pelos modelos Gemini TTS validados com Alnilam e salva state.json
  *    limpo ao bater cota diária (HTTP 429).
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, renameSync, rmSync, unlinkSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
-import { synthesizeGemini } from '/home/felosthink/.config/orca/agy-sessions/8f362711289481ef9883e1cac270682d/skills/media-use/audio/scripts/lib/gemini-tts.mjs';
+import { pathToFileURL } from 'node:url';
+
+const SKILLS_DIR = process.env.SKILLS_DIR || '/home/felosthink/.config/orca/agy-sessions/8f362711289481ef9883e1cac270682d/skills';
+const { synthesizeGemini } = await import(pathToFileURL(join(SKILLS_DIR, 'media-use/audio/scripts/lib/gemini-tts.mjs')).href);
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const SERIE = join(process.env.HOME, 'Videos/kyc-aula/serie-v2');
@@ -39,7 +42,7 @@ const flag = (k, def) => {
 const VOICE = flag('--voice', 'Alnilam');
 const LANGS = flag('--lang', 'both') === 'both' ? ['pt', 'en'] : [flag('--lang', 'pt')];
 const MODE = flag('--mode', 'single'); // 'single' (1 pedido/vídeo + corte alinhado por whisper.cpp local -> até 30 vídeos/dia no Free Tier!) | 'beats' (6 pedidos/vídeo)
-const HF_CLI = '/home/felosthink/.config/orca/agy-sessions/8f362711289481ef9883e1cac270682d/skills/hyperframes/scripts/plugin-cli.mjs';
+const HF_CLI = join(SKILLS_DIR, 'hyperframes/scripts/plugin-cli.mjs');
 const FIELDS_FILTER = flag('--fields', '') ? new Set(flag('--fields', '').split(',')) : null;
 const LIMIT = Number(flag('--limit', '64'));
 // Família 3.8 (annotations nativas) + 2.5-flash-preview-tts (sem style concatenado; timbre grave idêntico ao Alnilam 3.8).
@@ -92,7 +95,6 @@ async function synthSmart(text, lang, outWav) {
   return { ok: false, exhausted: exhaustedModels.size >= MODELS.length };
 }
 
-import { spawnSync } from 'node:child_process';
 function detectPauses(fullWav, noise, minDur) {
   const r = spawnSync('ffmpeg', ['-i', fullWav, '-af', `silencedetect=noise=${noise}:d=${minDur}`, '-f', 'null', '-'], { encoding: 'utf8' });
   const text = (r.stderr || '') + (r.stdout || '');
@@ -112,6 +114,46 @@ function detectPauses(fullWav, noise, minDur) {
 
 function normWord(w) {
   return String(w || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+const SPOKEN_NUM_TOKENS = new Set([
+  'zero','um','uma','dois','duas','tres','quatro','cinco','seis','sete','oito','nove',
+  'dez','onze','doze','treze','quatorze','catorze','quinze','dezesseis','dezessete','dezoito','dezenove',
+  'vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa',
+  'cem','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos','mil',
+  'one','two','three','four','five','six','seven','eight','nine',
+  'ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen',
+  'twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety','hundred','thousand'
+]);
+
+function isNumericToken(w) {
+  return !w || /^\d+$/.test(w) || SPOKEN_NUM_TOKENS.has(w) || /^[a-z]\d+$/.test(w);
+}
+
+function wordsMatchScore(actual, target) {
+  if (!actual || !target) return 0;
+  if (actual === target) return 1.0;
+  // Whisper frequentemente escreve números/anos em dígitos (1946, A0, CP40) enquanto o roteiro escreve por extenso.
+  if (isNumericToken(actual) && isNumericToken(target)) return 0.7;
+  return 0;
+}
+
+const TRIM_EDGE_SILENCE = 'silenceremove=start_periods=1:start_threshold=-48dB:start_duration=0.05,areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_duration=0.05,areverse';
+
+function commitTempSegments(tmpSegs, outDir, beatsText) {
+  const finalSegs = [];
+  for (let i = 0; i < tmpSegs.length; i++) {
+    const dst = join(outDir, `${BEAT_IDS[i]}.wav`);
+    renameSync(tmpSegs[i].tmpFile, dst);
+    finalSegs.push({ id: BEAT_IDS[i], text: beatsText[i], file: dst, duration: tmpSegs[i].duration });
+  }
+  return finalSegs;
+}
+
+function cleanupTempFiles(tmpPaths) {
+  for (const p of tmpPaths) {
+    try { if (existsSync(p)) unlinkSync(p); } catch {}
+  }
 }
 
 function trySplitByWhisper(fullWav, outDir, beatsText, lang) {
@@ -154,18 +196,20 @@ function trySplitByWhisper(fullWav, outDir, beatsText, lang) {
       if (t > total - (n - k) * 2.8) break;
       const distPenalty = Math.abs(t - expTime) * 0.35;
       let score = -distPenalty;
-      // Casa palavras antes de j com prevTail
+      // Casa palavras antes de j com prevTail (tolerando números/anos falados vs dígitos)
       for (let a = 1; a <= prevTail.length; a++) {
         const w = words[j - a]?.norm;
         if (!w) continue;
-        if (w === prevTail[prevTail.length - a]) score += 4.0;
+        const m = wordsMatchScore(w, prevTail[prevTail.length - a]);
+        if (m > 0) score += 4.0 * m;
         else if (prevTail.includes(w)) score += 1.5;
       }
-      // Casa palavras a partir de j com nextHead
+      // Casa palavras a partir de j com nextHead (tolerando números/anos falados vs dígitos)
       for (let b = 0; b < nextHead.length; b++) {
         const w = words[j + b]?.norm;
         if (!w) continue;
-        if (w === nextHead[b]) score += 5.0;
+        const m = wordsMatchScore(w, nextHead[b]);
+        if (m > 0) score += 5.0 * m;
         else if (nextHead.includes(w)) score += 1.5;
       }
       // Bônus por pausa real entre j-1 e j ou pontuação final
@@ -182,29 +226,32 @@ function trySplitByWhisper(fullWav, outDir, beatsText, lang) {
   }
   cuts.push(total);
 
-  // Valida sanidade das durações e recorta os segmentos normalizados
-  const segs = [];
+  // Valida sanidade das durações e grava atomicamente em temporários antes de mover para 01..06.wav
+  const tmpSegs = [];
+  const toClean = [];
   for (let i = 0; i < n; i++) {
     const dur = cuts[i + 1] - cuts[i];
-    if (dur < 3.0 || dur > 24.0) return null;
-    const rawSeg = join(outDir, `${BEAT_IDS[i]}.raw.wav`);
-    const dstSeg = join(outDir, `${BEAT_IDS[i]}.wav`);
+    if (dur < 3.0 || dur > 26.0) { cleanupTempFiles(toClean); return null; }
+    const rawSeg = join(outDir, `${BEAT_IDS[i]}.split.raw.wav`);
+    const tmpSeg = join(outDir, `${BEAT_IDS[i]}.split.tmp.wav`);
+    toClean.push(rawSeg, tmpSeg);
     execFileSync('ffmpeg', [
       '-y', '-v', 'error', '-ss', cuts[i].toFixed(3), '-t', dur.toFixed(3), '-i', fullWav,
-      '-af', 'silenceremove=start_periods=1:start_threshold=-46dB:stop_periods=1:stop_threshold=-46dB',
+      '-af', TRIM_EDGE_SILENCE,
       rawSeg
     ]);
-    normalizeWav(rawSeg, dstSeg);
-    const d = Number(probeDur(dstSeg).toFixed(3));
-    if (d < 2.8) return null;
-    segs.push({ id: BEAT_IDS[i], text: beatsText[i], file: dstSeg, duration: d });
+    normalizeWav(rawSeg, tmpSeg);
+    const d = Number(probeDur(tmpSeg).toFixed(3));
+    if (d < 2.8) { cleanupTempFiles(toClean); return null; }
+    tmpSegs.push({ tmpFile: tmpSeg, duration: d });
+    cleanupTempFiles([rawSeg]);
   }
-  return segs;
+  return commitTempSegments(tmpSegs, outDir, beatsText);
 }
 
 function trySplit6(fullWav, outDir, beatsText) {
   const total = probeDur(fullWav);
-  if (total < 28 || total > 95) return null;
+  if (total < 28 || total > 118) return null;
   // Filtra pausas no miolo (exclui silêncio no começo < 2.5s ou fim > total - 2.5s)
   for (const [noise, minDur] of [['-36dB', 0.40], ['-32dB', 0.30], ['-28dB', 0.22]]) {
     const pauses = detectPauses(fullWav, noise, minDur).filter(p => p.mid > 3.0 && p.mid < total - 2.5);
@@ -219,25 +266,30 @@ function trySplit6(fullWav, outDir, beatsText) {
     const totalWords = wordCounts.reduce((a, b) => a + b, 0);
     const ok = durs.every((d, i) => {
       const exp = total * (wordCounts[i] / totalWords);
-      return d >= 3.2 && d <= 19.0 && Math.abs(d - exp) <= Math.max(4.5, exp * 0.65);
+      return d >= 3.2 && d <= 24.0 && Math.abs(d - exp) <= Math.max(4.5, exp * 0.65);
     });
     if (!ok) continue;
-    // Recorta e normaliza cada um dos 6 segmentos!
-    const segs = [];
+    // Recorta e normaliza atomicamente em temporários antes de mover para 01..06.wav
+    const tmpSegs = [];
+    const toClean = [];
+    let valid = true;
     for (let i = 0; i < 6; i++) {
-      const rawSeg = join(outDir, `${BEAT_IDS[i]}.raw.wav`);
-      const dstSeg = join(outDir, `${BEAT_IDS[i]}.wav`);
+      const rawSeg = join(outDir, `${BEAT_IDS[i]}.split.raw.wav`);
+      const tmpSeg = join(outDir, `${BEAT_IDS[i]}.split.tmp.wav`);
+      toClean.push(rawSeg, tmpSeg);
       execFileSync('ffmpeg', [
         '-y', '-v', 'error', '-ss', cuts[i].toFixed(3), '-t', durs[i].toFixed(3), '-i', fullWav,
-        '-af', 'silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=1:stop_threshold=-42dB',
+        '-af', TRIM_EDGE_SILENCE,
         rawSeg
       ]);
-      normalizeWav(rawSeg, dstSeg);
-      const d = Number(probeDur(dstSeg).toFixed(3));
-      if (d < 2.8) return null;
-      segs.push({ id: BEAT_IDS[i], text: beatsText[i], file: dstSeg, duration: d });
+      normalizeWav(rawSeg, tmpSeg);
+      const d = Number(probeDur(tmpSeg).toFixed(3));
+      if (d < 2.8) { valid = false; break; }
+      tmpSegs.push({ tmpFile: tmpSeg, duration: d });
+      cleanupTempFiles([rawSeg]);
     }
-    return segs;
+    if (!valid) { cleanupTempFiles(toClean); continue; }
+    return commitTempSegments(tmpSegs, outDir, beatsText);
   }
   return null;
 }
@@ -287,8 +339,9 @@ async function main() {
       let usedModel = '';
 
       const hasPartialBeats = BEAT_IDS.some(id => existsSync(join(outDir, `${id}.wav`)) && statSync(join(outDir, `${id}.wav`)).size > 20_000);
+      const modelMetaFile = join(outDir, 'full.raw.model.json');
       if (MODE === 'single' && !hasPartialBeats) {
-        // Reaproveita full.raw.wav se já foi sintetizado numa tentativa anterior!
+        // Reaproveita full.raw.wav se já foi sintetizado numa tentativa anterior preservando o modelo real!
         const fullRaw = join(outDir, 'full.raw.wav');
         if (!existsSync(fullRaw) || statSync(fullRaw).size < 100_000) {
           const joined = beats.join('\n\n');
@@ -298,12 +351,15 @@ async function main() {
             continue;
           }
           usedModel = res.model;
+          writeFileSync(modelMetaFile, JSON.stringify({ model: usedModel }));
         } else {
-          usedModel = 'cached-single';
+          usedModel = existsSync(modelMetaFile)
+            ? (JSON.parse(readFileSync(modelMetaFile, 'utf8')).model || 'cached-single')
+            : 'cached-single';
         }
         segs = trySplitByWhisper(fullRaw, outDir, beats, lang) || trySplit6(fullRaw, outDir, beats);
         if (segs) {
-          console.log(`  SINGLE-CALL WHISPER SPLIT OK (${usedModel}): ${segs.map(s => s.duration.toFixed(1) + 's').join(' | ')}`);
+          console.log(`  SINGLE-CALL SPLIT OK (${usedModel}): ${segs.map(s => s.duration.toFixed(1) + 's').join(' | ')}`);
         } else {
           console.log('  [WARN] split single falhou; mantendo full.raw.wav para inspeção sem gastar 6 chamadas extras.');
           continue;
@@ -349,11 +405,14 @@ async function main() {
         t = Number((t + dur).toFixed(2));
         return item;
       });
-      const meta = { fieldId: field.id, num: field.num, lang, voice: VOICE, model: usedModel, total: t, segments: timed };
+      const meta = { fieldId: field.id, num: field.num, lang, voice: VOICE, model: usedModel || 'cached-beats', total: t, segments: timed };
       writeFileSync(timingsFile, JSON.stringify(meta, null, 2));
       writeVtt(timed, join(outDir, 'captions.vtt'));
+      // Limpa artefatos temporários assim que timings.json é gravado com sucesso
+      rmSync(join(outDir, '.whisper-tmp'), { recursive: true, force: true });
+      cleanupTempFiles([join(outDir, 'full.raw.wav'), modelMetaFile, ...BEAT_IDS.map(id => join(outDir, `${id}.raw.wav`))]);
       produced += 1;
-      console.log(`  DONE ${field.id}-${lang}: ${t}s (${usedModel})`);
+      console.log(`  DONE ${field.id}-${lang}: ${t}s (${meta.model})`);
     }
   }
   console.log(`GEN_AUDIO FINISHED: ${produced} narrações concluídas nesta rodada.`);

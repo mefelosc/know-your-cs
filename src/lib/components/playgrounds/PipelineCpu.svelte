@@ -26,7 +26,7 @@
     cycle = 0;
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { step: 'Ciclo +1', reset: 'Zerar', done: 'estágios por instrução', note: 'Encher e esvaziar custa: bolhas nas pontas.' }
       : { step: 'Cycle +1', reset: 'Reset', done: 'stages per instruction', note: 'Filling and draining costs: bubbles at the edges.' };

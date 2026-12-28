@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import { browser } from '$app/environment';
-  import { lightbox, closeLightbox } from '$lib/lightbox';
+  import { lightbox, closeLightbox, lockBodyScroll, unlockBodyScroll } from '$lib/lightbox';
   import { locale } from '$lib/i18n';
 
   let dialogEl: HTMLDivElement | null = null;
@@ -58,10 +58,26 @@
     return () => document.removeEventListener('keydown', onKey);
   });
 
-  // trava o scroll do fundo enquanto o modal está aberto
-  $: if (typeof document !== 'undefined') {
-    document.body.style.overflow = $lightbox ? 'hidden' : '';
+  // trava o scroll do fundo com contagem de referências enquanto o modal está aberto
+  let scrollLocked = false;
+  $: if (browser) {
+    if ($lightbox && !scrollLocked) {
+      scrollLocked = true;
+      lockBodyScroll();
+    } else if (!$lightbox && scrollLocked) {
+      scrollLocked = false;
+      unlockBodyScroll();
+    }
   }
+  onDestroy(() => {
+    if (browser && scrollLocked) {
+      scrollLocked = false;
+      unlockBodyScroll();
+    }
+  });
+  $: useLightPlate = $lightbox
+    ? ($lightbox.lightPlate ?? /\.svg(?:\.png)?(?:[?#]|$)/i.test($lightbox.src))
+    : false;
 </script>
 
 {#if $lightbox}
@@ -80,7 +96,7 @@
         <img
           src={$lightbox.src}
           alt={$lightbox.alt}
-          class="mx-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain bg-stone-900"
+          class="mx-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain {useLightPlate ? 'bg-[#faf6ee] p-3' : 'bg-stone-900'}"
         />
         <button
           type="button"

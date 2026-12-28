@@ -6,7 +6,7 @@
     y: number;
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Explorador de overfitting',

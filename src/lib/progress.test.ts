@@ -12,6 +12,7 @@ import {
 } from '$lib/progress';
 import { migrateProgress } from '$lib/progress';
 import { celebratedFields } from '$lib/celebration';
+import { marginaliaProgress } from '$lib/marginalia';
 import type { ProgressState } from '$lib/types';
 
 const blank: ProgressState = { quizBest: {}, selfCheck: {}, viewed: {} };
@@ -78,12 +79,14 @@ describe('block completion (no locks: order is suggestion)', () => {
     expect(isBlockFull(state, 'b', 2)).toBe(false);
   });
 
-  it('resetProgress limpa progresso e celebrações', () => {
+  it('resetProgress limpa progresso, celebrações e margem viva', () => {
     progress.set(stateWith('a', 2));
     celebratedFields.set(['c0']);
+    marginaliaProgress.set({ 'so-processos': { proofDone: true, expDone: true } });
     resetProgress();
     expect(get(progress)).toEqual({ quizBest: {}, selfCheck: {}, viewed: {} });
     expect(get(celebratedFields)).toEqual([]);
+    expect(get(marginaliaProgress)).toEqual({});
   });
 
   it('migra o progresso do bloco renomeado na v3 (anatomia -> da-tecla)', () => {

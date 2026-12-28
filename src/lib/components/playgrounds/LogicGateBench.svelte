@@ -20,7 +20,7 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const DIM = 'text-stone-400 dark:text-stone-600';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'Bancada de portas lógicas',

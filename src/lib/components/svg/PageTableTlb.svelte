@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'tradução de endereço: tlb + page table',
@@ -56,7 +56,7 @@
 
   const AMBER = 'text-amber-600 dark:text-amber-400';
 
-  const LEVELS = [
+  $: LEVELS = [
     { x: 60, title: T.l1, sub: T.l1Sub },
     { x: 240, title: T.l2, sub: T.l2Sub },
     { x: 420, title: T.l3, sub: T.l3Sub },

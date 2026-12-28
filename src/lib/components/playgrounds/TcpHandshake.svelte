@@ -24,7 +24,7 @@
     step = 0;
   }
 
-  const T =
+  $: T =
     locale === 'pt'
       ? { step: 'Enviar próximo', reset: 'Zerar', client: 'cliente', server: 'servidor', done: 'Conexão estabelecida: os dois lados concordam nos números.' }
       : { step: 'Send next', reset: 'Reset', client: 'client', server: 'server', done: 'Connection established: both sides agree on numbers.' };

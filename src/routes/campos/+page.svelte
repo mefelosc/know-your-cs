@@ -40,12 +40,14 @@
     const bd = fieldBreakdown($progress, counts, f.blockIds);
     const done = bd.total > 0 && bd.done === bd.total;
     const lock = fieldLock($progress, counts, f.id, unlockedAll);
+    const normalLock = fieldLock($progress, counts, f.id, false);
     const unlocked = done || lock.open;
     return {
       f,
       bd,
       done,
       lock,
+      normalLock,
       unlocked,
       onDemand: isOnDemandField(f.id),
       hasProgress: bd.done > 0,
@@ -108,6 +110,12 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Jornada · Know Your CS' : 'Journey · Know Your CS'}</title>
+  <meta
+    name="description"
+    content={$locale === 'pt'
+      ? 'A estrada completa dos 32 campos e 7 Partes da Ciência da Computação em ordem bottom-up, um passo por vez.'
+      : 'The complete path across all 32 fields and 7 Parts of Computer Science in bottom-up order, one step at a time.'}
+  />
 </svelte:head>
 
 <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
@@ -380,7 +388,7 @@
                             <span class="mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
                               ✓ {$locale === 'pt' ? 'Concluído' : 'Done'}
                             </span>
-                          {:else if !row.lock.open && $devBypass}
+                          {:else if !row.normalLock.open && $devBypass}
                             <span class="mono rounded-full bg-amber-500/80 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-stone-950">
                               DEV
                             </span>

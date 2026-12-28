@@ -15,6 +15,9 @@ function memoryStorage(initial: Record<string, string> = {}) {
     getItem: (key) => (key in data ? data[key] : null),
     setItem: (key, value) => {
       data[key] = value;
+    },
+    removeItem: (key) => {
+      delete data[key];
     }
   };
   return { storage, data };
@@ -138,5 +141,36 @@ describe('backup JSON', () => {
     expect(dst.data['kyc-nav-mode']).toBe('free');
     expect(dst.data['kyc-projects-v1']).toBe(JSON.stringify({ 'c1#0': true }));
     expect(dst.data['kyc-fundamentals-v1']).toBe(JSON.stringify({ 'c1#0': true }));
+  });
+
+  it('inclui kyc-level, remove chaves ausentes ao restaurar e valida tipos/JSON em parseBackupPayload', () => {
+    expect(BACKUP_KEYS).toContain('kyc-level');
+    const src = memoryStorage({
+      'kyc-lang': 'pt',
+      'kyc-level': '3'
+    });
+    const payload = buildBackupPayload(src.storage);
+    expect(payload.entries['kyc-level']).toBe(3);
+    const parsed = parseBackupPayload(JSON.stringify(payload));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    // Destino tinha flag obsoleta kyc-free-nav que não está no backup: deve ser removida
+    const dst = memoryStorage({ 'kyc-free-nav': '1', 'kyc-theme': 'dark' });
+    expect(applyBackupEntries(parsed.entries, dst.storage)).toBe(true);
+    expect(dst.data['kyc-free-nav']).toBeUndefined();
+    expect(dst.data['kyc-theme']).toBeUndefined();
+    expect(dst.data['kyc-level']).toBe('3');
+
+    // Validação de tipos e JSON malformado
+    expect(
+      parseBackupPayload(JSON.stringify({ app: 'know-your-cs', version: 1, entries: { 'kyc-lang': 123 } })).ok
+    ).toBe(false);
+    expect(
+      parseBackupPayload(JSON.stringify({ app: 'know-your-cs', version: 1, entries: { 'kyc-progress-v2': '{quebrado' } })).ok
+    ).toBe(false);
+    expect(
+      parseBackupPayload(JSON.stringify({ app: 'know-your-cs', version: 1, entries: { 'kyc-celebrated-v1': { naoArray: true } } })).ok
+    ).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 <script lang="ts">
   export let locale: 'pt' | 'en' = 'pt';
 
-  const T =
+  $: T =
     locale === 'pt'
       ? {
           title: 'cadeia pki · raiz → intermediária → folha',
@@ -75,7 +75,7 @@
   const AMBER = 'text-amber-600 dark:text-amber-400';
   const MUTED = 'text-stone-500 dark:text-stone-400';
 
-  const CHECKS = [
+  $: CHECKS = [
     { y: 136, title: T.check1, sub: T.check1Sub, hot: true },
     { y: 178, title: T.check2, sub: T.check2Sub, hot: true },
     { y: 220, title: T.check3, sub: T.check3Sub, hot: false },

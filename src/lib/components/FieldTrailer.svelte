@@ -17,16 +17,17 @@
   let failed = !CAN_STREAM_MP4;
   let speed: (typeof SPEEDS)[number] = 1;
   let currentTime = 0;
-  let lastFieldId = '';
+  let lastSrcKey = '';
 
   $: video = FIELD_VIDEOS[field.id];
   $: useNativeEn = Boolean(locale === 'en' && video?.srcEn);
   $: activeSrcPath = video ? (useNativeEn && video.srcEn ? video.srcEn : video.src) : '';
+  $: srcKey = `${field.id}:${activeSrcPath}`;
   $: videoSrc = activeSrcPath ? (VIDEO_BASE ? `${VIDEO_BASE}${activeSrcPath}` : activeSrcPath) : '';
   $: activeDuration = video ? (useNativeEn && video.durationEn ? video.durationEn : video.duration) : 0;
   $: activeChapters = video ? (useNativeEn && video.chaptersEn ? video.chaptersEn : video.chapters) : [];
-  $: if (field.id !== lastFieldId) {
-    lastFieldId = field.id;
+  $: if (srcKey !== lastSrcKey) {
+    lastSrcKey = srcKey;
     failed = !CAN_STREAM_MP4;
     currentTime = 0;
   }
@@ -117,20 +118,18 @@
                 {locale === 'pt' ? 'Visão geral editorial' : 'Editorial field overview'}
               </p>
               <p class="serif mt-1 text-xl font-bold leading-snug">{field[locale].name}</p>
-              {#if briefingParagraphs[0]}
-                <p class="mt-2 text-[13.5px] leading-relaxed text-stone-700 dark:text-stone-300">{briefingParagraphs[0]}</p>
-              {/if}
-              {#if briefingParagraphs[3]}
-                <p class="mt-2 text-[12.5px] leading-relaxed text-stone-600 dark:text-stone-400">{briefingParagraphs[3]}</p>
-              {/if}
+              {#each briefingParagraphs.slice(0, 2) as para, pi (pi)}
+                <p class="mt-2 {pi === 0 ? 'text-[13.5px] text-stone-700 dark:text-stone-300' : 'text-[12.5px] text-stone-600 dark:text-stone-400'} leading-relaxed">{para}</p>
+              {/each}
             </div>
           </div>
         </div>
       {:else}
-        {#key `${field.id}:${activeSrcPath}`}
+        {#key srcKey}
           <video
             bind:this={videoEl}
             class="block w-full aspect-video"
+            src={videoSrc}
             controls
             preload="metadata"
             poster={field.cover.src}
@@ -142,13 +141,8 @@
             on:error={() => (failed = true)}
             aria-label={locale === 'pt' ? `Trailer do ${field.pt.name}` : `Trailer for ${field.en.name}`}
           >
-            <source src={videoSrc} type="video/mp4" />
-            {#if video.captions}
-              <track kind="captions" src={video.captions} srclang="pt" label="Português" default={locale === 'pt'} />
-            {/if}
-            {#if video.captionsEn}
-              <track kind="captions" src={video.captionsEn} srclang="en" label="English" default={locale === 'en'} />
-            {/if}
+            <track kind="captions" src={video.captions} srclang="pt" label="Português" default={locale === 'pt'} />
+            <track kind="captions" src={video.captionsEn} srclang="en" label="English" default={locale === 'en'} />
             {locale === 'pt' ? 'Seu navegador não suporta vídeo HTML5.' : 'Your browser does not support HTML5 video.'}
           </video>
         {/key}
