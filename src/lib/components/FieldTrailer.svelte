@@ -20,17 +20,21 @@
   let lastFieldId = '';
 
   $: video = FIELD_VIDEOS[field.id];
-  $: videoSrc = video ? (VIDEO_BASE ? `${VIDEO_BASE}${video.src}` : video.src) : '';
+  $: useNativeEn = Boolean(locale === 'en' && video?.srcEn);
+  $: activeSrcPath = video ? (useNativeEn && video.srcEn ? video.srcEn : video.src) : '';
+  $: videoSrc = activeSrcPath ? (VIDEO_BASE ? `${VIDEO_BASE}${activeSrcPath}` : activeSrcPath) : '';
+  $: activeDuration = video ? (useNativeEn && video.durationEn ? video.durationEn : video.duration) : 0;
+  $: activeChapters = video ? (useNativeEn && video.chaptersEn ? video.chaptersEn : video.chapters) : [];
   $: if (field.id !== lastFieldId) {
     lastFieldId = field.id;
     failed = !CAN_STREAM_MP4;
     currentTime = 0;
   }
   $: minutes = video
-    ? `${Math.floor(video.duration / 60)}:${String(Math.round(video.duration % 60)).padStart(2, '0')}`
+    ? `${Math.floor(activeDuration / 60)}:${String(Math.round(activeDuration % 60)).padStart(2, '0')}`
     : '';
-  $: activeChapterIdx = video
-    ? video.chapters.reduce((acc, ch, i) => (currentTime + 0.15 >= ch.start ? i : acc), 0)
+  $: activeChapterIdx = activeChapters.length
+    ? activeChapters.reduce((acc, ch, i) => (currentTime + 0.15 >= ch.start ? i : acc), 0)
     : 0;
   $: transcriptText = video ? (locale === 'pt' ? video.transcript : video.transcriptEn) : '';
   $: briefingParagraphs = transcriptText.split('\n\n').filter(Boolean);
@@ -74,7 +78,11 @@
       <div class="flex flex-wrap items-center gap-2">
         {#if !failed}
           <p class="mono text-[10.5px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 tabular-nums">
-            {minutes} · {locale === 'pt' ? 'narrado em PT' : 'Portuguese audio · EN captions'}
+            {minutes} · {locale === 'pt'
+              ? 'narrado em PT'
+              : useNativeEn
+                ? 'narrated in EN'
+                : 'Portuguese audio · EN captions'}
           </p>
           <div class="inline-flex rounded-lg border border-stone-300 p-0.5 dark:border-stone-700" role="group" aria-label={locale === 'pt' ? 'Velocidade de reprodução' : 'Playback speed'}>
             {#each SPEEDS as s}
@@ -119,7 +127,7 @@
           </div>
         </div>
       {:else}
-        {#key field.id}
+        {#key `${field.id}:${activeSrcPath}`}
           <video
             bind:this={videoEl}
             class="block w-full aspect-video"
@@ -147,10 +155,10 @@
       {/if}
     </div>
 
-    {#if !failed && video.chapters.length}
+    {#if !failed && activeChapters.length}
       <!-- Segmentação (Mayer): pílulas clicáveis de capítulo para navegar direto à cena desejada -->
       <div class="mt-2 flex flex-wrap gap-1.5" role="navigation" aria-label={locale === 'pt' ? 'Capítulos do trailer' : 'Trailer chapters'}>
-        {#each video.chapters as ch, i (ch.key)}
+        {#each activeChapters as ch, i (ch.key)}
           <button
             type="button"
             on:click={() => seekTo(ch.start)}
@@ -176,14 +184,14 @@
         {locale === 'pt' ? 'Transcrição do trailer' : 'Trailer transcript (English)'} <span class="mono ml-1 text-[10px] text-stone-400">▸</span>
       </summary>
       <div class="px-3 pb-3 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-        {#if locale === 'en'}
+        {#if locale === 'en' && !useNativeEn}
           <p class="mb-2 text-[11.5px] italic text-stone-500 dark:text-stone-400">
             Audio track is narrated in Portuguese; English captions and transcript below match every chapter.
           </p>
         {/if}
         <p class="whitespace-pre-line">{transcriptText}</p>
         <p class="mt-2 text-[11px] text-stone-500 dark:text-stone-500">
-          {locale === 'pt' ? 'Imagem' : 'Image'}: {field.cover.credit} · {locale === 'pt' ? 'Narração' : 'Narration'}: Zonos3-Mini (Thiago)
+          {locale === 'pt' ? 'Acervo' : 'Archive'}: {video.archiveCredit ?? field.cover.credit} · {locale === 'pt' ? 'Narração' : 'Narration'}: {video.voiceCredit ?? 'Zonos3-Mini (Thiago)'}
         </p>
       </div>
     </details>

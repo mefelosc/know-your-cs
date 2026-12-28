@@ -3,7 +3,7 @@
 // MP4/VTT finais ficam fora do git em ~/Videos/kyc-aula/campos/out e são servidos em /videos/campos/.
 
 export interface FieldVideoChapter {
-  key: 'hook' | 'promise' | 'map' | 'ai' | 'close';
+  key: 'hook' | 'promise' | 'map' | 'mechanism' | 'scale' | 'ai' | 'close';
   start: number;
   pt: string;
   en: string;
@@ -11,12 +11,17 @@ export interface FieldVideoChapter {
 
 export interface FieldVideo {
   src: string;
+  srcEn?: string;
   captions: string;
   captionsEn: string;
   duration: number;
+  durationEn?: number;
   chapters: FieldVideoChapter[];
+  chaptersEn?: FieldVideoChapter[];
   transcript: string;
   transcriptEn: string;
+  voiceCredit?: string;
+  archiveCredit?: string;
   needsAudioSync?: boolean;
   audioSyncNote?: { pt: string; en: string };
 }
