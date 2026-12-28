@@ -38,7 +38,8 @@ const flag = (k, def) => {
 };
 const VOICE = flag('--voice', 'Alnilam');
 const LANGS = flag('--lang', 'both') === 'both' ? ['pt', 'en'] : [flag('--lang', 'pt')];
-const MODE = flag('--mode', 'beats'); // 'beats' (6 exatos por vídeo, 0 risco de corte) | 'single'
+const MODE = flag('--mode', 'single'); // 'single' (1 pedido/vídeo + corte alinhado por whisper.cpp local -> até 30 vídeos/dia no Free Tier!) | 'beats' (6 pedidos/vídeo)
+const HF_CLI = '/home/felosthink/.config/orca/agy-sessions/8f362711289481ef9883e1cac270682d/skills/hyperframes/scripts/plugin-cli.mjs';
 const FIELDS_FILTER = flag('--fields', '') ? new Set(flag('--fields', '').split(',')) : null;
 const LIMIT = Number(flag('--limit', '64'));
 // Família 3.8 (annotations nativas) + 2.5-flash-preview-tts (sem style concatenado; timbre grave idêntico ao Alnilam 3.8).
@@ -107,6 +108,98 @@ function detectPauses(fullWav, noise, minDur) {
     }
   }
   return pauses;
+}
+
+function normWord(w) {
+  return String(w || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+function trySplitByWhisper(fullWav, outDir, beatsText, lang) {
+  const total = probeDur(fullWav);
+  const n = beatsText.length;
+  if (total < n * 3.5 || total > n * 22) return null;
+  const tmpDir = join(outDir, '.whisper-tmp');
+  mkdirSync(tmpDir, { recursive: true });
+  const r = spawnSync('node', [
+    HF_CLI, 'transcribe', fullWav, '--dir', tmpDir,
+    '--engine', 'whisper', '--model', 'small', '--language', lang, '--json'
+  ], { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
+  const trPath = join(tmpDir, 'transcript.json');
+  if (r.status !== 0 || !existsSync(trPath)) return null;
+  const rawWords = JSON.parse(readFileSync(trPath, 'utf8'));
+  const words = (Array.isArray(rawWords) ? rawWords : (rawWords.words || []))
+    .map(w => ({ text: w.text, norm: normWord(w.text), start: Number(w.start), end: Number(w.end) }))
+    .filter(w => w.norm.length > 0 && Number.isFinite(w.start));
+  if (words.length < n * 5) return null;
+
+  // Para cada fronteira k (fim do beat k-1 / início do beat k), acha o índice de palavra que maximiza
+  // o casamento das últimas 3 palavras do beat k-1 + primeiras 4 palavras do beat k perto da posição esperada.
+  const beatWords = beatsText.map(t => t.split(/\s+/).map(normWord).filter(Boolean));
+  const totalRefWords = beatWords.reduce((a, b) => a + b.length, 0);
+  const cuts = [0];
+  let minIdx = 2;
+  let cumRef = 0;
+
+  for (let k = 1; k < n; k++) {
+    cumRef += beatWords[k - 1].length;
+    const expTime = total * (cumRef / totalRefWords);
+    const prevTail = beatWords[k - 1].slice(-3);
+    const nextHead = beatWords[k].slice(0, 4);
+
+    let bestIdx = -1;
+    let bestScore = -1e9;
+    for (let j = minIdx; j <= words.length - 3; j++) {
+      const t = (words[j - 1].end + words[j].start) / 2;
+      if (t < cuts[cuts.length - 1] + 3.0) continue;
+      if (t > total - (n - k) * 2.8) break;
+      const distPenalty = Math.abs(t - expTime) * 0.35;
+      let score = -distPenalty;
+      // Casa palavras antes de j com prevTail
+      for (let a = 1; a <= prevTail.length; a++) {
+        const w = words[j - a]?.norm;
+        if (!w) continue;
+        if (w === prevTail[prevTail.length - a]) score += 4.0;
+        else if (prevTail.includes(w)) score += 1.5;
+      }
+      // Casa palavras a partir de j com nextHead
+      for (let b = 0; b < nextHead.length; b++) {
+        const w = words[j + b]?.norm;
+        if (!w) continue;
+        if (w === nextHead[b]) score += 5.0;
+        else if (nextHead.includes(w)) score += 1.5;
+      }
+      // Bônus por pausa real entre j-1 e j ou pontuação final
+      const gap = words[j].start - words[j - 1].end;
+      if (gap >= 0.15) score += Math.min(3.5, gap * 4.0);
+      if (/[.!?]$/.test(words[j - 1].text)) score += 2.5;
+      if (score > bestScore) { bestScore = score; bestIdx = j; }
+    }
+    if (bestIdx < 0 || bestScore < 2.0) return null;
+    // Ajusta o corte para o ponto médio exato entre a última palavra da cena anterior e a primeira da próxima
+    const cutT = Number(((words[bestIdx - 1].end + words[bestIdx].start) / 2).toFixed(3));
+    cuts.push(cutT);
+    minIdx = bestIdx + 2;
+  }
+  cuts.push(total);
+
+  // Valida sanidade das durações e recorta os segmentos normalizados
+  const segs = [];
+  for (let i = 0; i < n; i++) {
+    const dur = cuts[i + 1] - cuts[i];
+    if (dur < 3.0 || dur > 24.0) return null;
+    const rawSeg = join(outDir, `${BEAT_IDS[i]}.raw.wav`);
+    const dstSeg = join(outDir, `${BEAT_IDS[i]}.wav`);
+    execFileSync('ffmpeg', [
+      '-y', '-v', 'error', '-ss', cuts[i].toFixed(3), '-t', dur.toFixed(3), '-i', fullWav,
+      '-af', 'silenceremove=start_periods=1:start_threshold=-46dB:stop_periods=1:stop_threshold=-46dB',
+      rawSeg
+    ]);
+    normalizeWav(rawSeg, dstSeg);
+    const d = Number(probeDur(dstSeg).toFixed(3));
+    if (d < 2.8) return null;
+    segs.push({ id: BEAT_IDS[i], text: beatsText[i], file: dstSeg, duration: d });
+  }
+  return segs;
 }
 
 function trySplit6(fullWav, outDir, beatsText) {
@@ -193,20 +286,27 @@ async function main() {
       let segs = null;
       let usedModel = '';
 
-      if (MODE === 'single') {
+      const hasPartialBeats = BEAT_IDS.some(id => existsSync(join(outDir, `${id}.wav`)) && statSync(join(outDir, `${id}.wav`)).size > 20_000);
+      if (MODE === 'single' && !hasPartialBeats) {
+        // Reaproveita full.raw.wav se já foi sintetizado numa tentativa anterior!
         const fullRaw = join(outDir, 'full.raw.wav');
-        const joined = beats.join('\n\n...\n\n');
-        const res = await synthSmart(joined, lang, fullRaw);
-        if (!res.ok) {
-          if (res.exhausted) { console.log('STOP: cota diária atingida.'); return; }
-          continue;
-        }
-        usedModel = res.model;
-        segs = trySplit6(fullRaw, outDir, beats);
-        if (segs) {
-          console.log(`  SINGLE-CALL SPLIT OK (${usedModel}): ${segs.map(s => s.duration.toFixed(1) + 's').join(' | ')}`);
+        if (!existsSync(fullRaw) || statSync(fullRaw).size < 100_000) {
+          const joined = beats.join('\n\n');
+          const res = await synthSmart(joined, lang, fullRaw);
+          if (!res.ok) {
+            if (res.exhausted) { console.log('STOP: cota diária atingida.'); return; }
+            continue;
+          }
+          usedModel = res.model;
         } else {
-          console.log('  single-call split impreciso; usando fallback 6 beats individuais...');
+          usedModel = 'cached-single';
+        }
+        segs = trySplitByWhisper(fullRaw, outDir, beats, lang) || trySplit6(fullRaw, outDir, beats);
+        if (segs) {
+          console.log(`  SINGLE-CALL WHISPER SPLIT OK (${usedModel}): ${segs.map(s => s.duration.toFixed(1) + 's').join(' | ')}`);
+        } else {
+          console.log('  [WARN] split single falhou; mantendo full.raw.wav para inspeção sem gastar 6 chamadas extras.');
+          continue;
         }
       }
 
