@@ -53,7 +53,7 @@
       : { run: 'Run', step: 'Step', reset: 'Reset', accept: 'ACCEPTS ✓', reject: 'REJECTS ✗', hint: 'DFA accepting strings ending in “01”. Type 0s and 1s.' };
 </script>
 
-<p class="text-[13px] text-stone-600 dark:text-stone-400 mb-3">{T.hint}</p>
+<p class="text-[0.8125rem] text-stone-600 dark:text-stone-400 mb-3">{T.hint}</p>
 <div class="flex gap-2 mb-3">
   <input
     value={input}
@@ -103,5 +103,5 @@
   {/if}
 </div>
 {#if log.length}
-  <p class="mono text-[11px] text-stone-500 dark:text-stone-400 tabular-nums mt-2">{log.join(' · ')}</p>
+  <p class="mono text-[0.6875rem] text-stone-500 dark:text-stone-400 tabular-nums mt-2">{log.join(' · ')}</p>
 {/if}

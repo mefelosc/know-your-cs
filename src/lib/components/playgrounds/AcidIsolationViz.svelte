@@ -313,10 +313,10 @@
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
     <div>
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
-      <p class="mono text-[9px] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
+      <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+      <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
     </div>
-    <p class="mono text-[10px] font-bold {AMBER}">{levelName[level]}</p>
+    <p class="mono text-[0.625rem] font-bold {AMBER}">{levelName[level]}</p>
   </div>
 
   <div role="group" aria-label={T.level} class="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -325,23 +325,23 @@
         type="button"
         aria-pressed={level === lv}
         on:click={() => choose(lv)}
-        class="mono rounded-lg border px-2 py-1.5 text-left text-[10px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {level === lv ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+        class="mono rounded-lg border px-2 py-1.5 text-left text-[0.625rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {level === lv ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
       >
         {levelName[lv]}
-        <span class="mt-0.5 block text-[8px] font-normal normal-case tracking-normal text-stone-400 dark:text-stone-500">{levelDesc[lv]}</span>
+        <span class="mt-0.5 block text-[0.5rem] font-normal normal-case tracking-normal text-stone-400 dark:text-stone-500">{levelDesc[lv]}</span>
       </button>
     {/each}
   </div>
 
-  <p class="mono mt-2 text-[10px] text-stone-500 dark:text-stone-400">{T.levelNotes[level]}</p>
+  <p class="mono mt-2 text-[0.625rem] text-stone-500 dark:text-stone-400">{T.levelNotes[level]}</p>
 
   <div class="mt-3 grid gap-2 sm:grid-cols-2">
     <div class="rounded-lg border px-2.5 py-2 motion-safe:transition-colors {frame.active === 'tx1' ? 'border-amber-600/70 dark:border-amber-400/70' : 'border-stone-200 dark:border-stone-800'}">
-      <div class="mono flex items-center justify-between gap-2 text-[10px]">
+      <div class="mono flex items-center justify-between gap-2 text-[0.625rem]">
         <span class="font-bold text-stone-700 dark:text-stone-200">{T.tx1}</span>
-        <span class="rounded border border-stone-300 dark:border-stone-700 px-1.5 py-0.5 text-[9px] {frame.tx1 === 'aborted' ? AMBER + ' font-bold' : 'text-stone-500 dark:text-stone-400'}">{statusLabel[frame.tx1]}</span>
+        <span class="rounded border border-stone-300 dark:border-stone-700 px-1.5 py-0.5 text-[0.5625rem] {frame.tx1 === 'aborted' ? AMBER + ' font-bold' : 'text-stone-500 dark:text-stone-400'}">{statusLabel[frame.tx1]}</span>
       </div>
-      <div class="mono mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-stone-500 dark:text-stone-400">
+      <div class="mono mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.625rem] text-stone-500 dark:text-stone-400">
         <span>{T.readY}: <strong class="tabular-nums text-stone-700 dark:text-stone-200">{frame.readY}</strong></span>
         {#if level === 'rr' || level === 'serial'}
           <span>{T.snapshot}: <strong class="tabular-nums {AMBER}">x 100 · y 100</strong></span>
@@ -350,11 +350,11 @@
     </div>
 
     <div class="rounded-lg border px-2.5 py-2 motion-safe:transition-colors {frame.active === 'tx2' ? 'border-amber-600/70 dark:border-amber-400/70' : 'border-stone-200 dark:border-stone-800'}">
-      <div class="mono flex items-center justify-between gap-2 text-[10px]">
+      <div class="mono flex items-center justify-between gap-2 text-[0.625rem]">
         <span class="font-bold text-stone-700 dark:text-stone-200">{T.tx2}</span>
-        <span class="rounded border border-stone-300 dark:border-stone-700 px-1.5 py-0.5 text-[9px] text-stone-500 dark:text-stone-400">{statusLabel[frame.tx2]}</span>
+        <span class="rounded border border-stone-300 dark:border-stone-700 px-1.5 py-0.5 text-[0.5625rem] text-stone-500 dark:text-stone-400">{statusLabel[frame.tx2]}</span>
       </div>
-      <div class="mono mt-1 text-[10px] text-stone-500 dark:text-stone-400">
+      <div class="mono mt-1 text-[0.625rem] text-stone-500 dark:text-stone-400">
         {#if frame.bufY !== null}
           <span>{T.pending}: <strong class="{AMBER} tabular-nums">y* = {frame.bufY}</strong></span>
         {:else}
@@ -366,25 +366,25 @@
 
   <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
     <div class="mono rounded-lg border border-stone-200 dark:border-stone-800 px-2 py-1.5">
-      <p class="text-[8px] uppercase tracking-widest text-stone-400 dark:text-stone-500">x</p>
+      <p class="text-[0.5rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">x</p>
       <p class="text-sm font-bold tabular-nums">{frame.x}</p>
     </div>
     <div class="mono rounded-lg border border-stone-200 dark:border-stone-800 px-2 py-1.5">
-      <p class="text-[8px] uppercase tracking-widest text-stone-400 dark:text-stone-500">y</p>
+      <p class="text-[0.5rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">y</p>
       <p class="text-sm font-bold tabular-nums">{frame.y}</p>
     </div>
     <div class="mono rounded-lg border border-stone-200 dark:border-stone-800 px-2 py-1.5">
-      <p class="text-[8px] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.total}</p>
+      <p class="text-[0.5rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.total}</p>
       <p class="text-sm font-bold tabular-nums {violated ? AMBER : ''}">{total}</p>
     </div>
     <div class="mono rounded-lg border px-2 py-1.5 {violated ? 'border-amber-600 dark:border-amber-400' : 'border-stone-200 dark:border-stone-800'}">
-      <p class="text-[8px] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.invariant}</p>
-      <p class="text-[10px] font-bold leading-tight {violated ? AMBER : 'text-stone-600 dark:text-stone-300'}">{violated ? T.broken : T.holds}</p>
+      <p class="text-[0.5rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.invariant}</p>
+      <p class="text-[0.625rem] font-bold leading-tight {violated ? AMBER : 'text-stone-600 dark:text-stone-300'}">{violated ? T.broken : T.holds}</p>
     </div>
   </div>
 
   {#if frame.bufY !== null || frame.bufX !== null}
-    <p class="mono mt-1.5 text-[9px] text-stone-400 dark:text-stone-500">
+    <p class="mono mt-1.5 text-[0.5625rem] text-stone-400 dark:text-stone-500">
       {T.pending}: {frame.bufX !== null ? `x* = ${frame.bufX}` : ''}{frame.bufX !== null && frame.bufY !== null ? ' · ' : ''}{frame.bufY !== null ? `y* = ${frame.bufY}` : ''}
     </p>
   {/if}
@@ -394,35 +394,35 @@
       type="button"
       on:click={() => go(-1)}
       disabled={at === 0}
-      class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2.5 py-1 text-[10px] font-bold hover:border-stone-500 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+      class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2.5 py-1 text-[0.625rem] font-bold hover:border-stone-500 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
     >{T.prev}</button>
     <button
       type="button"
       on:click={() => go(1)}
       disabled={at === frames.length - 1}
-      class="mono rounded-md border border-stone-400 dark:border-stone-600 px-2.5 py-1 text-[10px] font-bold hover:border-stone-600 dark:hover:border-stone-400 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+      class="mono rounded-md border border-stone-400 dark:border-stone-600 px-2.5 py-1 text-[0.625rem] font-bold hover:border-stone-600 dark:hover:border-stone-400 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
     >{T.next}</button>
     <button
       type="button"
       on:click={() => (cursor = 0)}
       disabled={at === 0}
-      class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2.5 py-1 text-[10px] font-bold hover:border-stone-500 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+      class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2.5 py-1 text-[0.625rem] font-bold hover:border-stone-500 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
     >{T.reset}</button>
-    <span class="mono text-[10px] tabular-nums text-stone-400 dark:text-stone-500">{T.step} {at + 1}/{frames.length}</span>
+    <span class="mono text-[0.625rem] tabular-nums text-stone-400 dark:text-stone-500">{T.step} {at + 1}/{frames.length}</span>
     {#each observed as tag}
-      <span class="mono rounded-md border border-amber-600/70 dark:border-amber-400/70 px-1.5 py-0.5 text-[9px] font-bold {AMBER}">{tagLabel[tag]}</span>
+      <span class="mono rounded-md border border-amber-600/70 dark:border-amber-400/70 px-1.5 py-0.5 text-[0.5625rem] font-bold {AMBER}">{tagLabel[tag]}</span>
     {/each}
     {#if observed.length === 0}
-      <span class="mono text-[9px] text-stone-400 dark:text-stone-500">{T.anomalies}: {T.noAnomaly}</span>
+      <span class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.anomalies}: {T.noAnomaly}</span>
     {/if}
   </div>
 
   <div class="mt-2 rounded-lg border border-stone-200 dark:border-stone-800 px-2.5 py-2" aria-live="polite">
-    <p class="mono text-[10px] font-bold text-stone-700 dark:text-stone-200">
+    <p class="mono text-[0.625rem] font-bold text-stone-700 dark:text-stone-200">
       <span class="text-stone-400 dark:text-stone-500">{at + 1}.</span> {frame.op}
     </p>
-    <p class="mono mt-0.5 text-[10px] text-stone-500 dark:text-stone-400">{frame.detail}</p>
-    <p class="mono mt-1 text-[10px] leading-relaxed {frame.tag ? AMBER + ' font-bold' : 'text-stone-600 dark:text-stone-300'}">{frame.note}</p>
+    <p class="mono mt-0.5 text-[0.625rem] text-stone-500 dark:text-stone-400">{frame.detail}</p>
+    <p class="mono mt-1 text-[0.625rem] leading-relaxed {frame.tag ? AMBER + ' font-bold' : 'text-stone-600 dark:text-stone-300'}">{frame.note}</p>
   </div>
 
   <ol class="mt-2 space-y-0.5" aria-label={T.step}>
@@ -432,7 +432,7 @@
           type="button"
           on:click={() => (cursor = i)}
           aria-current={i === at ? 'step' : undefined}
-          class="mono flex w-full items-baseline gap-2 rounded px-1.5 py-0.5 text-left text-[9px] motion-safe:transition-colors hover:bg-stone-100 dark:hover:bg-white/5 {i === at ? 'font-bold text-stone-800 dark:text-stone-100' : i < at ? 'text-stone-500 dark:text-stone-400' : 'text-stone-300 dark:text-stone-600'} focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+          class="mono flex w-full items-baseline gap-2 rounded px-1.5 py-0.5 text-left text-[0.5625rem] motion-safe:transition-colors hover:bg-stone-100 dark:hover:bg-white/5 {i === at ? 'font-bold text-stone-800 dark:text-stone-100' : i < at ? 'text-stone-500 dark:text-stone-400' : 'text-stone-300 dark:text-stone-600'} focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
         >
           <span class="tabular-nums">{i + 1}.</span>
           <span>{item.op}</span>
@@ -444,5 +444,5 @@
     {/each}
   </ol>
 
-  <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.footer}</p>
+  <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.footer}</p>
 </div>

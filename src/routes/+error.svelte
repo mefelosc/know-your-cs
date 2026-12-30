@@ -12,13 +12,13 @@
 </svelte:head>
 
 <div class="max-w-xl mx-auto px-4 py-16 text-center">
-  <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{status}</p>
+  <p class="mono text-[0.6875rem] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">{status}</p>
   <h1 class="serif mt-2 text-3xl sm:text-4xl font-bold leading-tight">
     {is404
       ? ($locale === 'pt' ? 'Esta página não existe.' : 'This page does not exist.')
       : ($locale === 'pt' ? 'Algo deu errado.' : 'Something went wrong.')}
   </h1>
-  <p class="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">
+  <p class="mx-auto mt-2 max-w-md text-[0.875rem] leading-relaxed text-stone-600 dark:text-stone-400">
     {is404
       ? ($locale === 'pt'
           ? 'O endereço pode ter mudado ou o link está errado. O caminho continua no mapa da Jornada.'

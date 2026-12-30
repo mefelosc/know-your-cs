@@ -154,14 +154,14 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     <p class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums">
       {T.capacity} {m} · {T.entries} {n} · α = {alphaLabel}
     </p>
   </div>
 
   <form class="flex flex-wrap items-end gap-2" on:submit|preventDefault={insert}>
-    <label class="mono text-[11px] text-stone-500 dark:text-stone-400">
+    <label class="mono text-[0.6875rem] text-stone-500 dark:text-stone-400">
       <span class="block mb-1">{T.key}</span>
       <input
         bind:value={keyInput}
@@ -170,7 +170,7 @@
         spellcheck="false"
       />
     </label>
-    <label class="mono text-[11px] text-stone-500 dark:text-stone-400">
+    <label class="mono text-[0.6875rem] text-stone-500 dark:text-stone-400">
       <span class="block mb-1">{T.value}</span>
       <input
         bind:value={valueInput}
@@ -185,7 +185,7 @@
     <button type="button" on:click={clear} class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-1.5 text-xs font-bold hover:border-stone-500 transition-colors">{T.clear}</button>
   </form>
 
-  <div class="mono flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-[10px] text-stone-500 dark:text-stone-400">
+  <div class="mono flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-[0.625rem] text-stone-500 dark:text-stone-400">
     <span>{T.hint}</span>
     {#if previewSlot !== null}
       <span class="text-amber-600 dark:text-amber-400">hash({keyInput.trim()}) % {m} = {previewSlot}</span>
@@ -195,13 +195,13 @@
   <div class="grid gap-2 mt-4" style="grid-template-columns: repeat({m}, minmax(0, 1fr));">
     {#each buckets as bucket, slot}
       <div class="rounded-lg border {slot === focusedSlot ? 'border-amber-600 dark:border-amber-400' : 'border-stone-200 dark:border-stone-800'} p-2 min-h-[92px]">
-        <p class="mono text-[10px] text-stone-500 dark:text-stone-400 mb-1">{T.slot} {slot}</p>
+        <p class="mono text-[0.625rem] text-stone-500 dark:text-stone-400 mb-1">{T.slot} {slot}</p>
         {#if bucket.length === 0}
-          <p class="mono text-[10px] text-stone-400 dark:text-stone-500">{T.empty}</p>
+          <p class="mono text-[0.625rem] text-stone-400 dark:text-stone-500">{T.empty}</p>
         {:else}
           <ul class="space-y-1">
             {#each bucket as entry, at}
-              <li class="mono text-[11px] leading-tight">
+              <li class="mono text-[0.6875rem] leading-tight">
                 {#if at > 0}<span class="text-amber-600 dark:text-amber-400">↳ {T.collision}</span>{/if}
                 <span class="block">{entry.key}{entry.value ? ` → ${entry.value}` : ''}</span>
               </li>
@@ -212,7 +212,7 @@
     {/each}
   </div>
 
-  <div class="mono flex items-center justify-between gap-2 mt-3 text-[10px] text-stone-500 dark:text-stone-400">
+  <div class="mono flex items-center justify-between gap-2 mt-3 text-[0.625rem] text-stone-500 dark:text-stone-400">
     <span>{T.load}: {alphaLabel}</span>
     <span class={highLoad ? 'text-amber-600 dark:text-amber-400' : ''}>{highLoad ? T.high : T.low}</span>
   </div>

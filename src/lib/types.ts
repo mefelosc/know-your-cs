@@ -325,6 +325,17 @@ export interface SlimArea extends Omit<Area, 'blocks'> {
   blocks: SlimBlock[];
 }
 
+export interface OpenModelAnswer {
+  summary: string;
+  criteria: [string, string, string];
+}
+
+export interface BlockMinimumPath {
+  readingUrl: string;
+  videoUrl?: string;
+  modelAnswer?: OpenModelAnswer;
+}
+
 /**
  * Payload pesado do bloco, carregado sob demanda de /dados/t/<id>.json (pt e en juntos).
  * O `v3` daqui é só o recorte estrutural; o metadado completo vem no `TopicBundle`.
@@ -335,6 +346,7 @@ export interface TopicPayload extends BlockV3Index {
   videos: BlockResource[];
   readings: BlockResource[];
   books: BlockBook[];
+  minimumPath?: BlockMinimumPath;
 }
 
 export interface TopicBundle {

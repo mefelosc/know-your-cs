@@ -243,7 +243,7 @@
         aria-autocomplete="list"
         aria-activedescendant={activeId}
         placeholder={$t('search_placeholder')}
-        class="w-full bg-transparent px-4 py-3.5 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-600 dark:focus-visible:ring-amber-200 border-b border-stone-200 dark:border-stone-700"
+        class="w-full bg-transparent px-4 py-3.5 text-[0.9375rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-600 dark:focus-visible:ring-amber-200 border-b border-stone-200 dark:border-stone-700"
       />
       <div id="search-results" role="listbox" aria-label={$t('search_open')} class="max-h-[58vh] overflow-y-auto py-1">
         {#if !query.trim()}
@@ -252,7 +252,7 @@
           <p class="px-4 py-3 text-sm text-stone-600 dark:text-stone-400">{$t('search_empty')}</p>
         {:else}
           {#if decoratedFields.length > 0}
-            <p class="mono px-4 pt-2 pb-1 text-[10px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+            <p class="mono px-4 pt-2 pb-1 text-[0.625rem] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
               {$locale === 'pt' ? 'Campos' : 'Fields'}
             </p>
             {#each decoratedFields as item, i (item.key)}
@@ -273,10 +273,10 @@
                 <span class="mono w-5 shrink-0 text-center text-sm {item.status === 'done' && i !== active ? 'text-emerald-600 dark:text-emerald-400' : ''}" aria-hidden="true">{item.statusIcon}</span>
                 <span class="min-w-0 flex-1">
                   <span class="block text-sm font-semibold leading-snug truncate">{item.title}</span>
-                  <span class="block text-[11px] truncate {i === active ? 'opacity-80' : 'text-stone-600 dark:text-stone-400'}">{item.subtitle}</span>
+                  <span class="block text-[0.6875rem] truncate {i === active ? 'opacity-80' : 'text-stone-600 dark:text-stone-400'}">{item.subtitle}</span>
                 </span>
                 {#if item.status === 'locked'}
-                  <span class="mono shrink-0 text-[10px] uppercase tracking-[0.12em] {i === active ? 'opacity-80' : 'text-stone-500 dark:text-stone-400'}">{item.statusText}</span>
+                  <span class="mono shrink-0 text-[0.625rem] uppercase tracking-[0.12em] {i === active ? 'opacity-80' : 'text-stone-500 dark:text-stone-400'}">{item.statusText}</span>
                 {/if}
                 <span class="sr-only">{item.statusText}</span>
               </a>
@@ -284,7 +284,7 @@
           {/if}
 
           {#if decoratedBlocks.length > 0}
-            <p class="mono px-4 pt-2.5 pb-1 text-[10px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+            <p class="mono px-4 pt-2.5 pb-1 text-[0.625rem] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
               {$locale === 'pt' ? 'Blocos' : 'Blocks'}
             </p>
             {#each decoratedBlocks as item, bi (item.key)}
@@ -306,10 +306,10 @@
                 <span class="mono w-5 shrink-0 text-center text-sm {item.status === 'done' && idx !== active ? 'text-emerald-600 dark:text-emerald-400' : ''}" aria-hidden="true">{item.statusIcon}</span>
                 <span class="min-w-0 flex-1">
                   <span class="block text-sm font-semibold leading-snug truncate">{item.title}</span>
-                  <span class="block text-[11px] truncate {idx === active ? 'opacity-80' : 'text-stone-600 dark:text-stone-400'}">{item.subtitle}</span>
+                  <span class="block text-[0.6875rem] truncate {idx === active ? 'opacity-80' : 'text-stone-600 dark:text-stone-400'}">{item.subtitle}</span>
                 </span>
                 {#if item.status === 'locked'}
-                  <span class="mono shrink-0 text-[10px] uppercase tracking-[0.12em] {idx === active ? 'opacity-80' : 'text-stone-500 dark:text-stone-400'}">{item.statusText}</span>
+                  <span class="mono shrink-0 text-[0.625rem] uppercase tracking-[0.12em] {idx === active ? 'opacity-80' : 'text-stone-500 dark:text-stone-400'}">{item.statusText}</span>
                 {/if}
                 <span class="sr-only">{item.statusText}</span>
               </a>
@@ -317,7 +317,7 @@
           {/if}
         {/if}
       </div>
-      <div class="mono flex items-center justify-between border-t border-stone-200 dark:border-stone-700 px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400">
+      <div class="mono flex items-center justify-between border-t border-stone-200 dark:border-stone-700 px-4 py-2 text-[0.625rem] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400">
         <span>Esc · ↑ ↓ · Enter</span>
         <span>✓ {$locale === 'pt' ? 'feito' : 'done'} · → {$locale === 'pt' ? 'aberto' : 'open'} · 🔒 {$locale === 'pt' ? 'travado' : 'locked'}</span>
       </div>

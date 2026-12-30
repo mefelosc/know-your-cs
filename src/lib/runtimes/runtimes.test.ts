@@ -152,7 +152,7 @@ describe('matchesExpected', () => {
     expect(matchesExpected('meta atingida', 'meta atingida')).toBe(true);
   });
 
-  it('regressão global: nenhum dos 327 rebuilds Python/JS retorna manual (null) para saída errada "__WRONG__"', async () => {
+  it('regressão global: nenhum dos 367 rebuilds Python/JS retorna manual (null) para saída errada "__WRONG__"', async () => {
     const v3 = (await import('../../../data/v3-meta.json')).default as Record<
       string,
       {

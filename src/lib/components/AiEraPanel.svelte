@@ -34,16 +34,16 @@
   >
     <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
       <span class="text-sm leading-none text-amber-700 dark:text-amber-200" aria-hidden="true">✦</span>
-      <h2 id="ia-hoje-title" class="mono text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+      <h2 id="ia-hoje-title" class="mono text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
         {label}
       </h2>
       {#if updated}
-        <span class="mono text-[10px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 tabular-nums">
+        <span class="mono text-[0.625rem] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 tabular-nums">
           · {locale === 'pt' ? 'atualizado em' : 'updated'} {updated}
         </span>
       {/if}
     </div>
-    <p class="mt-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">{@html rt(text)}</p>
-    <p class="mt-3 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{caption}</p>
+    <p class="mt-3 text-[0.9375rem] leading-relaxed text-stone-700 dark:text-stone-300">{@html rt(text)}</p>
+    <p class="mt-3 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{caption}</p>
   </section>
 {/if}

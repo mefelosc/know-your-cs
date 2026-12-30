@@ -62,26 +62,26 @@
   />
 </svelte:head>
 
-<div class="mx-auto max-w-3xl px-4 pb-20 pt-8 sm:pt-12">
+<div class="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:pt-12">
   {#if !taking && !showReport}
     <!-- Abertura limpa: 2 caminhos claros (iniciante vs profissional com lacunas) -->
-    <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">
       {pt ? 'Mapa rápido de lacunas · 15 questões · ~4 min' : 'Quick gap map · 15 questions · ~4 min'}
     </p>
     <h1 class="serif mt-2.5 text-4xl sm:text-5xl leading-[1.03]">
       {pt ? 'Descubra exatamente onde estão seus buracos em CC.' : 'Find out exactly where your CS gaps are.'}
     </h1>
-    <p class="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-stone-600 dark:text-stone-300">
+    <p class="mt-4 max-w-2xl text-[0.96875rem] leading-relaxed text-stone-600 dark:text-stone-300">
       {pt
         ? 'Se você já programa ou faz faculdade e quer ir direto ao que falta, responda 15 perguntas técnicas reais sobre os 5 pilares da computação. Sem chute: tem botão "Não sei" em todas.'
         : 'If you already code or study CS and want to go straight to what is missing, answer 15 real technical questions across the 5 pillars of computing. No guessing: every question has an "I don’t know" button.'}
     </p>
 
     <div class="mt-7 rounded-2xl border border-stone-200 bg-[#faf6ee]/80 p-5 dark:border-stone-800 dark:bg-stone-900/45">
-      <p class="mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+      <p class="mono text-[0.65625rem] font-bold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
         {pt ? 'O que o diagnóstico faz (e o que não faz)' : 'What this diagnostic does (and does not do)'}
       </p>
-      <ul class="mt-2.5 list-disc space-y-1.5 pl-5 text-[14px] leading-relaxed text-stone-700 dark:text-stone-300">
+      <ul class="mt-2.5 list-disc space-y-1.5 pl-5 text-[0.875rem] leading-relaxed text-stone-700 dark:text-stone-300">
         <li>{pt ? 'Avalia 5 pilares reais: Hardware/C, Algoritmos/Teoria, Sistemas/SO/SQL/Segurança, Engenharia/Distribuídos e IA/Fronteira.' : 'Tests 5 real pillars: Hardware/C, Algorithms/Theory, Systems/OS/SQL/Security, Engineering/Distributed and AI/Frontier.'}</li>
         <li>{pt ? 'Monta sua lista prioritária de campos e oferece 1 clique para ligar Navegação livre e pular direto para as lacunas.' : 'Builds your priority list of fields and offers 1 click to turn on Free navigation and jump straight to your gaps.'}</li>
         <li>{pt ? 'Não falsifica seu % de domínio no atlas: cada bloco continua marcando concluído só com 100% no quiz próprio.' : 'Never fakes your mastery %: each block still counts as completed only with 100% on its own quiz.'}</li>
@@ -107,7 +107,7 @@
   {:else if taking && currentQ}
     <!-- Fluxo da questão atual -->
     <div class="flex items-center justify-between gap-3">
-      <p class="mono text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200 tabular-nums">
+      <p class="mono text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200 tabular-nums">
         {pt ? 'Questão' : 'Question'} {stepIdx + 1} / {DIAGNOSTIC_QUESTIONS.length}
       </p>
       <button
@@ -131,9 +131,9 @@
           <button
             type="button"
             on:click={() => pickOption(oi)}
-            class="flex items-start gap-3 rounded-xl border border-stone-200 bg-white/90 px-4 py-3.5 text-left text-[14.5px] leading-snug transition-colors hover:border-stone-500 hover:bg-stone-100/70 dark:border-stone-800 dark:bg-stone-950/70 dark:hover:border-stone-500 dark:hover:bg-white/[0.04]"
+            class="flex items-start gap-3 rounded-xl border border-stone-200 bg-white/90 px-4 py-3.5 text-left text-[0.90625rem] leading-snug transition-colors hover:border-stone-500 hover:bg-stone-100/70 dark:border-stone-800 dark:bg-stone-950/70 dark:hover:border-stone-500 dark:hover:bg-white/[0.04]"
           >
-            <span class="mono mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border border-stone-300 text-[10px] font-bold text-stone-600 dark:border-stone-700 dark:text-stone-400">
+            <span class="mono mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border border-stone-300 text-[0.625rem] font-bold text-stone-600 dark:border-stone-700 dark:text-stone-400">
               {String.fromCharCode(65 + oi)}
             </span>
             <span>{@html renderInline(opt)}</span>
@@ -162,7 +162,7 @@
     <!-- Resultado do mapa de lacunas -->
     <div class="flex flex-wrap items-baseline justify-between gap-3">
       <div>
-        <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">
+        <p class="mono text-[0.6875rem] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">
           {pt ? 'Seu mapa de lacunas' : 'Your gap map'} · {report.totalCorrect}/{report.totalQuestions}
         </p>
         <h1 class="serif mt-1.5 text-4xl sm:text-5xl leading-[1.03]">
@@ -189,7 +189,7 @@
           : ps.status === 'partial'
             ? 'border-stone-300 bg-[#faf6ee]/80 dark:border-stone-700 dark:bg-stone-900/50'
             : 'border-stone-300 bg-[#faf6ee] dark:border-stone-700 dark:bg-stone-900/60'}">
-          <p class="mono text-[10px] font-bold uppercase tracking-[0.14em] {ps.status === 'gap'
+          <p class="mono text-[0.625rem] font-bold uppercase tracking-[0.14em] {ps.status === 'gap'
             ? 'text-amber-800 dark:text-amber-200'
             : ps.status === 'solid'
               ? 'text-stone-900 dark:text-stone-100'
@@ -200,7 +200,7 @@
                 ? (pt ? 'Lacuna pontual' : 'Minor gap')
                 : (pt ? 'Prioridade' : 'Priority')}
           </p>
-          <p class="mt-1 text-[13.5px] font-bold leading-snug">{ps.pillar.name[$locale]}</p>
+          <p class="mt-1 text-[0.84375rem] font-bold leading-snug">{ps.pillar.name[$locale]}</p>
           <p class="mono mt-2 text-lg font-bold tabular-nums">{ps.correct}/{ps.total}</p>
           <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
             <div class="h-full rounded-full {ps.status === 'solid' ? 'bg-stone-900 dark:bg-stone-100' : 'bg-amber-600 dark:bg-amber-400'}" style="width: {pct}%"></div>
@@ -215,7 +215,7 @@
         <h2 class="serif text-2xl font-bold">
           {pt ? 'Campos recomendados para fechar suas lacunas' : 'Recommended fields to close your gaps'}
         </h2>
-        <p class="mt-1 text-[13.5px] text-stone-600 dark:text-stone-400">
+        <p class="mt-1 text-[0.84375rem] text-stone-600 dark:text-stone-400">
           {pt
             ? 'Clicar em um campo liga automaticamente a Navegação livre para você ir direto ao tema, sem perder a trilha completa.'
             : 'Opening a field automatically enables Free navigation so you can jump straight in without losing the full path.'}
@@ -227,11 +227,11 @@
               {@const lbl = fieldLabel(field, $locale)}
               <li class="flex flex-col justify-between rounded-2xl border border-stone-200 bg-[#faf6ee]/80 p-4 dark:border-stone-800 dark:bg-stone-900/45">
                 <div>
-                  <p class="mono text-[10.5px] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
+                  <p class="mono text-[0.65625rem] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
                     {pt ? `Prioridade ${i + 1}` : `Priority ${i + 1}`} · {pt ? 'Campo' : 'Field'} {lbl.num}
                   </p>
                   <p class="serif mt-1 text-xl font-bold leading-snug">{lbl.title}</p>
-                  <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{field[$locale].tagline}</p>
+                  <p class="mt-1 text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">{field[$locale].tagline}</p>
                 </div>
                 <button
                   type="button"
@@ -247,7 +247,7 @@
       </section>
     {:else}
       <div class="mt-8 rounded-2xl border border-stone-300 bg-[#faf6ee] p-5 dark:border-stone-700 dark:bg-stone-900/50">
-        <p class="text-[14.5px] leading-relaxed text-stone-800 dark:text-stone-200">
+        <p class="text-[0.90625rem] leading-relaxed text-stone-800 dark:text-stone-200">
           {pt
             ? 'Você acertou as 15 questões! Você pode ligar a Navegação livre em ⚙ e escolher qualquer campo avançado, ou explorar os 32 projetos práticos e as seções "Quer ir mais fundo?".'
             : 'You got all 15 questions right! You can turn on Free navigation in ⚙ and jump to any advanced field, or tackle the 32 guided capstone projects and "Want to go deeper?" sections.'}
@@ -260,15 +260,15 @@
 
     <!-- Gabarito comentado das questões erradas/puladas -->
     <details class="mt-8 rounded-2xl border border-stone-200 dark:border-stone-800" open={report.totalCorrect < report.totalQuestions}>
-      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[13.5px] font-semibold text-stone-700 dark:text-stone-300">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-[0.84375rem] font-semibold text-stone-700 dark:text-stone-300">
         <span>{pt ? 'Revisar explicações das 15 questões' : 'Review explanations for all 15 questions'}</span>
-        <span class="mono text-[11px] opacity-60">▸</span>
+        <span class="mono text-[0.6875rem] opacity-60">▸</span>
       </summary>
       <div class="grid gap-2.5 border-t border-stone-200 p-4 dark:border-stone-800">
         {#each DIAGNOSTIC_QUESTIONS as q, qi (q.id)}
           {@const ans = saved.answers[q.id]}
           {@const right = ans === q.correctIndex}
-          <div class="rounded-xl border px-4 py-3 text-[13px] {right
+          <div class="rounded-xl border px-4 py-3 text-[0.8125rem] {right
             ? 'border-stone-200 dark:border-stone-800'
             : 'border-amber-500/45 bg-amber-500/[0.06]'}">
             <p class="font-semibold leading-snug">

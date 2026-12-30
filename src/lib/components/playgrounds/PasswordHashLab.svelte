@@ -195,13 +195,13 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
-    <p class="mono text-[9px] uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">hash · salt · kdf</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.5625rem] uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">hash · salt · kdf</p>
   </div>
 
   <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_210px] sm:items-end">
     <div>
-      <label for="hash-password" class="mono block text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.password}</label>
+      <label for="hash-password" class="mono block text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.password}</label>
       <input
         id="hash-password"
         type="text"
@@ -209,12 +209,12 @@
         spellcheck="false"
         autocomplete="off"
         aria-label={T.passwordAria}
-        class="mono w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-transparent px-3 py-2 text-[13px] text-stone-800 dark:text-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+        class="mono w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-transparent px-3 py-2 text-[0.8125rem] text-stone-800 dark:text-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
       />
     </div>
 
     <div>
-      <label for="hash-length" class="mono flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">
+      <label for="hash-length" class="mono flex items-baseline justify-between gap-2 text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">
         <span>{T.length}</span>
         <strong class="text-xs tabular-nums {AMBER}">{length}</strong>
       </label>
@@ -234,43 +234,43 @@
 
   <div class="mt-3 grid gap-3 sm:grid-cols-2">
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.algorithm}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.algorithm}</p>
       <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.algorithm}>
         <button
           type="button"
           aria-pressed={!slow}
           on:click={() => (algo = 'fast')}
-          class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {!slow ? 'border-stone-500 bg-stone-100 text-stone-900 dark:bg-stone-100/10 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+          class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {!slow ? 'border-stone-500 bg-stone-100 text-stone-900 dark:bg-stone-100/10 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
         >{T.fastAlgo}</button>
         <button
           type="button"
           aria-pressed={slow}
           on:click={() => (algo = 'slow')}
-          class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {slow ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+          class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {slow ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
         >{T.slowAlgo}</button>
       </div>
     </div>
 
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.salt}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.salt}</p>
       <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.salt}>
         <button
           type="button"
           aria-pressed={!saltOn}
           on:click={() => (saltOn = false)}
-          class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {!saltOn ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+          class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {!saltOn ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
         >{T.saltOff}</button>
         <button
           type="button"
           aria-pressed={saltOn}
           on:click={() => (saltOn = true)}
-          class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {saltOn ? 'border-stone-500 bg-stone-100 text-stone-900 dark:bg-stone-100/10 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+          class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {saltOn ? 'border-stone-500 bg-stone-100 text-stone-900 dark:bg-stone-100/10 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
         >{T.saltOn}</button>
         {#if saltOn}
           <button
             type="button"
             on:click={() => (salts = [randomSalt(), randomSalt()])}
-            class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-2.5 py-1.5 text-[11px] hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+            class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-2.5 py-1.5 text-[0.6875rem] hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
           >{T.newSalt}</button>
         {/if}
       </div>
@@ -281,13 +281,13 @@
     {#each users as user}
       <div class="rounded-lg border border-stone-200 dark:border-stone-800 p-3">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <span class="mono text-[10px] uppercase tracking-[0.15em] font-bold text-stone-700 dark:text-stone-300">{user.name}</span>
-          <span class="mono text-[9px] text-stone-400 dark:text-stone-500">{user.email}</span>
+          <span class="mono text-[0.625rem] uppercase tracking-[0.15em] font-bold text-stone-700 dark:text-stone-300">{user.name}</span>
+          <span class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{user.email}</span>
         </div>
         {#if saltOn}
-          <p class="mono mt-2 break-all text-[9px] text-stone-500 dark:text-stone-400">{T.saltLabel}: {user.salt}</p>
+          <p class="mono mt-2 break-all text-[0.5625rem] text-stone-500 dark:text-stone-400">{T.saltLabel}: {user.salt}</p>
         {/if}
-        <p class="mono mt-2 break-all rounded-md bg-stone-100 dark:bg-stone-900/60 px-2 py-1.5 text-[10px] leading-relaxed {same ? 'text-amber-700 dark:text-amber-300' : 'text-stone-700 dark:text-stone-300'}">{user.hash}</p>
+        <p class="mono mt-2 break-all rounded-md bg-stone-100 dark:bg-stone-900/60 px-2 py-1.5 text-[0.625rem] leading-relaxed {same ? 'text-amber-700 dark:text-amber-300' : 'text-stone-700 dark:text-stone-300'}">{user.hash}</p>
       </div>
     {/each}
   </div>
@@ -296,20 +296,20 @@
     class="mt-3 rounded-lg border px-3 py-2 {same ? 'border-amber-600/60 bg-amber-500/10' : 'border-stone-200 dark:border-stone-800'}"
     aria-live="polite"
   >
-    <p class="mono text-[11px] font-bold {same ? AMBER : ''}">{same ? T.sameAlert : T.diffAlert}</p>
-    <p class="mt-1 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{same ? T.sameSub : T.diffSub}</p>
+    <p class="mono text-[0.6875rem] font-bold {same ? AMBER : ''}">{same ? T.sameAlert : T.diffAlert}</p>
+    <p class="mt-1 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{same ? T.sameSub : T.diffSub}</p>
   </div>
 
   <div class="mt-4 rounded-lg border border-stone-200 dark:border-stone-800 p-3">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <p class="mono text-[10px] uppercase tracking-[0.15em] font-bold {AMBER}">{T.bruteTitle}</p>
-      <p class="mono text-[9px] text-stone-500 dark:text-stone-400">{T.keyspace}: 36^{length} ≈ {keyspaceText}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] font-bold {AMBER}">{T.bruteTitle}</p>
+      <p class="mono text-[0.5625rem] text-stone-500 dark:text-stone-400">{T.keyspace}: 36^{length} ≈ {keyspaceText}</p>
     </div>
-    <p class="mono mt-1 text-[9px] text-stone-400 dark:text-stone-500">{bruteSub}</p>
+    <p class="mono mt-1 text-[0.5625rem] text-stone-400 dark:text-stone-500">{bruteSub}</p>
 
     {#each bars as bar}
       <div class="mt-3">
-        <div class="mono flex flex-wrap items-baseline justify-between gap-2 text-[10px]">
+        <div class="mono flex flex-wrap items-baseline justify-between gap-2 text-[0.625rem]">
           <span class="font-bold text-stone-700 dark:text-stone-300">{bar.label} · <span class="font-normal {MUTED}">{bar.sub}</span></span>
           <span class="tabular-nums font-bold {bar.hot ? AMBER : 'text-stone-600 dark:text-stone-300'}">{bar.time}</span>
         </div>
@@ -325,10 +325,10 @@
         </div>
       </div>
     {/each}
-    <p class="mono mt-2 text-[9px] text-stone-400 dark:text-stone-500">{T.estimate}</p>
+    <p class="mono mt-2 text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.estimate}</p>
   </div>
 
-  <p class="mt-3 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note1}</p>
-  <p class="mt-1 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note2}</p>
-  <p class="mono mt-2 text-[9px] text-stone-400 dark:text-stone-500">{T.note3}</p>
+  <p class="mt-3 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note1}</p>
+  <p class="mt-1 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note2}</p>
+  <p class="mono mt-2 text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.note3}</p>
 </div>

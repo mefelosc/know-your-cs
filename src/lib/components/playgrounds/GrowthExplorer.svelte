@@ -100,17 +100,17 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     <p class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums">n = {n} · 2ⁿ = {powerLabel}</p>
   </div>
 
   <div class="flex items-center gap-1.5 mt-2">
-    <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.preset}</span>
+    <span class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.preset}</span>
     {#each [10, 50, 100] as preset}
       <button
         type="button"
         on:click={() => (n = preset)}
-        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] font-bold hover:border-stone-500 transition-colors"
+        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] font-bold hover:border-stone-500 transition-colors"
       >{preset}</button>
     {/each}
   </div>
@@ -134,7 +134,7 @@
         type="button"
         aria-pressed={selected[c.key]}
         on:click={() => toggle(c.key)}
-        class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-colors {selected[c.key] ? (c.tone === 'amber' ? 'border-amber-600 text-amber-700 dark:border-amber-400 dark:text-amber-300 bg-amber-50 dark:bg-amber-400/10' : 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-stone-100') : 'border-stone-300 dark:border-stone-700 text-stone-400 dark:text-stone-500'}"
+        class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors {selected[c.key] ? (c.tone === 'amber' ? 'border-amber-600 text-amber-700 dark:border-amber-400 dark:text-amber-300 bg-amber-50 dark:bg-amber-400/10' : 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-stone-100') : 'border-stone-300 dark:border-stone-700 text-stone-400 dark:text-stone-500'}"
       >{c.label}</button>
     {/each}
   </div>
@@ -144,23 +144,23 @@
       type="button"
       aria-pressed={!logScale}
       on:click={() => (logScale = false)}
-      class="mono flex-1 rounded-lg border px-3 py-1.5 text-[11px] font-bold transition-colors {!logScale ? 'border-stone-500 bg-stone-100 dark:bg-white/10' : 'border-stone-300 dark:border-stone-700 text-stone-500'}"
+      class="mono flex-1 rounded-lg border px-3 py-1.5 text-[0.6875rem] font-bold transition-colors {!logScale ? 'border-stone-500 bg-stone-100 dark:bg-white/10' : 'border-stone-300 dark:border-stone-700 text-stone-500'}"
     >{T.linear}</button>
     <button
       type="button"
       aria-pressed={logScale}
       on:click={() => (logScale = true)}
-      class="mono flex-1 rounded-lg border px-3 py-1.5 text-[11px] font-bold transition-colors {logScale ? 'border-stone-500 bg-stone-100 dark:bg-white/10' : 'border-stone-300 dark:border-stone-700 text-stone-500'}"
+      class="mono flex-1 rounded-lg border px-3 py-1.5 text-[0.6875rem] font-bold transition-colors {logScale ? 'border-stone-500 bg-stone-100 dark:bg-white/10' : 'border-stone-300 dark:border-stone-700 text-stone-500'}"
     >{T.log}</button>
   </div>
 
   {#if rows.length === 0}
-    <p class="mt-4 text-[13px] text-stone-500 dark:text-stone-400">{T.empty}</p>
+    <p class="mt-4 text-[0.8125rem] text-stone-500 dark:text-stone-400">{T.empty}</p>
   {:else}
     <div class="mt-4 space-y-2">
       {#each bars as row}
         <div>
-          <div class="flex items-baseline justify-between gap-2 mono text-[11px]">
+          <div class="flex items-baseline justify-between gap-2 mono text-[0.6875rem]">
             <span class="font-bold {row.tone === 'amber' ? 'text-amber-700 dark:text-amber-300' : 'text-stone-700 dark:text-stone-300'}">{row.label}</span>
             <span class="tabular-nums text-stone-600 dark:text-stone-400">{formatCount(row.value, locale)} {T.ops} · {formatTime(row.value / 1e9, locale)}</span>
           </div>
@@ -176,11 +176,11 @@
   {/if}
 
   {#if dominant}
-    <p class="mt-3 text-[12px] leading-relaxed text-stone-600 dark:text-stone-400">
-      <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.dominant} {n}:</span>
+    <p class="mt-3 text-[0.75rem] leading-relaxed text-stone-600 dark:text-stone-400">
+      <span class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.dominant} {n}:</span>
       <strong class="text-amber-700 dark:text-amber-300">{dominant.label}</strong> — {T.dominantNote}.
     </p>
   {/if}
 
-  <p class="mt-2 text-[12px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
+  <p class="mt-2 text-[0.75rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
 </div>

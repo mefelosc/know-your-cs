@@ -131,43 +131,43 @@
         class="mono rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-stone-600 hover:border-stone-500 dark:border-stone-700 dark:text-stone-400"
       >↺</button>
     </div>
-    <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+    <span class="mono text-[0.6875rem] tabular-nums text-stone-500 dark:text-stone-400">
       {pt ? 'Passo' : 'Step'} {idx + 1}/{STEPS.length} · PC={cur.pc}
     </span>
   </div>
 
   <div class="rounded-xl border border-amber-500/40 bg-amber-500/[0.06] px-4 py-3">
-    <p class="mono text-[13px] font-bold text-stone-900 dark:text-stone-100">{cur.instr}</p>
-    <p class="mt-1 text-[13px] text-stone-700 dark:text-stone-300">{pt ? cur.notePt : cur.noteEn}</p>
+    <p class="mono text-[0.8125rem] font-bold text-stone-900 dark:text-stone-100">{cur.instr}</p>
+    <p class="mt-1 text-[0.8125rem] text-stone-700 dark:text-stone-300">{pt ? cur.notePt : cur.noteEn}</p>
   </div>
 
   <div class="grid gap-3 sm:grid-cols-2">
     <div class="rounded-xl border border-stone-200 bg-white/80 p-3.5 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="mono text-[10px] font-bold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+      <p class="mono text-[0.625rem] font-bold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
         {pt ? 'Registradores RISC-V' : 'RISC-V Registers'}
       </p>
       <dl class="mono mt-2.5 grid grid-cols-2 gap-2 text-xs">
         <div class="rounded-lg border border-stone-200 px-2.5 py-1.5 dark:border-stone-800">
-          <dt class="text-[10px] text-stone-500">ra (retorno)</dt>
+          <dt class="text-[0.625rem] text-stone-500">ra (retorno)</dt>
           <dd class="font-bold text-amber-800 dark:text-amber-200">{cur.ra}</dd>
         </div>
         <div class="rounded-lg border border-stone-200 px-2.5 py-1.5 dark:border-stone-800">
-          <dt class="text-[10px] text-stone-500">sp (topo pilha)</dt>
+          <dt class="text-[0.625rem] text-stone-500">sp (topo pilha)</dt>
           <dd class="font-bold text-stone-900 dark:text-stone-100">{cur.sp}</dd>
         </div>
         <div class="rounded-lg border border-stone-200 px-2.5 py-1.5 dark:border-stone-800">
-          <dt class="text-[10px] text-stone-500">a0 (arg/ret)</dt>
+          <dt class="text-[0.625rem] text-stone-500">a0 (arg/ret)</dt>
           <dd class="font-bold text-stone-900 dark:text-stone-100">{cur.a0}</dd>
         </div>
         <div class="rounded-lg border border-stone-200 px-2.5 py-1.5 dark:border-stone-800">
-          <dt class="text-[10px] text-stone-500">t0 (temp)</dt>
+          <dt class="text-[0.625rem] text-stone-500">t0 (temp)</dt>
           <dd class="font-bold text-stone-700 dark:text-stone-300">{cur.t0}</dd>
         </div>
       </dl>
     </div>
 
     <div class="rounded-xl border border-stone-200 bg-white/80 p-3.5 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="mono text-[10px] font-bold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+      <p class="mono text-[0.625rem] font-bold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
         {pt ? 'Pilha na RAM (cresce para baixo ↓)' : 'RAM Stack (grows downward ↓)'}
       </p>
       <ul class="mono mt-2.5 space-y-1.5 text-xs">
@@ -175,7 +175,7 @@
           <li class="flex items-center justify-between rounded-lg border px-2.5 py-1.5 {slot.active
             ? 'border-amber-500/60 bg-amber-500/10 text-stone-950 dark:text-stone-50'
             : 'border-stone-200 text-stone-700 dark:border-stone-800 dark:text-stone-300'}">
-            <span class="text-[10.5px] opacity-75">{slot.addr}</span>
+            <span class="text-[0.65625rem] opacity-75">{slot.addr}</span>
             <span class="font-semibold">{slot.label}</span>
             <span class="tabular-nums">{slot.val}</span>
           </li>

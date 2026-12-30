@@ -280,7 +280,7 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     {#if result}
       <p class="mono text-xs tabular-nums text-stone-500 dark:text-stone-400">
         {hex2(result.addr)} →
@@ -289,13 +289,13 @@
         </strong>
       </p>
     {:else}
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">{T.subtitle}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">{T.subtitle}</p>
     {/if}
   </div>
 
   <form class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" on:submit|preventDefault={translate}>
     <div>
-      <label for="vpn-address" class="mono block text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.address}</label>
+      <label for="vpn-address" class="mono block text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.address}</label>
       <div class="flex flex-wrap items-center gap-2">
         <input
           id="vpn-address"
@@ -308,24 +308,24 @@
           aria-label={T.addressAria}
           aria-invalid={error}
           aria-describedby="vpn-error"
-          class="mono w-32 rounded-lg border bg-transparent px-3 py-2 text-[13px] text-stone-800 dark:text-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {error ? 'border-amber-600' : 'border-stone-300 dark:border-stone-700'}"
+          class="mono w-32 rounded-lg border bg-transparent px-3 py-2 text-[0.8125rem] text-stone-800 dark:text-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {error ? 'border-amber-600' : 'border-stone-300 dark:border-stone-700'}"
         />
         <button
           type="submit"
           class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-xs font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
         >{T.translate}</button>
       </div>
-      <p id="vpn-error" class="mono mt-1 min-h-[14px] text-[9px] text-amber-700 dark:text-amber-300" aria-live="polite">{error ? T.invalid : ''}</p>
+      <p id="vpn-error" class="mono mt-1 min-h-[14px] text-[0.5625rem] text-amber-700 dark:text-amber-300" aria-live="polite">{error ? T.invalid : ''}</p>
     </div>
 
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.presets}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.presets}</p>
       <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.presets}>
         {#each PRESETS as value}
           <button
             type="button"
             on:click={() => usePreset(value)}
-            class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1.5 text-[10px] tabular-nums hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+            class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1.5 text-[0.625rem] tabular-nums hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
           >{hex2(value)}</button>
         {/each}
       </div>
@@ -376,23 +376,23 @@
 
   <div class="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.walk} · {T.physSub}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.walk} · {T.physSub}</p>
       <div class="grid gap-2">
         {#each steps as item}
           <div class="rounded-lg border px-3 py-2 motion-safe:transition-colors {item.active ? (item.hot ? 'border-amber-600/60 bg-amber-500/5' : 'border-stone-300 dark:border-stone-700') : 'border-stone-200 dark:border-stone-800 opacity-45'}">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div class="flex items-baseline gap-2">
-                <span class="mono flex h-5 w-5 items-center justify-center rounded-full border text-[9px] font-bold {item.active ? (item.hot ? 'border-amber-600 text-amber-700 dark:text-amber-300' : 'border-stone-400') : 'border-stone-300 dark:border-stone-700'}">{item.n}</span>
+                <span class="mono flex h-5 w-5 items-center justify-center rounded-full border text-[0.5625rem] font-bold {item.active ? (item.hot ? 'border-amber-600 text-amber-700 dark:text-amber-300' : 'border-stone-400') : 'border-stone-300 dark:border-stone-700'}">{item.n}</span>
                 <div>
-                  <p class="mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-700 dark:text-stone-300">{item.label}</p>
-                  <p class="mono text-[9px] text-stone-400 dark:text-stone-500">{item.sub}</p>
+                  <p class="mono text-[0.625rem] font-bold uppercase tracking-[0.12em] text-stone-700 dark:text-stone-300">{item.label}</p>
+                  <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{item.sub}</p>
                 </div>
               </div>
               {#if item.active && item.badge}
-                <span class="mono rounded-md border px-1.5 py-0.5 text-[9px] font-bold {item.hot ? 'border-amber-600 text-amber-700 dark:border-amber-400 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}">{item.badge}</span>
+                <span class="mono rounded-md border px-1.5 py-0.5 text-[0.5625rem] font-bold {item.hot ? 'border-amber-600 text-amber-700 dark:border-amber-400 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}">{item.badge}</span>
               {/if}
             </div>
-            <p class="mono mt-1 break-words text-[10.5px] leading-relaxed {item.active ? (item.hot ? 'text-amber-700 dark:text-amber-300' : 'text-stone-600 dark:text-stone-300') : 'text-stone-400 dark:text-stone-500'}">
+            <p class="mono mt-1 break-words text-[0.65625rem] leading-relaxed {item.active ? (item.hot ? 'text-amber-700 dark:text-amber-300' : 'text-stone-600 dark:text-stone-300') : 'text-stone-400 dark:text-stone-500'}">
               {item.active ? item.line : '…'}
             </p>
           </div>
@@ -421,7 +421,7 @@
         >{T.reset}</button>
         <span class="ml-auto text-stone-400 dark:text-stone-500">{stage}/3</span>
       </div>
-      <p class="mono mt-1 min-h-[14px] text-[10px] text-stone-500 dark:text-stone-400" aria-live="polite">
+      <p class="mono mt-1 min-h-[14px] text-[0.625rem] text-stone-500 dark:text-stone-400" aria-live="polite">
         {result ? (result.physical === null ? T.fault : `${T.physical}: ${hex2(result.physical)}`) : T.idle}
       </p>
     </div>
@@ -429,23 +429,23 @@
     <div class="grid gap-3">
       <div class="rounded-lg border border-stone-200 dark:border-stone-800 p-3">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <p class="mono text-[10px] uppercase tracking-[0.15em] font-bold text-stone-700 dark:text-stone-300">{T.tlb}</p>
+          <p class="mono text-[0.625rem] uppercase tracking-[0.15em] font-bold text-stone-700 dark:text-stone-300">{T.tlb}</p>
           <div class="flex items-baseline gap-2">
-            <span class="mono text-[9px] text-stone-400 dark:text-stone-500">{T.tlbSize}</span>
+            <span class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.tlbSize}</span>
             <button
               type="button"
               on:click={clearTlb}
               disabled={tlb.length === 0}
-              class="mono rounded-md border border-stone-300 dark:border-stone-700 px-1.5 py-0.5 text-[9px] hover:border-stone-500 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+              class="mono rounded-md border border-stone-300 dark:border-stone-700 px-1.5 py-0.5 text-[0.5625rem] hover:border-stone-500 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
             >{T.tlbClear}</button>
           </div>
         </div>
         {#if tlb.length === 0}
-          <p class="mono mt-2 text-[10px] text-stone-500 dark:text-stone-400">{T.tlbEmpty}</p>
+          <p class="mono mt-2 text-[0.625rem] text-stone-500 dark:text-stone-400">{T.tlbEmpty}</p>
         {:else}
-          <table class="mt-1 w-full mono text-[10px] tabular-nums">
+          <table class="mt-1 w-full mono text-[0.625rem] tabular-nums">
             <thead>
-              <tr class="text-left text-[8px] uppercase tracking-widest text-stone-400 dark:text-stone-500">
+              <tr class="text-left text-[0.5rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">
                 <th class="py-1 pr-2 font-medium">VPN</th>
                 <th class="py-1 pr-2 font-medium">PFN</th>
                 <th class="py-1 text-right font-medium">V</th>
@@ -456,7 +456,7 @@
                 <tr class={result && stage >= 1 && entry.vpn === result.vpn ? 'bg-amber-50 dark:bg-amber-400/10 text-amber-700 dark:text-amber-300 font-bold' : 'text-stone-600 dark:text-stone-300'}>
                   <td class="py-0.5 pr-2">0x{hex1(entry.vpn)}</td>
                   <td class="py-0.5 pr-2">{entry.pfn}</td>
-                  <td class="py-0.5 text-right text-[8px] font-normal opacity-70">
+                  <td class="py-0.5 text-right text-[0.5rem] font-normal opacity-70">
                     {result && stage >= 1 && entry.vpn === result.vpn && !result.tlbHit ? T.tlbLoaded : T.valid}
                   </td>
                 </tr>
@@ -468,25 +468,25 @@
 
       <div class="rounded-lg border border-stone-200 dark:border-stone-800 p-3">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <p class="mono text-[10px] uppercase tracking-[0.15em] font-bold text-stone-700 dark:text-stone-300">{T.pageTable}</p>
-          <span class="mono text-[9px] text-stone-400 dark:text-stone-500">{T.pageTableSub}</span>
+          <p class="mono text-[0.625rem] uppercase tracking-[0.15em] font-bold text-stone-700 dark:text-stone-300">{T.pageTable}</p>
+          <span class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.pageTableSub}</span>
         </div>
         <div class="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-4">
           {#each PAGE_TABLE as pfn, vpn}
-            <div class="mono rounded-md border px-1.5 py-1 text-[9px] leading-tight {result && stage >= 2 && !result.tlbHit && result.vpn === vpn ? 'border-amber-600 text-amber-700 dark:border-amber-400 dark:text-amber-300 font-bold' : pfn === null ? 'border-dashed border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-500' : 'border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300'}">
+            <div class="mono rounded-md border px-1.5 py-1 text-[0.5625rem] leading-tight {result && stage >= 2 && !result.tlbHit && result.vpn === vpn ? 'border-amber-600 text-amber-700 dark:border-amber-400 dark:text-amber-300 font-bold' : pfn === null ? 'border-dashed border-stone-200 dark:border-stone-800 text-stone-400 dark:text-stone-500' : 'border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300'}">
               <span class="opacity-60">VPN {hex1(vpn)}</span>
               <span class="opacity-40">→</span>
               <span>{pfn === null ? '—' : pfn}</span>
             </div>
           {/each}
         </div>
-        <p class="mono mt-1.5 text-[9px] text-stone-400 dark:text-stone-500">{T.pageHint}</p>
+        <p class="mono mt-1.5 text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.pageHint}</p>
       </div>
     </div>
   </div>
 
-  <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note1}</p>
-  <p class="mt-1 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note2}</p>
-  <p class="mono mt-1 text-[9px] text-stone-400 dark:text-stone-500">{T.note3}</p>
+  <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note1}</p>
+  <p class="mt-1 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note2}</p>
+  <p class="mono mt-1 text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.note3}</p>
   <p class="sr-only" aria-live="polite">{result ? `${tlbLine}. ${pageLine}. ${physLine}` : ''}</p>
 </div>

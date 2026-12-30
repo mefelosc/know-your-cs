@@ -81,20 +81,20 @@
             {n.alive ? 'UP' : 'DOWN'}
           </span>
         </div>
-        <p class="mono mt-2 text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+        <p class="mono mt-2 text-[0.6875rem] tabular-nums text-stone-600 dark:text-stone-400">
           {pt ? 'Em voo:' : 'In-flight:'} <strong>{n.inflight}</strong> · Total: {n.total}
         </p>
         <div class="mt-2.5 flex gap-1.5">
           <button
             type="button"
             on:click={() => toggleAlive(n.id)}
-            class="mono flex-1 rounded-md border border-stone-300 px-2 py-1 text-[10.5px] font-semibold dark:border-stone-700"
+            class="mono flex-1 rounded-md border border-stone-300 px-2 py-1 text-[0.65625rem] font-semibold dark:border-stone-700"
           >{n.alive ? (pt ? 'Derrubar' : 'Kill') : (pt ? 'Subir' : 'Revive')}</button>
           {#if n.alive && n.inflight > 0}
             <button
               type="button"
               on:click={() => finishOne(n.id)}
-              class="mono rounded-md border border-stone-300 px-2 py-1 text-[10.5px] dark:border-stone-700"
+              class="mono rounded-md border border-stone-300 px-2 py-1 text-[0.65625rem] dark:border-stone-700"
               title={pt ? 'Concluir 1 requisição' : 'Complete 1 request'}
             >-1</button>
           {/if}

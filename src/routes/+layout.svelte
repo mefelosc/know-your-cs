@@ -16,6 +16,7 @@
   import Lightbox from '$lib/components/Lightbox.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
   import { readingMode, setReadingMode } from '$lib/readingMode';
+  import { pathMode, setPathMode } from '$lib/pathMode';
   import { freeNav, toggleFreeNav } from '$lib/freeNav';
   import { quizAutoAdvance, setQuizAutoAdvance } from '$lib/quiz';
   import { exportBackupFile, importBackupFile } from '$lib/backup';
@@ -136,7 +137,7 @@
     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:bg-stone-100 dark:focus:text-stone-900"
   >{$t('skip_to_content')}</a>
   <header class="kyc-header border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
-    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-2.5 sm:px-4 py-2.5 sm:py-3 flex items-center gap-1 sm:gap-2">
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-4 py-2.5 sm:py-3 flex items-center gap-1 sm:gap-2">
       <a
         href="/"
         class="flex items-center gap-1.5 sm:gap-2 shrink-0"
@@ -147,12 +148,12 @@
           <path d="M16 5 L18.5 13.5 L27 16 L18.5 18.5 L16 27 L13.5 18.5 L5 16 L13.5 13.5 Z" class="fill-stone-50 dark:fill-stone-950" />
           <circle cx="16" cy="16" r="2.2" class="fill-stone-900 dark:fill-stone-100" />
         </svg>
-        <span class="font-bold tracking-tight text-[14px] sm:text-[15px]">KYCS</span>
+        <span class="font-bold tracking-tight text-[0.875rem] sm:text-[0.9375rem]">KYCS</span>
       </a>
       <span class="flex-1"></span>
       {#if DEV_AVAILABLE && $devUnlocked}
         <div
-          class="inline-flex h-7 sm:h-8 items-center rounded-full border p-0.5 text-[10px] sm:text-[11px] font-bold shrink-0 transition-colors {$devBypass
+          class="inline-flex h-7 sm:h-8 items-center rounded-full border p-0.5 text-[0.625rem] sm:text-[0.6875rem] font-bold shrink-0 transition-colors {$devBypass
             ? 'border-amber-500/70 bg-amber-500/15 text-amber-900 dark:text-amber-200'
             : 'border-stone-300 bg-white/80 text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'}"
         >
@@ -172,7 +173,7 @@
               ? ($locale === 'pt' ? 'Bypass ON (tudo aberto) — clique para ver como aluno' : 'Bypass ON (all unlocked) — click for learner view')
               : ($locale === 'pt' ? 'Bypass OFF (visão de aluno) — clique para destravar tudo' : 'Bypass OFF (learner view) — click to unlock all')}
             aria-label={$locale === 'pt' ? 'Alternar bypass de cadeado dev' : 'Toggle dev lock bypass'}
-            class="grid h-5 w-5 sm:h-6 sm:w-6 place-items-center rounded-full text-[10px] sm:text-[11px] transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+            class="grid h-5 w-5 sm:h-6 sm:w-6 place-items-center rounded-full text-[0.625rem] sm:text-[0.6875rem] transition-colors hover:bg-black/5 dark:hover:bg-white/10"
           >{$devBypass ? '🔓' : '🔒'}</button>
         </div>
       {/if}
@@ -180,18 +181,18 @@
         <a
           href="/progresso"
           aria-current={$page.url.pathname === '/progresso' ? 'page' : undefined}
-          class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-2 sm:px-3 py-0.5 sm:py-1 font-bold tabular-nums text-[12px] sm:text-[13px] shrink-0 transition-colors hover:border-amber-500/70 {$page.url.pathname === '/progresso' ? 'border-stone-900 dark:border-stone-100' : ''}"
+          class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-2 sm:px-3 py-0.5 sm:py-1 font-bold tabular-nums text-[0.75rem] sm:text-[0.8125rem] shrink-0 transition-colors hover:border-amber-500/70 {$page.url.pathname === '/progresso' ? 'border-stone-900 dark:border-stone-100' : ''}"
           title={$locale === 'pt' ? `Meu progresso · ${doneCount}/${allIds.length} blocos · XP ${$gamification.xp}` : `My progress · ${doneCount}/${allIds.length} blocks · XP ${$gamification.xp}`}
         >
-          <span class="hidden sm:inline font-semibold text-[12px] text-stone-600 dark:text-stone-300">{$t('nav_progress')}</span>
+          <span class="hidden sm:inline font-semibold text-[0.75rem] text-stone-600 dark:text-stone-300">{$t('nav_progress')}</span>
           <span>{gScore > 0 ? `${gScore}%` : `${doneCount}/${allIds.length}`}</span>
         </a>
       {/if}
-      <nav class="flex items-center gap-0.5 sm:gap-1 text-[13px] sm:text-sm shrink-0">
+      <nav class="flex items-center gap-0.5 sm:gap-1 text-[0.8125rem] sm:text-sm shrink-0">
         <SearchPalette />
         <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
         <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
-        <div class="ml-1 hidden sm:inline-flex h-9 items-center rounded-md border border-stone-300 p-0.5 text-[11px] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
+        <div class="ml-1 hidden sm:inline-flex h-9 items-center rounded-md border border-stone-300 p-0.5 text-[0.6875rem] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
           <button
             type="button"
             on:click={() => $locale !== 'pt' && toggleLocale()}
@@ -255,12 +256,12 @@
               role="menu"
               class="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[264px] max-h-[calc(100vh-80px)] overflow-y-auto rounded-2xl border border-stone-200 bg-[#faf6ee] p-1.5 shadow-xl dark:border-stone-700 dark:bg-stone-900"
             >
-              <p class="flex w-full items-center justify-between gap-4 px-2.5 py-2 text-[13.5px] font-medium text-stone-600 dark:text-stone-400">
+              <p class="flex w-full items-center justify-between gap-4 px-2.5 py-2 text-[0.84375rem] font-medium text-stone-600 dark:text-stone-400">
                 <span>⚡ XP · {$gamification.xp}</span>
-                <span class="mono text-[11.5px] tabular-nums">{#if $gamification.streak > 0}🔥 {$gamification.streak} · {/if}{gScore}%</span>
+                <span class="mono text-[0.71875rem] tabular-nums">{#if $gamification.streak > 0}🔥 {$gamification.streak} · {/if}{gScore}%</span>
               </p>
-              <div class="px-2.5 pb-2 text-[12px] leading-snug text-stone-600 dark:text-stone-400">
-                <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+              <div class="px-2.5 pb-2 text-[0.75rem] leading-snug text-stone-600 dark:text-stone-400">
+                <p class="mono text-[0.625rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
                   {$locale === 'pt' ? 'Ritmo' : 'Pace'}
                 </p>
                 {#if remainingIds.length === 0}
@@ -271,10 +272,10 @@
                       ? `${remainingIds.length} blocos restantes · ≈ ${formatMinutes(studyMinutesLeft)} (leitura + quiz)`
                       : `${remainingIds.length} blocks left · ≈ ${formatMinutes(studyMinutesLeft)} (reading + quiz)`}
                   </p>
-                  <p class="mt-0.5 tabular-nums text-[11.5px] text-stone-500 dark:text-stone-400">
+                  <p class="mt-0.5 tabular-nums text-[0.71875rem] text-stone-500 dark:text-stone-400">
                     {$locale === 'pt' ? `25 min/dia → ~${paceDays25} dias` : `25 min/day → ~${paceDays25} days`}
                   </p>
-                  <p class="tabular-nums text-[11.5px] text-stone-500 dark:text-stone-400">
+                  <p class="tabular-nums text-[0.71875rem] text-stone-500 dark:text-stone-400">
                     {$locale === 'pt' ? `1 h/dia → ~${paceDays60} dias` : `1 h/day → ~${paceDays60} days`}
                   </p>
                 {/if}
@@ -285,7 +286,7 @@
                   href="/progresso"
                   role="menuitem"
                   on:click={closeMenu}
-                  class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-semibold transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+                  class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[0.84375rem] font-semibold transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
                 >
                   <span>{$t('nav_progress')}</span>
                   <span aria-hidden="true" class="text-amber-700 dark:text-amber-200">→</span>
@@ -295,14 +296,14 @@
                 href="/diagnostico"
                 role="menuitem"
                 on:click={closeMenu}
-                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[0.84375rem] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
               >
                 <span>{$locale === 'pt' ? 'Diagnóstico de lacunas' : 'Gap diagnostic'}</span>
                 <span aria-hidden="true" class="text-stone-400 dark:text-stone-500">→</span>
               </a>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               <div class="sm:hidden px-2.5 pb-2 pt-1 flex items-center justify-between gap-2">
-                <div class="inline-flex h-8 items-center rounded-md border border-stone-300 p-0.5 text-[11px] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
+                <div class="inline-flex h-8 items-center rounded-md border border-stone-300 p-0.5 text-[0.6875rem] font-semibold dark:border-stone-700" role="group" aria-label={$t('language')}>
                   <button
                     type="button"
                     on:click={() => $locale !== 'pt' && toggleLocale()}
@@ -319,17 +320,17 @@
                 <button
                   type="button"
                   on:click={toggleTheme}
-                  class="inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-300 px-2.5 text-[12px] font-medium text-stone-700 dark:border-stone-700 dark:text-stone-300"
+                  class="inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-300 px-2.5 text-[0.75rem] font-medium text-stone-700 dark:border-stone-700 dark:text-stone-300"
                 >
                   {$theme === 'dark' ? ($locale === 'pt' ? '☀ Claro' : '☀ Light') : ($locale === 'pt' ? '☾ Escuro' : '☾ Dark')}
                 </button>
               </div>
               <div class="sm:hidden my-1 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               <div class="px-2.5 pb-2">
-                <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+                <p class="mono text-[0.625rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
                   {$t('menu_reading')}
                 </p>
-                <div class="mt-1.5 inline-flex w-full rounded-lg border border-stone-300 p-0.5 text-[12px] font-semibold dark:border-stone-700" role="group" aria-label={$t('menu_reading')}>
+                <div class="mt-1.5 inline-flex w-full rounded-lg border border-stone-300 p-0.5 text-[0.75rem] font-semibold dark:border-stone-700" role="group" aria-label={$t('menu_reading')}>
                   <button
                     type="button"
                     role="menuitemradio"
@@ -349,8 +350,37 @@
                       : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
                   >{$t('menu_reading_full')}</button>
                 </div>
-                <p class="mt-1.5 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">
+                <p class="mt-1.5 text-[0.71875rem] leading-snug text-stone-500 dark:text-stone-400">
                   {$readingMode === 'focus' ? $t('menu_reading_focus_hint') : $t('menu_reading_full_hint')}
+                </p>
+              </div>
+              <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
+              <div class="px-2.5 pb-2">
+                <p class="mono text-[0.625rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+                  {$t('menu_path_mode')}
+                </p>
+                <div class="mt-1.5 inline-flex w-full rounded-lg border border-stone-300 p-0.5 text-[0.75rem] font-semibold dark:border-stone-700" role="group" aria-label={$t('menu_path_mode')}>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={$pathMode === 'essential'}
+                    on:click={() => setPathMode('essential')}
+                    class="flex-1 rounded-md px-2 py-1.5 transition-colors {$pathMode === 'essential'
+                      ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                      : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
+                  >{$t('menu_path_essential')}</button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={$pathMode === 'full'}
+                    on:click={() => setPathMode('full')}
+                    class="flex-1 rounded-md px-2 py-1.5 transition-colors {$pathMode === 'full'
+                      ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                      : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
+                  >{$t('menu_path_full')}</button>
+                </div>
+                <p class="mt-1.5 text-[0.71875rem] leading-snug text-stone-500 dark:text-stone-400">
+                  {$pathMode === 'essential' ? $t('menu_path_essential_hint') : $t('menu_path_full_hint')}
                 </p>
               </div>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
@@ -363,10 +393,10 @@
                   class="flex w-full items-start justify-between gap-3 rounded-lg py-1 text-left transition-colors hover:opacity-90"
                 >
                   <span class="min-w-0 flex-1">
-                    <span class="block text-[13px] font-semibold leading-snug">
+                    <span class="block text-[0.8125rem] font-semibold leading-snug">
                       {$locale === 'pt' ? 'Navegação livre' : 'Free navigation'}
                     </span>
-                    <span class="mt-0.5 block text-[11px] leading-snug text-stone-500 dark:text-stone-400">
+                    <span class="mt-0.5 block text-[0.6875rem] leading-snug text-stone-500 dark:text-stone-400">
                       {$locale === 'pt'
                         ? 'Abre todos os campos fora de ordem. Seu % real segue contando só 100% no quiz.'
                         : 'Unlocks every field out of order. Your real % still counts only 100% quizzes.'}
@@ -374,7 +404,7 @@
                   </span>
                   <span
                     aria-hidden="true"
-                    class="mono mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] {$freeNav
+                    class="mono mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.1em] {$freeNav
                       ? 'bg-amber-500 text-stone-950'
                       : 'border border-stone-300 text-stone-500 dark:border-stone-700 dark:text-stone-400'}"
                   >{$freeNav ? 'ON' : 'OFF'}</span>
@@ -387,10 +417,10 @@
                   class="flex w-full items-start justify-between gap-3 rounded-lg py-1 text-left transition-colors hover:opacity-90"
                 >
                   <span class="min-w-0 flex-1">
-                    <span class="block text-[13px] font-semibold leading-snug">
+                    <span class="block text-[0.8125rem] font-semibold leading-snug">
                       {$locale === 'pt' ? 'Auto-avanço no quiz' : 'Quiz auto-advance'}
                     </span>
-                    <span class="mt-0.5 block text-[11px] leading-snug text-stone-500 dark:text-stone-400">
+                    <span class="mt-0.5 block text-[0.6875rem] leading-snug text-stone-500 dark:text-stone-400">
                       {$locale === 'pt'
                         ? 'Avança em 3,5 s ao acertar. Desligado por padrão para ler a explicação.'
                         : 'Advances in 3.5 s on correct answers. Off by default to read explanations.'}
@@ -398,7 +428,7 @@
                   </span>
                   <span
                     aria-hidden="true"
-                    class="mono mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] {$quizAutoAdvance
+                    class="mono mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.1em] {$quizAutoAdvance
                       ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
                       : 'border border-stone-300 text-stone-500 dark:border-stone-700 dark:text-stone-400'}"
                   >{$quizAutoAdvance ? 'ON' : 'OFF'}</span>
@@ -406,20 +436,20 @@
               </div>
               <div class="my-1.5 h-px mx-1 bg-stone-200 dark:bg-stone-700" aria-hidden="true"></div>
               {#if backupDue}
-                <p class="mx-1.5 mb-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[11.5px] leading-snug text-amber-900 dark:text-amber-200">
+                <p class="mx-1.5 mb-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[0.71875rem] leading-snug text-amber-900 dark:text-amber-200">
                   {$locale === 'pt'
                     ? 'Salve uma cópia do seu progresso em JSON para não depender só do navegador.'
                     : 'Save a JSON copy of your progress so you do not rely only on browser storage.'}
                 </p>
               {/if}
-              <p class="px-2.5 pb-1 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">
+              <p class="px-2.5 pb-1 text-[0.71875rem] leading-snug text-stone-500 dark:text-stone-400">
                 {$t('menu_backup_hint')}
               </p>
               <button
                 type="button"
                 role="menuitem"
                 on:click={onExportClick}
-                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[0.84375rem] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
               >
                 <span>⤓ {$t('menu_export')}</span>
               </button>
@@ -427,7 +457,7 @@
                 type="button"
                 role="menuitem"
                 on:click={() => importInputEl?.click()}
-                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+                class="flex w-full items-center justify-between gap-4 rounded-lg px-2.5 py-2 text-left text-[0.84375rem] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
               >
                 <span>⤒ {$t('menu_import')}</span>
               </button>
@@ -436,7 +466,7 @@
                 type="button"
                 role="menuitem"
                 on:click={onResetClick}
-                class="flex w-full flex-col items-start gap-0.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5 {resetArmed ? 'text-red-700 dark:text-red-300' : ''}"
+                class="flex w-full flex-col items-start gap-0.5 rounded-lg px-2.5 py-2 text-left text-[0.84375rem] font-medium transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5 {resetArmed ? 'text-red-700 dark:text-red-300' : ''}"
               >
                 <span>↺ {resetArmed
                   ? $locale === 'pt'
@@ -446,7 +476,7 @@
                     ? 'Zerar progresso'
                     : 'Reset progress'}</span>
                 {#if resetArmed}
-                  <span class="text-[11.5px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Toque de novo para confirmar' : 'Tap again to confirm'}</span>
+                  <span class="text-[0.71875rem] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Toque de novo para confirmar' : 'Tap again to confirm'}</span>
                 {/if}
               </button>
             </div>
@@ -464,7 +494,7 @@
   <Lightbox />
 
   {#if backupMsg}
-    <div class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 max-w-[calc(100vw-2rem)] rounded-full bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 px-4 py-2.5 text-[13px] font-medium shadow-xl" role="status">
+    <div class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 max-w-[calc(100vw-2rem)] rounded-full bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 px-4 py-2.5 text-[0.8125rem] font-medium shadow-xl" role="status">
       {backupMsg}
     </div>
   {/if}
@@ -478,7 +508,7 @@
             on:click={dismissToast}
             class="toast-in text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-900 glass px-4 py-3 shadow-lg"
           >
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
+            <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
               {$locale === 'pt' ? '🏆 Conquista desbloqueada' : '🏆 Achievement unlocked'}
             </p>
             <p class="font-semibold text-sm mt-0.5">{b.emoji} {$locale === 'pt' ? b.pt : b.en}</p>
@@ -490,7 +520,7 @@
 
   {#if $page.url.pathname !== '/'}
   <footer class="border-t border-stone-200 dark:border-stone-800 mt-16">
-    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-600 dark:text-stone-400">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-600 dark:text-stone-400">
       <p>{$t('footer_note')}</p>
       <p class="mono tabular-nums">Know Your CS · v1.0.0 · MIT</p>
     </div>

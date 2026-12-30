@@ -229,6 +229,63 @@ export const dict = {
   backup_exported: { pt: 'Backup exportado.', en: 'Backup exported.' },
   backup_imported: { pt: 'Backup importado. Recarregando…', en: 'Backup imported. Reloading…' },
   backup_failed: { pt: 'Não deu para concluir o backup.', en: 'Could not complete the backup.' },
+  /* --- P1/P2/P5: Modo Essencial, Gaveta Única, Livros-Base e Costura Bottom-Up --- */
+  menu_path_mode: { pt: 'Modo de estudo', en: 'Study mode' },
+  menu_path_essential: { pt: 'Essencial', en: 'Essential' },
+  menu_path_full: { pt: 'Completo', en: 'Full' },
+  menu_path_essential_hint: {
+    pt: 'Padrão: mesa limpa com o essencial e tudo o mais em “Aprofundar mais”.',
+    en: 'Default: clean desk with essentials and everything else inside “Go deeper”.'
+  },
+  menu_path_full_hint: {
+    pt: 'Exibe todos os recursos, textos de aprofundamento e painéis abertos na página.',
+    en: 'Shows every resource, deep-dive text and panel expanded on the page.'
+  },
+  deepen_more_label: { pt: 'Aprofundar mais', en: 'Go deeper' },
+  deepen_more_suffix: { pt: 'textos e recursos', en: 'texts & resources' },
+  deepen_switch_full: { pt: 'Abrir sempre no modo completo', en: 'Always open in full mode' },
+  deepen_switch_essential: { pt: 'Voltar para o modo essencial', en: 'Switch back to essential mode' },
+  essential_reading_label: { pt: 'Leitura principal (1 página)', en: 'Core reading (1 page)' },
+  essential_practice_label: { pt: 'Prática essencial', en: 'Essential practice' },
+  open_model_show: { pt: 'Ver resposta-modelo (opcional)', en: 'See model answer (optional)' },
+  open_model_criteria: { pt: 'Confira na sua explicação', en: 'Check in your explanation' },
+  open_model_hint: {
+    pt: 'Sem nota, sem XP e sem travar o quiz — serve só como espelho.',
+    en: 'No grade, no XP and never blocks the quiz — strictly a mirror.'
+  },
+  margin_tip_label: { pt: 'Dica à margem', en: 'Margin tip' },
+  margin_tip_disclaimer: {
+    pt: 'Dica editorial — não substitui o aprofundamento.',
+    en: 'Editorial tip — does not replace the deep dive.'
+  },
+  core_book_section: { pt: 'Livro-base deste campo', en: 'Core book for this field' },
+  core_books_section: { pt: 'Livros-base deste campo', en: 'Core books for this field' },
+  core_book_optional_note: {
+    pt: 'Leitura essencial recomendada do campo. Marque seu ritmo pessoal (não trava o próximo campo).',
+    en: 'Recommended essential book for this field. Track your personal pace (never locks the next field).'
+  },
+  core_book_mark_idle: { pt: 'Marcar em leitura', en: 'Mark as reading' },
+  core_book_mark_reading: { pt: 'Em leitura', en: 'Reading' },
+  core_book_mark_done: { pt: 'Lido', en: 'Finished' },
+  core_book_course_label: { pt: 'Aula / curso principal', en: 'Core lecture / course' },
+  extra_books_label: { pt: 'Outros livros para aprofundar', en: 'More books to go deeper' },
+  field_book_reminder_prefix: {
+    pt: 'Antes de seguir, vale conferir o livro-base deste campo:',
+    en: 'Before moving on, consider checking this field’s core book:'
+  },
+  field_book_reminder_plural: {
+    pt: 'Antes de seguir, vale conferir os livros-base deste campo:',
+    en: 'Before moving on, consider checking this field’s core books:'
+  },
+  bridge_kicker: { pt: 'Fio condutor deste campo', en: 'Thread of this field' },
+  bridge_from_prev: { pt: 'O que você traz', en: 'What you bring' },
+  bridge_applies_to: { pt: 'Onde você vai aplicar', en: 'Where you will apply it' },
+  bridge_boxes_open: { pt: 'promissórias abertas', en: 'IOUs opened' },
+  bridge_boxes_paid: { pt: 'promissórias quitadas', en: 'IOUs paid' },
+  bridge_box_open_one: { pt: 'promissória aberta', en: 'IOU opened' },
+  bridge_box_paid_one: { pt: 'promissória quitada', en: 'IOU paid' },
+  bridge_block_from: { pt: 'Vem de', en: 'From' },
+  bridge_block_next: { pt: 'Prepara para', en: 'Prepares for' }
 } as const;
 
 export type DictKey = keyof typeof dict;

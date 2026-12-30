@@ -97,7 +97,7 @@
         };
 </script>
 
-<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-3">{T.kicker}</p>
+<p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-3">{T.kicker}</p>
 
 <div class="grid sm:grid-cols-2 gap-2.5 mb-3">
   {#each [{ id: 'T1', step: t1Step, order: t1Order }, { id: 'T2', step: t2Step, order: t2Order }] as th}
@@ -109,7 +109,7 @@
     >
       <div class="mono font-bold flex items-center justify-between">
         <span>{th.id} ({th.order.join(' → ')})</span>
-        <span class="text-[11px] text-stone-500 dark:text-stone-400">{th.step}/3</span>
+        <span class="text-[0.6875rem] text-stone-500 dark:text-stone-400">{th.step}/3</span>
       </div>
       <p class="mt-1.5 text-stone-600 dark:text-stone-400">
         {#if th.step === 3}

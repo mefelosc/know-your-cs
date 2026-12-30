@@ -16,7 +16,7 @@
   class="scroll-mt-36 rounded-2xl border border-stone-200 bg-[#faf6ee]/70 p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900/40"
   aria-labelledby="mastery-heading"
 >
-  <p class="mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+  <p class="mono text-[0.65625rem] font-bold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
     {locale === 'pt' ? 'Para ir além da leitura' : 'Beyond reading'}
   </p>
   <h3 id="mastery-heading" class="serif mt-1 text-[1.5rem] font-bold leading-tight text-stone-900 dark:text-stone-100">
@@ -25,19 +25,19 @@
 
   <div class="mt-4 grid gap-3 sm:grid-cols-3">
     <div class="rounded-xl border border-stone-200/90 bg-white/80 p-4 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
+      <p class="mono text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
         {locale === 'pt' ? 'Na vida real' : 'In real work'}
       </p>
-      <p class="mt-2 text-[13.5px] leading-relaxed text-stone-700 dark:text-stone-300">
+      <p class="mt-2 text-[0.84375rem] leading-relaxed text-stone-700 dark:text-stone-300">
         {@html rt(inProduction)}
       </p>
     </div>
 
     <div class="rounded-xl border border-stone-200/90 bg-white/80 p-4 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
+      <p class="mono text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
         {locale === 'pt' ? 'Treino em 3 níveis' : '3-level drill'}
       </p>
-      <ol class="mt-2 list-decimal space-y-1.5 pl-4 text-[13.5px] leading-relaxed text-stone-700 dark:text-stone-300">
+      <ol class="mt-2 list-decimal space-y-1.5 pl-4 text-[0.84375rem] leading-relaxed text-stone-700 dark:text-stone-300">
         {#each drills as drill}
           <li>{@html rt(drill)}</li>
         {/each}
@@ -45,10 +45,10 @@
     </div>
 
     <div class="rounded-xl border border-stone-200/90 bg-white/80 p-4 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
+      <p class="mono text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
         {locale === 'pt' ? 'Você dominou quando…' : 'You mastered it when…'}
       </p>
-      <p class="mt-2 text-[13.5px] leading-relaxed text-stone-700 dark:text-stone-300">
+      <p class="mt-2 text-[0.84375rem] leading-relaxed text-stone-700 dark:text-stone-300">
         {@html rt(masteryCheck)}
       </p>
     </div>

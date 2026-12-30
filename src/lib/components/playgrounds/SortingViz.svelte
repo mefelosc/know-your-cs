@@ -131,7 +131,7 @@
           <div class="flex-1 rounded bg-stone-700 dark:bg-stone-300" style="height: {(v / 9) * 100}%"></div>
         {/each}
       </div>
-      <p class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums mt-1.5">
+      <p class="mono text-[0.6875rem] text-stone-600 dark:text-stone-400 tabular-nums mt-1.5">
         {st.comps} {T.comp} · {st.swaps} {T.swaps}
       </p>
     </div>

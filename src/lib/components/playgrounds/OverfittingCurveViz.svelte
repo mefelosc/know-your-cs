@@ -200,8 +200,8 @@
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
     <div>
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
-      <p class="mono text-[9px] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
+      <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+      <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
     </div>
     <p class="mono text-xs font-bold tabular-nums {AMBER}">{T.degree}: {degree} · λ {lambda.toFixed(2)}</p>
   </div>
@@ -255,10 +255,10 @@
       </svg>
 
       <div class="mt-3" aria-live="polite">
-        <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.errors}</p>
+        <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.errors}</p>
         {#each bars as bar}
           <div class="mt-1.5">
-            <div class="mono flex items-baseline justify-between gap-2 text-[10px]">
+            <div class="mono flex items-baseline justify-between gap-2 text-[0.625rem]">
               <span class={bar.hot ? 'font-bold ' + AMBER : 'text-stone-600 dark:text-stone-300'}>{bar.label}</span>
               <span class="tabular-nums text-stone-600 dark:text-stone-400">{bar.text}</span>
             </div>
@@ -301,34 +301,34 @@
       </label>
 
       <div>
-        <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.presets}</p>
+        <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.presets}</p>
         <div class="mt-1 flex flex-wrap gap-1.5">
           <button
             type="button"
             on:click={() => preset(1, 0)}
-            class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+            class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
           >{T.presetUnder}</button>
           <button
             type="button"
             on:click={() => preset(3, 0)}
-            class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+            class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
           >{T.presetFit}</button>
           <button
             type="button"
             on:click={() => preset(9, 0)}
-            class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+            class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
           >{T.presetOver}</button>
         </div>
       </div>
 
       <div>
-        <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.regime}</p>
+        <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.regime}</p>
         <p
-          class="mono mt-1 rounded-lg border px-2.5 py-1.5 text-[10px] font-bold {regime === 'over' ? 'border-amber-600/70 bg-amber-500/10 text-amber-700 dark:text-amber-300' : regime === 'under' ? 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400' : 'border-stone-400 dark:border-stone-500 text-stone-700 dark:text-stone-200'}"
+          class="mono mt-1 rounded-lg border px-2.5 py-1.5 text-[0.625rem] font-bold {regime === 'over' ? 'border-amber-600/70 bg-amber-500/10 text-amber-700 dark:text-amber-300' : regime === 'under' ? 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400' : 'border-stone-400 dark:border-stone-500 text-stone-700 dark:text-stone-200'}"
         >{regimeLabel}</p>
       </div>
     </div>
   </div>
 
-  <p class="mt-3 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
+  <p class="mt-3 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
 </div>

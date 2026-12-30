@@ -279,8 +279,8 @@
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
     <div>
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
-      <p class="mono text-[9px] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
+      <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+      <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
     </div>
     <p class="mono text-sm font-bold tabular-nums {AMBER}">{filled} / {PIXELS}</p>
   </div>
@@ -318,7 +318,7 @@
         {/if}
       </svg>
 
-      <p class="mono mt-2 text-[10px] text-stone-500 dark:text-stone-400" aria-live="polite">
+      <p class="mono mt-2 text-[0.625rem] text-stone-500 dark:text-stone-400" aria-live="polite">
         {T.filled}: <span class="font-bold tabular-nums {AMBER}">{filled}</span> · {T.pixelsNote}
         {#if mode === '2d'} · {coverage}{/if}
       </p>
@@ -326,49 +326,49 @@
 
     <div class="flex flex-col gap-3">
       <div>
-        <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.mode}</p>
+        <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.mode}</p>
         <div class="mt-1 flex gap-1.5">
           <button
             type="button"
             aria-pressed={mode === '2d'}
             on:click={() => { mode = '2d'; }}
-            class="mono flex-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {mode === '2d' ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+            class="mono flex-1 rounded-lg border px-2 py-1.5 text-[0.625rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {mode === '2d' ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
           >{T.mode2d}</button>
           <button
             type="button"
             aria-pressed={mode === '3d'}
             on:click={() => { mode = '3d'; }}
-            class="mono flex-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {mode === '3d' ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+            class="mono flex-1 rounded-lg border px-2 py-1.5 text-[0.625rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {mode === '3d' ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
           >{T.mode3d}</button>
         </div>
       </div>
 
       {#if mode === '2d'}
         <div>
-          <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.aa}</p>
+          <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.aa}</p>
           <button
             type="button"
             aria-pressed={aa}
             on:click={() => { aa = !aa; }}
-            class="mono mt-1 w-full rounded-lg border px-3 py-2 text-[11px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {aa ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}"
+            class="mono mt-1 w-full rounded-lg border px-3 py-2 text-[0.6875rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {aa ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}"
           >{coverage}</button>
-          <p class="mt-2 text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">{T.edgeInfo}</p>
+          <p class="mt-2 text-[0.625rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.edgeInfo}</p>
         </div>
       {:else}
         <div>
-          <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.shape}</p>
+          <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.shape}</p>
           <div class="mt-1 flex gap-1.5">
             <button
               type="button"
               aria-pressed={shape === 'cube'}
               on:click={() => { shape = 'cube'; }}
-              class="mono flex-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {shape === 'cube' ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}"
+              class="mono flex-1 rounded-lg border px-2 py-1.5 text-[0.625rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {shape === 'cube' ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}"
             >{T.cube}</button>
             <button
               type="button"
               aria-pressed={shape === 'pyramid'}
               on:click={() => { shape = 'pyramid'; }}
-              class="mono flex-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {shape === 'pyramid' ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}"
+              class="mono flex-1 rounded-lg border px-2 py-1.5 text-[0.625rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {shape === 'pyramid' ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}"
             >{T.pyramid}</button>
           </div>
         </div>
@@ -399,12 +399,12 @@
           />
         </label>
 
-        <p class="text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">{T.zInfo}</p>
+        <p class="text-[0.625rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.zInfo}</p>
       {/if}
 
-      <p class="mono text-[9px] leading-relaxed text-stone-400 dark:text-stone-500">{T.legend}</p>
+      <p class="mono text-[0.5625rem] leading-relaxed text-stone-400 dark:text-stone-500">{T.legend}</p>
     </div>
   </div>
 
-  <p class="mt-3 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{mode === '2d' ? T.note2d : T.note3d}</p>
+  <p class="mt-3 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{mode === '2d' ? T.note2d : T.note3d}</p>
 </div>

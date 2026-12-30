@@ -55,9 +55,9 @@
 </svelte:head>
 
 <article class="max-w-3xl mx-auto px-4 pt-10 pb-8">
-  <p class="mono text-[11px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">FAQ</p>
+  <p class="mono text-[0.6875rem] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">FAQ</p>
   <h1 class="serif text-3xl sm:text-[2.5rem] font-bold leading-[1.1] mt-2">{FAQ_PAGE.title[$locale]}</h1>
-  <p class="mt-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">{FAQ_PAGE.lede[$locale]}</p>
+  <p class="mt-3 text-[0.9375rem] leading-relaxed text-stone-700 dark:text-stone-300">{FAQ_PAGE.lede[$locale]}</p>
 
   <!-- Filtro instantâneo -->
   <div class="mt-6 flex items-center gap-2">
@@ -81,7 +81,7 @@
     {/if}
   </div>
   {#if query.trim()}
-    <p class="mono mt-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+    <p class="mono mt-2 text-[0.6875rem] tabular-nums text-stone-500 dark:text-stone-400">
       {filtered.length} {$locale === 'pt' ? 'de' : 'of'} {FAQ.length} {$locale === 'pt' ? 'perguntas' : 'questions'}
     </p>
   {/if}
@@ -97,14 +97,14 @@
           <summary
             class="flex items-start gap-3 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:text-stone-950 dark:hover:text-white transition-colors"
           >
-            <span class="mono text-[11px] text-stone-400 dark:text-stone-500 pt-1 tabular-nums">{String(idx + 1).padStart(2, '0')}</span>
-            <span class="flex-1 font-semibold text-[15px] leading-snug">{item.q[$locale]}</span>
+            <span class="mono text-[0.6875rem] text-stone-400 dark:text-stone-500 pt-1 tabular-nums">{String(idx + 1).padStart(2, '0')}</span>
+            <span class="flex-1 font-semibold text-[0.9375rem] leading-snug">{item.q[$locale]}</span>
             <span
               class="mono text-stone-400 dark:text-stone-500 transition-transform duration-150 group-open:rotate-45"
               aria-hidden="true">+</span
             >
           </summary>
-          <div class="pl-7 pb-5 space-y-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
+          <div class="pl-7 pb-5 space-y-3 text-[0.9375rem] leading-relaxed text-stone-700 dark:text-stone-300">
             {#each item.a[$locale] as paragrafo}
               <p>
                 {#each parseFaq(paragrafo) as tok}

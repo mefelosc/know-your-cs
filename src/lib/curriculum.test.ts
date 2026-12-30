@@ -217,8 +217,8 @@ describe('curriculum integrity', () => {
       'system-design': 'projeto', 'cicd-deploy': 'projeto', 'observabilidade-sre': 'ferramenta',
       'monorepo-e-build': 'ferramenta', 'desenvolvimento-com-agentes': 'ferramenta'
     };
-    // sem rebuild: as ideias e projetos antigos do campo (blueprint: runtime none)
-    const semRebuild = ['clean-code', 'design-patterns', 'arquitetura-software', 'caching-estrategias', 'system-design', 'cicd-deploy'];
+    // P3 (2026-12-30): todos os 18 blocos de c9 têm rebuild JS verificado
+    const semRebuild: string[] = [];
     for (const id of ids) {
       const block = f.blocks.find((b) => b.id === id)!;
       expect(block.kind, id).toBe(kinds[id]);
@@ -348,11 +348,11 @@ describe('curriculum integrity', () => {
       }
     }
     expect(f.blocks.find((b) => b.id === 'sintaxe-gramaticas')!.kind).toBe('teoria');
-    expect(f.blocks.find((b) => b.id === 'sintaxe-gramaticas')!.rebuild).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'sintaxe-gramaticas')!.rebuild?.runtime).toBe('js');
     expect(f.blocks.find((b) => b.id === 'otimizacao-de-compilador')!.kind).toBe('mecanismo');
     expect(f.blocks.find((b) => b.id === 'verificacao-de-tipos-pratica')!.kind).toBe('ferramenta');
     expect(f.blocks.find((b) => b.id === 'interpretador-proprio')!.kind).toBe('projeto');
-    expect(f.blocks.find((b) => b.id === 'concorrencia-linguagens')!.rebuild).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'concorrencia-linguagens')!.rebuild?.runtime).toBe('js');
     expect(f.blocks.find((b) => b.id === 'sintaxe-gramaticas')!.era).toBe('1959');
     expect(f.blocks.find((b) => b.id === 'otimizacao-de-compilador')!.era).toBeUndefined();
     // as promissórias do campo são emitidas antes e quitadas nos blocos certos
@@ -557,8 +557,8 @@ describe('curriculum integrity', () => {
       'tolerancia-falhas': 'mecanismo', 'observabilidade-distribuida': 'ferramenta',
       'chaos-resiliencia': 'ferramenta', 'capstone-distribuido': 'projeto'
     };
-    // sem rebuild: as ideias do campo (blueprint: runtime none); o Raft mantém o simulador e ganha o Reconstrua
-    const semRebuild = ['distribuidos', 'consistencia-cap'];
+    // P3 (2026-12-30): todos os 14 blocos de c11 têm rebuild JS verificado
+    const semRebuild: string[] = [];
     for (const id of ids) {
       const block = f.blocks.find((b) => b.id === id)!;
       expect(block.kind, id).toBe(kinds[id]);
@@ -700,8 +700,8 @@ describe('curriculum integrity', () => {
       'api-rest': 'ferramenta', 'autenticacao-web': 'ferramenta', 'acessibilidade-web': 'ideia',
       'webassembly': 'mecanismo', 'publicar-web': 'projeto', 'web-performance': 'ferramenta'
     };
-    // sem rebuild: só a ideia de acessibilidade; as outras ideias nascem com reconstrução medida
-    const semRebuild = ['acessibilidade-web'];
+    // P3 (2026-12-30): todos os 12 blocos de c14 têm rebuild JS verificado (incl. WCAG acessibilidade-web)
+    const semRebuild: string[] = [];
     for (const id of ids) {
       const block = f.blocks.find((b) => b.id === id)!;
       expect(block.kind, id).toBe(kinds[id]);
@@ -1223,9 +1223,8 @@ describe('curriculum integrity', () => {
       'evals-e-benchmarks': 'ferramenta', 'rag-avaliacao-llm': 'ferramenta',
       'agentes-seguranca-mlops': 'ferramenta', 'mlops-e-deploy': 'ferramenta', 'mini-gpt': 'projeto'
     };
-    // sem rebuild: as duas ideias antigas do campo (cláusula da rodada); perceptron e interpretabilidade
-    // nascem com reconstrução JS medida, como o CP-40 e o FinOps da Parte 5
-    const semRebuild = ['ia-ml', 'features-avaliacao'];
+    // P3 (2026-12-30): todos os 21 blocos de c13 têm rebuild verificado (ia-ml e features-avaliacao em pyodide)
+    const semRebuild: string[] = [];
     for (const id of ids) {
       const block = c13.blocks.find((b) => b.id === id)!;
       expect(block.kind, id).toBe(kinds[id]);
@@ -1623,9 +1622,9 @@ describe('curriculum integrity', () => {
       expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
       expect(block.rebuild?.starterCode, id).toContain('TODO');
     }
-    // ...menos as duas ideias que não têm o que executar
-    expect(f.blocks.find((b) => b.id === 'modelos-osi')!.rebuild).toBeUndefined();
-    expect(f.blocks.find((b) => b.id === 'cdn-edge')!.rebuild).toBeUndefined();
+    // P3 (2026-12-30): modelos-osi e cdn-edge ganharam rebuild JS verificado
+    expect(f.blocks.find((b) => b.id === 'modelos-osi')!.rebuild?.runtime).toBe('js');
+    expect(f.blocks.find((b) => b.id === 'cdn-edge')!.rebuild?.runtime).toBe('js');
     expect(f.blocks.find((b) => b.id === 'modelos-osi')!.kind).toBe('ideia');
     expect(f.blocks.find((b) => b.id === 'cdn-edge')!.kind).toBe('ideia');
     expect(f.blocks.find((b) => b.id === 'telegrafo-arpanet')!.kind).toBe('ideia');
@@ -1706,7 +1705,7 @@ describe('curriculum integrity', () => {
       expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(3);
       expect(block.kind, id).toBe('ideia');
     }
-    expect(f.blocks.find((b) => b.id === 'nosql-modelos')!.rebuild).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'nosql-modelos')!.rebuild?.runtime).toBe('js');
     expect(f.blocks.find((b) => b.id === 'nosql-modelos')!.kind).toBe('ideia');
     expect(f.blocks.find((b) => b.id === 'arquivos-e-registros')!.kind).toBe('ideia');
     expect(f.blocks.find((b) => b.id === 'consultas-em-sql')!.kind).toBe('projeto');

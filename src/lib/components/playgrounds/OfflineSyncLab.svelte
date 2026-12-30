@@ -94,20 +94,20 @@
 
   <div class="mono grid gap-2.5 sm:grid-cols-3 text-xs">
     <div class="rounded-xl border border-stone-200 bg-white/80 p-3 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'App local' : 'Local app'} (t={localNote.updatedAt})</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'App local' : 'Local app'} (t={localNote.updatedAt})</p>
       <p class="mt-1 font-bold">[{localNote.tags.join(', ')}]</p>
     </div>
     <div class="rounded-xl border border-amber-500/40 bg-amber-500/[0.06] p-3">
-      <p class="text-[10px] uppercase text-amber-800 dark:text-amber-200">Outbox ({outbox.length})</p>
+      <p class="text-[0.625rem] uppercase text-amber-800 dark:text-amber-200">Outbox ({outbox.length})</p>
       <p class="mt-1 font-bold">{outbox.length ? outbox.map((o) => `+${o.tag}`).join(', ') : (pt ? 'vazio' : 'empty')}</p>
     </div>
     <div class="rounded-xl border border-stone-200 bg-white/80 p-3 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'Servidor' : 'Server'} (t={serverNote.updatedAt})</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'Servidor' : 'Server'} (t={serverNote.updatedAt})</p>
       <p class="mt-1 font-bold">[{serverNote.tags.join(', ')}]</p>
     </div>
   </div>
 
   {#if statusMsg}
-    <p class="text-[12.5px] text-stone-700 dark:text-stone-300">{statusMsg}</p>
+    <p class="text-[0.78125rem] text-stone-700 dark:text-stone-300">{statusMsg}</p>
   {/if}
 </div>

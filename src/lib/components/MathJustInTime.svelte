@@ -47,13 +47,13 @@
     class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5"
     aria-labelledby="math-jit-{blockId}"
   >
-    <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
+    <p class="mono text-[0.625rem] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
       {links.uses.length ? tt(locale, 'math_jit_kicker') : tt(locale, 'math_jit_called_by_kicker')}
     </p>
     <h2 id="math-jit-{blockId}" class="serif text-base font-bold mt-1 leading-snug">
       {links.uses.length ? tt(locale, 'math_jit_title') : tt(locale, 'math_jit_called_by_title')}
     </h2>
-    <p class="mt-1.5 text-[13px] leading-snug text-stone-600 dark:text-stone-400">
+    <p class="mt-1.5 text-[0.8125rem] leading-snug text-stone-600 dark:text-stone-400">
       {links.uses.length ? tt(locale, 'math_jit_body') : tt(locale, 'math_jit_called_by_body')}
     </p>
 
@@ -68,7 +68,7 @@
             <span aria-hidden="true">{link.mark}</span> {link.title}
           </a>
         {/each}
-        <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+        <span class="mono text-[0.6875rem] tabular-nums text-stone-600 dark:text-stone-400">
           {links.usesDone}/{links.uses.length} {tt(locale, 'math_jit_progress')}
         </span>
       </div>
@@ -94,7 +94,7 @@
             </span>
           {/if}
         {/each}
-        <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+        <span class="mono text-[0.6875rem] tabular-nums text-stone-600 dark:text-stone-400">
           {links.usedByDone}/{links.usedBy.length} {tt(locale, 'math_jit_progress')}
         </span>
       </div>

@@ -87,21 +87,21 @@
 
   <div class="mono grid grid-cols-3 gap-2 text-xs">
     <div class="rounded-xl border border-stone-200 bg-white/80 p-2.5 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'ETag no cliente' : 'Client ETag'}</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'ETag no cliente' : 'Client ETag'}</p>
       <p class="mt-0.5 font-bold">{clientEtag ?? '—'}</p>
     </div>
     <div class="rounded-xl border border-stone-200 bg-white/80 p-2.5 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'Banda economizada' : 'Bandwidth saved'}</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'Banda economizada' : 'Bandwidth saved'}</p>
       <p class="mt-0.5 font-bold text-amber-800 dark:text-amber-200">{bytesSaved} KB</p>
     </div>
     <div class="rounded-xl border border-stone-200 bg-white/80 p-2.5 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'Pedidos (POST)' : 'Orders (POST)'}</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'Pedidos (POST)' : 'Orders (POST)'}</p>
       <p class="mt-0.5 font-bold">{ordersCreated}</p>
     </div>
   </div>
 
   <div class="rounded-xl border border-stone-200 bg-white/80 p-3 dark:border-stone-800 dark:bg-stone-950/60">
-    <p class="mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">
+    <p class="mono text-[0.625rem] font-bold uppercase tracking-[0.16em] text-stone-500">
       {pt ? 'Histórico HTTP (clique GET 2× seguidas para ver 304)' : 'HTTP log (click GET twice in a row to see 304)'}
     </p>
     {#if log.length === 0}

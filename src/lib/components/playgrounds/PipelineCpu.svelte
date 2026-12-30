@@ -35,7 +35,7 @@
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
   <table class="w-full text-sm">
     <thead>
-      <tr class="mono text-[11px] uppercase tracking-widest text-stone-500 dark:text-stone-400 border-b border-stone-200 dark:border-stone-800">
+      <tr class="mono text-[0.6875rem] uppercase tracking-widest text-stone-500 dark:text-stone-400 border-b border-stone-200 dark:border-stone-800">
         <th class="text-left font-medium px-4 py-2">t</th>
         {#each INSTRS as ins}
           <th class="font-medium px-2 py-2">{ins}</th>
@@ -61,4 +61,4 @@
   <button on:click={reset} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 transition-colors">{T.reset}</button>
   <span class="tabular-nums text-stone-500 dark:text-stone-400">3 {T.done}</span>
 </div>
-<p class="text-[13px] text-stone-500 dark:text-stone-400 mt-2">{T.note}</p>
+<p class="text-[0.8125rem] text-stone-500 dark:text-stone-400 mt-2">{T.note}</p>

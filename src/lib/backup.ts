@@ -26,6 +26,8 @@ export const BACKUP_KEYS = [
   'kyc-lang',
   'kyc-theme',
   'kyc-reading-mode',
+  'kyc-path-mode',
+  'kyc-book-status-v1',
   'kyc-learner-name',
   'kyc-marginalia-v1',
   'kyc-projects-v1',
@@ -108,6 +110,7 @@ const STRING_BACKUP_KEYS = new Set<BackupKey>([
   'kyc-lang',
   'kyc-theme',
   'kyc-reading-mode',
+  'kyc-path-mode',
   'kyc-learner-name',
   'kyc-last-backup-v1',
   'kyc-nav-mode'

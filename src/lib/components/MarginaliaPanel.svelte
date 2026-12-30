@@ -14,6 +14,7 @@
   import {
     getMarginalia,
     marginaliaCompletion,
+    marginaliaKindLabel,
     marginaliaProgress,
     toggleExpDone,
     toggleProofDone,
@@ -45,14 +46,8 @@
     verifyLabel: locale === 'pt' ? 'Como conferir' : 'How to check'
   };
 
-  function kindLabel(kind: string): string {
-    if (kind === 'skip') return locale === 'pt' ? 'O que adiar' : 'What to postpone';
-    if (kind === 'intuition') return locale === 'pt' ? 'Intuição oculta' : 'Hidden intuition';
-    return locale === 'pt' ? 'Onde o caldo entorna' : 'Where it goes wrong';
-  }
-
   $: noteKindLabels = resolved
-    ? resolved.notes.map((note) => kindLabel(note.kind))
+    ? resolved.notes.map((note) => marginaliaKindLabel(note.kind, locale))
     : [];
 
   function select(note: { marker: string; stepIndex: number }) {
@@ -107,7 +102,7 @@
     </div>
   {/if}
 
-  {#if section === 'mandate' || section === 'all'}
+  {#if (section === 'mandate' || section === 'all') && resolved.formalPillar && resolved.experiment}
     <div class="mandate">
       <div class="mandate-head">
         <p class="mandate-title">{L.mandate}</p>
@@ -145,7 +140,7 @@
           <div class="command-box">
             <div class="command-head">
               <span class="mono-label">terminal</span>
-              <button type="button" class="copy-btn" on:click={() => copyCommand(resolved.experiment.command)}>
+              <button type="button" class="copy-btn" on:click={() => resolved.experiment && copyCommand(resolved.experiment.command)}>
                 {copied ? L.copied : L.copy}
               </button>
             </div>
@@ -180,7 +175,7 @@
   }
   .direct-label {
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
-    font-size: 10.5px;
+    font-size: 0.65625rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--f-margin, #b45309);
@@ -188,7 +183,7 @@
   }
   .direct-body {
     margin: 0;
-    font-size: 16.5px;
+    font-size: 1.03125rem;
     line-height: 1.6;
     color: var(--f-ink, #1d1d1f);
   }
@@ -229,12 +224,12 @@
   .note-marker {
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
     font-weight: 700;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--f-margin, #b45309);
   }
   .note-kind {
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
-    font-size: 10px;
+    font-size: 0.625rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--f-muted, #78716c);
@@ -242,11 +237,11 @@
   .note-title {
     font-family: var(--f-font-display, 'Instrument Serif', Georgia, serif);
     font-weight: 400;
-    font-size: 18px;
+    font-size: 1.125rem;
     color: var(--f-ink, #1c1917);
   }
   .note-body {
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     line-height: 1.6;
     color: var(--f-muted, #78716c);
   }
@@ -261,13 +256,13 @@
   .mandate-title {
     font-family: var(--f-font-display, 'Instrument Serif', Georgia, serif);
     font-weight: 400;
-    font-size: 22px;
+    font-size: 1.375rem;
     margin: 0;
     color: var(--f-ink, #1c1917);
   }
   .mandate-seal {
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 4px 12px;
     border-radius: 999px;
@@ -304,7 +299,7 @@
   }
   .mandate-kicker {
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
-    font-size: 10.5px;
+    font-size: 0.65625rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     margin: 0 0 8px;
@@ -318,14 +313,14 @@
   }
   .pillar-title {
     font-family: var(--f-font-display, 'Instrument Serif', Georgia, serif);
-    font-size: 22px;
+    font-size: 1.375rem;
     font-weight: 400;
     line-height: 1.25;
     margin: 0 0 8px;
     color: var(--f-ink, #1c1917);
   }
   .pillar-statement {
-    font-size: 14.5px;
+    font-size: 0.90625rem;
     line-height: 1.65;
     margin: 0 0 12px;
     color: var(--f-ink, #1d1d1f);
@@ -333,7 +328,7 @@
   .pillar-checklist {
     margin: 0 0 16px;
     padding-left: 20px;
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     line-height: 1.65;
     color: var(--f-muted, #6e6e73);
   }
@@ -353,13 +348,13 @@
   }
   .mono-label {
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
-    font-size: 10.5px;
+    font-size: 0.65625rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #a1a1a6;
   }
   .copy-btn {
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
     border-radius: 8px;
     padding: 4px 12px;
@@ -377,13 +372,13 @@
     padding: 12px 14px;
     overflow-x: auto;
     font-family: var(--f-font-mono, 'IBM Plex Mono', ui-monospace, monospace);
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 1.55;
     color: #e8e8ec;
     white-space: pre;
   }
   .verify-line {
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     line-height: 1.6;
     color: var(--f-muted, #6e6e73);
     margin: 0 0 16px;
@@ -392,7 +387,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--f-ink, #1d1d1f);
     cursor: pointer;

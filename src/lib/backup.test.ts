@@ -173,4 +173,23 @@ describe('backup JSON', () => {
       parseBackupPayload(JSON.stringify({ app: 'know-your-cs', version: 1, entries: { 'kyc-celebrated-v1': { naoArray: true } } })).ok
     ).toBe(false);
   });
+
+  it('inclui kyc-path-mode e kyc-book-status-v1 no round-trip do backup', () => {
+    expect(BACKUP_KEYS).toContain('kyc-path-mode');
+    expect(BACKUP_KEYS).toContain('kyc-book-status-v1');
+    const src = memoryStorage({
+      'kyc-path-mode': 'full',
+      'kyc-book-status-v1': JSON.stringify({ 'c5::0': 'reading', 'c13::0': 'done' })
+    });
+    const payload = buildBackupPayload(src.storage);
+    expect(payload.entries['kyc-path-mode']).toBe('full');
+    expect(payload.entries['kyc-book-status-v1']).toEqual({ 'c5::0': 'reading', 'c13::0': 'done' });
+    const parsed = parseBackupPayload(JSON.stringify(payload));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const dst = memoryStorage();
+    expect(applyBackupEntries(parsed.entries, dst.storage)).toBe(true);
+    expect(dst.data['kyc-path-mode']).toBe('full');
+    expect(dst.data['kyc-book-status-v1']).toBe(JSON.stringify({ 'c5::0': 'reading', 'c13::0': 'done' }));
+  });
 });

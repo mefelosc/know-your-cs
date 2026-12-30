@@ -62,24 +62,24 @@
 
   <div class="mono grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
     <div class="rounded-xl border border-stone-200 bg-white/80 p-2.5 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'Escrita / Leitura pico' : 'Write / Peak Read'}</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'Escrita / Leitura pico' : 'Write / Peak Read'}</p>
       <p class="mt-0.5 font-bold tabular-nums">{writeQps.toFixed(0)} / {peakReadQps.toFixed(0)} qps</p>
     </div>
     <div class="rounded-xl border border-stone-200 bg-white/80 p-2.5 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'Disco (5 anos)' : 'Storage (5 yr)'}</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'Disco (5 anos)' : 'Storage (5 yr)'}</p>
       <p class="mt-0.5 font-bold tabular-nums">{storage5yTb.toFixed(2)} TB</p>
     </div>
     <div class="rounded-xl border border-stone-200 bg-white/80 p-2.5 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'Lei de Little (L=λW)' : 'Little’s Law (L=λW)'}</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'Lei de Little (L=λW)' : 'Little’s Law (L=λW)'}</p>
       <p class="mt-0.5 font-bold tabular-nums text-amber-800 dark:text-amber-200">{concurrencyL} {pt ? 'conexões' : 'conns'}</p>
     </div>
     <div class="rounded-xl border border-stone-200 bg-white/80 p-2.5 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'Cache quente (20%)' : 'Hot cache (20%)'}</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'Cache quente (20%)' : 'Hot cache (20%)'}</p>
       <p class="mt-0.5 font-bold tabular-nums">{hotCacheGb.toFixed(1)} GB</p>
     </div>
   </div>
 
-  <p class="rounded-xl border border-amber-500/40 bg-amber-500/[0.07] px-3.5 py-2.5 text-[13px] font-medium text-stone-800 dark:text-stone-200">
+  <p class="rounded-xl border border-amber-500/40 bg-amber-500/[0.07] px-3.5 py-2.5 text-[0.8125rem] font-medium text-stone-800 dark:text-stone-200">
     {stage}
   </p>
 </div>

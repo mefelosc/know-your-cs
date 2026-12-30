@@ -49,7 +49,7 @@
 </script>
 
 <div class="space-y-4">
-  <p class="text-[13px] text-stone-600 dark:text-stone-400">
+  <p class="text-[0.8125rem] text-stone-600 dark:text-stone-400">
     {pt
       ? 'Ligue e desligue cada filtro do pipe Unix. Repare o que acontece com `uniq -c` se você desligar o `sort` antes dele.'
       : 'Toggle each Unix pipe stage. Watch what happens to `uniq -c` if you turn off `sort` right before it.'}
@@ -94,17 +94,17 @@
 
   <div class="grid gap-3 sm:grid-cols-2">
     <div class="rounded-xl border border-stone-200 bg-white/80 p-3 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="mono text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">stdin (access.log · {RAW_LOG.length})</p>
-      <pre class="mono mt-2 overflow-x-auto text-[11.5px] leading-relaxed text-stone-600 dark:text-stone-400">{RAW_LOG.join('\n')}</pre>
+      <p class="mono text-[0.625rem] font-bold uppercase tracking-[0.16em] text-stone-500">stdin (access.log · {RAW_LOG.length})</p>
+      <pre class="mono mt-2 overflow-x-auto text-[0.71875rem] leading-relaxed text-stone-600 dark:text-stone-400">{RAW_LOG.join('\n')}</pre>
     </div>
     <div class="rounded-xl border border-stone-200 bg-white/80 p-3 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="mono text-[10px] font-bold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-200">stdout ({step4.length} {pt ? 'linhas' : 'lines'})</p>
-      <pre class="mono mt-2 overflow-x-auto text-[11.5px] leading-relaxed text-stone-900 dark:text-stone-100">{step4.join('\n')}</pre>
+      <p class="mono text-[0.625rem] font-bold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-200">stdout ({step4.length} {pt ? 'linhas' : 'lines'})</p>
+      <pre class="mono mt-2 overflow-x-auto text-[0.71875rem] leading-relaxed text-stone-900 dark:text-stone-100">{step4.join('\n')}</pre>
     </div>
   </div>
 
   {#if useUniq && !useSort}
-    <p class="text-[12.5px] font-medium text-amber-800 dark:text-amber-300">
+    <p class="text-[0.78125rem] font-medium text-amber-800 dark:text-amber-300">
       {pt
         ? 'Pegadinha clássica: sem `sort`, `uniq -c` só agrupa linhas vizinhas e conta `/checkout` separado!'
         : 'Classic trap: without `sort`, `uniq -c` only merges adjacent lines and splits `/checkout` counts!'}

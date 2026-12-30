@@ -99,32 +99,32 @@
     : 'p-5'}"
   aria-labelledby="ledger-title-{blockId}"
 >
-  <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{labels.kicker}</p>
+  <p class="mono text-[0.625rem] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{labels.kicker}</p>
   <h2 id="ledger-title-{blockId}" class="serif text-base font-bold mt-0.5">{labels.title}</h2>
-  <p class="mono mt-1 text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+  <p class="mono mt-1 text-[0.6875rem] tabular-nums text-stone-600 dark:text-stone-400">
     {totals.open} {labels.openN} · {totals.paid} {labels.paidN}
   </p>
 
   {#if !hasRows}
-    <p class="mt-3 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{labels.none}</p>
+    <p class="mt-3 text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">{labels.none}</p>
   {:else}
     {#if opened.length}
       <div class="mt-4">
-        <p class="mono text-[10px] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
+        <p class="mono text-[0.625rem] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
           ↑ {labels.opens} · {opened.length}
         </p>
-        <p class="mt-0.5 text-[11px] leading-snug text-stone-600 dark:text-stone-400">{labels.opensHint}</p>
+        <p class="mt-0.5 text-[0.6875rem] leading-snug text-stone-600 dark:text-stone-400">{labels.opensHint}</p>
         <ul class="mt-2 space-y-2">
           {#each opened as row (row.id)}
             <li class="rounded-xl border border-amber-600/30 dark:border-amber-400/25 bg-amber-500/[0.06] px-3 py-2">
-              <p class="text-[13px] font-semibold leading-snug">{row.term}</p>
-              <p class="mono mt-0.5 text-[10px] uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400">
+              <p class="text-[0.8125rem] font-semibold leading-snug">{row.term}</p>
+              <p class="mono mt-0.5 text-[0.625rem] uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400">
                 {row.statusText}
               </p>
-              <p class="mt-1 text-[12px] leading-snug text-stone-700 dark:text-stone-300 line-clamp-3" title={row.description}>
+              <p class="mt-1 text-[0.75rem] leading-snug text-stone-700 dark:text-stone-300 line-clamp-3" title={row.description}>
                 {row.description}
               </p>
-              <p class="mono mt-1.5 text-[11px] text-stone-600 dark:text-stone-400">
+              <p class="mono mt-1.5 text-[0.6875rem] text-stone-600 dark:text-stone-400">
                 {labels.paysIn} →
                 {#if row.exists && row.accessible}
                   <a href={`/bloco/${row.targetId}`} class="underline underline-offset-2 font-semibold text-stone-900 dark:text-stone-100">{row.targetTitle}</a>
@@ -141,15 +141,15 @@
 
     {#if paid.length}
       <div class="mt-4">
-        <p class="mono text-[10px] uppercase tracking-[0.18em] text-stone-700 dark:text-stone-300">
+        <p class="mono text-[0.625rem] uppercase tracking-[0.18em] text-stone-700 dark:text-stone-300">
           ✓ {labels.pays} · {paid.length}
         </p>
-        <p class="mt-0.5 text-[11px] leading-snug text-stone-600 dark:text-stone-400">{labels.paysHint}</p>
+        <p class="mt-0.5 text-[0.6875rem] leading-snug text-stone-600 dark:text-stone-400">{labels.paysHint}</p>
         <ul class="mt-2 space-y-1.5">
           {#each paid as row (row.id)}
             <li class="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2">
-              <p class="text-[13px] font-semibold leading-snug">{row.term}</p>
-              <p class="mono mt-0.5 text-[11px] text-stone-600 dark:text-stone-400">
+              <p class="text-[0.8125rem] font-semibold leading-snug">{row.term}</p>
+              <p class="mono mt-0.5 text-[0.6875rem] text-stone-600 dark:text-stone-400">
                 {labels.openedIn} ←
                 {#if row.exists && row.accessible}
                   <a href={`/bloco/${row.targetId}`} class="underline underline-offset-2 font-semibold text-stone-900 dark:text-stone-100">{row.targetTitle}</a>
@@ -164,8 +164,8 @@
     {/if}
   {/if}
 
-  <p class="mt-4 border-t border-stone-200 dark:border-stone-800 pt-2 text-[11px] leading-snug text-stone-500 dark:text-stone-400">
-    <span class="mono uppercase tracking-[0.14em] text-[10px]">{labels.floor}:</span>
+  <p class="mt-4 border-t border-stone-200 dark:border-stone-800 pt-2 text-[0.6875rem] leading-snug text-stone-500 dark:text-stone-400">
+    <span class="mono uppercase tracking-[0.14em] text-[0.625rem]">{labels.floor}:</span>
     {piso.term[locale]}
   </p>
 </section>

@@ -150,29 +150,29 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     <p class="mono text-xs tabular-nums text-stone-500 dark:text-stone-400">{T.step} {step} {T.of} {LAST}</p>
   </div>
 
   <div class="grid gap-3 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.params}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.params}</p>
       <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.params}>
         {#each PRESETS as preset, i}
           <button
             type="button"
             aria-pressed={p === preset.p && g === preset.g}
             on:click={() => usePreset(i)}
-            class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold tabular-nums motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {p === preset.p && g === preset.g ? 'border-stone-500 bg-stone-100 text-stone-900 dark:bg-stone-100/10 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+            class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold tabular-nums motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {p === preset.p && g === preset.g ? 'border-stone-500 bg-stone-100 text-stone-900 dark:bg-stone-100/10 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
           >p = {preset.p} · g = {preset.g}</button>
         {/each}
       </div>
-      <p class="mono mt-1.5 text-[9px] text-stone-400 dark:text-stone-500">{T.privateNote}</p>
+      <p class="mono mt-1.5 text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.privateNote}</p>
     </div>
 
     <div class="grid gap-3 sm:grid-cols-2">
       <div>
-        <label for="dh-a" class="mono flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">
+        <label for="dh-a" class="mono flex items-baseline justify-between gap-2 text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">
           <span>{T.privateA}</span>
           <strong class="text-xs normal-case tabular-nums text-stone-700 dark:text-stone-200">a = {a}</strong>
         </label>
@@ -191,7 +191,7 @@
       </div>
 
       <div>
-        <label for="dh-b" class="mono flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">
+        <label for="dh-b" class="mono flex items-baseline justify-between gap-2 text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">
           <span>{T.privateB}</span>
           <strong class="text-xs normal-case tabular-nums text-stone-700 dark:text-stone-200">b = {b}</strong>
         </label>
@@ -281,7 +281,7 @@
     {/if}
   </svg>
 
-  <p class="mt-2 min-h-[40px] text-[13px] leading-relaxed text-stone-600 dark:text-stone-300" aria-live="polite">{note}</p>
+  <p class="mt-2 min-h-[40px] text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-300" aria-live="polite">{note}</p>
 
   <div class="mono flex flex-wrap items-center gap-2 text-xs">
     <button
@@ -307,14 +307,14 @@
 
   <div class="mt-3 grid gap-2 sm:grid-cols-2">
     <div class="rounded-lg border border-stone-200 dark:border-stone-800 px-3 py-2">
-      <p class="mono text-[9px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.aliceProof}</p>
-      <p class="mono mt-1 break-words text-[11px] {step >= 4 ? 'text-amber-700 dark:text-amber-300' : 'text-stone-400 dark:text-stone-500'}">
+      <p class="mono text-[0.5625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.aliceProof}</p>
+      <p class="mono mt-1 break-words text-[0.6875rem] {step >= 4 ? 'text-amber-700 dark:text-amber-300' : 'text-stone-400 dark:text-stone-500'}">
         {step >= 4 ? `s = ${B}^${a} mod ${p} = ${sAlice}` : 's = —'}
       </p>
     </div>
     <div class="rounded-lg border border-stone-200 dark:border-stone-800 px-3 py-2">
-      <p class="mono text-[9px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.bobProof}</p>
-      <p class="mono mt-1 break-words text-[11px] {step >= 5 ? 'text-amber-700 dark:text-amber-300' : 'text-stone-400 dark:text-stone-500'}">
+      <p class="mono text-[0.5625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.bobProof}</p>
+      <p class="mono mt-1 break-words text-[0.6875rem] {step >= 5 ? 'text-amber-700 dark:text-amber-300' : 'text-stone-400 dark:text-stone-500'}">
         {step >= 5 ? `s = ${A}^${b} mod ${p} = ${sBob}` : 's = —'}
       </p>
     </div>
@@ -322,18 +322,18 @@
 
   <div class="mt-2 rounded-lg border px-3 py-2 {step >= 5 ? 'border-amber-600/60 bg-amber-500/10' : 'border-stone-200 dark:border-stone-800'}" aria-live="polite">
     {#if step >= 5}
-      <p class="mono text-[11px] font-bold {AMBER}">{T.match.replace('{s}', String(sAlice))}</p>
-      <p class="mt-1 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.matchSub}</p>
+      <p class="mono text-[0.6875rem] font-bold {AMBER}">{T.match.replace('{s}', String(sAlice))}</p>
+      <p class="mt-1 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.matchSub}</p>
     {:else}
-      <p class="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.mathPending}</p>
+      <p class="text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.mathPending}</p>
     {/if}
   </div>
 
-  <p class="mono mt-2 flex items-center gap-1.5 text-[10px] text-stone-500 dark:text-stone-400">
+  <p class="mono mt-2 flex items-center gap-1.5 text-[0.625rem] text-stone-500 dark:text-stone-400">
     <span class="inline-block h-2 w-2 rounded-full bg-amber-600 dark:bg-amber-400"></span>
     {T.legend}
   </p>
-  <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note1}</p>
-  <p class="mt-1 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note2}</p>
-  <p class="mono mt-1 text-[9px] text-stone-400 dark:text-stone-500">{T.note3}</p>
+  <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note1}</p>
+  <p class="mt-1 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note2}</p>
+  <p class="mono mt-1 text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.note3}</p>
 </div>

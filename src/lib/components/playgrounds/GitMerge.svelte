@@ -57,7 +57,7 @@
     {#each FEAT as line}<p class="tabular-nums">{line}</p>{/each}
   </div>
 </div>
-<p class="text-[13px] text-stone-600 dark:text-stone-400 mb-3">{T.main} · {T.feat}</p>
+<p class="text-[0.8125rem] text-stone-600 dark:text-stone-400 mb-3">{T.main} · {T.feat}</p>
 
 {#if phase === 'branches'}
   <button on:click={merge} class="mono rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-xs font-bold px-4 py-2.5 hover:opacity-90 transition-opacity">git merge feature</button>
@@ -68,7 +68,7 @@
 =======
 {featVer}
 &gt;&gt;&gt;&gt;&gt;&gt;&gt; feature</pre>
-  <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-3 mb-2">{T.conflict}</p>
+  <p class="text-[0.8125rem] text-stone-600 dark:text-stone-400 mt-3 mb-2">{T.conflict}</p>
   <div class="mono flex gap-2 text-xs">
     <button on:click={() => ((pick = 'ours'), (phase = 'done'))} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 transition-colors">{T.ours}</button>
     <button on:click={() => ((pick = 'theirs'), (phase = 'done'))} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 transition-colors">{T.theirs}</button>
@@ -77,6 +77,6 @@
   <pre class="mono rounded-xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-4 py-3 text-xs leading-relaxed overflow-x-auto">{line1}
 {pick === 'ours' ? mainVer : featVer}
 {line3}</pre>
-  <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-2">✓ {T.done}</p>
+  <p class="text-[0.8125rem] text-stone-600 dark:text-stone-400 mt-2">✓ {T.done}</p>
   <button on:click={reset} class="mono mt-2 rounded-lg border border-stone-300 dark:border-stone-700 text-xs font-bold px-4 py-2 hover:border-stone-500 transition-colors">{T.reset}</button>
 {/if}

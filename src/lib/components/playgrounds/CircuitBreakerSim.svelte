@@ -97,7 +97,7 @@
         };
 </script>
 
-<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-3">{T.kicker}</p>
+<p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-3">{T.kicker}</p>
 
 <div class="grid grid-cols-3 gap-2 mb-3" role="status" aria-live="polite">
   {#each ['CLOSED', 'OPEN', 'HALF_OPEN'] as st}
@@ -150,7 +150,7 @@
   </button>
 </div>
 
-<div class="mono mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+<div class="mono mt-3 flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] tabular-nums text-stone-500 dark:text-stone-400">
   <span>{okCount} {T.ok} · {failCount} {T.fail} · {fastFailCount} {T.saved}</span>
   {#if log.length}
     <span>{log.slice(-3).join(' · ')}</span>

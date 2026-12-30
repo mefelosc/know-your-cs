@@ -70,7 +70,7 @@
 
 <div class="grid sm:grid-cols-2 gap-3">
   <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{T.stack}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{T.stack}</p>
     <div class="grid gap-1.5">
       {#each s.frames as f}
         <div class="rounded-lg bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-3 py-2">
@@ -81,7 +81,7 @@
     </div>
   </div>
   <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{T.heap}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{T.heap}</p>
     <div class="flex flex-wrap gap-1.5 min-h-[76px]">
       {#each s.heap as b}
         <span class="mono rounded-lg border px-3 py-2 text-sm font-bold {blockClass(b.state)}">{b.id}</span>
@@ -90,7 +90,7 @@
     </div>
   </div>
 </div>
-<p class="text-[13px] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">{locale === 'pt' ? s.note[0] : s.note[1]}</p>
+<p class="text-[0.8125rem] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">{locale === 'pt' ? s.note[0] : s.note[1]}</p>
 <div class="mono mt-3 text-xs">
   <button on:click={() => step < STEPS.length - 1 && (step += 1)} disabled={step >= STEPS.length - 1} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 disabled:opacity-30 transition-colors">{T.step}</button>
   <button on:click={() => (step = 0)} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 transition-colors ml-2">{T.reset}</button>

@@ -26,19 +26,19 @@
 
 <!-- Fita horizontal contínua dos campos (estilo catálogo Netflix limpo, clicável para prévia). -->
 <section class="mt-14 sm:mt-20" aria-label={$locale === 'pt' ? 'Catálogo dos campos' : 'Field catalog'}>
-  <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
-    <p class="mono text-[11px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">
+  <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200">
       {$locale === 'pt' ? 'Todo o catálogo' : 'The full catalog'}
     </p>
     <div class="flex items-center gap-3">
-      <p class="text-[13px] text-stone-500 dark:text-stone-400">
+      <p class="text-[0.8125rem] text-stone-500 dark:text-stone-400">
         {$locale === 'pt' ? 'Clique para espiar' : 'Click to preview'}
       </p>
       <button
         type="button"
         on:click={() => (paused = !paused)}
         aria-pressed={paused}
-        class="mono rounded-full border border-stone-300 px-2.5 py-1 text-[10.5px] uppercase tracking-[0.12em] text-stone-600 transition-colors hover:border-stone-500 hover:text-stone-950 dark:border-stone-700 dark:text-stone-400 dark:hover:border-stone-500 dark:hover:text-white"
+        class="mono rounded-full border border-stone-300 px-2.5 py-1 text-[0.65625rem] uppercase tracking-[0.12em] text-stone-600 transition-colors hover:border-stone-500 hover:text-stone-950 dark:border-stone-700 dark:text-stone-400 dark:hover:border-stone-500 dark:hover:text-white"
       >
         {paused ? ($locale === 'pt' ? '▶ Retomar' : '▶ Play') : ($locale === 'pt' ? '⏸ Pausar' : '⏸ Pause')}
       </button>
@@ -54,7 +54,7 @@
             tabindex={copy === 0 ? 0 : -1}
             aria-hidden={copy === 1 ? 'true' : undefined}
             on:click={() => onSelectField(c.field)}
-            class="group relative mr-3.5 sm:mr-4 w-60 sm:w-64 shrink-0 overflow-hidden rounded-2xl border border-stone-200/80 bg-stone-900 text-left transition-transform duration-200 hover:-translate-y-0.5 hover:border-stone-400 dark:border-stone-800 dark:hover:border-stone-600"
+            class="group relative mr-3.5 sm:mr-4 w-60 sm:w-72 shrink-0 overflow-hidden rounded-2xl border border-stone-200/80 bg-stone-900 text-left transition-transform duration-200 hover:-translate-y-0.5 hover:border-stone-400 dark:border-stone-800 dark:hover:border-stone-600"
           >
             <div class="relative aspect-[16/10] w-full overflow-hidden">
               <img
@@ -65,10 +65,10 @@
               />
               <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/25 to-transparent"></div>
               <div class="absolute inset-x-3.5 bottom-3">
-                <p class="mono text-[10px] uppercase tracking-[0.18em] text-amber-200/90 tabular-nums">
+                <p class="mono text-[0.625rem] uppercase tracking-[0.18em] text-amber-200/90 tabular-nums">
                   {$locale === 'pt' ? 'Campo' : 'Field'} {c.num}
                 </p>
-                <p class="serif mt-0.5 truncate text-[21px] leading-tight text-stone-50">
+                <p class="serif mt-0.5 truncate text-[1.3125rem] leading-tight text-stone-50">
                   {c.title}
                 </p>
               </div>

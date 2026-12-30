@@ -74,7 +74,7 @@
       : { bucket: 'bucket: 1 token / 2s, cap 5', send: 'Send request', auto: 'Auto bursts', reset: 'Reset', ok: 'passed', no: '429 (no token)' };
 </script>
 
-<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{T.bucket}</p>
+<p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{T.bucket}</p>
 <div class="flex gap-1.5 mb-3" role="img" aria-label="tokens">
   {#each Array(CAP) as _, i}
     <div class="flex-1 h-10 rounded-lg border transition-colors {i < tokens ? 'bg-stone-900 border-stone-900 dark:bg-stone-100 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700'}"></div>

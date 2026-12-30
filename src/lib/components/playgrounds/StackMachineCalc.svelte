@@ -97,12 +97,12 @@
     {/each}
   </div>
 
-  <p class="rounded-xl border border-stone-200 bg-white/80 px-3.5 py-2.5 text-[13px] text-stone-700 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-300">
+  <p class="rounded-xl border border-stone-200 bg-white/80 px-3.5 py-2.5 text-[0.8125rem] text-stone-700 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-300">
     {currentNote}
   </p>
 
   <div class="rounded-xl border border-stone-200 bg-white/80 p-3.5 dark:border-stone-800 dark:bg-stone-950/60">
-    <p class="mono text-[10px] font-bold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+    <p class="mono text-[0.625rem] font-bold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
       {pt ? 'Pilha de operandos (topo à direita)' : 'Operand stack (top on the right)'}
     </p>
     <div class="mt-2.5 flex min-h-[40px] flex-wrap items-center gap-2">

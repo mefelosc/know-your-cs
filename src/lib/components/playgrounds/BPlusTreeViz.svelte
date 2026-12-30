@@ -280,17 +280,17 @@
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
     <div>
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
-      <p class="mono text-[9px] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
+      <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+      <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
     </div>
-    <p class="mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400">
+    <p class="mono text-[0.625rem] tabular-nums text-stone-500 dark:text-stone-400">
       {T.keys} <strong class={AMBER}>{keys.length}</strong> · {T.leaves} {tree.leaves} · {T.levels} {tree.maxDepth + 1}
     </p>
   </div>
 
   <form class="flex flex-wrap items-end gap-2" on:submit|preventDefault={addKey}>
     <label class="block">
-      <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.value}</span>
+      <span class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.value}</span>
       <input
         type="number"
         min="0"
@@ -305,28 +305,28 @@
       class="mono rounded-md border border-stone-400 dark:border-stone-600 px-3 py-1.5 text-xs font-bold hover:border-stone-600 dark:hover:border-stone-400 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
     >{T.insert}</button>
     <div class="flex flex-wrap items-center gap-1.5">
-      <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">{T.presets}</span>
+      <span class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">{T.presets}</span>
       <button
         type="button"
         on:click={() => usePreset(SEQ)}
-        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
       >{T.seq}</button>
       <button
         type="button"
         on:click={() => usePreset(ALT)}
-        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
       >{T.alt}</button>
       <button
         type="button"
         on:click={reset}
         disabled={keys.length === 0}
-        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] font-bold hover:border-stone-500 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] font-bold hover:border-stone-500 disabled:opacity-30 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
       >{T.reset}</button>
     </div>
   </form>
 
   {#if notice}
-    <p class="mono mt-2 text-[10px] font-bold {AMBER}" aria-live="polite">{notice}</p>
+    <p class="mono mt-2 text-[0.625rem] font-bold {AMBER}" aria-live="polite">{notice}</p>
   {/if}
 
   <div class="mt-3 rounded-lg border border-stone-200/70 dark:border-stone-800/70 bg-stone-50/50 dark:bg-white/[0.02] overflow-x-auto">
@@ -442,26 +442,26 @@
     </svg>
   </div>
 
-  <div class="mono mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9px] text-stone-500 dark:text-stone-400">
+  <div class="mono mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.5625rem] text-stone-500 dark:text-stone-400">
     <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm border-2 border-current {AMBER}"></span>{T.path}</span>
     <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-amber-500/30 border border-current {AMBER}"></span>{T.split}</span>
     <span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-4 bg-current {AMBER}"></span>{T.link}</span>
   </div>
 
   <div class="mt-3" aria-live="polite">
-    <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.log}</p>
+    <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.log}</p>
     {#if tree.events.length > 0}
       <ol class="mt-1 space-y-0.5">
         {#each tree.events as line, i}
-          <li class="mono text-[10px] leading-relaxed text-stone-600 dark:text-stone-300">
+          <li class="mono text-[0.625rem] leading-relaxed text-stone-600 dark:text-stone-300">
             <span class="text-stone-400 dark:text-stone-500 tabular-nums">{i + 1}.</span> {line}
           </li>
         {/each}
       </ol>
     {:else}
-      <p class="mono mt-1 text-[10px] text-stone-400 dark:text-stone-500">{T.emptyLog}</p>
+      <p class="mono mt-1 text-[0.625rem] text-stone-400 dark:text-stone-500">{T.emptyLog}</p>
     {/if}
   </div>
 
-  <p class="mt-3 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
+  <p class="mt-3 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
 </div>

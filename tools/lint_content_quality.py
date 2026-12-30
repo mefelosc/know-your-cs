@@ -323,6 +323,147 @@ def check_pt_diacritics(errors: list[str]) -> None:
                 errors.append(f"pt-no-diacritics {t}/{bid}[{idx}]: {len(raw)} chars sem acentos")
 
 
+def check_v2_sidecars(field_order: list[str], errors: list[str]) -> None:
+    """Travas permanentes para minimum-path, field-essentials, field-bridges e marginalia."""
+    idx_by_field = {fid: i for i, fid in enumerate(field_order)}
+    cur_pt = json.loads((DATA / "curriculum.pt.json").read_text(encoding="utf-8"))
+    cur_en = json.loads((DATA / "curriculum.en.json").read_text(encoding="utf-8"))
+    blocks_pt = {b["id"]: b for a in cur_pt for b in a["blocks"]}
+    blocks_en = {b["id"]: b for a in cur_en for b in a["blocks"]}
+    areas_pt = {a["id"]: a for a in cur_pt}
+    areas_en = {a["id"]: a for a in cur_en}
+
+    # 1) minimum-path.json (393/393 PT+EN)
+    mp_path = DATA / "minimum-path.json"
+    if not mp_path.exists():
+        errors.append("sidecar-missing: data/minimum-path.json")
+    else:
+        mp = json.loads(mp_path.read_text(encoding="utf-8"))
+        if set(mp) != set(blocks_pt):
+            errors.append(f"minpath-keys-mismatch: delta={len(set(mp) ^ set(blocks_pt))}")
+        for bid, b_pt in blocks_pt.items():
+            entry = mp.get(bid)
+            if not isinstance(entry, dict):
+                continue
+            b_en = blocks_en[bid]
+            for lang, blk in (("pt", b_pt), ("en", b_en)):
+                le = entry.get(lang)
+                if not isinstance(le, dict):
+                    errors.append(f"minpath-missing-lang {bid}.{lang}")
+                    continue
+                rurl = le.get("readingUrl", "")
+                if not any(r.get("url") == rurl for r in (blk.get("readings") or [])):
+                    errors.append(f"minpath-bad-reading {lang}/{bid}: {rurl!r}")
+                ma = le.get("modelAnswer") or {}
+                summ = (ma.get("summary") or "").strip()
+                crit = ma.get("criteria") or []
+                if len(summ) < 60 or len(crit) != 3 or any(len((c or "").strip()) < 10 for c in crit):
+                    errors.append(f"minpath-bad-modelAnswer {lang}/{bid}")
+                joined = summ + " " + " ".join(crit)
+                if lang == "pt" and len(joined) > 80 and not PT_DIACRITICS.search(joined):
+                    errors.append(f"pt-no-diacritics minpath/{bid}")
+                if lang == "en" and has_pt_leak(joined):
+                    errors.append(f"res-pt-leak minpath en/{bid}: {joined[:80]!r}")
+
+    # 2) field-essentials.json (32/32 PT+EN)
+    fe_path = DATA / "field-essentials.json"
+    fb_path = ROOT / "static" / "dados" / "field-books.json"
+    if not fe_path.exists():
+        errors.append("sidecar-missing: data/field-essentials.json")
+    else:
+        fe = json.loads(fe_path.read_text(encoding="utf-8"))
+        fb = json.loads(fb_path.read_text(encoding="utf-8"))
+        if set(fe) != set(field_order):
+            errors.append(f"field-essentials-keys-mismatch: {set(fe) ^ set(field_order)}")
+        for fid in field_order:
+            entry = fe.get(fid) or {}
+            pt_cb = (entry.get("pt") or {}).get("coreBooks") or []
+            en_cb = (entry.get("en") or {}).get("coreBooks") or []
+            if not (1 <= len(pt_cb) <= 3) or len(pt_cb) != len(en_cb):
+                errors.append(f"field-essentials-coreBooks-count {fid}: pt={len(pt_cb)} en={len(en_cb)}")
+            for lang, areas_map in (("pt", areas_pt), ("en", areas_en)):
+                le = entry.get(lang) or {}
+                valid_books = {
+                    (b["title"].strip().lower(), (b.get("author") or "").strip().lower())
+                    for b in fb.get(fid, {}).get(lang, [])
+                }
+                for cb in le.get("coreBooks") or []:
+                    key = ((cb.get("title") or "").strip().lower(), (cb.get("author") or "").strip().lower())
+                    if key not in valid_books:
+                        errors.append(f"field-essentials-book-miss {lang}/{fid}: {key!r}")
+                valid_urls = {
+                    item.get("url")
+                    for b in areas_map[fid]["blocks"]
+                    for item in (b.get("videos") or []) + (b.get("readings") or [])
+                }
+                if le.get("courseUrl") not in valid_urls:
+                    errors.append(f"field-essentials-course-miss {lang}/{fid}: {le.get('courseUrl')!r}")
+
+    # 3) field-bridges.json (32/32 PT+EN, direção bottom-up)
+    br_path = DATA / "field-bridges.json"
+    if not br_path.exists():
+        errors.append("sidecar-missing: data/field-bridges.json")
+    else:
+        br = json.loads(br_path.read_text(encoding="utf-8"))
+        if set(br) != set(field_order):
+            errors.append(f"field-bridges-keys-mismatch: {set(br) ^ set(field_order)}")
+        for fid in field_order:
+            src_idx = idx_by_field[fid]
+            entry = br.get(fid) or {}
+            pt_to = [a.get("fieldId") for a in ((entry.get("pt") or {}).get("appliesTo") or [])]
+            en_to = [a.get("fieldId") for a in ((entry.get("en") or {}).get("appliesTo") or [])]
+            if pt_to != en_to:
+                errors.append(f"field-bridges-parity {fid}: pt={pt_to} en={en_to}")
+            for tid in pt_to:
+                if tid not in idx_by_field or idx_by_field[tid] <= src_idx:
+                    errors.append(f"field-bridges-direction {fid}->{tid}")
+            for lang in ("pt", "en"):
+                le = entry.get(lang) or {}
+                joined = (
+                    (le.get("fromPrev") or "")
+                    + " "
+                    + (le.get("handoffToNext") or "")
+                    + " "
+                    + " ".join(a.get("how") or "" for a in (le.get("appliesTo") or []))
+                )
+                if lang == "pt" and len(joined) > 80 and not PT_DIACRITICS.search(joined):
+                    errors.append(f"pt-no-diacritics bridge/{fid}")
+                if lang == "en" and has_pt_leak(joined):
+                    errors.append(f"res-pt-leak bridge en/{fid}: {joined[:80]!r}")
+
+    # 4) marginalia.json (32 flagship: 1 por campo)
+    mg_path = DATA / "marginalia.json"
+    if not mg_path.exists():
+        errors.append("sidecar-missing: data/marginalia.json")
+    else:
+        mg = json.loads(mg_path.read_text(encoding="utf-8"))
+        valid_kinds = {"skip", "intuition", "trap", "leak", "why"}
+        for fid in field_order:
+            fblocks = [b["id"] for b in areas_pt[fid]["blocks"]]
+            hits = [bid for bid in fblocks if bid in mg]
+            if len(hits) != 1:
+                errors.append(f"marginalia-field-count {fid}: {len(hits)} ({hits})")
+        for bid, entry in mg.items():
+            for lang in ("pt", "en"):
+                le = entry.get(lang) or {}
+                notes = le.get("notes") or []
+                if len(notes) != 3:
+                    errors.append(f"marginalia-notes-count {lang}/{bid}: {len(notes)}")
+                joined = (le.get("brutalTruth") or "") + " " + " ".join(
+                    (n.get("title") or "") + " " + (n.get("body") or "") for n in notes
+                )
+                for n in notes:
+                    if n.get("kind") not in valid_kinds:
+                        errors.append(f"marginalia-kind {lang}/{bid}: {n.get('kind')!r}")
+                    si = n.get("stepIndex")
+                    if not isinstance(si, int) or not (0 <= si <= 6):
+                        errors.append(f"marginalia-stepIndex {lang}/{bid}: {si!r}")
+                if lang == "pt" and len(joined) > 80 and not PT_DIACRITICS.search(joined):
+                    errors.append(f"pt-no-diacritics marginalia/{bid}")
+                if lang == "en" and has_pt_leak(joined):
+                    errors.append(f"res-pt-leak marginalia en/{bid}: {joined[:80]!r}")
+
+
 def main() -> int:
     field_order = load_field_order()
     errors: list[str] = []
@@ -333,6 +474,7 @@ def main() -> int:
     check_embed_meta_and_internal_links(field_order, errors)
     check_rebuild_starters(errors)
     check_pt_diacritics(errors)
+    check_v2_sidecars(field_order, errors)
     if errors:
         print(f"VERMELHO: {len(errors)} problema(s) de qualidade editorial:")
         for e in errors[:40]:

@@ -63,7 +63,7 @@
     <button type="button" on:click={resetState} class="mono ml-auto rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs text-stone-500 dark:border-stone-700">↺ |00⟩</button>
   </div>
 
-  <p class="mono text-[11px] text-stone-500 dark:text-stone-400">
+  <p class="mono text-[0.6875rem] text-stone-500 dark:text-stone-400">
     {pt ? 'Circuito:' : 'Circuit:'} {history.join(' → ')}
     {#if isEntangled}
       · <strong class="text-amber-800 dark:text-amber-200">{pt ? 'EMARANHADO (não separável!)' : 'ENTANGLED (non-separable!)'}</strong>
@@ -80,7 +80,7 @@
         <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
           <div class="h-full rounded-full bg-amber-600 dark:bg-amber-400 transition-all" style="width: {probs[i]}%"></div>
         </div>
-        <p class="mono mt-1.5 text-[10.5px] tabular-nums text-stone-500">α = {amp[i].toFixed(3)}</p>
+        <p class="mono mt-1.5 text-[0.65625rem] tabular-nums text-stone-500">α = {amp[i].toFixed(3)}</p>
       </div>
     {/each}
   </div>

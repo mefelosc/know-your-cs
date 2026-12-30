@@ -160,9 +160,9 @@
   />
 </svelte:head>
 
-<div class="max-w-3xl mx-auto px-4 pb-10 pt-5 sm:pt-7">
+<div class="max-w-6xl mx-auto px-4 pb-10 pt-5 sm:pt-7">
   <header class="mb-4">
-    <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
       {$locale === 'pt' ? 'Revisão espaçada' : 'Spaced review'}
       {#if picks.length}
         · {picks.length} {$locale === 'pt' ? (picks.length === 1 ? 'questão' : 'questões') : (picks.length === 1 ? 'question' : 'questions')}
@@ -175,7 +175,7 @@
       {$locale === 'pt' ? 'Revisão de hoje' : 'Today’s review'}
     </h1>
     <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-      <p class="max-w-xl text-[13px] leading-snug text-stone-600 dark:text-stone-400">
+      <p class="max-w-xl text-[0.8125rem] leading-snug text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
           ? 'Prioriza questões que você errou antes; avançar nos pré-requisitos alivia a fila automaticamente.'
           : 'Prioritizes questions you missed before; advancing through prerequisites automatically eases the queue.'}
@@ -186,7 +186,7 @@
             type="button"
             on:click={() => setBatch(sz)}
             aria-pressed={batchSize === sz}
-            class="mono rounded-md px-2 py-1 text-[11px] font-bold tabular-nums transition-colors {batchSize === sz
+            class="mono rounded-md px-2 py-1 text-[0.6875rem] font-bold tabular-nums transition-colors {batchSize === sz
               ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
               : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white'}"
           >{sz}</button>
@@ -196,13 +196,13 @@
   </header>
 
   {#if !mounted || loading}
-    <p class="mt-6 text-[14px] text-stone-500 dark:text-stone-400" aria-live="polite">
+    <p class="mt-6 text-[0.875rem] text-stone-500 dark:text-stone-400" aria-live="polite">
       {$locale === 'pt' ? 'Buscando as revisões de hoje…' : 'Loading today’s reviews…'}
     </p>
   {:else if !picks.length}
     <div class="rounded-2xl border border-stone-200 px-5 py-7 text-center dark:border-stone-800">
       <p class="font-bold">{$locale === 'pt' ? 'Nada vencido hoje.' : 'Nothing due today.'}</p>
-      <p class="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+      <p class="mx-auto mt-1 max-w-md text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
           ? 'Blocos concluídos entram na revisão (5 dias de 1ª, 2 dias após erro) e consolidam após 4 revisões limpas. Siga a Jornada!'
           : 'Completed blocks enter review (5 days on first try, 2 days after an error) and graduate after 4 clean reviews. Keep going!'}
@@ -225,7 +225,7 @@
     </div>
   {:else}
     {#if graded}
-      <p class="mb-2 text-[12.5px] text-stone-600 dark:text-stone-400" role="status">
+      <p class="mb-2 text-[0.78125rem] text-stone-600 dark:text-stone-400" role="status">
         {graded.right}/{graded.total} {$locale === 'pt' ? 'certas · próximo intervalo atualizado' : 'right · next interval updated'}
         {#if graded.remaining > 0}
           · {$locale === 'pt' ? `${graded.remaining} ainda na fila` : `${graded.remaining} still queued`}
@@ -233,7 +233,7 @@
       </p>
       {#if passedPicks.length}
         <div class="mb-3 rounded-xl border border-stone-200 bg-stone-50/80 px-3.5 py-2.5 dark:border-stone-800 dark:bg-stone-900/40">
-          <p class="text-[12px] font-medium text-stone-700 dark:text-stone-300">
+          <p class="text-[0.75rem] font-medium text-stone-700 dark:text-stone-300">
             {$locale === 'pt'
               ? 'Acertou alguma no chute ou na dúvida? Marque abaixo para revisar de novo em +2 dias:'
               : 'Guessed or felt unsure on any correct answer? Mark below to review again in +2 days:'}
@@ -244,7 +244,7 @@
                 type="button"
                 on:click={() => toggleGuessed(pp.blockId, pp.questionId)}
                 aria-pressed={!!guessedBlocks[pp.blockId]}
-                class="rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors {guessedBlocks[pp.blockId]
+                class="rounded-full border px-2.5 py-1 text-[0.71875rem] font-medium transition-colors {guessedBlocks[pp.blockId]
                   ? 'border-amber-600 bg-amber-500/15 text-amber-900 dark:border-amber-400 dark:text-amber-200'
                   : 'border-stone-300 text-stone-600 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300'}"
               >
@@ -257,7 +257,7 @@
         </div>
       {/if}
     {/if}
-    <div class="rounded-2xl border border-stone-200 p-3 dark:border-stone-800 sm:p-4">
+    <div class="overflow-hidden rounded-3xl border border-stone-200 bg-stone-50/50 dark:border-stone-800 dark:bg-stone-950/60">
       {#key `${loadKey}:${picks.map((p) => p.blockId).join(',')}`}
         <QuizPlayer
           questions={picks.map((p) => p.question)}

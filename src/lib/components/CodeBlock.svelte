@@ -57,14 +57,14 @@
 
 <div class="min-w-0 max-w-full overflow-hidden rounded-2xl bg-stone-900 text-stone-100 ring-1 ring-stone-900/10 dark:bg-black dark:border dark:border-stone-800">
   <div class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-1.5">
-    <span class="mono text-[10px] uppercase tracking-[0.16em] text-stone-300">{label}</span>
+    <span class="mono text-[0.625rem] uppercase tracking-[0.16em] text-stone-300">{label}</span>
     <button
       type="button"
       on:click={copy}
-      class="mono rounded-md border border-white/20 px-2.5 py-1 text-[11px] font-semibold text-stone-100 hover:border-white/50 hover:bg-white/10 transition-colors"
+      class="mono rounded-md border border-white/20 px-2.5 py-1 text-[0.6875rem] font-semibold text-stone-100 hover:border-white/50 hover:bg-white/10 transition-colors"
       aria-label="{copyLabel} · {label}"
     >{copied ? copiedLabel : copyLabel}</button>
   </div>
-  <pre class="mono overflow-x-auto px-5 py-4 text-[13px] leading-relaxed tabular-nums"><code>{code}</code></pre>
+  <pre class="mono overflow-x-auto px-5 py-4 text-[0.8125rem] leading-relaxed tabular-nums"><code>{code}</code></pre>
 </div>
 <span class="sr-only" role="status" aria-live="polite">{copied ? copiedLabel : ''}</span>

@@ -50,21 +50,21 @@
 
   <div class="mono grid grid-cols-3 gap-2 text-xs">
     <div class="rounded-xl border border-stone-200 bg-white/80 p-3 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">Duty cycle</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">Duty cycle</p>
       <p class="mt-0.5 text-sm font-bold tabular-nums">{(duty * 100).toFixed(2)}%</p>
     </div>
     <div class="rounded-xl border border-stone-200 bg-white/80 p-3 dark:border-stone-800 dark:bg-stone-950/60">
-      <p class="text-[10px] uppercase text-stone-500">{pt ? 'Corrente média' : 'Average current'}</p>
+      <p class="text-[0.625rem] uppercase text-stone-500">{pt ? 'Corrente média' : 'Average current'}</p>
       <p class="mt-0.5 text-sm font-bold tabular-nums">{avgMa.toFixed(3)} mA</p>
     </div>
     <div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3">
-      <p class="text-[10px] uppercase text-amber-800 dark:text-amber-200">{pt ? 'Autonomia' : 'Battery life'}</p>
+      <p class="text-[0.625rem] uppercase text-amber-800 dark:text-amber-200">{pt ? 'Autonomia' : 'Battery life'}</p>
       <p class="mt-0.5 text-sm font-bold tabular-nums text-stone-900 dark:text-stone-100">{days.toFixed(0)} {pt ? 'dias' : 'days'}</p>
     </div>
   </div>
 
   <div class="rounded-xl border border-stone-200 bg-white/80 p-3 dark:border-stone-800 dark:bg-stone-950/60">
-    <p class="mono text-[10.5px] text-stone-600 dark:text-stone-400">
+    <p class="mono text-[0.65625rem] text-stone-600 dark:text-stone-400">
       {pt
         ? `Rádio consome ${radioSharePct}% da energia total · Deep sleep consome ${100 - radioSharePct}%`
         : `Radio accounts for ${radioSharePct}% of total energy · Deep sleep accounts for ${100 - radioSharePct}%`}

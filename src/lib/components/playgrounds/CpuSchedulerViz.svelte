@@ -201,7 +201,7 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     <p class="mono text-xs tabular-nums text-stone-500 dark:text-stone-400">
       {T.avg} · {T.waiting} <strong class={AMBER}>{avgWait.toFixed(1)}</strong> · {T.turnaround} <strong class={AMBER}>{avgTurn.toFixed(1)}</strong>
     </p>
@@ -209,35 +209,35 @@
 
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.algo}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.algo}</p>
       <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.algo}>
         {#each ['fifo', 'sjf', 'rr'] as a}
           <button type="button" aria-pressed={algo === a} on:click={() => choose(a as Algo)}
-            class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold motion-safe:transition-colors {algo === a ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-400 dark:text-stone-500 hover:border-stone-500'}"
+            class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors {algo === a ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-400 dark:text-stone-500 hover:border-stone-500'}"
           >{a === 'fifo' ? T.fifo : a === 'sjf' ? T.sjf : T.rr}</button>
         {/each}
       </div>
     </div>
 
-    <label class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">
+    <label class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">
       <span class="block mb-1">{T.quantum} = <strong class={algo === 'rr' ? AMBER : ''}>{quantum}</strong></span>
       <input type="range" min="1" max="4" step="1" bind:value={quantum} disabled={algo !== 'rr'}
         class="w-36 accent-amber-600 disabled:opacity-30" aria-label={T.quantum} />
     </label>
 
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.presets}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.presets}</p>
       <div class="flex flex-wrap gap-1.5">
         {#each [T.convoy, T.simult, T.stair] as label, i}
           <button type="button" on:click={() => usePreset(i)}
-            class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] text-stone-600 dark:text-stone-300 hover:border-stone-500 motion-safe:transition-colors"
+            class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] text-stone-600 dark:text-stone-300 hover:border-stone-500 motion-safe:transition-colors"
           >{label}</button>
         {/each}
       </div>
     </div>
   </div>
 
-  <p class="mt-2 text-[12px] leading-relaxed text-stone-500 dark:text-stone-400">{ALGO_NOTE[algo]}</p>
+  <p class="mt-2 text-[0.75rem] leading-relaxed text-stone-500 dark:text-stone-400">{ALGO_NOTE[algo]}</p>
 
   <div class="mt-3 flex flex-wrap items-center gap-2">
     <button type="button" on:click={() => (cursor = Math.min(cursor + 1, segs.length))} disabled={shown >= segs.length}
@@ -249,7 +249,7 @@
     <button type="button" on:click={() => (cursor = 0)} disabled={cursor === 0}
       class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-1.5 text-xs font-bold hover:border-stone-500 disabled:opacity-30 motion-safe:transition-colors"
     >{T.reset}</button>
-    <span class="mono text-[10px] tabular-nums text-stone-400 dark:text-stone-500">{shown}/{segs.length} {T.progress}</span>
+    <span class="mono text-[0.625rem] tabular-nums text-stone-400 dark:text-stone-500">{shown}/{segs.length} {T.progress}</span>
   </div>
 
   <svg
@@ -302,9 +302,9 @@
   </svg>
 
   <div class="overflow-x-auto mt-3">
-    <table class="w-full mono text-[11px] tabular-nums">
+    <table class="w-full mono text-[0.6875rem] tabular-nums">
       <thead>
-        <tr class="text-[9px] uppercase tracking-widest text-stone-400 dark:text-stone-500 text-left">
+        <tr class="text-[0.5625rem] uppercase tracking-widest text-stone-400 dark:text-stone-500 text-left">
           <th class="py-1 pr-2 font-medium">{T.pid}</th>
           <th class="py-1 pr-2 font-medium">{T.arrival}</th>
           <th class="py-1 pr-2 font-medium">{T.burst}</th>
@@ -320,11 +320,11 @@
             <td class="py-1 pr-2 font-bold">{p.id}</td>
             <td class="py-1 pr-2">
               <input type="number" min="0" max="12" bind:value={procs[i].arrival}
-                class="w-14 rounded-md border border-stone-300 dark:border-stone-700 bg-transparent px-1.5 py-0.5 text-[11px] tabular-nums" aria-label="{p.id} {T.arrival}" />
+                class="w-14 rounded-md border border-stone-300 dark:border-stone-700 bg-transparent px-1.5 py-0.5 text-[0.6875rem] tabular-nums" aria-label="{p.id} {T.arrival}" />
             </td>
             <td class="py-1 pr-2">
               <input type="number" min="1" max="12" bind:value={procs[i].burst}
-                class="w-14 rounded-md border border-stone-300 dark:border-stone-700 bg-transparent px-1.5 py-0.5 text-[11px] tabular-nums" aria-label="{p.id} {T.burst}" />
+                class="w-14 rounded-md border border-stone-300 dark:border-stone-700 bg-transparent px-1.5 py-0.5 text-[0.6875rem] tabular-nums" aria-label="{p.id} {T.burst}" />
             </td>
             <td class="py-1 pr-2">{m ? m.completion : '—'}</td>
             <td class="py-1 pr-2 {m && m.waiting > 0 ? 'text-amber-700 dark:text-amber-300' : ''}">{m ? m.waiting : '—'}</td>
@@ -333,7 +333,7 @@
         {/each}
       </tbody>
       <tfoot>
-        <tr class="text-[9px] uppercase tracking-widest text-stone-400 dark:text-stone-500">
+        <tr class="text-[0.5625rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">
           <td class="py-1 pr-2" colspan="4">{T.avg}</td>
           <td class="py-1 pr-2 font-bold">{avgWait.toFixed(1)}</td>
           <td class="py-1 font-bold">{avgTurn.toFixed(1)}</td>
@@ -342,5 +342,5 @@
     </table>
   </div>
 
-  <p class="mono mt-2 text-[10px] text-stone-400 dark:text-stone-500">{T.hint}</p>
+  <p class="mono mt-2 text-[0.625rem] text-stone-400 dark:text-stone-500">{T.hint}</p>
 </div>

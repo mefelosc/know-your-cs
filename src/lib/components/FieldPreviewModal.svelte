@@ -2,7 +2,8 @@
   import { onDestroy, tick } from 'svelte';
   import { browser } from '$app/environment';
   import { locale, t } from '$lib/i18n';
-  import { fieldLabel, unlockDependencies, type FieldMeta } from '$lib/fields';
+  import { fieldLabel, unlockDependencies, FIELDS, type FieldMeta } from '$lib/fields';
+  import { getFieldBridge } from '$lib/fieldBridges';
   import { getBlock, resourceCounts } from '$lib/curriculum';
   import { partLabel } from '$lib/layers';
   import { progress, isBlockDone } from '$lib/progress';
@@ -25,6 +26,14 @@
   $: lock = field ? fieldLock($progress, counts, field.id, unlockedAll) : { open: true, missing: [] };
   $: onDemand = field ? isOnDemandField(field.id) : false;
   $: deps = field ? unlockDependencies(field.id) : [];
+  $: bridge = field ? getFieldBridge(field.id, $locale) : null;
+  $: feedsNames = bridge
+    ? bridge.appliesTo
+        .slice(0, 3)
+        .map((a) => FIELDS.find((f) => f.id === a.fieldId))
+        .filter((f): f is FieldMeta => !!f)
+        .map((f) => fieldLabel(f, $locale).title)
+    : [];
   $: blocks = field
     ? field.blockIds.map((bid, i) => ({
         id: bid,
@@ -112,7 +121,7 @@
           class="absolute right-3.5 top-3.5 grid h-9 w-9 place-items-center rounded-full bg-stone-950/70 text-sm font-bold text-stone-100 backdrop-blur-sm transition-colors hover:bg-stone-950"
         >✕</button>
         <div class="absolute inset-x-5 bottom-4 sm:inset-x-6">
-          <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-200 tabular-nums">
+          <p class="mono text-[0.65625rem] uppercase tracking-[0.2em] text-amber-200 tabular-nums">
             {partText} · {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
           </p>
           <h3 id="field-preview-title" class="serif mt-1 text-3xl sm:text-4xl leading-[1.02] text-stone-50">
@@ -122,14 +131,28 @@
       </div>
 
       <div class="overflow-y-auto px-5 py-5 sm:px-6">
-        <p class="text-[15px] leading-relaxed text-stone-700 dark:text-stone-200">
+        <p class="text-[0.9375rem] leading-relaxed text-stone-700 dark:text-stone-200">
           {field[$locale].tagline}
         </p>
-        <p class="mono mt-2 text-[11.5px] text-amber-800 dark:text-amber-200">
+        <p class="mono mt-2 text-[0.71875rem] text-amber-800 dark:text-amber-200">
           {field[$locale].milestone}
         </p>
 
-        <p class="mt-3 rounded-xl border border-stone-200 bg-stone-100/70 px-3.5 py-2 text-[12.5px] text-stone-600 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-400">
+        {#if deps.length || feedsNames.length}
+          <p class="mt-2 text-[0.78125rem] leading-snug text-stone-600 dark:text-stone-400">
+            {#if deps.length}
+              <span class="font-semibold text-stone-800 dark:text-stone-200">{$locale === 'pt' ? 'Base:' : 'Base:'}</span>
+              {deps.map((d) => fieldLabel(d, $locale).title).join(', ')}
+            {/if}
+            {#if deps.length && feedsNames.length} · {/if}
+            {#if feedsNames.length}
+              <span class="font-semibold text-stone-800 dark:text-stone-200">{$locale === 'pt' ? 'Alimenta:' : 'Feeds:'}</span>
+              {feedsNames.join(', ')}
+            {/if}
+          </p>
+        {/if}
+
+        <p class="mt-3 rounded-xl border border-stone-200 bg-stone-100/70 px-3.5 py-2 text-[0.78125rem] text-stone-600 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-400">
           {#if onDemand}
             {$locale === 'pt'
               ? 'Prateleira sob demanda: todos os blocos de Matemática ficam abertos para consulta a qualquer momento.'
@@ -147,13 +170,13 @@
         </p>
 
         <div class="mt-5">
-          <p class="mono text-[10.5px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+          <p class="mono text-[0.65625rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
             {$locale === 'pt' ? 'O que você vai dominar aqui' : 'What you will master here'}
           </p>
           <ol class="mt-2.5 grid gap-1.5 sm:grid-cols-2">
             {#each blocks as b (b.id)}
-              <li class="flex items-baseline gap-2 rounded-lg border border-stone-200/80 bg-white/60 px-3 py-2 text-[13px] dark:border-stone-800 dark:bg-stone-950/50">
-                <span class="mono shrink-0 text-[10.5px] tabular-nums {b.done ? 'font-bold text-stone-900 dark:text-stone-100' : 'text-stone-400 dark:text-stone-500'}">
+              <li class="flex items-baseline gap-2 rounded-lg border border-stone-200/80 bg-white/60 px-3 py-2 text-[0.8125rem] dark:border-stone-800 dark:bg-stone-950/50">
+                <span class="mono shrink-0 text-[0.65625rem] tabular-nums {b.done ? 'font-bold text-stone-900 dark:text-stone-100' : 'text-stone-400 dark:text-stone-500'}">
                   {b.done ? '✓' : String(b.idx).padStart(2, '0')}
                 </span>
                 <span class="min-w-0 truncate font-medium text-stone-800 dark:text-stone-200">{b.title}</span>
@@ -184,7 +207,7 @@
         <a
           href={`/campos#part-${field.part}`}
           on:click={onClose}
-          class="text-[13px] font-semibold underline underline-offset-4 text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white"
+          class="text-[0.8125rem] font-semibold underline underline-offset-4 text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-white"
         >
           {$locale === 'pt' ? 'Ver na Jornada' : 'See in the Journey'}
         </a>

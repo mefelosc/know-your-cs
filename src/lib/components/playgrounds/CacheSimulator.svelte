@@ -166,7 +166,7 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     <p class="mono text-xs tabular-nums text-stone-500 dark:text-stone-400">
       {T.rate}: <strong class={AMBER}>{rate}%</strong> · {view.hits}/{total}
     </p>
@@ -174,27 +174,27 @@
 
   <div class="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start">
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.policy}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.policy}</p>
       <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.policy}>
         {#each ['direct', '2way'] as pol}
           <button
             type="button"
             aria-pressed={policy === pol}
             on:click={() => (policy = pol as Policy)}
-            class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold motion-safe:transition-colors {policy === pol ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-400 dark:text-stone-500 hover:border-stone-500'}"
+            class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors {policy === pol ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-400 dark:text-stone-500 hover:border-stone-500'}"
           >{pol === 'direct' ? T.direct : T.twoWay}</button>
         {/each}
       </div>
     </div>
 
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.presets}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.presets}</p>
       <div class="flex flex-wrap gap-1.5">
         {#each PRESETS as preset, i}
           <button
             type="button"
             on:click={() => usePreset(i)}
-            class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-2.5 py-1.5 text-[11px] text-stone-600 dark:text-stone-300 hover:border-stone-500 motion-safe:transition-colors"
+            class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-2.5 py-1.5 text-[0.6875rem] text-stone-600 dark:text-stone-300 hover:border-stone-500 motion-safe:transition-colors"
           >{T[preset.id]}</button>
         {/each}
       </div>
@@ -203,15 +203,15 @@
 
   <div class="mt-3 grid grid-cols-3 gap-2">
     <div class="mono rounded-lg border border-stone-200 dark:border-stone-800 px-2 py-1.5">
-      <p class="text-[9px] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.tag}</p>
+      <p class="text-[0.5625rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.tag}</p>
       <p class="text-sm font-bold tabular-nums">{current ? hex(current.tag, 2) : '—'}</p>
     </div>
     <div class="mono rounded-lg border border-stone-200 dark:border-stone-800 px-2 py-1.5">
-      <p class="text-[9px] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.set}</p>
+      <p class="text-[0.5625rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.set}</p>
       <p class="text-sm font-bold tabular-nums">{current ? current.set : '—'}</p>
     </div>
     <div class="mono rounded-lg border border-stone-200 dark:border-stone-800 px-2 py-1.5">
-      <p class="text-[9px] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.offset}</p>
+      <p class="text-[0.5625rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.offset}</p>
       <p class="text-sm font-bold tabular-nums">{current ? hex(current.offset, 1) : '—'}</p>
     </div>
   </div>
@@ -237,14 +237,14 @@
     >{T.reset}</button>
 
     {#if current}
-      <span class="mono rounded-md border px-2 py-1 text-[11px] font-bold {current.hit ? 'border-amber-600 text-amber-700 dark:border-amber-400 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}">
+      <span class="mono rounded-md border px-2 py-1 text-[0.6875rem] font-bold {current.hit ? 'border-amber-600 text-amber-700 dark:border-amber-400 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400'}">
         {hex(current.addr)} · {current.hit ? T.hit : T.miss}
       </span>
     {/if}
-    <span class="mono text-[10px] tabular-nums text-stone-400 dark:text-stone-500">{cursor}/{trace.length} {T.progress}</span>
+    <span class="mono text-[0.625rem] tabular-nums text-stone-400 dark:text-stone-500">{cursor}/{trace.length} {T.progress}</span>
   </div>
 
-  <p class="mono mt-2 min-h-[18px] text-[11px] text-stone-600 dark:text-stone-300" aria-live="polite">
+  <p class="mono mt-2 min-h-[18px] text-[0.6875rem] text-stone-600 dark:text-stone-300" aria-live="polite">
     {#if current}
       {T.addr} {hex(current.addr)} · {T.tag} {hex(current.tag, 2)} · {T.set} {current.set} · {T.offset} {hex(current.offset, 1)}
       {#if !current.hit && current.evicted !== null}
@@ -255,11 +255,11 @@
     {/if}
   </p>
 
-  <p class="mono text-[10px] text-stone-400 dark:text-stone-500 mb-1 mt-2">{T.table}</p>
+  <p class="mono text-[0.625rem] text-stone-400 dark:text-stone-500 mb-1 mt-2">{T.table}</p>
   <div class="overflow-x-auto">
-    <table class="w-full mono text-[11px] tabular-nums">
+    <table class="w-full mono text-[0.6875rem] tabular-nums">
       <thead>
-        <tr class="text-[9px] uppercase tracking-widest text-stone-400 dark:text-stone-500 text-left">
+        <tr class="text-[0.5625rem] uppercase tracking-widest text-stone-400 dark:text-stone-500 text-left">
           <th class="py-1 pr-2 font-medium">set</th>
           {#each Array(ways) as _, w}
             <th class="py-1 pr-2 font-medium">{T.way} {w}</th>
@@ -275,7 +275,7 @@
                 <span class="inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 {s === activeSet && w === activeWay ? 'border-amber-600 dark:border-amber-400 text-amber-700 dark:text-amber-300 font-bold' : 'border-transparent text-stone-500 dark:text-stone-400'}">
                   {#if line.valid}
                     tag {hex(line.tag, 2)}
-                    <span class="text-[9px] opacity-50">V</span>
+                    <span class="text-[0.5625rem] opacity-50">V</span>
                   {:else}
                     {T.empty}
                   {/if}
@@ -289,18 +289,18 @@
   </div>
 
   <div class="mt-3">
-    <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.access}</p>
+    <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.access}</p>
     <div class="flex flex-wrap gap-1.5">
       {#each CHIPS as addr}
         <button
           type="button"
           on:click={() => pushAddress(addr)}
-          class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] tabular-nums hover:border-stone-500 motion-safe:transition-colors"
+          class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] tabular-nums hover:border-stone-500 motion-safe:transition-colors"
         >{hex(addr)}</button>
       {/each}
     </div>
-    <p class="mono mt-2 text-[10px] text-stone-400 dark:text-stone-500">{T.hint}</p>
+    <p class="mono mt-2 text-[0.625rem] text-stone-400 dark:text-stone-500">{T.hint}</p>
   </div>
 
-  <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
+  <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
 </div>

@@ -133,7 +133,7 @@
   />
   <button on:click={reset} class="mono rounded-lg border border-stone-300 dark:border-stone-700 text-xs font-bold px-4 py-2 hover:border-stone-500 transition-colors">{T.reset}</button>
 </div>
-<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1.5">{T.tokens}</p>
+<p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1.5">{T.tokens}</p>
 <div class="flex flex-wrap gap-1.5 mb-3">
   {#each toks as t, i}
     <span
@@ -142,7 +142,7 @@
   {/each}
   {#if !toks.length}<span class="mono text-xs text-stone-500 dark:text-stone-400">···</span>{/if}
 </div>
-<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1.5">{T.tree}</p>
+<p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1.5">{T.tree}</p>
 <pre class="mono rounded-xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-4 py-3 text-xs leading-relaxed overflow-x-auto min-h-[96px]">{shot.tree.length ? shot.tree.join('\n') : '···'}</pre>
 <div class="mono mt-3 text-xs">
   <button on:click={() => step < shots.length - 1 && (step += 1)} disabled={step >= shots.length - 1} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 disabled:opacity-30 transition-colors">{T.step}</button>

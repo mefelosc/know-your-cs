@@ -374,8 +374,8 @@
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
     <div>
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
-      <p class="mono text-[9px] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
+      <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+      <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
     </div>
     <p class="mono text-sm font-bold tabular-nums {AMBER}">{T.term} {topTerm} · {T.commit} {commitCount}</p>
   </div>
@@ -439,7 +439,7 @@
       <div class="mt-2 space-y-1">
         {#if leaderLogs.length}
           {#each leaderLogs as leaderLog}
-            <div class="mono flex flex-wrap items-center gap-1 text-[10px]">
+            <div class="mono flex flex-wrap items-center gap-1 text-[0.625rem]">
               <span class="font-bold {AMBER}">{leaderLog.id}</span>
               <span class="text-stone-500 dark:text-stone-400">{T.log}:</span>
               {#each leaderLog.entries as entry}
@@ -448,7 +448,7 @@
             </div>
           {/each}
         {:else}
-          <p class="mono text-[10px] text-stone-400 dark:text-stone-500">{T.noLeaderLog}</p>
+          <p class="mono text-[0.625rem] text-stone-400 dark:text-stone-500">{T.noLeaderLog}</p>
         {/if}
       </div>
     </div>
@@ -457,44 +457,44 @@
       <button
         type="button"
         on:click={tick}
-        class="mono rounded-lg border border-amber-600/70 bg-amber-500/10 px-3 py-2 text-[11px] font-bold text-stone-800 dark:text-stone-100 hover:bg-amber-500/20 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+        class="mono rounded-lg border border-amber-600/70 bg-amber-500/10 px-3 py-2 text-[0.6875rem] font-bold text-stone-800 dark:text-stone-100 hover:bg-amber-500/20 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
       >{T.tick}</button>
       <button
         type="button"
         on:click={toggleLeader}
-        class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-[11px] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+        class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-[0.6875rem] font-bold hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
       >{leaderAction}</button>
       <button
         type="button"
         on:click={sendCommand}
         disabled={!hasLeader}
-        class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-[11px] font-bold hover:border-stone-500 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+        class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-[0.6875rem] font-bold hover:border-stone-500 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
       >{T.command}</button>
       <button
         type="button"
         on:click={togglePartition}
         aria-pressed={partitioned}
-        class="mono rounded-lg border px-3 py-2 text-[11px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {partitioned ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}"
+        class="mono rounded-lg border px-3 py-2 text-[0.6875rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {partitioned ? 'border-amber-600 bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}"
       >{partitioned ? T.heal : T.partition}</button>
       <button
         type="button"
         on:click={reset}
-        class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-[11px] hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
+        class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-[0.6875rem] hover:border-stone-500 motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600"
       >{T.reset}</button>
     </div>
   </div>
 
   {#if partitioned}
     <div class="mt-3 flex flex-wrap gap-2">
-      <span class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-2.5 py-1.5 text-[10px] text-stone-500 dark:text-stone-400">
+      <span class="mono rounded-lg border border-stone-300 dark:border-stone-700 px-2.5 py-1.5 text-[0.625rem] text-stone-500 dark:text-stone-400">
         {T.sideA}: {sideAText} · {sideAAlive}/5 · {T.minority} ✗
       </span>
-      <span class="mono rounded-lg border border-amber-600/70 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+      <span class="mono rounded-lg border border-amber-600/70 bg-amber-500/10 px-2.5 py-1.5 text-[0.625rem] font-bold text-amber-700 dark:text-amber-300">
         {T.sideB}: {sideBText} · {sideBAlive}/5 · {T.majority} ✓
       </span>
     </div>
   {/if}
 
-  <p class="mono mt-3 min-h-5 text-[10px] leading-relaxed text-stone-500 dark:text-stone-400" aria-live="polite">{eventText}</p>
-  <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
+  <p class="mono mt-3 min-h-5 text-[0.625rem] leading-relaxed text-stone-500 dark:text-stone-400" aria-live="polite">{eventText}</p>
+  <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
 </div>

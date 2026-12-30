@@ -63,7 +63,7 @@
 <div class="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:pt-10">
   {#if !mounted}
     <h1 class="sr-only">{$locale === 'pt' ? 'Certificado da Jornada' : 'Journey certificate'}</h1>
-    <p class="text-[14px] text-stone-500 dark:text-stone-400" aria-live="polite">
+    <p class="text-[0.875rem] text-stone-500 dark:text-stone-400" aria-live="polite">
       {$locale === 'pt' ? 'Conferindo a sua Jornada…' : 'Checking your Journey…'}
     </p>
   {:else if !done}
@@ -71,7 +71,7 @@
       <h1 class="serif text-2xl sm:text-3xl font-bold">
         {$locale === 'pt' ? 'A Jornada ainda não fechou.' : 'The Journey is not complete yet.'}
       </h1>
-      <p class="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+      <p class="mx-auto mt-1 max-w-md text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
           ? `Você concluiu ${fieldsDone} de ${FIELDS.length} campos e ${blocksDone} de ${blocksTotal} blocos. Feche os ${FIELDS.length} campos para gerar o certificado da Jornada.`
           : `You completed ${fieldsDone} of ${FIELDS.length} fields and ${blocksDone} of ${blocksTotal} blocks. Close all ${FIELDS.length} fields to generate the Journey certificate.`}
@@ -86,7 +86,7 @@
   {:else}
     <div class="mx-auto mb-5 max-w-3xl print:hidden">
       <label class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-        <span class="mono text-[11px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400 shrink-0">
+        <span class="mono text-[0.6875rem] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400 shrink-0">
           {$locale === 'pt' ? 'Seu nome no certificado (opcional)' : 'Your name on the certificate (optional)'}
         </span>
         <input
@@ -107,10 +107,10 @@
             <path d="M12 2 14.4 9.6 22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z" />
           </svg>
         </div>
-        <p class="mono text-[11px] uppercase tracking-[0.3em] text-amber-700 dark:text-amber-200">
+        <p class="mono text-[0.6875rem] uppercase tracking-[0.3em] text-amber-700 dark:text-amber-200">
           {$locale === 'pt' ? 'Certificado de conclusão da Jornada' : 'Journey certificate of completion'}
         </p>
-        <p class="mono mt-4 text-[11px] uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">
+        <p class="mono mt-4 text-[0.6875rem] uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400">
           {$locale === 'pt' ? 'Atlas da Computação · Know Your CS' : 'Atlas of Computing · Know Your CS'}
         </p>
         {#if displayName}
@@ -118,7 +118,7 @@
         {:else}
           <h1 class="serif mt-3 text-3xl font-bold leading-tight sm:text-4xl">Know Your CS</h1>
         {/if}
-        <p class="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
+        <p class="mx-auto mt-4 max-w-xl text-[0.9375rem] leading-relaxed text-stone-700 dark:text-stone-300">
           {#if displayName}
             {$locale === 'pt'
               ? `concluiu os ${FIELDS.length} campos e os ${blocksTotal} blocos da Jornada, do alicerce à fronteira, com 100% no quiz de cada bloco.`
@@ -131,20 +131,20 @@
         </p>
         <dl class="mx-auto mt-7 grid max-w-lg grid-cols-3 gap-3 text-center">
           <div class="rounded-xl border border-stone-200 px-2 py-2.5 dark:border-stone-800">
-            <dt class="mono text-[9.5px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Campos' : 'Fields'}</dt>
+            <dt class="mono text-[0.59375rem] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Campos' : 'Fields'}</dt>
             <dd class="serif text-xl font-bold tabular-nums">{FIELDS.length}/{FIELDS.length}</dd>
           </div>
           <div class="rounded-xl border border-stone-200 px-2 py-2.5 dark:border-stone-800">
-            <dt class="mono text-[9.5px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Blocos' : 'Blocks'}</dt>
+            <dt class="mono text-[0.59375rem] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Blocos' : 'Blocks'}</dt>
             <dd class="serif text-xl font-bold tabular-nums">{blocksTotal}/{blocksTotal}</dd>
           </div>
           <div class="rounded-xl border border-stone-200 px-2 py-2.5 dark:border-stone-800">
-            <dt class="mono text-[9.5px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Quiz' : 'Quiz'}</dt>
+            <dt class="mono text-[0.59375rem] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Quiz' : 'Quiz'}</dt>
             <dd class="serif text-xl font-bold tabular-nums">100%</dd>
           </div>
         </dl>
         <div class="mx-auto mt-8 h-px w-56 bg-stone-300 dark:bg-stone-700" aria-hidden="true"></div>
-        <p class="mono mt-3 text-[12px] tabular-nums text-stone-500 dark:text-stone-400">
+        <p class="mono mt-3 text-[0.75rem] tabular-nums text-stone-500 dark:text-stone-400">
           Know Your CS · {certDate} · {$locale === 'pt' ? 'Jornada completa' : 'Journey complete'}
         </p>
       </div>
@@ -158,7 +158,7 @@
         🖨 {$locale === 'pt' ? 'Imprimir / salvar PDF' : 'Print / save as PDF'}
       </button>
       <p class="mt-2">
-        <a href="/campos" class="text-[13px] font-semibold underline underline-offset-4 hover:opacity-80">
+        <a href="/campos" class="text-[0.8125rem] font-semibold underline underline-offset-4 hover:opacity-80">
           ← {$locale === 'pt' ? 'Ver a Jornada' : 'See the Journey'}
         </a>
       </p>

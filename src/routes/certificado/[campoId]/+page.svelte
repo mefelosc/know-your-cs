@@ -61,9 +61,9 @@
 
 <div class="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:pt-10">
   {#if !field}
-    <p class="text-[15px]">{$locale === 'pt' ? 'Campo não encontrado.' : 'Field not found.'}</p>
+    <p class="text-[0.9375rem]">{$locale === 'pt' ? 'Campo não encontrado.' : 'Field not found.'}</p>
   {:else if !mounted}
-    <p class="text-[14px] text-stone-500 dark:text-stone-400" aria-live="polite">
+    <p class="text-[0.875rem] text-stone-500 dark:text-stone-400" aria-live="polite">
       {$locale === 'pt' ? 'Conferindo o seu progresso…' : 'Checking your progress…'}
     </p>
   {:else if !done}
@@ -71,7 +71,7 @@
       <p class="font-bold">
         {$locale === 'pt' ? 'Faltam blocos neste campo.' : 'Blocks remain in this field.'}
       </p>
-      <p class="mx-auto mt-1 max-w-md text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+      <p class="mx-auto mt-1 max-w-md text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
           ? `Você concluiu ${bd.done} de ${bd.total} blocos. Feche o campo inteiro para gerar o certificado.`
           : `You completed ${bd.done} of ${bd.total} blocks. Finish the whole field to generate the certificate.`}
@@ -83,7 +83,7 @@
   {:else}
     <div class="mx-auto mb-5 max-w-3xl print:hidden">
       <label class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-        <span class="mono text-[11px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400 shrink-0">
+        <span class="mono text-[0.6875rem] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400 shrink-0">
           {$locale === 'pt' ? 'Seu nome no certificado (opcional)' : 'Your name on the certificate (optional)'}
         </span>
         <input
@@ -104,10 +104,10 @@
             <path d="M12 2 14.4 9.6 22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4Z" />
           </svg>
         </div>
-        <p class="mono text-[11px] uppercase tracking-[0.3em] text-amber-700 dark:text-amber-200">
+        <p class="mono text-[0.6875rem] uppercase tracking-[0.3em] text-amber-700 dark:text-amber-200">
           {$locale === 'pt' ? 'Certificado de conclusão' : 'Certificate of completion'}
         </p>
-        <p class="mono mt-3 text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+        <p class="mono mt-3 text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
           {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num} · {lbl.title}
         </p>
         {#if displayName}
@@ -115,7 +115,7 @@
         {:else}
           <h1 class="serif mt-3 text-3xl font-bold leading-tight sm:text-4xl">{lbl.num} — {lbl.title}</h1>
         {/if}
-        <p class="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
+        <p class="mx-auto mt-4 max-w-xl text-[0.9375rem] leading-relaxed text-stone-700 dark:text-stone-300">
           {#if displayName}
             {$locale === 'pt'
               ? `concluiu todos os ${bd.total} blocos do campo ${lbl.title} no Know Your CS, com 100% no quiz de cada bloco.`
@@ -127,7 +127,7 @@
           {/if}
         </p>
         <div class="mx-auto mt-8 h-px w-56 bg-stone-300 dark:bg-stone-700" aria-hidden="true"></div>
-        <p class="mono mt-3 text-[12px] tabular-nums text-stone-500 dark:text-stone-400">
+        <p class="mono mt-3 text-[0.75rem] tabular-nums text-stone-500 dark:text-stone-400">
           Know Your CS · {certDate} · {bd.total}/{bd.total} · 100%
         </p>
       </div>
@@ -141,7 +141,7 @@
         🖨 {$locale === 'pt' ? 'Imprimir / salvar PDF' : 'Print / save as PDF'}
       </button>
       <p class="mt-2">
-        <a href={`/campo/${field.id}`} class="text-[13px] font-semibold underline underline-offset-4 hover:opacity-80">
+        <a href={`/campo/${field.id}`} class="text-[0.8125rem] font-semibold underline underline-offset-4 hover:opacity-80">
           ← {$locale === 'pt' ? 'Voltar ao campo' : 'Back to the field'}
         </a>
       </p>

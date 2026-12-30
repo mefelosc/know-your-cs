@@ -100,27 +100,27 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     <p class="mono text-sm font-bold tabular-nums {AMBER}">{ip}/{prefix}</p>
   </div>
 
   <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
     <div>
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.presets}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.presets}</p>
       <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.presets}>
         {#each PRESETS as preset}
           <button
             type="button"
             aria-pressed={ip === preset}
             on:click={() => (ip = preset)}
-            class="mono rounded-lg border px-2.5 py-1.5 text-[11px] tabular-nums motion-safe:transition-colors {ip === preset ? 'border-stone-500 bg-stone-100 dark:bg-stone-100/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+            class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] tabular-nums motion-safe:transition-colors {ip === preset ? 'border-stone-500 bg-stone-100 dark:bg-stone-100/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
           >{preset}</button>
         {/each}
       </div>
     </div>
 
     <div class="sm:w-56">
-      <label for="cidr-prefix" class="flex items-baseline justify-between gap-2 mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">
+      <label for="cidr-prefix" class="flex items-baseline justify-between gap-2 mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">
         <span>{T.prefix}</span>
         <strong class="text-xs tabular-nums {AMBER}">/{prefix}</strong>
       </label>
@@ -140,12 +140,12 @@
 
   <div class="mt-4">
     <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.bitsTitle}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.bitsTitle}</p>
       <div class="flex items-center gap-3">
-        <span class="flex items-center gap-1.5 mono text-[9px] text-stone-500 dark:text-stone-400">
+        <span class="flex items-center gap-1.5 mono text-[0.5625rem] text-stone-500 dark:text-stone-400">
           <span class="inline-block h-2.5 w-2.5 rounded-sm border border-amber-600/70 bg-amber-500/20"></span>{T.networkLegend}
         </span>
-        <span class="flex items-center gap-1.5 mono text-[9px] text-stone-500 dark:text-stone-400">
+        <span class="flex items-center gap-1.5 mono text-[0.5625rem] text-stone-500 dark:text-stone-400">
           <span class="inline-block h-2.5 w-2.5 rounded-sm border border-stone-300 dark:border-stone-700"></span>{T.hostLegend}
         </span>
       </div>
@@ -156,12 +156,12 @@
         <div class="min-w-0">
           <div class="flex items-baseline justify-between mb-1">
             <span class="mono text-xs font-bold tabular-nums">{octet.value}</span>
-            <span class="mono text-[8px] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.octet} {o + 1}</span>
+            <span class="mono text-[0.5rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">{T.octet} {o + 1}</span>
           </div>
           <div class="grid grid-cols-8 gap-[2px]">
             {#each octet.bits as bit}
               <span
-                class="mono rounded-sm border py-1 text-center text-[10px] tabular-nums sm:text-[11px] {bit.network ? 'border-amber-600/70 bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'border-stone-200 text-stone-500 dark:border-stone-800 dark:text-stone-400'}"
+                class="mono rounded-sm border py-1 text-center text-[0.625rem] tabular-nums sm:text-[0.6875rem] {bit.network ? 'border-amber-600/70 bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'border-stone-200 text-stone-500 dark:border-stone-800 dark:text-stone-400'}"
               >{bit.value}</span>
             {/each}
           </div>
@@ -170,7 +170,7 @@
     </div>
   </div>
 
-  <dl class="mono mt-4 grid gap-x-5 gap-y-1 text-[11px] sm:grid-cols-2">
+  <dl class="mono mt-4 grid gap-x-5 gap-y-1 text-[0.6875rem] sm:grid-cols-2">
     {#each [
       { label: T.cidr, value: `${ip}/${prefix}`, hot: true },
       { label: T.mask, value: maskText, hot: false },
@@ -187,6 +187,6 @@
     {/each}
   </dl>
 
-  <p class="mono mt-3 text-[10px] text-stone-400 dark:text-stone-500">{T.hint}</p>
-  <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
+  <p class="mono mt-3 text-[0.625rem] text-stone-400 dark:text-stone-500">{T.hint}</p>
+  <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
 </div>

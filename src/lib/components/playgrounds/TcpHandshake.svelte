@@ -32,12 +32,12 @@
 
 <div class="grid grid-cols-[1fr_auto_1fr] gap-2 items-start">
   <div class="text-center">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">{T.client}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">{T.client}</p>
     <p class="mono text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 px-2 py-1.5 tabular-nums">{CSTATE[step]}</p>
   </div>
   <div class="mono text-xs text-stone-400 pt-8">⇄</div>
   <div class="text-center">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">{T.server}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">{T.server}</p>
     <p class="mono text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 px-2 py-1.5 tabular-nums">{SSTATE[step]}</p>
   </div>
 </div>
@@ -54,7 +54,7 @@
   {/if}
 </div>
 {#if step >= 3}
-  <p class="text-[13px] font-semibold mt-1">✓ {T.done}</p>
+  <p class="text-[0.8125rem] font-semibold mt-1">✓ {T.done}</p>
 {/if}
 <div class="mono mt-3 text-xs">
   <button on:click={advance} disabled={step >= 3} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 disabled:opacity-30 transition-colors">{T.step}</button>

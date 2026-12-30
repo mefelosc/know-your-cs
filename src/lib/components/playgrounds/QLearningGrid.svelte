@@ -92,7 +92,7 @@
         };
 </script>
 
-<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-3">{T.kicker}</p>
+<p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-3">{T.kicker}</p>
 
 <div class="grid grid-cols-4 gap-1.5 max-w-xs mb-4" role="grid" aria-label="Q-learning grid">
   {#each q as row, s}
@@ -115,13 +115,13 @@
         <span>× -10</span>
       {:else}
         <span class="text-sm font-bold">{episodes > 0 ? arrow : '·'}</span>
-        <span class="text-[10px] text-stone-500 dark:text-stone-400">{maxV.toFixed(1)}</span>
+        <span class="text-[0.625rem] text-stone-500 dark:text-stone-400">{maxV.toFixed(1)}</span>
       {/if}
     </div>
   {/each}
 </div>
 
-<div class="grid sm:grid-cols-3 gap-2.5 mb-3 mono text-[11px]">
+<div class="grid sm:grid-cols-3 gap-2.5 mb-3 mono text-[0.6875rem]">
   <label class="block">
     <span class="text-stone-500 dark:text-stone-400">α (taxa): {alpha.toFixed(2)}</span>
     <input type="range" min="0.05" max="0.8" step="0.05" bind:value={alpha} class="w-full accent-amber-600" />

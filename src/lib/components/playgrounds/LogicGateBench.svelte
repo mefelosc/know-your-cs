@@ -93,8 +93,8 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
-    <span class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-0.5 text-[10px] font-bold text-stone-600 dark:text-stone-300">
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <span class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-0.5 text-[0.625rem] font-bold text-stone-600 dark:text-stone-300">
       {tab === 'gates' ? `${gate} · ${IEC[gate]}` : 'Σ · 3 bits'}
     </span>
   </div>
@@ -105,14 +105,14 @@
       role="tab"
       aria-selected={tab === 'gates'}
       on:click={() => (tab = 'gates')}
-      class="mono flex-1 rounded-lg border px-3 py-1.5 text-[11px] font-bold motion-safe:transition-colors {tab === 'gates' ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+      class="mono flex-1 rounded-lg border px-3 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors {tab === 'gates' ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
     >{T.tabGates}</button>
     <button
       type="button"
       role="tab"
       aria-selected={tab === 'adder'}
       on:click={() => (tab = 'adder')}
-      class="mono flex-1 rounded-lg border px-3 py-1.5 text-[11px] font-bold motion-safe:transition-colors {tab === 'adder' ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+      class="mono flex-1 rounded-lg border px-3 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors {tab === 'adder' ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
     >{T.tabAdder}</button>
   </div>
 
@@ -124,7 +124,7 @@
             type="button"
             aria-pressed={gate === g}
             on:click={() => (gate = g)}
-            class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold motion-safe:transition-colors {gate === g ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-400 dark:text-stone-500 hover:border-stone-500'}"
+            class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors {gate === g ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-400 dark:text-stone-500 hover:border-stone-500'}"
           >{g}</button>
         {/each}
       </div>
@@ -201,10 +201,10 @@
         </div>
 
         <div>
-          <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.truth}</p>
-          <table class="w-full mono text-[11px] tabular-nums text-center">
+          <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.truth}</p>
+          <table class="w-full mono text-[0.6875rem] tabular-nums text-center">
             <thead>
-              <tr class="text-[10px] uppercase tracking-widest text-stone-400 dark:text-stone-500">
+              <tr class="text-[0.625rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">
                 <th class="py-1 font-medium">A</th>
                 <th class="py-1 font-medium">B</th>
                 <th class="py-1 font-medium">Y</th>
@@ -220,7 +220,7 @@
               {/each}
             </tbody>
           </table>
-          <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.noteGates}</p>
+          <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.noteGates}</p>
         </div>
       </div>
     </div>
@@ -309,7 +309,7 @@
             </div>
           </div>
 
-          <p class="mono mt-2 text-[12px] tabular-nums text-stone-600 dark:text-stone-400">
+          <p class="mono mt-2 text-[0.75rem] tabular-nums text-stone-600 dark:text-stone-400">
             {T.decimal}: {faA} + {faB} + {faCin} =
             <strong class="text-amber-700 dark:text-amber-300">{total}</strong>
             <span class="opacity-40"> · </span>
@@ -318,10 +318,10 @@
         </div>
 
         <div>
-          <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.truth}</p>
-          <table class="w-full mono text-[10.5px] tabular-nums text-center">
+          <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.truth}</p>
+          <table class="w-full mono text-[0.65625rem] tabular-nums text-center">
             <thead>
-              <tr class="text-[9px] uppercase tracking-widest text-stone-400 dark:text-stone-500">
+              <tr class="text-[0.5625rem] uppercase tracking-widest text-stone-400 dark:text-stone-500">
                 <th class="py-0.5 font-medium">A</th>
                 <th class="py-0.5 font-medium">B</th>
                 <th class="py-0.5 font-medium">Cin</th>
@@ -341,7 +341,7 @@
               {/each}
             </tbody>
           </table>
-          <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.noteAdder}</p>
+          <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.noteAdder}</p>
         </div>
       </div>
     </div>

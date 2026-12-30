@@ -39,7 +39,7 @@
         };
 </script>
 
-<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-3">{T.kicker}</p>
+<p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-3">{T.kicker}</p>
 
 <div class="grid sm:grid-cols-2 gap-3 mb-4 mono text-xs">
   <label class="block">
@@ -54,7 +54,7 @@
           type="button"
           on:click={() => (selectedCores = n)}
           aria-pressed={selectedCores === n}
-          class="rounded-md border px-2 py-1 text-[11px] font-bold tabular-nums transition-colors {selectedCores === n
+          class="rounded-md border px-2 py-1 text-[0.6875rem] font-bold tabular-nums transition-colors {selectedCores === n
             ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
             : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}"
         >
@@ -67,24 +67,24 @@
 
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 mono">
   <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-2.5">
-    <p class="text-[10px] text-stone-500 dark:text-stone-400">{T.amdahl}</p>
+    <p class="text-[0.625rem] text-stone-500 dark:text-stone-400">{T.amdahl}</p>
     <p class="text-lg font-bold tabular-nums text-amber-700 dark:text-amber-300">{amdahl.toFixed(2)}×</p>
   </div>
   <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-2.5">
-    <p class="text-[10px] text-stone-500 dark:text-stone-400">{T.ceiling}</p>
+    <p class="text-[0.625rem] text-stone-500 dark:text-stone-400">{T.ceiling}</p>
     <p class="text-lg font-bold tabular-nums">{ceiling.toFixed(2)}×</p>
   </div>
   <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-2.5">
-    <p class="text-[10px] text-stone-500 dark:text-stone-400">{T.gustafson}</p>
+    <p class="text-[0.625rem] text-stone-500 dark:text-stone-400">{T.gustafson}</p>
     <p class="text-lg font-bold tabular-nums">{gustafson.toFixed(2)}×</p>
   </div>
   <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-2.5">
-    <p class="text-[10px] text-stone-500 dark:text-stone-400">{T.eff}</p>
+    <p class="text-[0.625rem] text-stone-500 dark:text-stone-400">{T.eff}</p>
     <p class="text-lg font-bold tabular-nums">{efficiency.toFixed(1)}%</p>
   </div>
 </div>
 
-<div class="space-y-1.5 mono text-[11px] tabular-nums" role="img" aria-label="Amdahl speedup bars">
+<div class="space-y-1.5 mono text-[0.6875rem] tabular-nums" role="img" aria-label="Amdahl speedup bars">
   {#each bars as b}
     <div class="flex items-center gap-2">
       <span class="w-10 text-right text-stone-500 dark:text-stone-400">{b.n}c</span>

@@ -49,7 +49,7 @@
 </script>
 
 <div class="space-y-4">
-  <div class="inline-flex rounded-lg border border-stone-300 p-0.5 text-[12px] font-semibold dark:border-stone-700" role="tablist">
+  <div class="inline-flex rounded-lg border border-stone-300 p-0.5 text-[0.75rem] font-semibold dark:border-stone-700" role="tablist">
     <button
       type="button"
       role="tab"
@@ -74,7 +74,7 @@
     <div class="grid grid-cols-4 gap-2">
       {#each digits as d, i}
         <div class="rounded-2xl border border-stone-200 bg-white/80 p-3 text-center dark:border-stone-800 dark:bg-stone-950/60">
-          <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">×{PLACES[i]}</p>
+          <p class="mono text-[0.625rem] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">×{PLACES[i]}</p>
           <p class="serif mt-1 text-3xl font-bold tabular-nums">{d}</p>
           <div class="mt-2 flex justify-center gap-1">
             <button
@@ -90,11 +90,11 @@
               class="mono h-7 w-7 rounded-lg border border-stone-300 text-xs font-bold hover:border-stone-500 dark:border-stone-700"
             >+</button>
           </div>
-          <p class="mono mt-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">{d * PLACES[i]}</p>
+          <p class="mono mt-2 text-[0.6875rem] tabular-nums text-stone-500 dark:text-stone-400">{d * PLACES[i]}</p>
         </div>
       {/each}
     </div>
-    <p class="mono text-[12.5px] tabular-nums text-stone-700 dark:text-stone-300">
+    <p class="mono text-[0.78125rem] tabular-nums text-stone-700 dark:text-stone-300">
       {digits.map((d, i) => `${d}×${PLACES[i]}`).join(' + ')} = <strong>{totalAbacus}</strong>
       <span class="ml-2 text-stone-500 dark:text-stone-400">
         ({pt ? 'passe de 9 na direita para ver o vai-um' : 'push past 9 on the right to see carry'})
@@ -106,7 +106,7 @@
         <button
           type="button"
           on:click={() => switchBasket(i)}
-          class="mono rounded-full border px-2.5 py-1 text-[11px] font-semibold {basketIdx === i
+          class="mono rounded-full border px-2.5 py-1 text-[0.6875rem] font-semibold {basketIdx === i
             ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
             : 'border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-400'}"
         >{pt ? b.labelPt : b.labelEn}</button>
@@ -135,7 +135,7 @@
       >{pt ? 'Conferir conta' : 'Check total'}</button>
     </div>
     {#if revealed}
-      <div class="rounded-2xl border border-stone-200 bg-stone-100/70 p-3.5 text-[13px] dark:border-stone-800 dark:bg-white/[0.03]">
+      <div class="rounded-2xl border border-stone-200 bg-stone-100/70 p-3.5 text-[0.8125rem] dark:border-stone-800 dark:bg-white/[0.03]">
         <p class="mono tabular-nums">
           {pt ? 'Soma exata:' : 'Exact sum:'} <strong>{exactSum.toFixed(2)}</strong> ·
           {pt ? 'Arredondando de 5 em 5:' : 'Rounded to nearest 5:'} <strong>{roundedSum}</strong>

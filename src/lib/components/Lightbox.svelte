@@ -107,7 +107,7 @@
         >✕</button>
       </div>
       {#if $lightbox.caption || $lightbox.credit}
-        <figcaption class="mt-3 text-center text-[13px] text-stone-300">
+        <figcaption class="mt-3 text-center text-[0.8125rem] text-stone-300">
           {$lightbox.caption ?? ''}
           {#if $lightbox.credit}
             <span class="opacity-80">

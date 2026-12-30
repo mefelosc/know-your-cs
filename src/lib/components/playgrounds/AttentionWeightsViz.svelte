@@ -147,20 +147,20 @@
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
     <div>
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
-      <p class="mono text-[9px] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
+      <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+      <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500 mt-0.5">{T.subtitle}</p>
     </div>
-    <p class="mono text-[9px] text-stone-400 dark:text-stone-500">{T.instruction}</p>
+    <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.instruction}</p>
   </div>
 
   <div class="flex flex-wrap items-center gap-1.5">
-    <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.sentence}</span>
+    <span class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.sentence}</span>
     {#each SENTENCES as option, i}
       <button
         type="button"
         aria-pressed={sid === i}
         on:click={() => chooseSentence(i)}
-        class="mono rounded-md border px-2 py-1 text-[10px] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {sid === i ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+        class="mono rounded-md border px-2 py-1 text-[0.625rem] font-bold motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {sid === i ? 'border-stone-500 bg-stone-100 dark:bg-white/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
       >{i + 1} · {option.label}</button>
     {/each}
   </div>
@@ -171,7 +171,7 @@
         type="button"
         aria-pressed={qi === i}
         on:click={() => (qi = i)}
-        class="mono rounded-md border px-2 py-1 text-[11px] motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {qi === i ? 'border-amber-600 dark:border-amber-400 bg-amber-500/10 font-bold ' + AMBER : 'border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 hover:border-stone-400'}"
+        class="mono rounded-md border px-2 py-1 text-[0.6875rem] motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600 {qi === i ? 'border-amber-600 dark:border-amber-400 bg-amber-500/10 font-bold ' + AMBER : 'border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 hover:border-stone-400'}"
       >{token}</button>
     {/each}
   </div>
@@ -261,5 +261,5 @@
     </svg>
   </div>
 
-  <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
+  <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
 </div>

@@ -67,7 +67,7 @@
 {#if video}
   <section class="mt-6" aria-labelledby="field-trailer-title">
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-      <p id="field-trailer-title" class="mono text-[10.5px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
+      <p id="field-trailer-title" class="mono text-[0.65625rem] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">
         {failed
           ? locale === 'pt'
             ? 'Briefing do campo'
@@ -78,7 +78,7 @@
       </p>
       <div class="flex flex-wrap items-center gap-2">
         {#if !failed}
-          <p class="mono text-[10.5px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 tabular-nums">
+          <p class="mono text-[0.65625rem] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 tabular-nums">
             {minutes} · {locale === 'pt'
               ? 'narrado em PT'
               : useNativeEn
@@ -91,7 +91,7 @@
                 type="button"
                 on:click={() => setSpeed(s)}
                 aria-pressed={speed === s}
-                class="mono rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums transition-colors {speed === s
+                class="mono rounded px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums transition-colors {speed === s
                   ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
                   : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white'}"
               >
@@ -114,12 +114,12 @@
               class="h-28 w-full rounded-xl object-cover sm:w-44 shrink-0"
             />
             <div class="min-w-0 flex-1">
-              <p class="mono text-[10px] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
+              <p class="mono text-[0.625rem] uppercase tracking-[0.18em] text-amber-700 dark:text-amber-200">
                 {locale === 'pt' ? 'Visão geral editorial' : 'Editorial field overview'}
               </p>
               <p class="serif mt-1 text-xl font-bold leading-snug">{field[locale].name}</p>
               {#each briefingParagraphs.slice(0, 2) as para, pi (pi)}
-                <p class="mt-2 {pi === 0 ? 'text-[13.5px] text-stone-700 dark:text-stone-300' : 'text-[12.5px] text-stone-600 dark:text-stone-400'} leading-relaxed">{para}</p>
+                <p class="mt-2 {pi === 0 ? 'text-[0.84375rem] text-stone-700 dark:text-stone-300' : 'text-[0.78125rem] text-stone-600 dark:text-stone-400'} leading-relaxed">{para}</p>
               {/each}
             </div>
           </div>
@@ -156,7 +156,7 @@
           <button
             type="button"
             on:click={() => seekTo(ch.start)}
-            class="mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] transition-colors {i === activeChapterIdx
+            class="mono inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.65625rem] transition-colors {i === activeChapterIdx
               ? 'border-amber-500/70 bg-amber-500/12 text-amber-800 font-semibold dark:text-amber-200'
               : 'border-stone-200 text-stone-600 hover:border-stone-400 hover:text-stone-900 dark:border-stone-800 dark:text-stone-400 dark:hover:border-stone-600 dark:hover:text-stone-100'}"
           >
@@ -168,23 +168,23 @@
     {/if}
 
     {#if video.needsAudioSync && video.audioSyncNote}
-      <p class="mt-2 text-[11.5px] leading-snug text-stone-500 dark:text-stone-400">
+      <p class="mt-2 text-[0.71875rem] leading-snug text-stone-500 dark:text-stone-400">
         ⓘ {video.audioSyncNote[locale]}
       </p>
     {/if}
 
     <details class="mt-2 rounded-xl border border-stone-200 dark:border-stone-800">
-      <summary class="cursor-pointer list-none px-3 py-2 text-[12.5px] font-semibold text-stone-600 hover:bg-stone-100/60 dark:text-stone-400 dark:hover:bg-white/5">
-        {locale === 'pt' ? 'Transcrição do trailer' : 'Trailer transcript (English)'} <span class="mono ml-1 text-[10px] text-stone-400">▸</span>
+      <summary class="cursor-pointer list-none px-3 py-2 text-[0.78125rem] font-semibold text-stone-600 hover:bg-stone-100/60 dark:text-stone-400 dark:hover:bg-white/5">
+        {locale === 'pt' ? 'Transcrição do trailer' : 'Trailer transcript (English)'} <span class="mono ml-1 text-[0.625rem] text-stone-400">▸</span>
       </summary>
-      <div class="px-3 pb-3 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+      <div class="px-3 pb-3 text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">
         {#if locale === 'en' && !useNativeEn}
-          <p class="mb-2 text-[11.5px] italic text-stone-500 dark:text-stone-400">
+          <p class="mb-2 text-[0.71875rem] italic text-stone-500 dark:text-stone-400">
             Audio track is narrated in Portuguese; English captions and transcript below match every chapter.
           </p>
         {/if}
         <p class="whitespace-pre-line">{transcriptText}</p>
-        <p class="mt-2 text-[11px] text-stone-500 dark:text-stone-500">
+        <p class="mt-2 text-[0.6875rem] text-stone-500 dark:text-stone-500">
           {locale === 'pt' ? 'Acervo' : 'Archive'}: {video.archiveCredit ?? field.cover.credit} · {locale === 'pt' ? 'Narração' : 'Narration'}: {video.voiceCredit ?? 'Zonos3-Mini (Thiago)'}
         </p>
       </div>

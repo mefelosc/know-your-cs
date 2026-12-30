@@ -25,7 +25,7 @@
         };
 </script>
 
-<label class="mono block text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1.5" for="shannon-p">{T.coin}</label>
+<label class="mono block text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1.5" for="shannon-p">{T.coin}</label>
 <div class="flex items-center gap-3">
   <input
     id="shannon-p"
@@ -39,7 +39,7 @@
   <span class="mono text-sm font-bold tabular-nums w-12 text-right">{p}%</span>
 </div>
 <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 mt-3">
-  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">H = −p·log₂p − (1−p)·log₂(1−p)</p>
+  <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">H = −p·log₂p − (1−p)·log₂(1−p)</p>
   <div class="flex items-end gap-3 mt-2">
     <div class="flex-1 h-24 rounded-lg bg-stone-200 dark:bg-stone-800 overflow-hidden flex items-end">
       <div class="w-full bg-stone-700 dark:bg-stone-300 transition-all" style="height: {h * 100}%"></div>
@@ -47,5 +47,5 @@
     <p class="mono text-3xl font-bold tabular-nums">{h.toFixed(2)}<span class="text-sm font-normal text-stone-500 dark:text-stone-400"> {T.bit}</span></p>
   </div>
 </div>
-<p class="text-[13px] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">{T.note}</p>
-<p class="mono text-[11px] text-stone-500 dark:text-stone-400 tabular-nums mt-2">{T.die} (H = {h4.toFixed(2)} {T.bit})</p>
+<p class="text-[0.8125rem] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">{T.note}</p>
+<p class="mono text-[0.6875rem] text-stone-500 dark:text-stone-400 tabular-nums mt-2">{T.die} (H = {h4.toFixed(2)} {T.bit})</p>

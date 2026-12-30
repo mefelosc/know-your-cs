@@ -123,14 +123,14 @@
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
     <div>
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
-      <p class="text-[11px] text-stone-500 dark:text-stone-400">{T.subtitle}</p>
+      <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+      <p class="text-[0.6875rem] text-stone-500 dark:text-stone-400">{T.subtitle}</p>
     </div>
-    <span class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[11px] font-bold tabular-nums text-stone-700 dark:text-stone-200">{hex}</span>
+    <span class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.6875rem] font-bold tabular-nums text-stone-700 dark:text-stone-200">{hex}</span>
   </div>
 
   {#if specialLabel}
-    <p class="mono mb-2 inline-block rounded-md border border-amber-600 dark:border-amber-400 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+    <p class="mono mb-2 inline-block rounded-md border border-amber-600 dark:border-amber-400 px-2 py-1 text-[0.625rem] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
       {T.special}: {specialLabel}
     </p>
   {/if}
@@ -138,8 +138,8 @@
   <div class="space-y-2">
     <div class="rounded-lg border border-stone-200 dark:border-stone-800 p-2">
       <div class="flex items-baseline justify-between">
-        <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.sign}</span>
-        <span class="mono text-[9px] text-stone-400 dark:text-stone-500">{T.oneBit}</span>
+        <span class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.sign}</span>
+        <span class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.oneBit}</span>
       </div>
       <div class="mt-1.5 flex flex-wrap gap-1.5">
         <button
@@ -154,8 +154,8 @@
 
     <div class="rounded-lg border border-stone-200 dark:border-stone-800 p-2">
       <div class="flex items-baseline justify-between">
-        <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.exponent}</span>
-        <span class="mono text-[9px] text-stone-400 dark:text-stone-500">{T.eightBits}</span>
+        <span class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.exponent}</span>
+        <span class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.eightBits}</span>
       </div>
       <div class="mt-1.5 flex flex-wrap gap-1.5">
         {#each bits.slice(1, 9) as bit, i}
@@ -172,8 +172,8 @@
 
     <div class="rounded-lg border border-stone-200 dark:border-stone-800 p-2">
       <div class="flex items-baseline justify-between">
-        <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.mantissa}</span>
-        <span class="mono text-[9px] text-stone-400 dark:text-stone-500">{T.bits23}</span>
+        <span class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.mantissa}</span>
+        <span class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.bits23}</span>
       </div>
       <div class="mt-1.5 flex max-w-[500px] flex-wrap gap-1.5">
         {#each bits.slice(9) as bit, i}
@@ -188,37 +188,37 @@
       </div>
     </div>
   </div>
-  <p class="mt-1.5 text-[10px] text-stone-400 dark:text-stone-500">{T.clickHint}</p>
+  <p class="mt-1.5 text-[0.625rem] text-stone-400 dark:text-stone-500">{T.clickHint}</p>
 
   <div class="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={T.presets}>
-    <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.presets}</span>
+    <span class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.presets}</span>
     {#each PRESETS as p}
       <button
         type="button"
         on:click={() => (bits = toBits(p.value))}
-        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[10px] font-bold tabular-nums text-stone-600 dark:text-stone-300 hover:border-stone-500 transition-colors motion-safe:transition-colors"
+        class="mono rounded-md border border-stone-300 dark:border-stone-700 px-2 py-1 text-[0.625rem] font-bold tabular-nums text-stone-600 dark:text-stone-300 hover:border-stone-500 transition-colors motion-safe:transition-colors"
       >{p.label}</button>
     {/each}
   </div>
 
   <div class="mt-4 grid gap-3 sm:grid-cols-2">
     <div class="rounded-lg border border-stone-200 dark:border-stone-800 px-3 py-2">
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.stored}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.stored}</p>
       <p class="mono mt-0.5 break-all text-lg font-bold tabular-nums text-amber-700 dark:text-amber-300">{valueStr}</p>
     </div>
     <div class="rounded-lg border border-stone-200 dark:border-stone-800 px-3 py-2">
-      <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.hex}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.hex}</p>
       <p class="mono mt-0.5 text-lg font-bold tabular-nums text-stone-800 dark:text-stone-100">{hex}</p>
     </div>
   </div>
 
   <div class="mt-3 rounded-lg border border-stone-200 dark:border-stone-800 px-3 py-2">
-    <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.formula}</p>
-    <p class="mono mt-1 text-[10.5px] text-stone-400 dark:text-stone-500">{GENERIC}</p>
-    <p class="mono mt-1 break-all text-[12px] leading-relaxed text-stone-800 dark:text-stone-100">{formula}</p>
+    <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.formula}</p>
+    <p class="mono mt-1 text-[0.65625rem] text-stone-400 dark:text-stone-500">{GENERIC}</p>
+    <p class="mono mt-1 break-all text-[0.75rem] leading-relaxed text-stone-800 dark:text-stone-100">{formula}</p>
   </div>
 
-  <dl class="mono mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[11px] tabular-nums">
+  <dl class="mono mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[0.6875rem] tabular-nums">
     <dt class="text-stone-500 dark:text-stone-400">s</dt>
     <dd class="text-stone-800 dark:text-stone-100">{signBit} → {signDisplay}</dd>
     <dt class="text-stone-500 dark:text-stone-400">e</dt>
@@ -227,5 +227,5 @@
     <dd class="break-all text-stone-800 dark:text-stone-100">0.{fracStr}₂</dd>
   </dl>
 
-  <p class="mt-3 text-[12px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
+  <p class="mt-3 text-[0.75rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
 </div>

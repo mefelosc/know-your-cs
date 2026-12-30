@@ -67,6 +67,8 @@ def main() -> None:
         p.write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     # 2) payload por bloco (dois idiomas no mesmo arquivo)
+    min_path_file = DATA / "minimum-path.json"
+    min_path = json.loads(min_path_file.read_text(encoding="utf-8")) if min_path_file.exists() else {}
     index_by_lang = {}
     for l in ("pt", "en"):
         m = {}
@@ -85,6 +87,9 @@ def main() -> None:
                 "readings": b.get("readings") or [],
                 "books": b.get("books") or [],
             }
+            mp_entry = min_path.get(bid, {}).get(l)
+            if isinstance(mp_entry, dict):
+                payload[l]["minimumPath"] = mp_entry
             slim_v3 = {k: b[k] for k in V3_INDEX if k in b}
             if slim_v3:
                 payload[l]["v3"] = slim_v3

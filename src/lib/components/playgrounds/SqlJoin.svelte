@@ -71,7 +71,7 @@
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
   <table class="w-full text-sm">
     <thead>
-      <tr class="mono text-[11px] uppercase tracking-widest text-stone-500 dark:text-stone-400 border-b border-stone-200 dark:border-stone-800">
+      <tr class="mono text-[0.6875rem] uppercase tracking-widest text-stone-500 dark:text-stone-400 border-b border-stone-200 dark:border-stone-800">
         <th class="text-left font-medium px-4 py-2">nome</th>
         <th class="text-left font-medium px-4 py-2">curso</th>
       </tr>
@@ -86,4 +86,4 @@
     </tbody>
   </table>
 </div>
-<p class="mono text-[11px] text-stone-500 dark:text-stone-400 tabular-nums mt-2">{rows.length} {T.rows} · {T.null}</p>
+<p class="mono text-[0.6875rem] text-stone-500 dark:text-stone-400 tabular-nums mt-2">{rows.length} {T.rows} · {T.null}</p>

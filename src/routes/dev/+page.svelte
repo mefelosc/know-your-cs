@@ -132,17 +132,17 @@
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="mono rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-950">
+            <span class="mono rounded-full bg-amber-500 px-2.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.16em] text-stone-950">
               DEV MODE
             </span>
-            <span class="mono text-[11px] text-stone-500 dark:text-stone-400">
+            <span class="mono text-[0.6875rem] text-stone-500 dark:text-stone-400">
               {import.meta.env.DEV ? 'vite dev (local)' : 'local key preview'} · {$locale === 'pt' ? 'ausente no build público' : 'stripped from production build'}
             </span>
           </div>
           <h1 class="serif mt-2 text-3xl sm:text-4xl leading-tight">
             {$locale === 'pt' ? 'Atlas Explorer · Visão do Desenvolvedor' : 'Atlas Explorer · Developer View'}
           </h1>
-          <p class="mono mt-1.5 text-[12px] text-stone-600 dark:text-stone-400 tabular-nums">
+          <p class="mono mt-1.5 text-[0.75rem] text-stone-600 dark:text-stone-400 tabular-nums">
             {#if $locale === 'pt'}
               {FIELDS.length} campos · {allRows.length} blocos · {totalQuestions.toLocaleString('pt-BR')} questões · {totalDone}/{allRows.length} concluídos localmente
             {:else}
@@ -156,7 +156,7 @@
             type="button"
             on:click={toggleDevBypass}
             aria-pressed={$devBypass}
-            class="mono inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[12px] font-bold transition-colors {$devBypass
+            class="mono inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[0.75rem] font-bold transition-colors {$devBypass
               ? 'bg-amber-500 text-stone-950 hover:bg-amber-400'
               : 'border border-stone-300 bg-white text-stone-800 hover:border-stone-500 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-200'}"
           >
@@ -172,34 +172,34 @@
 
           <a
             href="/campos"
-            class="mono rounded-xl border border-stone-300 px-3 py-2 text-[12px] font-semibold hover:bg-stone-200/60 dark:border-stone-700 dark:hover:bg-white/5"
+            class="mono rounded-xl border border-stone-300 px-3 py-2 text-[0.75rem] font-semibold hover:bg-stone-200/60 dark:border-stone-700 dark:hover:bg-white/5"
           >/campos</a>
           <a
             href="/progresso"
-            class="mono rounded-xl border border-stone-300 px-3 py-2 text-[12px] font-semibold hover:bg-stone-200/60 dark:border-stone-700 dark:hover:bg-white/5"
+            class="mono rounded-xl border border-stone-300 px-3 py-2 text-[0.75rem] font-semibold hover:bg-stone-200/60 dark:border-stone-700 dark:hover:bg-white/5"
           >/progresso</a>
         </div>
       </div>
 
       <!-- AÇÕES RÁPIDAS DE SIMULAÇÃO -->
       <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-stone-200/80 pt-3.5 dark:border-stone-800">
-        <span class="mono text-[10.5px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400 mr-1">
+        <span class="mono text-[0.65625rem] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400 mr-1">
           {$locale === 'pt' ? 'Simular progresso:' : 'Simulate progress:'}
         </span>
         <button
           type="button"
           on:click={quickCompleteFirstBlock}
-          class="mono rounded-lg border border-stone-300 bg-white/80 px-2.5 py-1 text-[11.5px] font-medium hover:border-stone-500 dark:border-stone-700 dark:bg-stone-950"
+          class="mono rounded-lg border border-stone-300 bg-white/80 px-2.5 py-1 text-[0.71875rem] font-medium hover:border-stone-500 dark:border-stone-700 dark:bg-stone-950"
         >{$locale === 'pt' ? '+1 bloco (abre /progresso)' : '+1 block (opens /progresso)'}</button>
         <button
           type="button"
           on:click={quickCompleteField0}
-          class="mono rounded-lg border border-stone-300 bg-white/80 px-2.5 py-1 text-[11.5px] font-medium hover:border-stone-500 dark:border-stone-700 dark:bg-stone-950"
+          class="mono rounded-lg border border-stone-300 bg-white/80 px-2.5 py-1 text-[0.71875rem] font-medium hover:border-stone-500 dark:border-stone-700 dark:bg-stone-950"
         >{$locale === 'pt' ? 'Completar Campo 0' : 'Complete Field 0'}</button>
         <button
           type="button"
           on:click={() => resetProgress()}
-          class="mono rounded-lg border border-red-300/80 bg-white/80 px-2.5 py-1 text-[11.5px] font-medium text-red-700 hover:bg-red-50 dark:border-red-900/60 dark:bg-stone-950 dark:text-red-300 dark:hover:bg-red-950/40"
+          class="mono rounded-lg border border-red-300/80 bg-white/80 px-2.5 py-1 text-[0.71875rem] font-medium text-red-700 hover:bg-red-50 dark:border-red-900/60 dark:bg-stone-950 dark:text-red-300 dark:hover:bg-red-950/40"
         >{$locale === 'pt' ? 'Zerar localStorage' : 'Clear localStorage'}</button>
       </div>
     </header>
@@ -211,13 +211,13 @@
           type="search"
           bind:value={query}
           placeholder={$locale === 'pt' ? 'Buscar slug, título, campo ou req...' : 'Search slug, title, field or req...'}
-          class="lg:col-span-2 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-[13px] placeholder:text-stone-400 dark:border-stone-700 dark:bg-stone-950"
+          class="lg:col-span-2 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-[0.8125rem] placeholder:text-stone-400 dark:border-stone-700 dark:bg-stone-950"
         />
 
         <select
           bind:value={partFilter}
           aria-label={$locale === 'pt' ? 'Filtrar por Parte' : 'Filter by Part'}
-          class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-950"
+          class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[0.78125rem] dark:border-stone-700 dark:bg-stone-950"
         >
           <option value="all">{$locale === 'pt' ? 'Todas as Partes (0–6)' : 'All Parts (0–6)'}</option>
           {#each partsList as p (p)}
@@ -228,7 +228,7 @@
         <select
           bind:value={fieldFilter}
           aria-label={$locale === 'pt' ? 'Filtrar por Campo' : 'Filter by Field'}
-          class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-950"
+          class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[0.78125rem] dark:border-stone-700 dark:bg-stone-950"
         >
           <option value="all">{$locale === 'pt' ? `Todos os Campos (${FIELDS.length})` : `All Fields (${FIELDS.length})`}</option>
           {#each FIELDS as f (f.id)}
@@ -240,7 +240,7 @@
         <select
           bind:value={kindFilter}
           aria-label={$locale === 'pt' ? 'Filtrar por Tipo' : 'Filter by Kind'}
-          class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-950"
+          class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[0.78125rem] dark:border-stone-700 dark:bg-stone-950"
         >
           <option value="all">{$locale === 'pt' ? 'Todos os Tipos' : 'All Kinds'}</option>
           {#each BLOCK_KINDS as k (k)}
@@ -251,7 +251,7 @@
         <select
           bind:value={layerFilter}
           aria-label={$locale === 'pt' ? 'Filtrar por Camada' : 'Filter by Layer'}
-          class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-950"
+          class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-[0.78125rem] dark:border-stone-700 dark:bg-stone-950"
         >
           <option value="all">{$locale === 'pt' ? 'Camadas (L0–L7)' : 'Layers (L0–L7)'}</option>
           {#each LAYERS as l (l.layer)}
@@ -272,7 +272,7 @@
             <button
               type="button"
               on:click={() => (statusFilter = val as DevFilterState['status'])}
-              class="mono rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors {statusFilter === val
+              class="mono rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold transition-colors {statusFilter === val
                 ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
                 : 'border border-stone-200 text-stone-600 hover:border-stone-400 dark:border-stone-700 dark:text-stone-400'}"
             >{label}</button>
@@ -281,13 +281,13 @@
             <button
               type="button"
               on:click={resetFilters}
-              class="mono ml-1 text-[11px] underline underline-offset-4 text-amber-800 dark:text-amber-200"
+              class="mono ml-1 text-[0.6875rem] underline underline-offset-4 text-amber-800 dark:text-amber-200"
             >{$locale === 'pt' ? 'Limpar filtros' : 'Clear filters'}</button>
           {/if}
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span class="mono text-[11.5px] tabular-nums text-stone-500 dark:text-stone-400">
+          <span class="mono text-[0.71875rem] tabular-nums text-stone-500 dark:text-stone-400">
             {$locale === 'pt'
               ? `${filteredRows.length}/${allRows.length} blocos · ${fieldGroups.length} campos`
               : `${filteredRows.length}/${allRows.length} blocks · ${fieldGroups.length} fields`}
@@ -297,16 +297,16 @@
             <button
               type="button"
               on:click={() => setAllExpanded(true)}
-              class="mono rounded-lg border border-stone-200 px-2 py-1 text-[11px] hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-white/5"
+              class="mono rounded-lg border border-stone-200 px-2 py-1 text-[0.6875rem] hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-white/5"
             >{$locale === 'pt' ? 'Expandir' : 'Expand'}</button>
             <button
               type="button"
               on:click={() => setAllExpanded(false)}
-              class="mono rounded-lg border border-stone-200 px-2 py-1 text-[11px] hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-white/5"
+              class="mono rounded-lg border border-stone-200 px-2 py-1 text-[0.6875rem] hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-white/5"
             >{$locale === 'pt' ? 'Recolher' : 'Collapse'}</button>
           {/if}
 
-          <div class="inline-flex rounded-lg border border-stone-300 p-0.5 text-[11.5px] font-semibold dark:border-stone-700" role="group" aria-label={$locale === 'pt' ? 'Modo de visualização' : 'View mode'}>
+          <div class="inline-flex rounded-lg border border-stone-300 p-0.5 text-[0.71875rem] font-semibold dark:border-stone-700" role="group" aria-label={$locale === 'pt' ? 'Modo de visualização' : 'View mode'}>
             <button
               type="button"
               on:click={() => (viewMode = 'fields')}
@@ -348,7 +348,7 @@
                 class="flex min-w-0 flex-1 items-center gap-3 text-left"
                 aria-expanded={isOpen}
               >
-                <span class="mono w-4 text-[11px] text-stone-400 transition-transform {isOpen ? 'rotate-90' : ''}" aria-hidden="true">▸</span>
+                <span class="mono w-4 text-[0.6875rem] text-stone-400 transition-transform {isOpen ? 'rotate-90' : ''}" aria-hidden="true">▸</span>
                 <img
                   src={group.field.cover.src}
                   alt=""
@@ -357,17 +357,17 @@
                 />
                 <span class="min-w-0 flex-1">
                   <span class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span class="mono text-[11px] font-bold text-amber-800 dark:text-amber-200 tabular-nums">
+                    <span class="mono text-[0.6875rem] font-bold text-amber-800 dark:text-amber-200 tabular-nums">
                       P{group.field.part} · C{group.fieldNum}
                     </span>
-                    <span class="serif text-[21px] leading-tight text-stone-950 dark:text-stone-50">
+                    <span class="serif text-[1.3125rem] leading-tight text-stone-950 dark:text-stone-50">
                       {group.fieldTitle}
                     </span>
-                    <code class="mono rounded bg-stone-200/80 px-1.5 py-0.5 text-[10.5px] text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                    <code class="mono rounded bg-stone-200/80 px-1.5 py-0.5 text-[0.65625rem] text-stone-700 dark:bg-stone-800 dark:text-stone-300">
                       {group.field.id}
                     </code>
                   </span>
-                  <span class="mono mt-0.5 flex flex-wrap items-center gap-x-2 text-[10.5px] text-stone-500 dark:text-stone-400">
+                  <span class="mono mt-0.5 flex flex-wrap items-center gap-x-2 text-[0.65625rem] text-stone-500 dark:text-stone-400">
                     <span>{group.rows.length}/{group.totalCount} {$locale === 'pt' ? 'blocos' : 'blocks'}</span>
                     <span>·</span>
                     <span>{$locale === 'pt' ? 'concluídos' : 'done'} {group.doneCount}/{group.totalCount}</span>
@@ -387,7 +387,7 @@
                 <button
                   type="button"
                   on:click={() => devMarkField(group.field.id, counts, !allDoneInField)}
-                  class="mono rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors {allDoneInField
+                  class="mono rounded-lg border px-2.5 py-1 text-[0.6875rem] font-semibold transition-colors {allDoneInField
                     ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-950'
                     : 'border-stone-300 hover:border-stone-500 dark:border-stone-700'}"
                   title={allDoneInField
@@ -398,7 +398,7 @@
                 <button
                   type="button"
                   on:click={() => openWithBypass(`/campo/${group.field.id}`, !group.openNormally)}
-                  class="mono rounded-lg border border-stone-300 px-2.5 py-1 text-[11px] font-semibold hover:bg-stone-200/70 dark:border-stone-700 dark:hover:bg-white/5"
+                  class="mono rounded-lg border border-stone-300 px-2.5 py-1 text-[0.6875rem] font-semibold hover:bg-stone-200/70 dark:border-stone-700 dark:hover:bg-white/5"
                 >{$locale === 'pt' ? 'Abrir campo →' : 'Open field →'}</button>
               </div>
             </div>
@@ -413,7 +413,7 @@
                       title={row.done
                         ? ($locale === 'pt' ? 'Desmarcar bloco' : 'Unmark block')
                         : ($locale === 'pt' ? 'Marcar bloco concluído' : 'Mark block done')}
-                      class="mono grid h-6 w-6 shrink-0 place-items-center rounded-md border text-[11px] font-bold transition-colors {row.done
+                      class="mono grid h-6 w-6 shrink-0 place-items-center rounded-md border text-[0.6875rem] font-bold transition-colors {row.done
                         ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-950'
                         : 'border-stone-300 text-stone-400 hover:border-stone-500 dark:border-stone-700'}"
                     >{row.done ? '✓' : String(row.blockIndexInField + 1).padStart(2, '0')}</button>
@@ -423,12 +423,12 @@
                         <button
                           type="button"
                           on:click={() => openWithBypass(`/bloco/${row.block.id}`, !row.openNormally)}
-                          class="text-left text-[14px] font-semibold text-stone-900 hover:text-amber-800 hover:underline underline-offset-4 dark:text-stone-100 dark:hover:text-amber-200"
+                          class="text-left text-[0.875rem] font-semibold text-stone-900 hover:text-amber-800 hover:underline underline-offset-4 dark:text-stone-100 dark:hover:text-amber-200"
                         >{row.block.title}</button>
-                        <code class="mono text-[11px] text-stone-500 dark:text-stone-400">{row.block.id}</code>
+                        <code class="mono text-[0.6875rem] text-stone-500 dark:text-stone-400">{row.block.id}</code>
                       </div>
 
-                      <div class="mono mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-stone-500 dark:text-stone-400">
+                      <div class="mono mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.65625rem] text-stone-500 dark:text-stone-400">
                         {#if row.block.layer !== undefined}
                           <span>L{row.block.layer}</span>
                         {/if}
@@ -455,12 +455,12 @@
                       <button
                         type="button"
                         on:click={() => openWithBypass(`/bloco/${row.block.id}`, !row.openNormally)}
-                        class="mono rounded-lg border border-stone-300 px-2.5 py-1 text-[11px] font-semibold hover:bg-stone-200/70 dark:border-stone-700 dark:hover:bg-white/5"
+                        class="mono rounded-lg border border-stone-300 px-2.5 py-1 text-[0.6875rem] font-semibold hover:bg-stone-200/70 dark:border-stone-700 dark:hover:bg-white/5"
                       >{$locale === 'pt' ? 'Verbete' : 'Lesson'}</button>
                       <button
                         type="button"
                         on:click={() => openWithBypass(`/bloco/${row.block.id}?tab=quiz`, true)}
-                        class="mono rounded-lg border border-amber-500/50 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-500/20 dark:text-amber-200"
+                        class="mono rounded-lg border border-amber-500/50 bg-amber-500/10 px-2.5 py-1 text-[0.6875rem] font-semibold text-amber-900 hover:bg-amber-500/20 dark:text-amber-200"
                       >Quiz</button>
                     </div>
                   </li>
@@ -473,8 +473,8 @@
     {:else}
       <!-- TABELA PLANA DOS BLOCOS -->
       <div class="mt-6 overflow-x-auto rounded-2xl border border-stone-200 bg-white/80 dark:border-stone-800 dark:bg-stone-900/40">
-        <table class="w-full border-collapse text-left text-[12.5px]">
-          <thead class="mono border-b border-stone-200 bg-stone-100/70 text-[10.5px] uppercase tracking-[0.14em] text-stone-500 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
+        <table class="w-full border-collapse text-left text-[0.78125rem]">
+          <thead class="mono border-b border-stone-200 bg-stone-100/70 text-[0.65625rem] uppercase tracking-[0.14em] text-stone-500 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
             <tr>
               <th class="px-3 py-2.5">#</th>
               <th class="px-3 py-2.5">{$locale === 'pt' ? 'Campo' : 'Field'}</th>
@@ -490,7 +490,7 @@
               <tr class="hover:bg-stone-100/60 dark:hover:bg-white/[0.03]">
                 <td class="mono px-3 py-2 tabular-nums text-stone-400">{row.globalIndex + 1}</td>
                 <td class="px-3 py-2 whitespace-nowrap">
-                  <span class="mono text-[11px] text-amber-800 dark:text-amber-200">C{row.fieldNum}</span>
+                  <span class="mono text-[0.6875rem] text-amber-800 dark:text-amber-200">C{row.fieldNum}</span>
                   <span class="ml-1 text-stone-700 dark:text-stone-300">{row.fieldTitle}</span>
                 </td>
                 <td class="px-3 py-2">
@@ -499,15 +499,15 @@
                     on:click={() => openWithBypass(`/bloco/${row.block.id}`, !row.openNormally)}
                     class="block text-left font-semibold hover:underline underline-offset-4"
                   >{row.block.title}</button>
-                  <code class="mono text-[10.5px] text-stone-500 dark:text-stone-400">{row.block.id}</code>
+                  <code class="mono text-[0.65625rem] text-stone-500 dark:text-stone-400">{row.block.id}</code>
                 </td>
-                <td class="mono px-3 py-2 whitespace-nowrap text-[11px] text-stone-600 dark:text-stone-400">
+                <td class="mono px-3 py-2 whitespace-nowrap text-[0.6875rem] text-stone-600 dark:text-stone-400">
                   L{row.block.layer ?? '?'} · {row.block.kind ?? '-'}
                 </td>
-                <td class="mono px-3 py-2 whitespace-nowrap text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+                <td class="mono px-3 py-2 whitespace-nowrap text-[0.6875rem] tabular-nums text-stone-600 dark:text-stone-400">
                   {row.block.nv}v {row.block.nr}r {row.block.nb}b · {row.block.nq}q
                 </td>
-                <td class="mono px-3 py-2 text-[10.5px] text-stone-500 dark:text-stone-400 max-w-[220px] truncate" title={(row.block.requires ?? []).join(', ')}>
+                <td class="mono px-3 py-2 text-[0.65625rem] text-stone-500 dark:text-stone-400 max-w-[220px] truncate" title={(row.block.requires ?? []).join(', ')}>
                   {(row.block.requires ?? []).join(', ') || '—'}
                 </td>
                 <td class="px-3 py-2 whitespace-nowrap text-right">
@@ -515,19 +515,19 @@
                     <button
                       type="button"
                       on:click={() => devMarkBlock(row.block.id, counts, !row.done)}
-                      class="mono rounded border px-2 py-0.5 text-[10.5px] {row.done
+                      class="mono rounded border px-2 py-0.5 text-[0.65625rem] {row.done
                         ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-950'
                         : 'border-stone-300 dark:border-stone-700'}"
                     >{row.done ? '✓' : '○'}</button>
                     <button
                       type="button"
                       on:click={() => openWithBypass(`/bloco/${row.block.id}`, !row.openNormally)}
-                      class="mono rounded border border-stone-300 px-2 py-0.5 text-[10.5px] hover:bg-stone-200/70 dark:border-stone-700"
+                      class="mono rounded border border-stone-300 px-2 py-0.5 text-[0.65625rem] hover:bg-stone-200/70 dark:border-stone-700"
                     >{$locale === 'pt' ? 'Ver' : 'Open'}</button>
                     <button
                       type="button"
                       on:click={() => openWithBypass(`/bloco/${row.block.id}?tab=quiz`, true)}
-                      class="mono rounded border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-[10.5px] text-amber-900 dark:text-amber-200"
+                      class="mono rounded border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-[0.65625rem] text-amber-900 dark:text-amber-200"
                     >Quiz</button>
                   </div>
                 </td>

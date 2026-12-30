@@ -214,46 +214,46 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     <p class="mono text-xs tabular-nums text-stone-500 dark:text-stone-400">
       {T.steps}: <strong class={AMBER}>{steps}</strong>
     </p>
   </div>
 
   <div>
-    <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.programs}</p>
+    <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.programs}</p>
     <div class="flex flex-wrap gap-1.5" role="group" aria-label={T.programs}>
       {#each PROGRAM_ORDER as id}
         <button
           type="button"
           aria-pressed={prog === id}
           on:click={() => choose(id)}
-          class="mono rounded-lg border px-2.5 py-1.5 text-[11px] font-bold motion-safe:transition-colors {prog === id ? 'border-stone-500 bg-stone-100 dark:bg-stone-100/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
+          class="mono rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold motion-safe:transition-colors {prog === id ? 'border-stone-500 bg-stone-100 dark:bg-stone-100/10 text-stone-900 dark:text-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
         >{id === 'inc' ? T.inc : id === 'flip' ? T.flip : T.parity}</button>
       {/each}
     </div>
-    <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{programSub}</p>
+    <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{programSub}</p>
   </div>
 
   <div class="mt-3 flex items-baseline justify-between gap-2">
-    <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.tapeLabel}</p>
-    <p class="mono text-[10px] tabular-nums text-stone-400 dark:text-stone-500">{T.state}: <strong class={halted ? AMBER : 'text-stone-600 dark:text-stone-300'}>{state}</strong></p>
+    <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.tapeLabel}</p>
+    <p class="mono text-[0.625rem] tabular-nums text-stone-400 dark:text-stone-500">{T.state}: <strong class={halted ? AMBER : 'text-stone-600 dark:text-stone-300'}>{state}</strong></p>
   </div>
 
   <div class="mt-1 flex gap-1 overflow-x-auto rounded-lg border border-stone-200 bg-stone-100/60 px-2 py-2 dark:border-stone-800 dark:bg-stone-100/[0.02]" aria-hidden="true">
     {#each tape as cell, i}
       <div class="flex shrink-0 flex-col items-center gap-1">
-        <span class="mono h-3 text-[10px] leading-none {i === head ? AMBER : 'opacity-0'}">▼</span>
+        <span class="mono h-3 text-[0.625rem] leading-none {i === head ? AMBER : 'opacity-0'}">▼</span>
         <span class="mono flex h-11 w-11 items-center justify-center rounded-md border text-lg font-bold tabular-nums motion-safe:transition-colors {i === head ? 'border-amber-600 bg-amber-500/15 text-amber-700 dark:border-amber-400 dark:text-amber-300' : 'border-stone-300 text-stone-600 dark:border-stone-700 dark:text-stone-300'}">{cell}</span>
-        <span class="mono text-[8px] tabular-nums {i === head ? AMBER : 'text-stone-400 dark:text-stone-500'}">{i}</span>
+        <span class="mono text-[0.5rem] tabular-nums {i === head ? AMBER : 'text-stone-400 dark:text-stone-500'}">{i}</span>
       </div>
     {/each}
   </div>
 
-  <p class="mono mt-2 min-h-[18px] text-[11px] text-stone-600 dark:text-stone-300" aria-live="polite">{status}</p>
+  <p class="mono mt-2 min-h-[18px] text-[0.6875rem] text-stone-600 dark:text-stone-300" aria-live="polite">{status}</p>
 
   {#if halted}
-    <p class="mono mt-1 text-[11px] font-bold {AMBER}">
+    <p class="mono mt-1 text-[0.6875rem] font-bold {AMBER}">
       {#if finalValue !== null}
         {T.resultInc}: {finalValue}
       {:else if parityAnswer !== null}
@@ -289,15 +289,15 @@
   </div>
 
   {#if reduceMotion}
-    <p class="mono mt-2 text-[10px] text-stone-400 dark:text-stone-500">{T.motionOff}</p>
+    <p class="mono mt-2 text-[0.625rem] text-stone-400 dark:text-stone-500">{T.motionOff}</p>
   {/if}
 
   <div class="mt-3">
-    <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.table}</p>
+    <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400 mb-1">{T.table}</p>
     <div class="overflow-x-auto">
-      <table class="w-full mono text-[11px] tabular-nums">
+      <table class="w-full mono text-[0.6875rem] tabular-nums">
         <thead>
-          <tr class="text-[9px] uppercase tracking-widest text-stone-400 dark:text-stone-500 text-left">
+          <tr class="text-[0.5625rem] uppercase tracking-widest text-stone-400 dark:text-stone-500 text-left">
             <th class="py-1 pr-2 font-medium">{T.colState}</th>
             <th class="py-1 pr-2 font-medium">{T.colRead}</th>
             <th class="py-1 pr-2 font-medium">{T.colWrite}</th>
@@ -321,5 +321,5 @@
     </div>
   </div>
 
-  <p class="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
+  <p class="mt-2 text-[0.6875rem] leading-relaxed text-stone-500 dark:text-stone-400">{T.note}</p>
 </div>

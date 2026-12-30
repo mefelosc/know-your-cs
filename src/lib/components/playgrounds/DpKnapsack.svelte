@@ -46,7 +46,7 @@
       : { step: 'Fill next', reset: 'Reset', items: 'items (weight, value)', cap: 'capacity 5' };
 </script>
 
-<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{T.items}: {ITEMS.map((it) => `(${it.w},${it.v})`).join(' ')} · {T.cap}</p>
+<p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{T.items}: {ITEMS.map((it) => `(${it.w},${it.v})`).join(' ')} · {T.cap}</p>
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-x-auto">
   <table class="w-full text-sm mono tabular-nums">
     <thead>

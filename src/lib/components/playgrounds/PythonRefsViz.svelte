@@ -80,7 +80,7 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     <p class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums">{T.step} {step} {T.of} {LAST}</p>
   </div>
 
@@ -154,9 +154,9 @@
     <text x="500" y="190" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.6" font-family="monospace">{T.note4}</text>
   </svg>
 
-  <p class="text-[13px] leading-relaxed text-stone-600 dark:text-stone-400 mt-2 min-h-[40px]" aria-live="polite">{note}</p>
+  <p class="text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400 mt-2 min-h-[40px]" aria-live="polite">{note}</p>
 
-  <div class="mono flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-stone-500 dark:text-stone-400">
+  <div class="mono flex flex-wrap gap-x-4 gap-y-1 text-[0.625rem] text-stone-500 dark:text-stone-400">
     <span><span class="inline-block w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400 align-middle"></span> {T.legAlias}</span>
     <span><span class="inline-block w-2 h-2 rounded-full bg-stone-500 dark:bg-stone-400 align-middle"></span> {T.legCopy}</span>
   </div>

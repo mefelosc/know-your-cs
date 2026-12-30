@@ -86,8 +86,8 @@
 
 <div class="pb-16 sm:pb-24">
   <!-- BLOCO 1: HERO EDITORIAL CENTRALIZADO + 3 PERGUNTAS PURAMENTE TIPOGRÁFICAS -->
-  <header class="max-w-3xl mx-auto px-4 pt-12 sm:pt-20 text-center">
-    <p class="mono text-[11px] uppercase tracking-[0.26em] text-amber-700 dark:text-amber-200">
+  <header class="max-w-4xl mx-auto px-4 pt-12 sm:pt-20 text-center">
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.26em] text-amber-700 dark:text-amber-200">
       {$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}
     </p>
     <h1 class="serif mt-3 text-[3.25rem] sm:text-[5rem] leading-[0.96] tracking-[-0.02em]">
@@ -95,7 +95,7 @@
         ? 'Entenda a computação, do zero à IA.'
         : 'Understand computing, from zero to AI.'}
     </h1>
-    <p class="mx-auto mt-4 max-w-xl text-[15.5px] sm:text-[17px] leading-relaxed text-stone-600 dark:text-stone-300">
+    <p class="mx-auto mt-4 max-w-2xl text-[0.96875rem] sm:text-[1.0625rem] leading-relaxed text-stone-600 dark:text-stone-300">
       {$locale === 'pt'
         ? 'Um atlas gratuito que abre o computador camada por camada, na ordem certa, um passo por vez, usando a IA para aprender mais fundo.'
         : 'A free atlas that opens the computer layer by layer, in the right order, one step at a time, using AI to learn more deeply.'}
@@ -128,10 +128,10 @@
       {/if}
     </div>
 
-    <p class="mt-3.5 text-[12.5px] text-stone-500 dark:text-stone-400">
+    <p class="mt-3.5 text-[0.78125rem] text-stone-500 dark:text-stone-400">
       {$locale === 'pt' ? 'Gratuito · sem conta · no seu ritmo' : 'Free · no login · at your own pace'}
     </p>
-    <p class="mt-2.5 text-[13px] text-stone-600 dark:text-stone-400">
+    <p class="mt-2.5 text-[0.8125rem] text-stone-600 dark:text-stone-400">
       <a
         href="/diagnostico"
         class="underline decoration-stone-400 underline-offset-4 transition-colors hover:text-stone-950 hover:decoration-amber-600 dark:decoration-stone-600 dark:hover:text-white"
@@ -145,13 +145,13 @@
 
   <!-- 3 perguntas em aberto (sem foto, sem clique, sem spoiler) -->
   <section
-    class="max-w-5xl mx-auto px-4 mt-12 sm:mt-16"
+    class="max-w-6xl mx-auto px-4 mt-12 sm:mt-16"
     aria-label={$locale === 'pt' ? 'Perguntas que o atlas responde' : 'Questions the atlas answers'}
   >
     <ul class="grid border-y border-stone-200 dark:border-stone-800 sm:grid-cols-3 sm:divide-x divide-y sm:divide-y-0 divide-stone-200 dark:divide-stone-800">
       {#each questions as q (q.n)}
         <li class="px-2 py-5 sm:px-6 sm:py-6 text-center">
-          <span class="mono block text-[10.5px] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200" aria-hidden="true">{q.n}</span>
+          <span class="mono block text-[0.65625rem] uppercase tracking-[0.24em] text-amber-700 dark:text-amber-200" aria-hidden="true">{q.n}</span>
           <p class="serif mt-1.5 text-[1.45rem] sm:text-[1.65rem] leading-[1.15] text-stone-800 dark:text-stone-100">
             {q[$locale]}
           </p>
@@ -165,12 +165,12 @@
 
   <!-- BLOCO 3: O ATLAS (FECHAMENTO ENXUTO EM 1 FAIXA) -->
   <section
-    class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 mt-16 sm:mt-24"
+    class="max-w-6xl mx-auto px-4 mt-16 sm:mt-24"
     aria-label={$locale === 'pt' ? 'Sobre o atlas' : 'About the atlas'}
   >
     <div class="grid gap-10 border-t border-stone-200 pt-12 dark:border-stone-800 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
       <div>
-        <p class="mono text-[11px] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">
+        <p class="mono text-[0.6875rem] uppercase tracking-[0.25em] text-amber-700 dark:text-amber-200">
           {$locale === 'pt' ? 'O atlas' : 'The atlas'}
         </p>
         <h2 class="serif mt-2 text-4xl sm:text-[3.1rem] leading-[1.02]">
@@ -178,12 +178,12 @@
             ? 'Um mapa inteiro, um passo por vez.'
             : 'One full map, one step at a time.'}
         </h2>
-        <p class="mt-4 text-[15px] leading-relaxed text-stone-700 dark:text-stone-300">
+        <p class="mt-4 text-[0.9375rem] leading-relaxed text-stone-700 dark:text-stone-300">
           {$locale === 'pt'
             ? 'Material bom existe em todo lugar, mas solto vira barulho. O Know Your CS organiza a Ciência da Computação inteira na ordem em que cada peça sustenta a próxima, da primeira ideia até construir seus próprios sistemas na era da IA.'
             : 'Good material exists everywhere, yet scattered it becomes noise. Know Your CS arranges all of Computer Science in the order where each piece supports the next, from the first idea to building your own systems in the AI era.'}
         </p>
-        <div class="mt-6 flex flex-wrap items-center gap-4 text-[13.5px]">
+        <div class="mt-6 flex flex-wrap items-center gap-4 text-[0.84375rem]">
           <a
             href="/campos"
             class="font-semibold underline underline-offset-4 hover:text-amber-700 dark:hover:text-amber-200"
@@ -204,8 +204,8 @@
           <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-b border-stone-200 py-4 first:pt-4 lg:first:pt-0 dark:border-stone-800">
             <span class="serif text-3xl leading-none tabular-nums text-amber-700 dark:text-amber-200" aria-hidden="true">{item.n}</span>
             <div class="min-w-0">
-              <p class="text-[15px] font-bold leading-snug">{item[$locale][0]}</p>
-              <p class="mt-1 text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">{item[$locale][1]}</p>
+              <p class="text-[0.9375rem] font-bold leading-snug">{item[$locale][0]}</p>
+              <p class="mt-1 text-[0.84375rem] leading-relaxed text-stone-600 dark:text-stone-400">{item[$locale][1]}</p>
             </div>
           </li>
         {/each}

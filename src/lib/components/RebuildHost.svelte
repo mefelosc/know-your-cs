@@ -368,53 +368,53 @@
 
 <section
   id="rebuild"
-  class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6"
+  class="min-w-0 max-w-full overflow-x-hidden scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-4 sm:p-6"
   aria-labelledby="rebuild-title-{blockId}"
 >
   <div class="flex items-start justify-between gap-3 flex-wrap">
     <div class="min-w-0">
-      <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{labels.kicker}</p>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{labels.kicker}</p>
       <h2 id="rebuild-title-{blockId}" class="serif text-xl font-bold mt-0.5">{rebuild.title[locale]}</h2>
     </div>
     <div class="flex shrink-0 items-center gap-1.5">
       {#if doneBefore}
-        <span class="mono rounded-full bg-emerald-600/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
+        <span class="mono rounded-full bg-emerald-600/15 px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-[0.12em] text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
           ✓ {locale === 'pt' ? 'Resolvido' : 'Solved'}
         </span>
       {/if}
-      <span class="mono rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400">
+      <span class="mono rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-2.5 py-1 text-[0.625rem] uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400">
         {labels.runtime}
       </span>
     </div>
   </div>
 
-  <p class="mt-2 text-[14px] leading-relaxed text-stone-700 dark:text-stone-300">{rebuild.prompt[locale]}</p>
+  <p class="mt-2 text-[0.875rem] leading-relaxed text-stone-700 dark:text-stone-300">{rebuild.prompt[locale]}</p>
 
   {#if rebuild.runtime === 'js'}
     <details class="mt-3 rounded-xl border border-stone-200/90 bg-white/50 dark:border-stone-800 dark:bg-white/[0.02]">
-      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12px] font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">
+      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[0.75rem] font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">
         <span>{locale === 'pt' ? 'Mini-cola de sintaxe JS (para quem vem de C/Python)' : 'Quick JS syntax cheat sheet (if coming from C/Python)'}</span>
-        <span class="mono ml-auto text-[10px] opacity-60">▸</span>
+        <span class="mono ml-auto text-[0.625rem] opacity-60">▸</span>
       </summary>
-      <pre class="mono overflow-x-auto border-t border-stone-200/80 px-3 py-2 text-[11.5px] leading-relaxed text-stone-700 dark:border-stone-800 dark:text-stone-300">const x = 10; let soma = 0;          // variáveis
+      <pre class="mono overflow-x-auto border-t border-stone-200/80 px-3 py-2 text-[0.71875rem] leading-relaxed text-stone-700 dark:border-stone-800 dark:text-stone-300">const x = 10; let soma = 0;          // variáveis
 for (const item of lista) &#123; ... &#125;    // laço em array
 lista.push(v); lista.length;         // adicionar e tamanho
 Math.floor(a / b); Math.round(v);    // divisão inteira e arredondamento
 &#123; chave: valor &#125; / new Map()         // objeto e mapa</pre>
     </details>
   {:else if rebuild.runtime === 'pyodide'}
-    <p class="mt-2.5 rounded-xl border border-stone-200/90 bg-white/50 px-3 py-2 text-[12px] leading-snug text-stone-600 dark:border-stone-800 dark:bg-white/[0.02] dark:text-stone-400">
+    <p class="mt-2.5 rounded-xl border border-stone-200/90 bg-white/50 px-3 py-2 text-[0.75rem] leading-snug text-stone-600 dark:border-stone-800 dark:bg-white/[0.02] dark:text-stone-400">
       {locale === 'pt'
         ? 'Python real no navegador via Pyodide (baixa ~12 MB só no primeiro clique). Sem rede ou no celular lento, clique em “Rodar no seu PC” abaixo.'
         : 'Real Python in the browser via Pyodide (~12 MB download on first click only). Offline or on slow mobile, use “Run on your PC” below.'}
     </p>
   {:else if rebuild.runtime === 'sql'}
     <details class="mt-3 rounded-xl border border-stone-200/90 bg-white/50 dark:border-stone-800 dark:bg-white/[0.02]">
-      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12px] font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">
+      <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[0.75rem] font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">
         <span>{locale === 'pt' ? 'Motor SQL offline (cláusulas suportadas)' : 'Offline SQL engine (supported clauses)'}</span>
-        <span class="mono ml-auto text-[10px] opacity-60">▸</span>
+        <span class="mono ml-auto text-[0.625rem] opacity-60">▸</span>
       </summary>
-      <pre class="mono overflow-x-auto border-t border-stone-200/80 px-3 py-2 text-[11.5px] leading-relaxed text-stone-700 dark:border-stone-800 dark:text-stone-300">CREATE TABLE / CREATE INDEX / INSERT / UPDATE / DELETE
+      <pre class="mono overflow-x-auto border-t border-stone-200/80 px-3 py-2 text-[0.71875rem] leading-relaxed text-stone-700 dark:border-stone-800 dark:text-stone-300">CREATE TABLE / CREATE INDEX / INSERT / UPDATE / DELETE
 BEGIN / COMMIT / ROLLBACK
 SELECT [DISTINCT] col, COUNT(*), SUM(), AVG(), MIN(), MAX()
 FROM t INNER|LEFT JOIN t2 ON ... WHERE ... GROUP BY ... HAVING ... ORDER BY ... LIMIT n
@@ -422,7 +422,7 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
     </details>
   {/if}
 
-  <label for="rebuild-code-{blockId}" class="mono mt-4 flex items-baseline justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">
+  <label for="rebuild-code-{blockId}" class="mono mt-4 flex items-baseline justify-between gap-2 text-[0.625rem] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">
     <span>{labels.editor}</span>
     <span class="hidden sm:inline opacity-75">Tab · Ctrl/Cmd+Enter</span>
   </label>
@@ -435,7 +435,7 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
     spellcheck="false"
     autocomplete="off"
     autocapitalize="off"
-    class="mono mt-1 w-full resize-y rounded-2xl border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-950/60 px-3 py-2.5 text-[13px] leading-relaxed tabular-nums focus:outline-none focus:ring-2 focus:ring-stone-500/60"
+    class="mono mt-1 w-full resize-y rounded-2xl border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-950/60 px-3 py-2.5 text-[0.8125rem] leading-relaxed tabular-nums focus:outline-none focus:ring-2 focus:ring-stone-500/60"
   ></textarea>
 
   <div class="mt-3 flex flex-wrap items-center gap-2">
@@ -468,17 +468,17 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
   {#if showLocal}
     <div class="mt-3 rounded-2xl border border-stone-200 dark:border-stone-800 px-3.5 py-3">
       {#if rebuild.runtime === 'none'}
-        <p class="text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{localLabels.noneHint}</p>
+        <p class="text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">{localLabels.noneHint}</p>
       {:else}
-        <p class="text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
+        <p class="text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">
           {localLabels.saveCode} <span class="mono font-semibold text-stone-800 dark:text-stone-200">{localFile}</span>
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-2">
-          <pre class="mono min-w-0 flex-1 overflow-x-auto rounded-xl bg-stone-950 text-stone-100 px-3 py-2 text-[12.5px] leading-relaxed whitespace-pre">{localCmd}</pre>
+          <pre class="mono min-w-0 flex-1 overflow-x-auto rounded-xl bg-stone-950 text-stone-100 px-3 py-2 text-[0.78125rem] leading-relaxed whitespace-pre">{localCmd}</pre>
           <button
             type="button"
             on:click={copyLocalCmd}
-            class="shrink-0 rounded-xl ring-1 ring-stone-300 dark:ring-stone-700 font-semibold text-[13px] px-3 py-2 hover:ring-stone-500 transition-colors"
+            class="shrink-0 rounded-xl ring-1 ring-stone-300 dark:ring-stone-700 font-semibold text-[0.8125rem] px-3 py-2 hover:ring-stone-500 transition-colors"
           >
             {copiedLocal ? localLabels.copied : localLabels.copy}
           </button>
@@ -488,7 +488,7 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
   {/if}
 
   {#if run?.error}
-    <p class="mt-3 rounded-xl border border-amber-500/50 bg-amber-50/60 dark:border-amber-400/30 dark:bg-amber-950/20 px-3 py-2 text-[13px] leading-relaxed text-amber-800 dark:text-amber-200">
+    <p class="mt-3 rounded-xl border border-amber-500/50 bg-amber-50/60 dark:border-amber-400/30 dark:bg-amber-950/20 px-3 py-2 text-[0.8125rem] leading-relaxed text-amber-800 dark:text-amber-200">
       {run.error}
     </p>
   {/if}
@@ -496,16 +496,16 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
   {#if isCpu && cpuState}
     <div class="mt-4 grid gap-3 sm:grid-cols-2">
       <div class="rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2.5">
-        <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400">{labels.regs}</p>
-        <div class="mono mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] tabular-nums">
+        <p class="mono text-[0.625rem] uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400">{labels.regs}</p>
+        <div class="mono mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.75rem] tabular-nums">
           {#each cpuState.regs as value, index (index)}
             <p><span class="text-stone-500 dark:text-stone-400">R{index}</span> {value.toString(2).padStart(8, '0')} <span class="opacity-60">({value})</span></p>
           {/each}
         </div>
-        <p class="mono mt-2 text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+        <p class="mono mt-2 text-[0.6875rem] tabular-nums text-stone-600 dark:text-stone-400">
           {labels.pc}={cpuState.pc} · {labels.steps}={cpuState.steps}
         </p>
-        <p class="mono mt-0.5 text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+        <p class="mono mt-0.5 text-[0.6875rem] tabular-nums text-stone-600 dark:text-stone-400">
           {labels.flags}: Z={cpuState.zero ? 1 : 0} N={cpuState.negative ? 1 : 0} · {cpuState.halted ? labels.halted : labels.cpuRunning}
         </p>
         <div class="mt-2 flex items-center gap-1.5">
@@ -514,9 +514,9 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
             on:click={() => (stepIdx = Math.max(0, stepIdx - 1))}
             disabled={stepIdx <= 0}
             aria-label={labels.prev}
-            class="mono rounded-lg ring-1 ring-stone-300 dark:ring-stone-700 w-8 h-7 text-[12px] font-bold disabled:opacity-40 hover:ring-stone-500"
+            class="mono rounded-lg ring-1 ring-stone-300 dark:ring-stone-700 w-8 h-7 text-[0.75rem] font-bold disabled:opacity-40 hover:ring-stone-500"
           >‹</button>
-          <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+          <span class="mono text-[0.6875rem] tabular-nums text-stone-600 dark:text-stone-400">
             {stepIdx === 0 ? labels.first : `${labels.steps} ${stepIdx}/${cpuRun ? cpuRun.trace.length - 1 : 0}`}
           </span>
           <button
@@ -524,13 +524,13 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
             on:click={() => (stepIdx = cpuRun ? Math.min(cpuRun.trace.length - 1, stepIdx + 1) : 0)}
             disabled={!cpuRun || stepIdx >= cpuRun.trace.length - 1}
             aria-label={labels.next}
-            class="mono rounded-lg ring-1 ring-stone-300 dark:ring-stone-700 w-8 h-7 text-[12px] font-bold disabled:opacity-40 hover:ring-stone-500"
+            class="mono rounded-lg ring-1 ring-stone-300 dark:ring-stone-700 w-8 h-7 text-[0.75rem] font-bold disabled:opacity-40 hover:ring-stone-500"
           >›</button>
         </div>
       </div>
       <div class="rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2.5">
-        <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400">{labels.mem}</p>
-        <div class="mono mt-1.5 space-y-0.5 text-[11px] tabular-nums leading-snug">
+        <p class="mono text-[0.625rem] uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400">{labels.mem}</p>
+        <div class="mono mt-1.5 space-y-0.5 text-[0.6875rem] tabular-nums leading-snug">
           {#each formatMemory(cpuState) as line, index (index)}
             <p>{line}</p>
           {/each}
@@ -541,12 +541,12 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
 
   {#if sqlResult && sqlResult.ok && sqlResult.headers.length}
     <div class="mt-4 overflow-x-auto rounded-2xl border border-stone-200 dark:border-stone-800">
-      <table class="w-full text-left text-[13px]">
+      <table class="w-full text-left text-[0.8125rem]">
         <caption class="sr-only">{labels.tests}</caption>
         <thead class="bg-stone-100/70 dark:bg-white/[0.04]">
           <tr>
             {#each sqlResult.headers as header (header)}
-              <th scope="col" class="mono px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em]">{header}</th>
+              <th scope="col" class="mono px-3 py-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.1em]">{header}</th>
             {/each}
           </tr>
         </thead>
@@ -564,7 +564,7 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
   {/if}
 
   {#if regexResult && regexResult.matches.length}
-    <div class="mono mt-4 flex flex-wrap gap-1.5 text-[11px]">
+    <div class="mono mt-4 flex flex-wrap gap-1.5 text-[0.6875rem]">
       {#each regexResult.matches.slice(0, 40) as match, index (index)}
         <span class="rounded-md bg-stone-100 dark:bg-white/[0.06] px-2 py-1 tabular-nums">{match.text} <span class="opacity-60">@{match.index}</span></span>
       {/each}
@@ -572,37 +572,37 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
   {/if}
 
   <div class="mt-4">
-    <p class="mono text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">{labels.console}</p>
-    <pre class="mono mt-1 max-h-52 overflow-auto rounded-2xl bg-stone-950 text-stone-100 px-3 py-2.5 text-[12px] leading-relaxed whitespace-pre-wrap break-words">{#if run?.logs.length}{run.logs.join('\n')}{:else}<span class="text-stone-400">{labels.noOutput}</span>{/if}</pre>
+    <p class="mono text-[0.625rem] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">{labels.console}</p>
+    <pre class="mono mt-1 max-h-52 overflow-auto rounded-2xl bg-stone-950 text-stone-100 px-3 py-2.5 text-[0.75rem] leading-relaxed whitespace-pre-wrap break-words">{#if run?.logs.length}{run.logs.join('\n')}{:else}<span class="text-stone-400">{labels.noOutput}</span>{/if}</pre>
   </div>
 
   <div class="mt-4">
     <div class="flex items-baseline justify-between gap-2">
-      <p class="mono text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">{labels.tests}</p>
-      <span class="mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400">{testPassed}/{testTotal}</span>
+      <p class="mono text-[0.625rem] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">{labels.tests}</p>
+      <span class="mono text-[0.625rem] tabular-nums text-stone-500 dark:text-stone-400">{testPassed}/{testTotal}</span>
     </div>
     {#if rowsForTests.length === 0 && pendingTests.length > 0}
-      <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{labels.pendingRun}</p>
-      <ul class="mono mt-1.5 space-y-0.5 text-[11px] leading-snug text-stone-500 dark:text-stone-400">
+      <p class="mt-1 text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">{labels.pendingRun}</p>
+      <ul class="mono mt-1.5 space-y-0.5 text-[0.6875rem] leading-snug text-stone-500 dark:text-stone-400">
         {#each pendingTests as t, index (index)}
-          <li class="truncate">· {t.name}</li>
+          <li class="break-words">· {t.name}</li>
         {/each}
       </ul>
     {:else if rowsForTests.length === 0}
-      <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{labels.noTests}</p>
+      <p class="mt-1 text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">{labels.noTests}</p>
     {:else}
       <ul class="mt-1.5 space-y-1.5">
         {#each rowsForTests as row, index (index)}
           <li class="rounded-xl border px-3 py-2 {row.box}">
             <div class="flex items-start justify-between gap-2">
-              <p class="min-w-0 text-[13px] font-semibold leading-snug">{row.name}</p>
-              <span class="mono shrink-0 text-[10px] font-bold uppercase tracking-[0.12em] {row.badge}">{row.label}</span>
+              <p class="min-w-0 text-[0.8125rem] font-semibold leading-snug">{row.name}</p>
+              <span class="mono shrink-0 text-[0.625rem] font-bold uppercase tracking-[0.12em] {row.badge}">{row.label}</span>
             </div>
-            <p class="mono mt-0.5 text-[11px] leading-snug text-stone-600 dark:text-stone-400 break-words">
+            <p class="mono mt-0.5 text-[0.6875rem] leading-snug text-stone-600 dark:text-stone-400 break-words">
               {labels.expected}: {row.expected} · {labels.got}: {row.actual}
             </p>
             {#if row.note}
-              <p class="mono mt-0.5 text-[10px] leading-snug text-stone-500 dark:text-stone-400">{row.note}</p>
+              <p class="mono mt-0.5 text-[0.625rem] leading-snug text-stone-500 dark:text-stone-400">{row.note}</p>
             {/if}
           </li>
         {/each}
@@ -611,8 +611,8 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
   </div>
 
   {#if failedRuns >= 2 && (rebuild.solutionCheck || rebuild.solutionCheckEn)}
-    <div class="mt-3 rounded-xl border border-amber-500/40 bg-amber-50/70 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-amber-950 dark:border-amber-400/30 dark:bg-amber-950/25 dark:text-amber-200">
-      <p class="mono text-[10px] font-bold uppercase tracking-[0.16em]">
+    <div class="mt-3 rounded-xl border border-amber-500/40 bg-amber-50/70 px-3.5 py-2.5 text-[0.78125rem] leading-relaxed text-amber-950 dark:border-amber-400/30 dark:bg-amber-950/25 dark:text-amber-200">
+      <p class="mono text-[0.625rem] font-bold uppercase tracking-[0.16em]">
         {locale === 'pt' ? 'Dica de depuração' : 'Debugging hint'}
       </p>
       <p class="mt-1">{debugHint}</p>
@@ -622,8 +622,8 @@ EXPLAIN QUERY PLAN SELECT ...</pre>
   {#if rebuild.solutionCheck || rebuild.solutionCheckEn}
     {@const checkText = locale === 'en' && rebuild.solutionCheckEn ? rebuild.solutionCheckEn : rebuild.solutionCheck}
     {#if checkText}
-      <p class="mt-4 rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-[12px] leading-relaxed text-stone-600 dark:text-stone-400">
-        <span class="mono uppercase tracking-[0.14em] text-[10px]">{labels.solution}:</span> {checkText}
+      <p class="mt-4 rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-[0.75rem] leading-relaxed text-stone-600 dark:text-stone-400">
+        <span class="mono uppercase tracking-[0.14em] text-[0.625rem]">{labels.solution}:</span> {checkText}
       </p>
     {/if}
   {/if}

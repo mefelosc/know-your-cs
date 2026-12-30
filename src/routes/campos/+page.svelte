@@ -118,9 +118,9 @@
   />
 </svelte:head>
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
   {#if $devUnlocked && $devBypass}
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-[12.5px]">
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-[0.78125rem]">
       <p class="mono text-amber-800 dark:text-amber-200">
         DEV · {$locale === 'pt' ? 'Bypass ativo: todos os 32 campos e 393 blocos estão destravados.' : 'Bypass active: all 32 fields and 393 blocks are unlocked.'}
       </p>
@@ -129,7 +129,7 @@
       </a>
     </div>
   {:else if $freeNav}
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-300 bg-[#faf6ee] px-4 py-2 text-[12.5px] dark:border-stone-700 dark:bg-stone-900/60">
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-300 bg-[#faf6ee] px-4 py-2 text-[0.78125rem] dark:border-stone-700 dark:bg-stone-900/60">
       <p class="text-stone-700 dark:text-stone-300">
         <span class="mono font-semibold uppercase tracking-[0.12em] text-amber-700 dark:text-amber-200">
           {$locale === 'pt' ? 'Navegação livre' : 'Free navigation'}
@@ -139,7 +139,7 @@
       <button
         type="button"
         on:click={() => setFreeNav(false)}
-        class="mono shrink-0 text-[11px] font-semibold underline underline-offset-4 text-stone-700 hover:text-stone-950 dark:text-stone-300 dark:hover:text-white"
+        class="mono shrink-0 text-[0.6875rem] font-semibold underline underline-offset-4 text-stone-700 hover:text-stone-950 dark:text-stone-300 dark:hover:text-white"
       >
         {$locale === 'pt' ? 'Voltar ao modo sequencial' : 'Back to sequential mode'}
       </button>
@@ -153,13 +153,13 @@
         <div class="flex flex-col justify-between p-6 sm:p-8 lg:p-9">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
+              <p class="mono text-[0.6875rem] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200 tabular-nums">
                 {$locale === 'pt' ? 'Onde você está' : 'Where you are'} · <span class="whitespace-nowrap">{$locale === 'pt' ? 'Parte' : 'Part'} {String(nextField.part).padStart(2, '0')}</span> · <span class="whitespace-nowrap">{$locale === 'pt' ? 'Campo' : 'Field'} {nextFieldLbl.num}</span>
               </p>
               {#if doneAll > 0}
                 <a
                   href="/progresso"
-                  class="text-[12.5px] font-semibold text-stone-600 underline underline-offset-4 transition-colors hover:text-stone-950 dark:text-stone-400 dark:hover:text-white"
+                  class="text-[0.78125rem] font-semibold text-stone-600 underline underline-offset-4 transition-colors hover:text-stone-950 dark:text-stone-400 dark:hover:text-white"
                 >
                   {$t('nav_progress')} →
                 </a>
@@ -170,7 +170,7 @@
               {nextBlock.title}
             </h1>
 
-            <p class="mt-2.5 max-w-xl text-[14.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+            <p class="mt-2.5 max-w-xl text-[0.90625rem] leading-relaxed text-stone-600 dark:text-stone-400">
               {nextBlock.why || nextField[$locale].tagline}
             </p>
           </div>
@@ -185,7 +185,7 @@
             </a>
             <a
               href={`/campo/${nextField.id}`}
-              class="text-[13.5px] font-semibold text-stone-700 underline underline-offset-4 transition-colors hover:text-stone-950 dark:text-stone-300 dark:hover:text-white"
+              class="text-[0.84375rem] font-semibold text-stone-700 underline underline-offset-4 transition-colors hover:text-stone-950 dark:text-stone-300 dark:hover:text-white"
             >
               {nextFieldLbl.title}
             </a>
@@ -203,7 +203,7 @@
       </div>
     {:else}
       <div class="rounded-3xl border border-stone-900/80 bg-[#faf6ee] p-7 sm:p-10 dark:border-stone-100/80 dark:bg-stone-900/50">
-        <p class="mono text-[11px] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
+        <p class="mono text-[0.6875rem] uppercase tracking-[0.22em] text-amber-700 dark:text-amber-200">
           ✓ {$locale === 'pt' ? 'Jornada concluída' : 'Journey complete'} · {doneFields}/{FIELDS.length}
         </p>
         <h1 class="serif mt-2 text-4xl sm:text-5xl leading-[1.04]">
@@ -230,7 +230,7 @@
   <!-- PLANO 2: EXPLICAÇÃO ÚNICA E BÚSSOLA DAS 7 PARTES -->
   <section class="mt-10 sm:mt-12" aria-label={$locale === 'pt' ? 'Capítulos da Jornada' : 'Journey chapters'}>
     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-      <p class="text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+      <p class="text-[0.84375rem] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
           ? 'Um caminho em ordem: cada campo abre assim que você conclui o anterior. Clique nos próximos para espiar.'
           : 'One path in order: each field opens as soon as you finish the previous one. Click upcoming stops to preview.'}
@@ -238,7 +238,7 @@
       <button
         type="button"
         on:click={() => selectPart(activePart === 'all' ? (nextField?.part ?? 0) : 'all')}
-        class="mono shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-600 underline underline-offset-4 transition-colors hover:text-stone-950 dark:text-stone-400 dark:hover:text-white"
+        class="mono shrink-0 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-stone-600 underline underline-offset-4 transition-colors hover:text-stone-950 dark:text-stone-400 dark:hover:text-white"
       >
         {activePart === 'all'
           ? ($locale === 'pt' ? 'Focar na minha parte' : 'Focus on my part')
@@ -263,16 +263,16 @@
                   : 'border-stone-200/90 bg-[#faf6ee]/70 text-stone-600 hover:border-stone-400 hover:text-stone-950 dark:border-stone-800 dark:bg-stone-900/35 dark:text-stone-400 dark:hover:border-stone-600 dark:hover:text-stone-100'}"
             >
               <div class="flex items-center justify-between gap-1">
-                <span class="mono text-[10.5px] font-bold tabular-nums {selected ? 'opacity-85' : part.isCurrent ? 'text-amber-700 dark:text-amber-200' : 'opacity-70'}">
+                <span class="mono text-[0.65625rem] font-bold tabular-nums {selected ? 'opacity-85' : part.isCurrent ? 'text-amber-700 dark:text-amber-200' : 'opacity-70'}">
                   {String(part.p).padStart(2, '0')}
                 </span>
                 {#if part.isComplete}
-                  <span class="text-[11px]" aria-hidden="true">✓</span>
+                  <span class="text-[0.6875rem]" aria-hidden="true">✓</span>
                 {:else if part.isCurrent}
                   <span class="h-1.5 w-1.5 rounded-full {selected ? 'bg-amber-400 dark:bg-amber-600' : 'bg-amber-500'}" aria-hidden="true"></span>
                 {/if}
               </div>
-              <span class="mt-1.5 line-clamp-2 text-[12px] font-semibold leading-tight">
+              <span class="mt-1.5 line-clamp-2 text-[0.75rem] font-semibold leading-tight">
                 {part.shortTitle}
               </span>
             </button>
@@ -291,12 +291,12 @@
             class="serif text-3xl sm:text-[2.4rem] leading-none tabular-nums text-amber-700/90 dark:text-amber-200/90"
             aria-hidden="true"
           >{String(part.p).padStart(2, '0')}</span>
-          <h2 id="part-heading-{part.p}" class="text-[18px] sm:text-[20px] font-semibold tracking-[-0.01em] text-stone-950 dark:text-stone-50">
+          <h2 id="part-heading-{part.p}" class="text-[1.125rem] sm:text-[1.25rem] font-semibold tracking-[-0.01em] text-stone-950 dark:text-stone-50">
             {part.shortTitle}
           </h2>
           <span class="h-px flex-1 bg-stone-200 dark:bg-stone-800" aria-hidden="true"></span>
           {#if part.doneBlocks > 0}
-            <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+            <span class="mono text-[0.6875rem] tabular-nums text-stone-500 dark:text-stone-400">
               {part.doneBlocks}/{part.totalBlocks}
             </span>
           {/if}
@@ -314,7 +314,7 @@
                 <!-- Nó da estação -->
                 <span
                   aria-hidden="true"
-                  class="relative z-10 mt-4 grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full mono text-[11px] font-bold tabular-nums transition-colors {row.done
+                  class="relative z-10 mt-4 grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full mono text-[0.6875rem] font-bold tabular-nums transition-colors {row.done
                     ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-950'
                     : row.isNext
                       ? 'bg-amber-500 text-stone-950 ring-4 ring-amber-500/20'
@@ -373,30 +373,30 @@
                     <div class="flex min-w-0 flex-1 flex-col justify-center px-5 py-4">
                       <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                          <span class="mono text-[10.5px] uppercase tracking-[0.18em] text-amber-800/80 dark:text-amber-200/80 tabular-nums">
+                          <span class="mono text-[0.65625rem] uppercase tracking-[0.18em] text-amber-800/80 dark:text-amber-200/80 tabular-nums">
                             {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
                           </span>
                           {#if row.isNext}
-                            <span class="mono rounded-full bg-amber-500 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-stone-950">
+                            <span class="mono rounded-full bg-amber-500 px-2 py-0.5 text-[0.59375rem] font-bold uppercase tracking-[0.12em] text-stone-950">
                               {$locale === 'pt' ? 'Agora' : 'Now'}
                             </span>
                           {:else if row.onDemand && !row.done}
-                            <span class="mono rounded-full border border-stone-300/90 px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-stone-600 dark:border-stone-700 dark:text-stone-300">
+                            <span class="mono rounded-full border border-stone-300/90 px-2 py-0.5 text-[0.59375rem] font-semibold uppercase tracking-[0.1em] text-stone-600 dark:border-stone-700 dark:text-stone-300">
                               {$locale === 'pt' ? 'Sempre aberta' : 'Always open'}
                             </span>
                           {:else if row.done}
-                            <span class="mono text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
+                            <span class="mono text-[0.625rem] font-bold uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
                               ✓ {$locale === 'pt' ? 'Concluído' : 'Done'}
                             </span>
                           {:else if !row.normalLock.open && $devBypass}
-                            <span class="mono rounded-full bg-amber-500/80 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-stone-950">
+                            <span class="mono rounded-full bg-amber-500/80 px-2 py-0.5 text-[0.59375rem] font-bold uppercase tracking-[0.12em] text-stone-950">
                               DEV
                             </span>
                           {/if}
                         </div>
 
                         {#if row.hasProgress && !row.done}
-                          <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+                          <span class="mono text-[0.6875rem] tabular-nums text-stone-500 dark:text-stone-400">
                             {row.bd.done}/{row.bd.total}
                           </span>
                         {/if}
@@ -406,7 +406,7 @@
                         {lbl.title}
                       </h3>
 
-                      <p class="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">
+                      <p class="mt-1.5 line-clamp-2 text-[0.84375rem] leading-relaxed text-stone-600 dark:text-stone-400">
                         {row.f[$locale].tagline}
                       </p>
                     </div>
@@ -433,7 +433,7 @@
                     </div>
 
                     <div class="flex min-w-0 flex-1 flex-col justify-center px-5 py-4">
-                      <span class="mono text-[10.5px] uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500 tabular-nums">
+                      <span class="mono text-[0.65625rem] uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500 tabular-nums">
                         {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
                       </span>
 
@@ -441,13 +441,13 @@
                         {lbl.title}
                       </h3>
 
-                      <p class="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-stone-500 dark:text-stone-400">
+                      <p class="mt-1.5 line-clamp-2 text-[0.8125rem] leading-relaxed text-stone-500 dark:text-stone-400">
                         {row.f[$locale].tagline}
                       </p>
                     </div>
 
                     <div class="hidden sm:flex items-center pr-5">
-                      <span class="mono text-[10.5px] uppercase tracking-[0.14em] text-stone-400 opacity-0 transition-opacity group-hover:opacity-100 dark:text-stone-500">
+                      <span class="mono text-[0.65625rem] uppercase tracking-[0.14em] text-stone-400 opacity-0 transition-opacity group-hover:opacity-100 dark:text-stone-500">
                         {$locale === 'pt' ? 'Espiar' : 'Preview'}
                       </span>
                     </div>
@@ -469,7 +469,7 @@
           <button
             type="button"
             on:click={() => selectPart(prevPartObj.p)}
-            class="text-[13.5px] font-semibold text-stone-600 transition-colors hover:text-stone-950 dark:text-stone-400 dark:hover:text-white"
+            class="text-[0.84375rem] font-semibold text-stone-600 transition-colors hover:text-stone-950 dark:text-stone-400 dark:hover:text-white"
           >
             ← {String(prevPartObj.p).padStart(2, '0')} · {prevPartObj.shortTitle}
           </button>
@@ -480,7 +480,7 @@
           <button
             type="button"
             on:click={() => selectPart(nextPartObj.p)}
-            class="text-[13.5px] font-semibold text-stone-800 transition-colors hover:text-amber-800 dark:text-stone-200 dark:hover:text-amber-200"
+            class="text-[0.84375rem] font-semibold text-stone-800 transition-colors hover:text-amber-800 dark:text-stone-200 dark:hover:text-amber-200"
           >
             {String(nextPartObj.p).padStart(2, '0')} · {nextPartObj.shortTitle} →
           </button>

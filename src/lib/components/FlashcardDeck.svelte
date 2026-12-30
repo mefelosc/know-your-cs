@@ -140,14 +140,14 @@
     class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6"
   >
     <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
+      <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
         {pt ? 'Cartões' : 'Flashcards'}
         {#if current && !finished}
           · {pt ? 'Cartão' : 'Card'} {safeIndex + 1} {pt ? 'de' : 'of'} {visible.length}
           {#if reviewOnly}· {pt ? 'só os que não soube' : 'unknowns only'}{/if}
         {/if}
       </p>
-      <p class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+      <p class="mono text-[0.6875rem] tabular-nums text-stone-600 dark:text-stone-400">
         ✓ {counts.know} · ◐ {counts.dont} · {deck.length}
       </p>
     </div>
@@ -191,7 +191,7 @@
         {#key current.term + safeIndex + String(flipped)}
           {#if !flipped}
             <span>
-              <span class="mono block text-[10px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">{pt ? 'Termo' : 'Term'}</span>
+              <span class="mono block text-[0.625rem] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">{pt ? 'Termo' : 'Term'}</span>
               <span class="serif mt-2 block text-3xl font-bold leading-tight">{current.term}</span>
               <span class="mt-4 block text-xs text-stone-500 dark:text-stone-400">
                 {pt ? 'Clique ou pressione Espaço para virar' : 'Click or press Space to flip'}
@@ -199,7 +199,7 @@
             </span>
           {:else}
             <span>
-              <span class="mono block text-[10px] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">{current.term}</span>
+              <span class="mono block text-[0.625rem] uppercase tracking-[0.2em] text-amber-700 dark:text-amber-200">{current.term}</span>
               <span class="mx-auto mt-2 block max-w-md text-base leading-relaxed text-stone-700 dark:text-stone-300">{current.text}</span>
             </span>
           {/if}
@@ -241,19 +241,19 @@
     {/if}
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
+      <p class="mono text-[0.625rem] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">
         {#if bindArrows}← → {pt ? 'navegar' : 'navigate'} · {/if}{pt ? 'espaço vira · 1 não sei · 2 sei' : 'space flips · 1 not yet · 2 know'}
       </p>
       <div class="flex flex-wrap items-center gap-2">
         {#if unknowns.length && !reviewOnly}
-          <button type="button" on:click={reviewUnknowns} class="text-[12.5px] font-semibold underline underline-offset-4 hover:opacity-80">
+          <button type="button" on:click={reviewUnknowns} class="text-[0.78125rem] font-semibold underline underline-offset-4 hover:opacity-80">
             {pt ? 'Revisar os que não soube' : 'Review my unknowns'} ({unknowns.length})
           </button>
         {/if}
         <button
           type="button"
           on:click={shuffle}
-          class="text-[12.5px] font-semibold underline underline-offset-4 hover:opacity-80"
+          class="text-[0.78125rem] font-semibold underline underline-offset-4 hover:opacity-80"
         >
           🔀 {pt ? 'Embaralhar' : 'Shuffle'}
         </button>
@@ -261,7 +261,7 @@
           type="button"
           on:click={() => (showAll = !showAll)}
           aria-expanded={showAll}
-          class="text-[12.5px] font-semibold underline underline-offset-4 hover:opacity-80"
+          class="text-[0.78125rem] font-semibold underline underline-offset-4 hover:opacity-80"
         >
           {showAll ? (pt ? 'Ocultar todas' : 'Hide all') : pt ? 'Ver todas com respostas' : 'See every card with answers'}
         </button>
@@ -273,8 +273,8 @@
         {#each deck as card (card.term)}
           <div class="flex items-baseline gap-3 py-2.5">
             <dt class="serif w-36 shrink-0 font-bold leading-snug">{card.term}</dt>
-            <dd class="min-w-0 flex-1 text-[13.5px] leading-relaxed text-stone-600 dark:text-stone-400">{card.text}</dd>
-            <span class="mono shrink-0 text-[11px] tabular-nums text-stone-500 dark:text-stone-400" aria-hidden="true">
+            <dd class="min-w-0 flex-1 text-[0.84375rem] leading-relaxed text-stone-600 dark:text-stone-400">{card.text}</dd>
+            <span class="mono shrink-0 text-[0.6875rem] tabular-nums text-stone-500 dark:text-stone-400" aria-hidden="true">
               {grades[card.term] === 'know' ? '✓' : grades[card.term] === 'dont' ? '◐' : '○'}
             </span>
           </div>

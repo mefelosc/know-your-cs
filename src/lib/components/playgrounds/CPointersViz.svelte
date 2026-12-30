@@ -111,37 +111,37 @@
 
 <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
+    <p class="mono text-[0.6875rem] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{T.title}</p>
     <p class="mono text-xs tabular-nums text-stone-500 dark:text-stone-400">{T.step} {step} {T.of} {LAST}</p>
   </div>
 
   <div class="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start">
     <div>
       <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-        <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.codeLabel}</p>
-        <p class="mono text-[9px] text-stone-400 dark:text-stone-500">{T.stack} · x86-64</p>
+        <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.codeLabel}</p>
+        <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.stack} · x86-64</p>
       </div>
       <div class="rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-100/50 dark:bg-stone-900/40 p-1.5">
         {#each CODE as line, i}
           <div
-            class="mono flex items-baseline gap-2 rounded-md border-l-2 px-2 py-1 text-[11px] leading-relaxed motion-safe:transition-colors {i === activeLine
+            class="mono flex items-baseline gap-2 rounded-md border-l-2 px-2 py-1 text-[0.6875rem] leading-relaxed motion-safe:transition-colors {i === activeLine
               ? 'border-amber-600 bg-amber-500/10 text-stone-900 dark:text-stone-100'
               : i < step
                 ? 'border-transparent text-stone-600 dark:text-stone-300'
                 : 'border-transparent text-stone-400 dark:text-stone-500'}"
           >
-            <span class="w-3 shrink-0 text-right text-[9px] tabular-nums opacity-50">{i + 1}</span>
+            <span class="w-3 shrink-0 text-right text-[0.5625rem] tabular-nums opacity-50">{i + 1}</span>
             <code class="whitespace-pre">{line}</code>
           </div>
         {/each}
       </div>
-      <p class="mono mt-2 text-[9px] leading-relaxed text-stone-400 dark:text-stone-500">{T.note}</p>
+      <p class="mono mt-2 text-[0.5625rem] leading-relaxed text-stone-400 dark:text-stone-500">{T.note}</p>
     </div>
 
     <div>
       <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-        <p class="mono text-[10px] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.memLabel}</p>
-        <p class="mono text-[9px] text-stone-400 dark:text-stone-500">{T.size}</p>
+        <p class="mono text-[0.625rem] uppercase tracking-[0.15em] text-stone-500 dark:text-stone-400">{T.memLabel}</p>
+        <p class="mono text-[0.5625rem] text-stone-400 dark:text-stone-500">{T.size}</p>
       </div>
 
       <svg viewBox="0 0 520 320" class="w-full h-auto" role="img" aria-label={svgAria}>
@@ -248,7 +248,7 @@
     </div>
   </div>
 
-  <p class="mt-2 min-h-[34px] text-[13px] leading-relaxed text-stone-600 dark:text-stone-300" aria-live="polite">{note}</p>
+  <p class="mt-2 min-h-[34px] text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-300" aria-live="polite">{note}</p>
 
   <div class="mono mt-2 flex flex-wrap items-center gap-2 text-xs">
     <button
@@ -272,7 +272,7 @@
     <span class="ml-auto text-stone-400 dark:text-stone-500">{step}/{LAST} {T.lines}</span>
   </div>
 
-  <p class="mono mt-2 flex items-center gap-1.5 text-[10px] text-stone-500 dark:text-stone-400">
+  <p class="mono mt-2 flex items-center gap-1.5 text-[0.625rem] text-stone-500 dark:text-stone-400">
     <span class="inline-block h-2 w-2 rounded-full bg-amber-600 dark:bg-amber-400"></span>
     {T.legend}
   </p>
