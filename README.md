@@ -15,7 +15,7 @@ Quem tenta estudar Ciência da Computação por conta própria — ou até duran
 1. **Paralisia por excesso de escolha:** dezenas de cursos, listas infinitas de links e livros concorrendo pela sua atenção ao mesmo tempo. No Know Your CS, a tela mostra apenas o **Caminho Essencial** (verbete direto, 1 vídeo curado, 1 leitura online, 1 prática e o quiz). Todo o restante fica guardado a um clique na gaveta **"Aprofundar mais"**.
 2. **Matérias desconexas:** disciplinas ensinadas como ilhas isoladas, sem explicar como uma destrava a próxima. Aqui a jornada é **bottom-up**, costurada entre campos para que você entenda por que está estudando cada peça e onde ela vai se encaixar adiante.
 
-Inspirado no espírito de OSSU, TeachYourselfCS e Bottom Up CS, com texto, estrutura didática em seis etapas e laboratórios autorais.
+Todo o currículo foi desenhado do zero como um atlas autoral: verbetes em seis etapas, laboratórios executáveis, simuladores, quizzes de domínio e vídeos narrados construídos para ensinar computação como um todo coerente.
 
 ---
 
