@@ -55,29 +55,22 @@ Se curtir a ideia, uma ⭐ no repositório também ajuda outras pessoas a descob
 
 ---
 
-## Arquitetura e desenvolvimento local
+## Rodar localmente
 
-- **Frontend:** SvelteKit + Svelte 5 + TypeScript + Tailwind CSS v4 (`@sveltejs/adapter-static`, PWA offline com `service-worker.ts`).
-- **Hospedagem:** site estático no **Cloudflare Pages** (`knowyourcs.pages.dev`) + vídeos e legendas no **Cloudflare R2** servidos por um Worker mínimo com HTTP `Range` e CORS em [`cloudflare-media/`](cloudflare-media/).
-- **Testes:** **460** testes na raiz (Vitest) + **10** testes no Worker de mídia (`workerd`), e `svelte-check` com 0 erros.
-
-Para rodar localmente:
+Feito com SvelteKit, TypeScript e Tailwind CSS. Se quiser executar ou contribuir localmente:
 
 ```bash
+git clone https://github.com/mefelosc/know-your-cs.git
+cd know-your-cs
 npm install
-npm run dev      # servidor local em http://127.0.0.1:5173
-npm test         # suíte Vitest (460 testes)
-npm run check    # checagem de tipos (svelte-check)
-npm run build    # build estático em build/
+npm run dev
 ```
 
-O currículo bilíngue (`data/curriculum.{pt,en}.json`) é gerado a partir das fontes em `data/` via `python3 tools/apply_fields_order.py`. Os 64 MP4s não ficam versionados no Git; em desenvolvimento local sem `VITE_KYC_VIDEO_BASE`, o site cai automaticamente no briefing editorial com transcrição bilíngue.
+Outros comandos úteis:
 
-Para publicar uma nova versão do site com os vídeos do R2:
-
-```bash
-VITE_KYC_VIDEO_BASE=https://know-your-cs-media.feloscarpe-eb0.workers.dev npm run build && npx --yes wrangler pages deploy ./build --project-name knowyourcs --branch master
-```
+- `npm test` — roda a suíte de testes
+- `npm run check` — verifica os tipos do projeto
+- `npm run build` — gera a versão de produção em `build/`
 
 ---
 
