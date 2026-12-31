@@ -1,123 +1,95 @@
 # Know Your CS
 
-Atlas de Ciência da Computação em **32 campos · 393 blocos · 3.930 questões**,
-em português e inglês — do alicerce (contar, representar, lógica) à fronteira
-(IA, GPU, distribuídos, quântica), um passo por vez.
+**Atlas aberto e bilíngue (PT-BR / EN) de Ciência da Computação** — do ábaco e do transistor até sistemas distribuídos, compiladores e IA, um passo por vez, direto no navegador.
 
-> v1.0.0 · dados e progresso só no seu navegador (`localStorage`), sem backend.
-> Plano de lançamento: [`docs/plano-v1-2026-12-31.md`](docs/plano-v1-2026-12-31.md).
+### 👉 Acesse agora: **[https://knowyourcs.pages.dev](https://knowyourcs.pages.dev)**
 
-Inspirado em OSSU, TeachYourselfCS, Bottom Up CS e facul.dev no que ajuda o
-estudo (clareza, portas de entrada, hábito); autoral no que sustenta o resto
-(verbetes em seis etapas, pré-requisitos amarrados e portão de domínio).
+> Gratuito, sem login, sem anúncios, sem backend e compatível com modo offline (PWA). Seu progresso fica salvo apenas no seu navegador (`localStorage`), com backup JSON em **Ajustes ⚙**.
 
-## Stack
+---
 
-- **SvelteKit + Svelte 5 + TypeScript** com `adapter-static` (`fallback: '404.html'`).
-- **Tailwind CSS v4** — editorial monocromático quente, claro/escuro,
-  **Instrument Serif + Plus Jakarta Sans + IBM Plex Mono**.
-- **Conteúdo bilíngue como dados** (`data/curriculum.{pt,en}.json`, gerado a
-  partir de `articles`, `quiz-v2`, `videos`, `covers`, `v3-meta`, `requires`).
-- **Prática e mídia local**: **327 rebuilds** (283 JS, 29 Python/Pyodide,
-  7 SQL offline, 7 CPU-sim e 1 Regex), **51 simuladores interativos**,
-  **81 SVGs** e **32 projetos guiados** com checklist persistido.
-- **Progresso local**: `src/lib/progress.ts` (`kyc-progress-v2`), gamificação
-  (`kyc-gamification-v1`), revisão espaçada (`kyc-review-v1`), projetos
-  (`kyc-projects-v1`, `kyc-project-checks-v1`), cartões (`kyc-flashcards-v1`),
-  rebuilds (`kyc-rebuilds-v1`), notas (`kyc-notes-v1`), diagnóstico
-  (`kyc-diagnostic-v1`) e backup JSON em Ajustes ⚙.
-- **PWA / offline**: `static/manifest.webmanifest`, ícones PNG em `static/icons/`
-  e `src/service-worker.ts` (cache progressivo de blocos e capas, sem vídeos).
-- **Testes**: Vitest · **Check**: `svelte-check` (0 erros) — **421+ testes**.
+## Por que este projeto existe?
 
-## Rodar
+Quem tenta estudar Ciência da Computação por conta própria — ou até durante a graduação — costuma esbarrar em dois problemas:
+
+1. **Paralisia por excesso de escolha:** dezenas de cursos, listas infinitas de links e livros concorrendo pela sua atenção ao mesmo tempo. No Know Your CS, a tela mostra apenas o **Caminho Essencial** (verbete direto, 1 vídeo curado, 1 leitura online, 1 prática e o quiz). Todo o restante fica guardado a um clique na gaveta **"Aprofundar mais"**.
+2. **Matérias desconexas:** disciplinas ensinadas como ilhas isoladas, sem explicar como uma destrava a próxima. Aqui a jornada é **bottom-up**, costurada entre campos para que você entenda por que está estudando cada peça e onde ela vai se encaixar adiante.
+
+Inspirado no espírito de OSSU, TeachYourselfCS e Bottom Up CS, com texto, estrutura didática em seis etapas e laboratórios autorais.
+
+---
+
+## O que você vai encontrar
+
+- **32 campos em 7 Partes (00–06) e 393 blocos bilíngues (PT-BR e EN)** — cada verbete segue uma escada didática fixa (história, por dentro, na prática, onde se encaixa, armadilhas e exemplo guiado).
+- **64 vídeos documentais (32 em PT-BR + 32 em EN)** — em 1080p, com pílulas clicáveis de capítulo, legendas `.vtt` e transcrição completa.
+- **3.930 questões com critério de domínio** — 10 questões por bloco, em 3 partes. O único portão para avançar é **100% no quiz** (com ordem e alternativas embaralhadas a cada nova tentativa) e revisão espaçada com **FIRe** em `/revisao`.
+- **367 laboratórios executáveis no navegador** — 323 JavaScript, 31 Python (Pyodide), 7 SQL offline, 5 simuladores de CPU e 1 Regex.
+- **51 simuladores interativos e 81 diagramas SVG** para visualizar conceitos abstratos na prática.
+- **32 projetos guiados** com checklist persistido localmente — um projeto principal por campo.
+- **Margem Viva** nos 32 blocos flagship (notas curtas à margem com intuições e armadilhas, sem poluir o texto principal).
+- **Livro-base por campo** (com livros complementares recolhidos) e **2.354 recursos curados** (922 vídeos, 894 leituras online e 538 livros).
+
+---
+
+## Como começar
+
+- **Começando do zero:** abra **[knowyourcs.pages.dev](https://knowyourcs.pages.dev)** e siga a trilha sequencial a partir da Parte 00. A matemática (`c1`) e a Caixa de Ferramentas do Campo 0 ficam abertas sob demanda desde o primeiro dia.
+- **Já programa:** vá em **Ajustes ⚙ → Navegação livre** para abrir todos os 32 campos e 393 blocos sem alterar seu `%` real de domínio, ou faça o diagnóstico rápido de lacunas em **`/diagnostico`**.
+- **Trocar idioma ou tema (claro/escuro):** tudo fica em **Ajustes ⚙** no topo da página.
+
+---
+
+## Use e mande seu feedback!
+
+Este projeto foi construído para ser **usado de verdade** — e o que mais ajuda ele a ficar melhor é o relato de quem abriu um campo e tentou estudar.
+
+Se você testar o atlas, por favor **[abra uma Issue no GitHub](https://github.com/mefelosc/know-your-cs/issues/new)** (em português ou inglês; iniciantes e pessoas experientes são igualmente bem-vindos). Todo retorno conta:
+
+- **Conteúdo:** algum conceito confuso, erro técnico, explicação rasa ou tradução estranha em algum bloco ou questão;
+- **Links e prática:** vídeo, leitura, legenda, simulador ou laboratório que não abriu ou se comportou de forma inesperada;
+- **Experiência de uso:** conforto no celular ou no desktop, legibilidade, acessibilidade ou ritmo de estudo;
+- **Relato geral:** o que funcionou bem, onde você travou ou o que te faria abandonar o estudo ali.
+
+Se curtir a ideia, uma ⭐ no repositório também ajuda outras pessoas a descobrirem o atlas.
+
+---
+
+## Arquitetura e desenvolvimento local
+
+- **Frontend:** SvelteKit + Svelte 5 + TypeScript + Tailwind CSS v4 (`@sveltejs/adapter-static`, PWA offline com `service-worker.ts`).
+- **Hospedagem:** site estático no **Cloudflare Pages** (`knowyourcs.pages.dev`) + vídeos e legendas no **Cloudflare R2** servidos por um Worker mínimo com HTTP `Range` e CORS em [`cloudflare-media/`](cloudflare-media/).
+- **Testes:** **460** testes na raiz (Vitest) + **10** testes no Worker de mídia (`workerd`), e `svelte-check` com 0 erros.
+
+Para rodar localmente:
 
 ```bash
 npm install
-npm run dev      # http://127.0.0.1:5173
-npm test         # Vitest
-npm run check    # svelte-check
+npm run dev      # servidor local em http://127.0.0.1:5173
+npm test         # suíte Vitest (460 testes)
+npm run check    # checagem de tipos (svelte-check)
 npm run build    # build estático em build/
-npm run preview
 ```
 
-Para trailers de campo em produção, defina `VITE_KYC_VIDEO_BASE` (ex.: URL da
-CDN/bucket onde os `.mp4` estão hospedados). Sem essa variável, o plugin do
-`vite.config.ts` remove `build/videos` após o build para não publicar vídeos
-locais mortos, mantendo `static/videos/` intacto para desenvolvimento.
+O currículo bilíngue (`data/curriculum.{pt,en}.json`) é gerado a partir das fontes em `data/` via `python3 tools/apply_fields_order.py`. Os 64 MP4s não ficam versionados no Git; em desenvolvimento local sem `VITE_KYC_VIDEO_BASE`, o site cai automaticamente no briefing editorial com transcrição bilíngue.
 
-## Regras de progressão
+Para publicar uma nova versão do site com os vídeos do R2:
 
-- **Cadeado sequencial** (padrão): campo abre quando os blocos obrigatórios de
-  `unlockAfter` fecham; bloco abre quando o campo abriu e o bloco anterior está
-  concluído. `c1` (Matemática) e os 4 guias de apoio do Campo 0 rodam sob
-  demanda desde o início.
-- **Ajustes ⚙ → Navegação livre**: quem já programa pode abrir todos os 32
-  campos e 393 blocos sem alterar o `%` real de domínio.
-- **Conclusão (regra D2-A)**: **100% no quiz**. O quiz está sempre aberto;
-  vídeos e leituras externos são aprofundamento curado opcional (`+5 XP`).
-  Errou? Revise e refaça o quiz inteiro (ordem de questões e alternativas
-  embaralhadas nas novas tentativas); não existe nota parcial.
-- **Projetos guiados**: 32 projetos principais em `src/lib/dados/guided-projects.json`
-  (no último bloco de cada campo e em `/campo/[id]`), com checklist persistido
-  em `kyc-project-checks-v1`.
-- **Revisão espaçada com FIRe**: `/revisao` oferece lotes de **3, 5 ou 10**
-  questões vencidas, agenda **+5d** na 1ª revisão e **+2d** após erro (com
-  botão *"↺ Chutei (+2d)"*), aplica crédito implícito sobre pré-requisitos
-  (`requires`) e consolida após 4 revisões limpas (teto 120d).
-- **Diagnóstico de lacunas**: `/diagnostico` aplica 15 questões reais em 5
-  pilares para sugerir por onde começar na Navegação livre, sem alterar o `%`.
-- **Certificados**: `/certificado/[campoId]` (campo 100%) e `/certificado`
-  (Jornada completa, 32/32), com imprimir/salvar PDF.
-
-## Rotas principais
-
-| Rota | Papel |
-| --- | --- |
-| `/` | vitrine pública, 3 perguntas, fita dos 32 campos e próximo passo |
-| `/campos` | trilha vertical conectada dos 32 campos (Partes 00–06) |
-| `/campo/[id]` | próximo passo do campo, trilha, projeto guiado, simulado e certificado |
-| `/bloco/[id]` | modo foco em 9 passos: abertura, 6 etapas, prática/fechamento e quiz |
-| `/progresso` | painel pessoal editorial (visível após ≥1 bloco concluído) |
-| `/diagnostico` | diagnóstico rápido de lacunas em 5 pilares |
-| `/revisao` | revisão espaçada FIRe de hoje (lotes 3 / 5 / 10) |
-| `/simulado/[campoId]` | simulado do campo (treino, não altera progresso) |
-| `/faq` | perguntas frequentes (números conferidos por teste) |
-
-## Conteúdo e mídia
-
-- Fontes em `data/articles.{pt,en}.json`, `data/quiz-v2.{pt,en}.json`,
-  `data/videos.{pt,en}.json`, `data/covers.json`, `data/v3-meta.json`,
-  `data/requires.json`; `readings`/`books` vivem no esqueleto do currículo.
-- **Nunca edite** `data/curriculum.*.json`, `src/lib/dados/index.*.json` ou
-  `static/dados/t/*.json` à mão sem regenerar:
-  `python3 tools/apply_fields_order.py` (apply_curriculum + split + tempos).
-- **SEO**: `python3 tools/gen_sitemap.py` regenera `static/sitemap.xml` a partir
-  do currículo (`static/robots.txt` permite tudo exceto `/dev`).
-- **Vídeos**: oEmbed confere título/autor; PT = produção brasileira, EN =
-  inglês. **Imagens**: Wikimedia Commons com crédito; larguras da API Commons.
-- Réguas: `python3 tools/lint_didatica.py --strict`,
-  `tools/lint_articles_v3.py`, `tools/lint_ladder.py --strict`,
-  `tools/lint_requires.py --ladder`, `tools/lint_content_quality.py` e
-  `tools/gen_tempos.py --check`.
-- Auditoria de mídia: `python3 tools/audit_media.py --report /tmp/media.json`
-  (oEmbed + HEAD/GET + capas locais).
-
-## Estrutura
-
+```bash
+VITE_KYC_VIDEO_BASE=https://know-your-cs-media.feloscarpe-eb0.workers.dev npm run build && npx --yes wrangler pages deploy ./build --project-name knowyourcs --branch master
 ```
-data/                      fontes e currículo gerado (pt/en)
-src/lib/                   progresso, unlock, revisão FIRe, diagnóstico, campos
-src/lib/components/        QuizPlayer, ArticleBody, AiTutorCard, RebuildHost...
-src/lib/dados/             índice leve, tempos e projetos guiados
-static/dados/t/            payload de cada bloco (gerado)
-static/covers/             capas editoriais dos blocos e campos
-static/icons/              ícones PNG do PWA e apple-touch-icon
-static/videos/campos/      trailers dos campos (gitignored; fora do build sem env)
-tools/                     apply_fields_order, split_curriculum, lints, gen_sitemap
-docs/                      planos, metodologia, curadoria e relatórios
-src/routes/                home, campos, campo, bloco, progresso, diagnóstico, revisão, FAQ
-```
+
+---
+
+## English
+
+**Know Your CS** is a free, bilingual (PT-BR / EN), static Computer Science atlas built to take learners from the abacus and transistors to distributed systems, compilers, and AI — one step at a time, with zero login, zero ads, and full offline PWA support.
+
+Try it at **[https://knowyourcs.pages.dev](https://knowyourcs.pages.dev)** (switch language to English in the **⚙** menu). It includes **32 fields / 393 blocks**, **64 narrated 1080p field videos** with captions, **3,930 quiz questions** (100% mastery gate + FIRe spaced repetition), **367 browser-runnable labs**, **51 interactive simulators**, **81 SVG diagrams**, and **32 guided projects**.
+
+If you give it a try, please **[open an Issue](https://github.com/mefelosc/know-your-cs/issues/new)** in English or Portuguese with bugs, unclear explanations, broken links, translation fixes, or study impressions.
+
+---
 
 ## Licença
 
