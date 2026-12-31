@@ -73,6 +73,7 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Meu progresso · Know Your CS' : 'My progress · Know Your CS'}</title>
+  <meta name="robots" content="noindex" />
   <meta
     name="description"
     content={$locale === 'pt'

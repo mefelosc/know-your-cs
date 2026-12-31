@@ -4,6 +4,9 @@
   import { getField, fieldLabel } from '$lib/fields';
   import { setFreeNav } from '$lib/freeNav';
   import { renderInline } from '$lib/richtext';
+  import { DEFAULT_OG_IMAGE, canonicalUrl } from '$lib/site';
+
+  const DIAG_CANONICAL = canonicalUrl('/diagnostico');
   import {
     DIAGNOSTIC_QUESTIONS,
     diagnosticResult,
@@ -54,12 +57,30 @@
 
 <svelte:head>
   <title>{pt ? 'Diagnóstico de lacunas · Know Your CS' : 'Gap diagnostic · Know Your CS'}</title>
+  <link rel="canonical" href={DIAG_CANONICAL} />
   <meta
     name="description"
     content={pt
       ? 'Diagnóstico rápido de 15 questões em 5 pilares para mapear suas lacunas em Ciência da Computação.'
       : 'Quick 15-question diagnostic across 5 pillars to map your Computer Science gaps.'}
   />
+  <meta property="og:title" content={pt ? 'Diagnóstico de lacunas · Know Your CS' : 'Gap diagnostic · Know Your CS'} />
+  <meta
+    property="og:description"
+    content={pt
+      ? 'Diagnóstico rápido de 15 questões em 5 pilares para mapear suas lacunas em Ciência da Computação.'
+      : 'Quick 15-question diagnostic across 5 pillars to map your Computer Science gaps.'}
+  />
+  <meta property="og:url" content={DIAG_CANONICAL} />
+  <meta property="og:image" content={DEFAULT_OG_IMAGE} />
+  <meta name="twitter:title" content={pt ? 'Diagnóstico de lacunas · Know Your CS' : 'Gap diagnostic · Know Your CS'} />
+  <meta
+    name="twitter:description"
+    content={pt
+      ? 'Diagnóstico rápido de 15 questões em 5 pilares para mapear suas lacunas em Ciência da Computação.'
+      : 'Quick 15-question diagnostic across 5 pillars to map your Computer Science gaps.'}
+  />
+  <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
 <div class="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:pt-12">

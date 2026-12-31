@@ -25,6 +25,11 @@
 
   $: counts = resourceCounts($locale);
   $: if (browser) document.documentElement.lang = $locale === 'pt' ? 'pt-BR' : 'en';
+  $: if (browser) {
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', $theme === 'dark' ? '#1c1917' : '#f5efe6');
+  }
   $: allIds = orderedBlockIds($locale);
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: gScore = globalScore($progress, allIds, counts);

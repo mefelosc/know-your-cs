@@ -21,6 +21,7 @@
   import { getFieldBridge, fieldBlackBoxes } from '$lib/fieldBridges';
   import { getFieldEssentials, splitFieldBooks } from '$lib/minimumPath';
   import { bookStatus, bookStatusKey, toggleBookStatus, pendingCoreBookCount } from '$lib/bookProgress';
+  import { absoluteAssetUrl, canonicalUrl } from '$lib/site';
 
   $: fieldId = $page.params.id ?? '';
   $: legacy = LEGACY_FIELD_REDIRECTS[fieldId];
@@ -126,9 +127,20 @@
   <title>{legacy ? ($locale === 'pt' ? 'Mudamos de endereço · Know Your CS' : 'We moved · Know Your CS') : docTitle}</title>
   {#if legacy}
     <meta http-equiv="refresh" content="0;url={legacyDest}" />
-    <link rel="canonical" href={legacyDest} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonicalUrl(legacyDest)} />
   {:else if field}
+    <link rel="canonical" href={canonicalUrl(`/campo/${field.id}`)} />
     <meta name="description" content={field[$locale].tagline} />
+    <meta property="og:title" content={docTitle} />
+    <meta property="og:description" content={field[$locale].tagline} />
+    <meta property="og:url" content={canonicalUrl(`/campo/${field.id}`)} />
+    <meta property="og:image" content={absoluteAssetUrl(field.cover.src)} />
+    <meta name="twitter:title" content={docTitle} />
+    <meta name="twitter:description" content={field[$locale].tagline} />
+    <meta name="twitter:image" content={absoluteAssetUrl(field.cover.src)} />
+  {:else}
+    <meta name="robots" content="noindex" />
   {/if}
 </svelte:head>
 

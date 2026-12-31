@@ -3,6 +3,7 @@
   import { goto } from '$app/navigation';
   import { locale } from '$lib/i18n';
   import { LEGACY_BLOCK_REDIRECTS } from '$lib/aliases';
+  import { canonicalUrl } from '$lib/site';
 
   // Bloco aposentado na v3: `anatomia-do-computador` virou `da-tecla-ao-pixel`.
   // Rota estática prerenderizada (adapter-static não faz 301 de servidor):
@@ -16,7 +17,8 @@
 <svelte:head>
   <title>{$locale === 'pt' ? 'Mudamos de endereço · Know Your CS' : 'We moved · Know Your CS'}</title>
   <meta http-equiv="refresh" content="0;url={dest}" />
-  <link rel="canonical" href={dest} />
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href={canonicalUrl(dest)} />
 </svelte:head>
 
 <div class="max-w-xl mx-auto px-4 py-16 text-center">

@@ -183,12 +183,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'De onde vêm os vídeos, as imagens e os livros?', en: 'Where do the videos, images and books come from?' },
     a: {
       pt: [
-        'De curadoria manual, item por item. As imagens de verbetes vêm do Wikimedia Commons, em domínio público, com crédito e link para o arquivo original; as capas dos 32 campos e dos blocos-âncora são ilustrações editoriais próprias, servidas do próprio site. Vídeo verificado pelo título e pelo autor reais antes de entrar, e os vídeos **mudam conforme o idioma**: em português, aula brasileira; em inglês, CS50, MIT e 3Blue1Brown.',
-        'Link quebrado ou vídeo apagado é tratado como bug, não como detalhe. Toda a mídia do site é auditada: a mídia externa é servida da fonte original, e as capas editoriais são as únicas imagens hospedadas pelo próprio site.'
+        'De curadoria manual, item por item. As imagens dos verbetes vêm do Wikimedia Commons (domínio público ou Creative Commons, com crédito, licença e link para o arquivo original) e são servidas otimizadas em WebP pelo próprio site junto com as capas editoriais dos 32 campos. Vídeo verificado pelo título e pelo autor reais antes de entrar, e os vídeos **mudam conforme o idioma**: em português, aula brasileira; em inglês, CS50, MIT e 3Blue1Brown.',
+        'Link quebrado ou vídeo apagado é tratado como bug, não como detalhe. Toda a mídia externa é auditada regularmente, enquanto capas e imagens otimizadas ficam hospedadas localmente no site com os devidos créditos.'
       ],
       en: [
-        'From manual curation, item by item. Article images come from Wikimedia Commons, in the public domain, with credit and a link to the original file; the covers of the 32 fields and of the anchor blocks are the site\u2019s own editorial illustrations, served from the site itself. Videos are verified by real title and author before they go in, and videos **change with the language**: Brazilian lectures in Portuguese, CS50, MIT and 3Blue1Brown in English.',
-        'A broken link or a deleted video counts as a bug, not a detail. All media is audited: external media is served from its original source, and the editorial covers are the only images hosted by the site itself.'
+        'From manual curation, item by item. Article images come from Wikimedia Commons (public domain or Creative Commons, with credit, license and a link to the original file) and are served as optimized WebP copies from the site itself alongside the 32 field editorial covers. Videos are verified by real title and author before they go in, and videos **change with the language**: Brazilian lectures in Portuguese, CS50, MIT and 3Blue1Brown in English.',
+        'A broken link or a deleted video counts as a bug, not a detail. All external media is regularly audited, while covers and optimized images are served from the site itself with full attribution.'
       ]
     }
   },
@@ -226,11 +226,11 @@ export const FAQ: FaqItem[] = [
     a: {
       pt: [
         'Português e inglês, com paridade rígida: os mesmos blocos, os mesmos quizzes, na mesma ordem e com as mesmas respostas certas, o que muda são os textos, **traduzidos** e não copiados, e a curadoria de vídeos e leituras.',
-        'O idioma fica salvo no navegador, e dá para trocar a qualquer momento pelo botão no topo. Trocar de idioma não perde progresso: o que conta é o bloco, não a língua.'
+        'O idioma fica salvo no navegador, e dá para trocar a qualquer momento pelo botão no topo (ou no menu ⚙ no celular). Trocar de idioma não perde progresso: o que conta é o bloco, não a língua.'
       ],
       en: [
         'Portuguese and English, under strict parity: same blocks, same quizzes, in the same order and with the same correct answers, what changes are the texts, **translated** rather than copied, and the video and reading curation.',
-        'Your language is stored in the browser and can be switched anytime from the top bar. Switching does not cost progress: what counts is the block, not the language.'
+        'Your language is stored in the browser and can be switched anytime from the top bar (or the ⚙ menu on mobile). Switching does not cost progress: what counts is the block, not the language.'
       ]
     }
   },

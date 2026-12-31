@@ -152,6 +152,7 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Revisão de hoje' : 'Today’s review'} · Know Your CS</title>
+  <meta name="robots" content="noindex" />
   <meta
     name="description"
     content={$locale === 'pt'

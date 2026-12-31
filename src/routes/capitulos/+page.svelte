@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { locale } from '$lib/i18n';
+  import { canonicalUrl } from '$lib/site';
 
   const dest = '/campos';
   onMount(() => void goto(dest, { replaceState: true }));
@@ -10,7 +11,8 @@
 <svelte:head>
   <title>{$locale === 'pt' ? 'Mudamos para /campos · Know Your CS' : 'We moved to /campos · Know Your CS'}</title>
   <meta http-equiv="refresh" content="0;url=/campos" />
-  <link rel="canonical" href="/campos" />
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href={canonicalUrl('/campos')} />
 </svelte:head>
 
 <div class="max-w-xl mx-auto px-4 py-16 text-center">

@@ -130,6 +130,11 @@
               {#each briefingParagraphs.slice(0, 2) as para, pi (pi)}
                 <p class="mt-2 {pi === 0 ? 'text-[0.84375rem] text-stone-700 dark:text-stone-300' : 'text-[0.78125rem] text-stone-600 dark:text-stone-400'} leading-relaxed">{para}</p>
               {/each}
+              {#if briefingParagraphs.length <= 2}
+                <p class="mt-3 text-[0.6875rem] text-stone-500 dark:text-stone-500">
+                  {locale === 'pt' ? 'Acervo' : 'Archive'}: {video.archiveCredit ?? field.cover.credit} · {locale === 'pt' ? 'Narração' : 'Narration'}: {video.voiceCredit ?? 'Zonos3-Mini (Thiago)'}
+                </p>
+              {/if}
             </div>
           </div>
         </div>
@@ -183,21 +188,29 @@
       </p>
     {/if}
 
-    <details class="mt-2 rounded-xl border border-stone-200 dark:border-stone-800">
-      <summary class="cursor-pointer list-none px-3 py-2 text-[0.78125rem] font-semibold text-stone-600 hover:bg-stone-100/60 dark:text-stone-400 dark:hover:bg-white/5">
-        {locale === 'pt' ? 'Transcrição do trailer' : 'Trailer transcript (English)'} <span class="mono ml-1 text-[0.625rem] text-stone-400">▸</span>
-      </summary>
-      <div class="px-3 pb-3 text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">
-        {#if locale === 'en' && !useNativeEn}
-          <p class="mb-2 text-[0.71875rem] italic text-stone-500 dark:text-stone-400">
-            Audio track is narrated in Portuguese; English captions and transcript below match every chapter.
+    {#if !failed || briefingParagraphs.length > 2}
+      <details class="mt-2 rounded-xl border border-stone-200 dark:border-stone-800">
+        <summary class="cursor-pointer list-none px-3 py-2 text-[0.78125rem] font-semibold text-stone-600 hover:bg-stone-100/60 dark:text-stone-400 dark:hover:bg-white/5">
+          {failed
+            ? locale === 'pt'
+              ? 'Ler restante da transcrição'
+              : 'Read rest of transcript'
+            : locale === 'pt'
+              ? 'Transcrição do trailer'
+              : 'Trailer transcript (English)'} <span class="mono ml-1 text-[0.625rem] text-stone-400">▸</span>
+        </summary>
+        <div class="px-3 pb-3 text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">
+          {#if locale === 'en' && !useNativeEn}
+            <p class="mb-2 text-[0.71875rem] italic text-stone-500 dark:text-stone-400">
+              Audio track is narrated in Portuguese; English captions and transcript below match every chapter.
+            </p>
+          {/if}
+          <p class="whitespace-pre-line">{failed ? briefingParagraphs.slice(2).join('\n\n') : transcriptText}</p>
+          <p class="mt-2 text-[0.6875rem] text-stone-500 dark:text-stone-500">
+            {locale === 'pt' ? 'Acervo' : 'Archive'}: {video.archiveCredit ?? field.cover.credit} · {locale === 'pt' ? 'Narração' : 'Narration'}: {video.voiceCredit ?? 'Zonos3-Mini (Thiago)'}
           </p>
-        {/if}
-        <p class="whitespace-pre-line">{transcriptText}</p>
-        <p class="mt-2 text-[0.6875rem] text-stone-500 dark:text-stone-500">
-          {locale === 'pt' ? 'Acervo' : 'Archive'}: {video.archiveCredit ?? field.cover.credit} · {locale === 'pt' ? 'Narração' : 'Narration'}: {video.voiceCredit ?? 'Zonos3-Mini (Thiago)'}
-        </p>
-      </div>
-    </details>
+        </div>
+      </details>
+    {/if}
   </section>
 {/if}

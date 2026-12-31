@@ -15,6 +15,9 @@
   import { freeNav, setFreeNav } from '$lib/freeNav';
   import FieldPreviewModal from '$lib/components/FieldPreviewModal.svelte';
   import { onDestroy, onMount } from 'svelte';
+  import { DEFAULT_OG_IMAGE, canonicalUrl } from '$lib/site';
+
+  const CAMPOS_CANONICAL = canonicalUrl('/campos');
 
   $: counts = resourceCounts($locale);
   $: unlockedAll = $freeNav || $devBypass;
@@ -110,12 +113,30 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Jornada · Know Your CS' : 'Journey · Know Your CS'}</title>
+  <link rel="canonical" href={CAMPOS_CANONICAL} />
   <meta
     name="description"
     content={$locale === 'pt'
       ? 'A estrada completa dos 32 campos e 7 Partes da Ciência da Computação em ordem bottom-up, um passo por vez.'
       : 'The complete path across all 32 fields and 7 Parts of Computer Science in bottom-up order, one step at a time.'}
   />
+  <meta property="og:title" content={$locale === 'pt' ? 'Jornada · Know Your CS' : 'Journey · Know Your CS'} />
+  <meta
+    property="og:description"
+    content={$locale === 'pt'
+      ? 'A estrada completa dos 32 campos e 7 Partes da Ciência da Computação em ordem bottom-up, um passo por vez.'
+      : 'The complete path across all 32 fields and 7 Parts of Computer Science in bottom-up order, one step at a time.'}
+  />
+  <meta property="og:url" content={CAMPOS_CANONICAL} />
+  <meta property="og:image" content={DEFAULT_OG_IMAGE} />
+  <meta name="twitter:title" content={$locale === 'pt' ? 'Jornada · Know Your CS' : 'Journey · Know Your CS'} />
+  <meta
+    name="twitter:description"
+    content={$locale === 'pt'
+      ? 'A estrada completa dos 32 campos e 7 Partes da Ciência da Computação em ordem bottom-up, um passo por vez.'
+      : 'The complete path across all 32 fields and 7 Parts of Computer Science in bottom-up order, one step at a time.'}
+  />
+  <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
 <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">

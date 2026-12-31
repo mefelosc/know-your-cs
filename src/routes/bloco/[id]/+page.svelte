@@ -8,6 +8,7 @@
   import { isYoutubeUrl, coverFit } from '$lib/media';
   import type { TopicBundle } from '$lib/types';
   import { FIELDS, blockField, isFieldDone, blockNeighbors, unlockDependencies, fieldOrder, fieldLabel } from '$lib/fields';
+  import { absoluteAssetUrl, canonicalUrl } from '$lib/site';
   import type { FieldMeta } from '$lib/fields';
   import { trilhaOf } from '$lib/trilhas';
   import { blockChainLinks } from '$lib/ladder';
@@ -638,9 +639,20 @@
 
 <svelte:head>
   <title>{docTitle}</title>
-  <link rel="canonical" href="/bloco/{id}" />
-  {#if block?.why}
-    <meta name="description" content={block.why} />
+  {#if block && area && found}
+    <link rel="canonical" href={canonicalUrl(`/bloco/${id}`)} />
+    {#if block.why}
+      <meta name="description" content={block.why} />
+      <meta property="og:description" content={block.why} />
+      <meta name="twitter:description" content={block.why} />
+    {/if}
+    <meta property="og:title" content={docTitle} />
+    <meta property="og:url" content={canonicalUrl(`/bloco/${id}`)} />
+    <meta property="og:image" content={absoluteAssetUrl(block.cover?.src ?? fpos?.field.cover.src)} />
+    <meta name="twitter:title" content={docTitle} />
+    <meta name="twitter:image" content={absoluteAssetUrl(block.cover?.src ?? fpos?.field.cover.src)} />
+  {:else}
+    <meta name="robots" content="noindex" />
   {/if}
 </svelte:head>
 

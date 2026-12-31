@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""Gera static/sitemap.xml a partir de data/curriculum.pt.json.
+"""Gera static/sitemap.xml e sincroniza a diretiva Sitemap em static/robots.txt
+a partir de data/curriculum.pt.json.
 
 Uso:
-    python3 tools/gen_sitemap.py [--base https://knowyourcs.dev]
+    python3 tools/gen_sitemap.py [--base https://knowyourcs.pages.dev]
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 from xml.sax.saxutils import escape
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CURRICULUM = ROOT / "data" / "curriculum.pt.json"
 OUT = ROOT / "static" / "sitemap.xml"
+ROBOTS = ROOT / "static" / "robots.txt"
+DEFAULT_BASE = "https://knowyourcs.pages.dev"
 
 STATIC_ROUTES = ("/", "/campos", "/faq", "/diagnostico")
 
@@ -41,14 +45,24 @@ def render_xml(urls: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_robots(base: str) -> str:
+    base = base.rstrip("/")
+    return f"User-agent: *\nAllow: /\nDisallow: /dev\n\nSitemap: {base}/sitemap.xml\n"
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Gera static/sitemap.xml")
-    parser.add_argument("--base", default="https://knowyourcs.dev", help="URL base canônica")
+    parser = argparse.ArgumentParser(description="Gera static/sitemap.xml e static/robots.txt")
+    parser.add_argument(
+        "--base",
+        default=os.environ.get("KYC_SITE_URL", DEFAULT_BASE),
+        help="URL base canônica",
+    )
     args = parser.parse_args()
 
     urls = build_urls(args.base)
     OUT.write_text(render_xml(urls), encoding="utf-8")
-    print(f"sitemap gerado: {OUT.relative_to(ROOT)} ({len(urls)} URLs)")
+    ROBOTS.write_text(render_robots(args.base), encoding="utf-8")
+    print(f"sitemap gerado: {OUT.relative_to(ROOT)} ({len(urls)} URLs) · robots sincronizado ({args.base.rstrip('/')})")
 
 
 if __name__ == "__main__":

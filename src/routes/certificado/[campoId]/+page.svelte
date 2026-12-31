@@ -51,6 +51,7 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Certificado' : 'Certificate'} · {lbl.title || 'Know Your CS'}</title>
+  <meta name="robots" content="noindex" />
   <meta
     name="description"
     content={$locale === 'pt'

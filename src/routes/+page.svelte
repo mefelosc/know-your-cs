@@ -8,6 +8,9 @@
   import { devBypass } from '$lib/devMode';
   import FieldShowcase from '$lib/components/FieldShowcase.svelte';
   import FieldPreviewModal from '$lib/components/FieldPreviewModal.svelte';
+  import { DEFAULT_OG_IMAGE, canonicalUrl } from '$lib/site';
+
+  const HOME_CANONICAL = canonicalUrl('/');
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
@@ -76,12 +79,30 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'}</title>
+  <link rel="canonical" href={HOME_CANONICAL} />
   <meta
     name="description"
     content={$locale === 'pt'
       ? 'Atlas gratuito da Ciência da Computação do zero à IA em 32 campos organizados camada por camada, sem cadastro.'
       : 'Free Computer Science atlas from zero to AI across 32 fields organized layer by layer, with no login required.'}
   />
+  <meta property="og:title" content={$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'} />
+  <meta
+    property="og:description"
+    content={$locale === 'pt'
+      ? 'Atlas gratuito da Ciência da Computação do zero à IA em 32 campos organizados camada por camada, sem cadastro.'
+      : 'Free Computer Science atlas from zero to AI across 32 fields organized layer by layer, with no login required.'}
+  />
+  <meta property="og:url" content={HOME_CANONICAL} />
+  <meta property="og:image" content={DEFAULT_OG_IMAGE} />
+  <meta name="twitter:title" content={$locale === 'pt' ? 'Know Your CS · Atlas da Computação' : 'Know Your CS · Atlas of Computing'} />
+  <meta
+    name="twitter:description"
+    content={$locale === 'pt'
+      ? 'Atlas gratuito da Ciência da Computação do zero à IA em 32 campos organizados camada por camada, sem cadastro.'
+      : 'Free Computer Science atlas from zero to AI across 32 fields organized layer by layer, with no login required.'}
+  />
+  <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
 <div class="pb-16 sm:pb-24">

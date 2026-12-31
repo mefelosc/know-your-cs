@@ -2,6 +2,9 @@
   import { locale } from '$lib/i18n';
   import { FAQ, FAQ_PAGE } from '$lib/faq';
   import { normalizeSearch } from '$lib/search';
+  import { DEFAULT_OG_IMAGE, canonicalUrl } from '$lib/site';
+
+  const FAQ_CANONICAL = canonicalUrl('/faq');
 
   let query = '';
 
@@ -51,7 +54,15 @@
 
 <svelte:head>
   <title>{FAQ_PAGE.title[$locale]} · Know Your CS</title>
+  <link rel="canonical" href={FAQ_CANONICAL} />
   <meta name="description" content={FAQ_PAGE.lede[$locale]} />
+  <meta property="og:title" content={`${FAQ_PAGE.title[$locale]} · Know Your CS`} />
+  <meta property="og:description" content={FAQ_PAGE.lede[$locale]} />
+  <meta property="og:url" content={FAQ_CANONICAL} />
+  <meta property="og:image" content={DEFAULT_OG_IMAGE} />
+  <meta name="twitter:title" content={`${FAQ_PAGE.title[$locale]} · Know Your CS`} />
+  <meta name="twitter:description" content={FAQ_PAGE.lede[$locale]} />
+  <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
 <article class="max-w-3xl mx-auto px-4 pt-10 pb-8">

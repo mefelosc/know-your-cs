@@ -52,6 +52,7 @@
 
 <svelte:head>
   <title>{$locale === 'pt' ? 'Certificado da Jornada' : 'Journey certificate'} · Know Your CS</title>
+  <meta name="robots" content="noindex" />
   <meta
     name="description"
     content={$locale === 'pt'

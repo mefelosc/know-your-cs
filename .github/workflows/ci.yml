@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: python3 tools/lint_requires.py --ladder
+      - run: python3 tools/lint_content_quality.py
+      - run: python3 tools/lint_articles_v3.py
+      - run: python3 tools/gen_tempos.py --check
+      - run: npm run build
