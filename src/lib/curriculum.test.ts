@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-// @ts-expect-error ambiente de teste Node (vitest); o projeto não tem @types/node
 import { existsSync } from 'node:fs';
 import pt from '../../data/curriculum.pt.json';
 import en from '../../data/curriculum.en.json';

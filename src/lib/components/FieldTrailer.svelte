@@ -1,17 +1,24 @@
 <script lang="ts">
   import { FIELD_VIDEOS } from '$lib/fieldVideos';
   import type { FieldMeta } from '$lib/fields';
+  import { resolveMediaUrl, resolveVideoConfig } from '$lib/videoBase';
 
   export let field: FieldMeta;
   export let locale: 'pt' | 'en' = 'pt';
 
   const SPEEDS = [1, 1.25, 1.5] as const;
 
-  // Em produção estática (ex.: Cloudflare Pages) sem VITE_KYC_VIDEO_BASE, os
-  // MP4 locais não são enviados ao git/deploy: exibimos direto o briefing
-  // editorial com transcrição bilíngue, sem disparar 404 no console.
-  const VIDEO_BASE = (import.meta.env.VITE_KYC_VIDEO_BASE as string | undefined)?.replace(/\/+$/, '') ?? '';
-  const CAN_STREAM_MP4 = import.meta.env.DEV || VIDEO_BASE.length > 0;
+  // Em produção estática (ex.: Cloudflare Workers Static Assets) sem
+  // VITE_KYC_VIDEO_BASE, os MP4 locais não são enviados ao git/deploy: exibimos
+  // direto o briefing editorial com transcrição bilíngue, sem disparar 404.
+  const {
+    canStream: CAN_STREAM_MP4,
+    base: VIDEO_BASE,
+    crossOrigin: VIDEO_CROSS_ORIGIN
+  } = resolveVideoConfig(
+    import.meta.env.VITE_KYC_VIDEO_BASE as string | undefined,
+    import.meta.env.DEV
+  );
 
   let videoEl: HTMLVideoElement | null = null;
   let failed = !CAN_STREAM_MP4;
@@ -23,7 +30,9 @@
   $: useNativeEn = Boolean(locale === 'en' && video?.srcEn);
   $: activeSrcPath = video ? (useNativeEn && video.srcEn ? video.srcEn : video.src) : '';
   $: srcKey = `${field.id}:${activeSrcPath}`;
-  $: videoSrc = activeSrcPath ? (VIDEO_BASE ? `${VIDEO_BASE}${activeSrcPath}` : activeSrcPath) : '';
+  $: videoSrc = resolveMediaUrl(VIDEO_BASE, activeSrcPath);
+  $: captionsSrc = video ? resolveMediaUrl(VIDEO_BASE, video.captions) : '';
+  $: captionsEnSrc = video ? resolveMediaUrl(VIDEO_BASE, video.captionsEn) : '';
   $: activeDuration = video ? (useNativeEn && video.durationEn ? video.durationEn : video.duration) : 0;
   $: activeChapters = video ? (useNativeEn && video.chaptersEn ? video.chaptersEn : video.chapters) : [];
   $: if (srcKey !== lastSrcKey) {
@@ -130,6 +139,7 @@
             bind:this={videoEl}
             class="block w-full aspect-video"
             src={videoSrc}
+            crossorigin={VIDEO_CROSS_ORIGIN}
             controls
             preload="metadata"
             poster={field.cover.src}
@@ -141,8 +151,8 @@
             on:error={() => (failed = true)}
             aria-label={locale === 'pt' ? `Trailer do ${field.pt.name}` : `Trailer for ${field.en.name}`}
           >
-            <track kind="captions" src={video.captions} srclang="pt" label="Português" default={locale === 'pt'} />
-            <track kind="captions" src={video.captionsEn} srclang="en" label="English" default={locale === 'en'} />
+            <track kind="captions" src={captionsSrc} srclang="pt" label="Português" default={locale === 'pt'} />
+            <track kind="captions" src={captionsEnSrc} srclang="en" label="English" default={locale === 'en'} />
             {locale === 'pt' ? 'Seu navegador não suporta vídeo HTML5.' : 'Your browser does not support HTML5 video.'}
           </video>
         {/key}
