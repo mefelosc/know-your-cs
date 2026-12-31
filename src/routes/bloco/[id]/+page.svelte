@@ -721,7 +721,16 @@
             title={$locale === 'pt' ? 'Ver todas as etapas' : 'See every step'}
           >{currentStepIdx + 1}/{railSteps.length}</button>
           <span class="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold leading-snug">{currentStepTitle}</span>
-          <div class="hidden sm:block h-1 w-24 shrink-0 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800" aria-hidden="true">
+          <div
+            class="hidden sm:block h-1 w-24 shrink-0 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800"
+            role="progressbar"
+            aria-valuemin={1}
+            aria-valuemax={railSteps.length}
+            aria-valuenow={currentStepIdx + 1}
+            aria-label={$locale === 'pt'
+              ? `Etapa ${currentStepIdx + 1} de ${railSteps.length}`
+              : `Step ${currentStepIdx + 1} of ${railSteps.length}`}
+          >
             <div class="h-full rounded-full bg-stone-900 transition-all duration-200 dark:bg-stone-100" style="width: {Math.round(((currentStepIdx + 1) / railSteps.length) * 100)}%"></div>
           </div>
           <button

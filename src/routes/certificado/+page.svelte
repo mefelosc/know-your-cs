@@ -74,8 +74,8 @@
       </h1>
       <p class="mx-auto mt-1 max-w-md text-[0.8125rem] leading-relaxed text-stone-600 dark:text-stone-400">
         {$locale === 'pt'
-          ? `Você concluiu ${fieldsDone} de ${FIELDS.length} campos e ${blocksDone} de ${blocksTotal} blocos. Feche os ${FIELDS.length} campos para gerar o certificado da Jornada.`
-          : `You completed ${fieldsDone} of ${FIELDS.length} fields and ${blocksDone} of ${blocksTotal} blocks. Close all ${FIELDS.length} fields to generate the Journey certificate.`}
+          ? `Você concluiu ${fieldsDone} de ${FIELDS.length} campos e ${blocksDone} de ${blocksTotal} blocos. O certificado completo inclui todos os ${FIELDS.length} campos (também a trilha paralela de Matemática e a Caixa de Ferramentas do Campo 0, que nunca travam o avanço mas compõem a formação completa).`
+          : `You completed ${fieldsDone} of ${FIELDS.length} fields and ${blocksDone} of ${blocksTotal} blocks. The full certificate covers all ${FIELDS.length} fields (including the parallel Math track and Field 0's Toolkit, which never block progression but complete the full foundation).`}
       </p>
       <a
         href="/campos"

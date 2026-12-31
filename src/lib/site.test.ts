@@ -27,5 +27,16 @@ describe('site canonical & SEO consistency', () => {
     }
 
     expect(existsSync(resolve(root, 'static/og-cover.jpg'))).toBe(true);
+    expect(sitemap).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  });
+
+  it('self-hosts all fonts without Google Fonts references', () => {
+    const root = resolve(process.cwd());
+    const appHtml = readFileSync(resolve(root, 'src/app.html'), 'utf8');
+    const headers = readFileSync(resolve(root, 'static/_headers'), 'utf8');
+    for (const host of ['fonts.googleapis.com', 'fonts.gstatic.com']) {
+      expect(appHtml).not.toContain(host);
+      expect(headers).not.toContain(host);
+    }
   });
 });

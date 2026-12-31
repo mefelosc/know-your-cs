@@ -3,11 +3,12 @@
 a partir de data/curriculum.pt.json.
 
 Uso:
-    python3 tools/gen_sitemap.py [--base https://knowyourcs.pages.dev]
+    python3 tools/gen_sitemap.py [--base https://knowyourcs.pages.dev] [--lastmod YYYY-MM-DD]
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import pathlib
@@ -34,13 +35,13 @@ def build_urls(base: str) -> list[str]:
     return urls
 
 
-def render_xml(urls: list[str]) -> str:
+def render_xml(urls: list[str], lastmod: str) -> str:
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ]
     for url in urls:
-        lines.append(f"  <url><loc>{escape(url)}</loc></url>")
+        lines.append(f"  <url><loc>{escape(url)}</loc><lastmod>{escape(lastmod)}</lastmod></url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
 
@@ -57,12 +58,17 @@ def main() -> None:
         default=os.environ.get("KYC_SITE_URL", DEFAULT_BASE),
         help="URL base canônica",
     )
+    parser.add_argument(
+        "--lastmod",
+        default=dt.datetime.now(dt.timezone.utc).date().isoformat(),
+        help="Data ISO (YYYY-MM-DD) para <lastmod>",
+    )
     args = parser.parse_args()
 
     urls = build_urls(args.base)
-    OUT.write_text(render_xml(urls), encoding="utf-8")
+    OUT.write_text(render_xml(urls, args.lastmod), encoding="utf-8")
     ROBOTS.write_text(render_robots(args.base), encoding="utf-8")
-    print(f"sitemap gerado: {OUT.relative_to(ROOT)} ({len(urls)} URLs) · robots sincronizado ({args.base.rstrip('/')})")
+    print(f"sitemap gerado: {OUT.relative_to(ROOT)} ({len(urls)} URLs, lastmod={args.lastmod}) · robots sincronizado ({args.base.rstrip('/')})")
 
 
 if __name__ == "__main__":
