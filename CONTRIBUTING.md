@@ -48,4 +48,4 @@ Todos esses checks também rodam automaticamente no GitHub Actions em cada PR.
 
 Thanks for contributing to **Know Your CS**! The fastest way to help is to [open an Issue](https://github.com/mefelosc/know-your-cs/issues/new/choose) in English or Portuguese for bugs, unclear explanations, broken links, translation fixes, or study feedback.
 
-For pull requests, run `npm install && npm run dev`, keep PT-BR and EN in strict parity, never hand-edit generated files (`data/curriculum.{pt,en}.json`, `src/lib/dados/index.*.json`, `static/dados/t/*.json` — regenerate via `python3 tools/apply_fields_order.py`), and make sure `npm run check`, `npm test`, the four Python linters above, and `npm run build` all pass.
+For pull requests, run `npm install && npm run dev`, keep PT-BR and EN in strict parity, never hand-edit generated files (`data/curriculum.{pt,en}.json`, `src/lib/dados/index.*.json`, `static/dados/t/*.json`; regenerate via `python3 tools/apply_fields_order.py`), and make sure `npm run check`, `npm test`, the four Python linters above, and `npm run build` all pass.
