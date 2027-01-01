@@ -1,6 +1,19 @@
-# Know Your CS
+<p align="center">
+  <a href="https://knowyourcs.pages.dev">
+    <img src=".github/assets/banner.png" alt="Know Your CS — Atlas aberto e bilíngue de Ciência da Computação" width="100%" />
+  </a>
+</p>
 
-**Atlas aberto e bilíngue (PT-BR / EN) de Ciência da Computação** — do ábaco e do transistor até sistemas distribuídos, compiladores e IA, um passo por vez, direto no navegador.
+<p align="center">
+  <strong>Atlas aberto e bilíngue (PT-BR / EN) de Ciência da Computação</strong> — do ábaco e do transistor até sistemas distribuídos, compiladores e IA, um passo por vez, direto no navegador.
+</p>
+
+<p align="center">
+  <a href="https://knowyourcs.pages.dev"><img src="https://img.shields.io/badge/acessar-knowyourcs.pages.dev-1c1917?style=flat-square&labelColor=b45309" alt="Site online" /></a>
+  <a href="https://github.com/mefelosc/know-your-cs/actions/workflows/ci.yml"><img src="https://github.com/mefelosc/know-your-cs/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/idioma-PT--BR%20%7C%20EN-44403c?style=flat-square" alt="PT-BR e EN" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-44403c?style=flat-square" alt="Licença MIT" /></a>
+</p>
 
 ### 👉 Acesse agora: **[https://knowyourcs.pages.dev](https://knowyourcs.pages.dev)**
 
@@ -16,6 +29,16 @@ Quem tenta estudar Ciência da Computação por conta própria — ou até duran
 2. **Matérias desconexas:** disciplinas ensinadas como ilhas isoladas, sem explicar como uma destrava a próxima. Aqui a jornada é **bottom-up**, costurada entre campos para que você entenda por que está estudando cada peça e onde ela vai se encaixar adiante.
 
 Todo o currículo foi desenhado do zero como um atlas autoral: verbetes em seis etapas, laboratórios executáveis, simuladores, quizzes de domínio e vídeos narrados construídos para ensinar computação como um todo coerente.
+
+---
+
+## Por dentro do atlas
+
+| Vitrine inicial (tema escuro) | Jornada conectada dos 32 campos |
+| :---: | :---: |
+| <img src=".github/assets/preview-home.webp" alt="Tela inicial do Know Your CS em tema escuro" width="100%" /> | <img src=".github/assets/preview-jornada.webp" alt="Página da Jornada com as 7 Partes e o trilho vertical dos 32 campos" width="100%" /> |
+| **Verbete em Modo Foco com *Tente antes de ler* e *Margem Viva*** | **Simuladores interativos no navegador** |
+| <img src=".github/assets/preview-bloco.webp" alt="Verbete da-tecla-ao-pixel com selo de Dica à margem e cartão Tente antes de ler" width="100%" /> | <img src=".github/assets/preview-pratica.webp" alt="Bancada interativa de portas lógicas com tabela-verdade em tema escuro" width="100%" /> |
 
 ---
 
