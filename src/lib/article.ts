@@ -399,3 +399,18 @@ export function focusOfBlock(ordered: ContentBlock[], _locale: 'pt' | 'en' = 'pt
   }
   return out;
 }
+
+export interface TryBeforePrompt {
+  label: string;
+  body: string;
+}
+
+const TRY_BEFORE_RE =
+  /^(Tente antes de ler|Try (?:this |it )?before (?:you )?read(?:ing)?(?: on)?)\.\s+([\s\S]+)$/;
+
+/** Separa o convite inicial de previsão ("Tente antes de ler." / "Try before you read."). */
+export function splitTryBefore(text: string): TryBeforePrompt | null {
+  const m = TRY_BEFORE_RE.exec(text.trim());
+  if (!m) return null;
+  return { label: m[1], body: m[2] };
+}

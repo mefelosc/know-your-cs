@@ -2,7 +2,7 @@
   import type { ContentBlock } from '$lib/types';
   import { renderInline as rt } from '$lib/richtext';
   import { openLightbox } from '$lib/lightbox';
-  import { orderForLearning, stepNumbersOrdered, focusOfBlock, anchorIds } from '$lib/article';
+  import { orderForLearning, stepNumbersOrdered, focusOfBlock, anchorIds, splitTryBefore } from '$lib/article';
   import type { MarginaliaNote } from '$lib/marginalia';
   import { marginaliaKindLabel } from '$lib/marginalia';
   import { tt } from '$lib/i18n';
@@ -163,7 +163,20 @@
         </aside>
       {/if}
     {:else if b.type === 'paragraph'}
-      <p class="mt-4 text-pretty">{@html rt(b.text)}</p>
+      {@const tryPrompt = splitTryBefore(b.text)}
+      {#if tryPrompt}
+        <aside
+          aria-label={tryPrompt.label}
+          class="my-5 rounded-r-xl border-l-2 border-stone-400 bg-stone-100/70 px-4 py-3 text-[0.96875rem] leading-[1.7] text-stone-800 dark:border-stone-500 dark:bg-stone-900/60 dark:text-stone-200"
+        >
+          <p class="mono mb-1 text-[0.65625rem] font-bold uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">
+            {tryPrompt.label}
+          </p>
+          <p class="text-pretty">{@html rt(tryPrompt.body)}</p>
+        </aside>
+      {:else}
+        <p class="mt-4 text-pretty">{@html rt(b.text)}</p>
+      {/if}
     {:else if b.type === 'list'}
       {#if b.ordered}
         <ol class="mt-3 list-decimal ml-6 space-y-1.5 text-stone-700 dark:text-stone-300">

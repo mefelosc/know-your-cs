@@ -229,7 +229,7 @@
     ></button>
     <div
       bind:this={dialogEl}
-      class="relative w-full max-w-xl overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-900 shadow-2xl"
+      class="relative w-full max-w-xl overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-900 shadow-2xl transition-shadow has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-amber-600/80 dark:has-[input:focus-visible]:ring-amber-200/75"
     >
       <input
         bind:this={inputEl}
@@ -243,7 +243,7 @@
         aria-autocomplete="list"
         aria-activedescendant={activeId}
         placeholder={$t('search_placeholder')}
-        class="w-full bg-transparent px-4 py-3.5 text-[0.9375rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-600 dark:focus-visible:ring-amber-200 border-b border-stone-200 dark:border-stone-700"
+        class="w-full bg-transparent px-4 py-3.5 text-[0.9375rem] border-b border-stone-200 dark:border-stone-700 transition-colors focus-visible:outline-none focus-visible:border-amber-600/60 dark:focus-visible:border-amber-200/50"
       />
       <div id="search-results" role="listbox" aria-label={$t('search_open')} class="max-h-[58vh] overflow-y-auto py-1">
         {#if !query.trim()}
@@ -266,7 +266,7 @@
                   go(item.href);
                 }}
                 on:mouseenter={() => (active = i)}
-                class="flex items-center gap-3 px-4 py-2.5 text-left transition-colors {i === active
+                class="flex items-center gap-3 px-4 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-600 dark:focus-visible:ring-amber-200 {i === active
                   ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
                   : 'hover:bg-stone-200/60 dark:hover:bg-white/5'} {item.status === 'locked' && i !== active ? 'opacity-65' : ''}"
               >
@@ -299,7 +299,7 @@
                   go(item.href);
                 }}
                 on:mouseenter={() => (active = idx)}
-                class="flex items-center gap-3 px-4 py-2.5 text-left transition-colors {idx === active
+                class="flex items-center gap-3 px-4 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-600 dark:focus-visible:ring-amber-200 {idx === active
                   ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
                   : 'hover:bg-stone-200/60 dark:hover:bg-white/5'} {item.status === 'locked' && idx !== active ? 'opacity-65' : ''}"
               >

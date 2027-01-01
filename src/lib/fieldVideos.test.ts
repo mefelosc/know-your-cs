@@ -77,20 +77,20 @@ describe('videoBase resolution', () => {
   });
 
   it('strips trailing slashes, enables anonymous CORS, and prefixes mp4 and vtt URLs', () => {
-    const cfg = resolveVideoConfig('https://know-your-cs-media.foo.workers.dev///', false);
+    const cfg = resolveVideoConfig('https://media.example.com///', false);
     expect(cfg).toEqual({
       canStream: true,
-      base: 'https://know-your-cs-media.foo.workers.dev',
+      base: 'https://media.example.com',
       crossOrigin: 'anonymous'
     });
     expect(resolveMediaUrl(cfg.base, '/videos/campos/c1.mp4')).toBe(
-      'https://know-your-cs-media.foo.workers.dev/videos/campos/c1.mp4'
+      'https://media.example.com/videos/campos/c1.mp4'
     );
     expect(resolveMediaUrl(cfg.base, '/videos/campos/c1.vtt')).toBe(
-      'https://know-your-cs-media.foo.workers.dev/videos/campos/c1.vtt'
+      'https://media.example.com/videos/campos/c1.vtt'
     );
     expect(resolveMediaUrl(cfg.base, '/videos/campos/c1.en.vtt')).toBe(
-      'https://know-your-cs-media.foo.workers.dev/videos/campos/c1.en.vtt'
+      'https://media.example.com/videos/campos/c1.en.vtt'
     );
     expect(resolveMediaUrl(cfg.base, '')).toBe('');
   });

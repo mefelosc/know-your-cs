@@ -11,7 +11,8 @@ import {
   stepOfBlock,
   focusSections,
   focusOfBlock,
-  readingMinutes
+  readingMinutes,
+  splitTryBefore
 } from '$lib/article';
 import type { ContentBlock } from '$lib/types';
 
@@ -238,5 +239,26 @@ describe('focus sections (modo foco coeso D6-A: 6 etapas + extras absorvidos)', 
     expect(map[ordered.findIndex((b) => b.type === 'deepDive')]).toBe(1);
     // deepDive recolhido não infla a contagem de leitura padrão
     expect(articleWordCount(ordered)).toBeLessThan(30);
+  });
+
+  it('splitTryBefore extrai o rótulo e corpo em PT e nas variações EN existentes', () => {
+    expect(splitTryBefore('Tente antes de ler. Desenhe duas chaves em série.')).toEqual({
+      label: 'Tente antes de ler',
+      body: 'Desenhe duas chaves em série.'
+    });
+    for (const prefix of [
+      'Try before you read',
+      'Try this before reading',
+      'Try it before reading',
+      'Try before reading',
+      'Try this before reading on'
+    ]) {
+      expect(splitTryBefore(`${prefix}. Sketch two switches.`)).toEqual({
+        label: prefix,
+        body: 'Sketch two switches.'
+      });
+    }
+    expect(splitTryBefore('Um parágrafo comum de introdução.')).toBeNull();
+    expect(splitTryBefore('Tente antes de ler.')).toBeNull();
   });
 });
