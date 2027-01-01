@@ -18,6 +18,7 @@
 
   $: pt = locale === 'pt';
   $: draft = $studyNotes[blockId]?.explain ?? '';
+  $: hasDraft = draft.trim().length >= 15;
   $: selfCheckVal = $progress.selfCheck[blockId] as SelfCheck | undefined;
 
   let copiedPrompt = false;
@@ -170,10 +171,19 @@
     </div>
 
     {#if modelAnswer}
-      <details class="mt-4 rounded-2xl border border-amber-500/35 bg-amber-500/[0.04] dark:border-amber-500/30 dark:bg-amber-500/[0.05]">
-        <summary class="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-[0.8125rem] font-semibold text-stone-800 hover:text-stone-950 dark:text-stone-200 dark:hover:text-white">
+      <details
+        class="mt-4 rounded-2xl border transition-colors {hasDraft
+          ? 'border-amber-500/75 bg-amber-500/[0.10] ring-1 ring-amber-500/25 dark:border-amber-400/70 dark:bg-amber-500/[0.12] dark:ring-amber-400/20'
+          : 'border-amber-500/35 bg-amber-500/[0.04] dark:border-amber-500/30 dark:bg-amber-500/[0.05]'}"
+      >
+        <summary class="flex cursor-pointer list-none flex-wrap items-center gap-2 px-3.5 py-2.5 text-[0.8125rem] font-semibold text-stone-800 hover:text-stone-950 dark:text-stone-200 dark:hover:text-white">
           <span aria-hidden="true">◎</span>
           <span>{tt(locale, 'open_model_show')}</span>
+          {#if hasDraft}
+            <span class="mono rounded-full border border-amber-500/60 bg-amber-500/15 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.12em] text-amber-900 dark:text-amber-200">
+              {pt ? 'Pronto para comparar' : 'Ready to compare'}
+            </span>
+          {/if}
           <span class="mono ml-auto text-[0.6875rem] text-stone-500 dark:text-stone-400">▸</span>
         </summary>
         <div class="space-y-3 border-t border-amber-500/20 px-3.5 py-3 text-[0.84375rem] dark:border-amber-500/20">

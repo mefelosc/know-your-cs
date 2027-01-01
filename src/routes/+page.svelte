@@ -1,7 +1,8 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
-  import { resourceCounts, getBlock } from '$lib/curriculum';
+  import { resourceCounts, getBlock, getOrderedBlocks } from '$lib/curriculum';
+  import { remainingMinutes } from '$lib/tempo';
   import { fieldOrder, type FieldMeta } from '$lib/fields';
   import { nextOpenBlock } from '$lib/unlock';
   import { freeNav } from '$lib/freeNav';
@@ -15,6 +16,8 @@
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
   $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
+  $: quizCounts = Object.fromEntries(getOrderedBlocks($locale).map((e) => [e.block.id, e.block.nq]));
+  $: totalStudyHours = Math.round(remainingMinutes(allIds, $locale, quizCounts) / 60);
   $: nextId = nextOpenBlock($progress, counts, $freeNav || $devBypass);
   $: nextBlock = nextId ? getBlock($locale, nextId)?.block : undefined;
   $: startHref = nextId ? `/bloco/${nextId}` : '/campos';
@@ -203,6 +206,11 @@
           {$locale === 'pt'
             ? 'Material bom existe em todo lugar, mas solto vira barulho. O Know Your CS organiza a Ciência da Computação inteira na ordem em que cada peça sustenta a próxima, da primeira ideia até construir seus próprios sistemas na era da IA.'
             : 'Good material exists everywhere, yet scattered it becomes noise. Know Your CS arranges all of Computer Science in the order where each piece supports the next, from the first idea to building your own systems in the AI era.'}
+        </p>
+        <p class="mt-3 text-[0.8125rem] leading-relaxed text-stone-500 dark:text-stone-400">
+          {$locale === 'pt'
+            ? `32 campos · 393 blocos · ~${totalStudyHours} h de leitura e quiz (mais o tempo de prática e projetos) — pensado para meses de estudo real, no seu ritmo.`
+            : `32 fields · 393 blocks · ~${totalStudyHours} h of reading and quizzes (plus labs and projects) — built for months of real study, at your own pace.`}
         </p>
         <div class="mt-6 flex flex-wrap items-center gap-4 text-[0.84375rem]">
           <a

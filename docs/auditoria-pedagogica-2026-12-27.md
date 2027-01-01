@@ -1,5 +1,7 @@
 # Auditoria Pedagógica e Metodológica — Know Your CS (2026-12-27)
 
+> **Status (documento histórico):** todas as decisões aprovadas desta auditoria (D1–D13) já foram implementadas na Etapa 2 e na rodada Caminho Essencial. Para o estado atual do código, veja [`relatorio-etapa2-2026-12-27.md`](relatorio-etapa2-2026-12-27.md) e [`relatorio-caminho-essencial-margem-viva-costura-2026-12-30.md`](relatorio-caminho-essencial-margem-viva-costura-2026-12-30.md).
+
 > **Escopo:** diagnóstico honesto, sem vacas sagradas, da **metodologia real** vivida pelo aluno e da **qualidade editorial e de curadoria** do conteúdo em si (textos, explicações de quiz, 871 leituras, 1.836 vídeos listados PT/EN, 393 embeds e 538 referências de livros nos 32 campos / 393 blocos).
 > **Regra desta etapa:** nenhuma regra do produto nem conteúdo foi alterado ainda. Este documento traz evidências medidas no repositório, simulações dos dois perfis de aluno (iniciante absoluto e dev autodidata), auditoria forense dos textos e recomendações, contraste com a ciência da aprendizagem atual e **13 decisões concretas (D1–D13)** com trade-offs para aprovação do dono antes da Etapa 2.
 

@@ -118,7 +118,7 @@ export function isBlockDone(p: ProgressState, blockId: string, resourceCount = 0
 }
 
 export interface FieldBreakdown {
-  /** Blocos com 100% + todos os recursos vistos. */
+  /** Blocos concluídos com 100% no quiz (recursos externos são aprofundamento opcional). */
   full: number;
   /** Igual a `full`; mantido para a UI que mostra "x de y concluídos". */
   done: number;
