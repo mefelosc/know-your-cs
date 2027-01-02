@@ -8,7 +8,7 @@
   import { isYoutubeUrl, coverFit } from '$lib/media';
   import type { TopicBundle } from '$lib/types';
   import { FIELDS, blockField, isFieldDone, blockNeighbors, unlockDependencies, fieldOrder, fieldLabel } from '$lib/fields';
-  import { absoluteAssetUrl, canonicalUrl } from '$lib/site';
+  import { absoluteAssetUrl, canonicalUrl, feedbackIssueUrl } from '$lib/site';
   import type { FieldMeta } from '$lib/fields';
   import { trilhaOf } from '$lib/trilhas';
   import { blockChainLinks } from '$lib/ladder';
@@ -353,6 +353,14 @@
     ? Math.min(Math.max(focusStep, 0), Math.max(railSteps.length - 1, 0))
     : activeStepIdx;
   $: currentStepTitle = (railSteps[currentStepIdx]?.text ?? '').replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '');
+  $: reportHref = block
+    ? feedbackIssueUrl({
+        blockId: block.id,
+        blockTitle: block.title,
+        step: focusActive ? currentStepTitle : undefined,
+        locale: $locale
+      })
+    : feedbackIssueUrl({ locale: $locale });
   let stepMenuOpen = false;
 
   async function goStep(i: number) {
@@ -1721,6 +1729,24 @@
           {/if}
         {/if}
       </nav>
+      {/if}
+
+      {#if tab === 'learn'}
+        <div class="mt-8 flex justify-end border-t border-stone-200/70 pt-4 dark:border-stone-800/70">
+          <a
+            href={reportHref}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-1.5 text-xs text-stone-500 transition-colors hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+          >
+            <span aria-hidden="true">⚑</span>
+            <span class="underline decoration-stone-300 underline-offset-4 hover:decoration-current dark:decoration-stone-700">
+              {$locale === 'pt'
+                ? 'Encontrou um erro ou tem sugestão neste bloco? Reportar'
+                : 'Found an error or have a suggestion on this block? Report'}
+            </span>
+          </a>
+        </div>
       {/if}
 
   </article>

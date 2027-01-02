@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_OG_IMAGE, SITE_URL, absoluteAssetUrl, canonicalUrl } from './site';
+import { DEFAULT_OG_IMAGE, REPO_URL, SITE_URL, absoluteAssetUrl, canonicalUrl, feedbackIssueUrl } from './site';
 
 describe('site canonical & SEO consistency', () => {
   it('builds absolute canonical and asset URLs', () => {
@@ -38,5 +38,49 @@ describe('site canonical & SEO consistency', () => {
       expect(appHtml).not.toContain(host);
       expect(headers).not.toContain(host);
     }
+  });
+
+  it('builds pre-filled GitHub feedback URLs aligned with feedback.yml', () => {
+    const root = resolve(process.cwd());
+    const tpl = readFileSync(resolve(root, '.github/ISSUE_TEMPLATE/feedback.yml'), 'utf8');
+    expect(tpl).toContain('id: page');
+    expect(tpl).toContain('id: details');
+
+    const base = new URL(feedbackIssueUrl());
+    expect(`${base.origin}${base.pathname}`).toBe(`${REPO_URL}/issues/new`);
+    expect(base.searchParams.get('template')).toBe('feedback.yml');
+    expect(base.searchParams.get('page')).toBeNull();
+
+    const pt = new URL(
+      feedbackIssueUrl({
+        blockId: 'por-que-computar',
+        blockTitle: 'Por que computar',
+        step: 'A história primeiro',
+        locale: 'pt'
+      })
+    );
+    expect(pt.searchParams.get('title')).toBe('[por-que-computar] Problema ou sugestão no bloco');
+    expect(pt.searchParams.get('page')).toBe(`${SITE_URL}/bloco/por-que-computar`);
+    expect(pt.searchParams.get('details')).toContain('Bloco: Por que computar (por-que-computar)');
+    expect(pt.searchParams.get('details')).toContain('Idioma: PT-BR');
+    expect(pt.searchParams.get('details')).toContain('Etapa: A história primeiro');
+
+    const en = new URL(
+      feedbackIssueUrl({
+        blockId: 'bits-bytes',
+        blockTitle: 'Bits and bytes',
+        locale: 'en'
+      })
+    );
+    expect(en.searchParams.get('title')).toBe('[bits-bytes] Issue or suggestion on block');
+    expect(en.searchParams.get('details')).toContain('Language: EN');
+    expect(en.searchParams.get('details')).not.toContain('Step:');
+
+    const fld = new URL(feedbackIssueUrl({ fieldId: 'c1', locale: 'pt' }));
+    expect(fld.searchParams.get('page')).toBe(`${SITE_URL}/campo/c1`);
+    expect(fld.searchParams.get('title')).toBe('[campo/c1] Feedback no campo');
+
+    const pathOnly = new URL(feedbackIssueUrl({ pathname: '/campos/', locale: 'pt' }));
+    expect(pathOnly.searchParams.get('page')).toBe(`${SITE_URL}/campos`);
   });
 });

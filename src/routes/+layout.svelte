@@ -40,8 +40,10 @@
   import { exportBackupFile, importBackupFile } from '$lib/backup';
   import { loadLastBackup, requestPersistentStorage, shouldRemindBackup } from '$lib/storagePersist';
   import { DEV_AVAILABLE, devUnlocked, devBypass, toggleDevBypass } from '$lib/devMode';
+  import { feedbackIssueUrl } from '$lib/site';
 
   $: counts = resourceCounts($locale);
+  $: footerFeedbackHref = feedbackIssueUrl({ pathname: $page.url.pathname, locale: $locale });
   $: if (browser) document.documentElement.lang = $locale === 'pt' ? 'pt-BR' : 'en';
   $: if (browser) {
     document
@@ -545,7 +547,18 @@
   <footer class="border-t border-stone-200 dark:border-stone-800 mt-16">
     <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-600 dark:text-stone-400">
       <p>{$t('footer_note')}</p>
-      <p class="mono tabular-nums">Know Your CS · v1.0.0 · MIT</p>
+      <p class="mono tabular-nums flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>Know Your CS · v1.0.0 · MIT</span>
+        <span aria-hidden="true">·</span>
+        <a
+          href={footerFeedbackHref}
+          target="_blank"
+          rel="noreferrer"
+          class="underline decoration-stone-300 underline-offset-4 hover:text-stone-950 dark:decoration-stone-700 dark:hover:text-white"
+        >
+          {$locale === 'pt' ? 'Reportar problema' : 'Report an issue'}
+        </a>
+      </p>
     </div>
   </footer>
   {/if}
